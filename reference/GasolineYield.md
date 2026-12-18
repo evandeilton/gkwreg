@@ -116,7 +116,7 @@ summary(fit_kw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.1701 -0.0087  0.0058  0.0053  0.0102  0.2546 
+#> -0.0309 -0.0069  0.0040  0.0000  0.0094  0.0180 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
@@ -170,9 +170,9 @@ summary(fit_kw)
 #> Log-likelihood: 96.79 
 #> AIC: -167.6 
 #> BIC: -148.5 
-#> RMSE: 0.06399 
-#> Efron's R2: 0.6323 
-#> Mean Absolute Error: 0.03356 
+#> RMSE: 0.01295 
+#> Efron's R2: 0.985 
+#> Mean Absolute Error: 0.01063 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 84 
@@ -287,7 +287,7 @@ summary(fit_ekw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0274 -0.0110 -0.0015  0.0059  0.0084  0.2229 
+#> -0.0218 -0.0041 -0.0003  0.0008  0.0067  0.0281 
 #> 
 #> Coefficients:
 #>                     Estimate Std. Error z value Pr(>|z|)
@@ -360,9 +360,9 @@ summary(fit_ekw)
 #> Log-likelihood: 114.2 
 #> AIC: -182.4 
 #> BIC: -148.7 
-#> RMSE: 0.04197 
-#> Efron's R2: 0.8418 
-#> Mean Absolute Error: 0.01837 
+#> RMSE: 0.01197 
+#> Efron's R2: 0.9871 
+#> Mean Absolute Error: 0.009063 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 96 
@@ -387,8 +387,7 @@ anova(fit_kw, fit_ekw)
 
 # Diagnostic plots
 par(mfrow = c(2, 2))
-plot(fit_kw, which = c(1, 2, 4, 5))
-#> Simulating envelope ( 100 iterations): .......... Done!
+plot(fit_kw)
 
 par(mfrow = c(1, 1))
 # }

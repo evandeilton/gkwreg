@@ -221,7 +221,10 @@ gkwreg(
   Logical. If `TRUE` (default), the model frame (the response and the
   variables of all formula parts, for the observations used in the fit)
   is returned as component `model` of the result. Set to `FALSE` to
-  reduce object size.
+  reduce object size; in-sample linear predictors
+  (`predict(type = "link")` and their
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) panel) then
+  require `x = TRUE`.
 
 - x:
 
@@ -313,8 +316,9 @@ Methods section).
 
 - `fitted.values`:
 
-  Numeric vector: fitted mean values \\E\[Y\|X\]\\ for each observation,
-  at the estimates
+  Numeric vector: mean \\E\[Y\|X\]\\ of the fitted distribution of each
+  observation, at the estimates (see
+  [`predict.gkwreg`](https://evandeilton.github.io/gkwreg/reference/predict.gkwreg.md))
 
 - `residuals`:
 
@@ -623,7 +627,7 @@ Always check model adequacy using diagnostic plots:
 
 
       fit <- gkwreg(y ~ x, data, family = "kw")
-      plot(fit)  # Six diagnostic plots
+      plot(fit)  # Four diagnostic plots
 
 Key diagnostics:
 
@@ -631,9 +635,7 @@ Key diagnostics:
 
 - **Half-normal plot**: Assess distributional adequacy
 
-- **Cook's distance**: Identify influential observations
-
-- **Predicted vs observed**: Overall fit quality
+- **Observed vs fitted**: Overall fit quality
 
 See
 [`plot.gkwreg`](https://evandeilton.github.io/gkwreg/reference/plot.gkwreg.md)
@@ -692,10 +694,11 @@ The following S3 methods are available for objects of class `"gkwreg"`:
   Extract fitted values
 
 - [`residuals.gkwreg`](https://evandeilton.github.io/gkwreg/reference/residuals.gkwreg.md):
-  Extract residuals (multiple types available)
+  Response, quantile, Cox-Snell and Pearson residuals
 
 - [`predict.gkwreg`](https://evandeilton.github.io/gkwreg/reference/predict.gkwreg.md):
-  Predict on new data
+  Means, variances, parameters, densities, probabilities and quantiles,
+  in-sample or for new data
 
 **Inference:**
 
@@ -708,7 +711,7 @@ The following S3 methods are available for objects of class `"gkwreg"`:
 **Diagnostics:**
 
 - [`plot.gkwreg`](https://evandeilton.github.io/gkwreg/reference/plot.gkwreg.md):
-  Comprehensive diagnostic plots (6 types)
+  Diagnostic plots
 
 ## References
 
@@ -878,7 +881,7 @@ summary(fit_default)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0235 -0.0105 -0.0040 -0.0015  0.0059  0.0285 
+#> -0.0184 -0.0110  0.0007  0.0001  0.0083  0.0327 
 #> 
 #> Coefficients:
 #>                     Estimate Std. Error z value Pr(>|z|)    
@@ -939,9 +942,9 @@ summary(fit_default)
 #> Log-likelihood: 96.51 
 #> AIC: -163 
 #> BIC: -141 
-#> RMSE: 0.01438 
-#> Efron's R2: 0.9814 
-#> Mean Absolute Error: 0.0118 
+#> RMSE: 0.01236 
+#> Efron's R2: 0.9863 
+#> Mean Absolute Error: 0.009966 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 121 
@@ -966,7 +969,7 @@ summary(fit_kw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0306 -0.0075  0.0036 -0.0011  0.0094  0.0159 
+#> -0.0279 -0.0078  0.0037  0.0001  0.0098  0.0200 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
@@ -1018,17 +1021,16 @@ summary(fit_kw)
 #> Log-likelihood: 96.97 
 #> AIC: -169.9 
 #> BIC: -152.3 
-#> RMSE: 0.01282 
-#> Efron's R2: 0.9852 
-#> Mean Absolute Error: 0.0106 
+#> RMSE: 0.01275 
+#> Efron's R2: 0.9854 
+#> Mean Absolute Error: 0.01043 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 69 
 #> 
 
-par(mfrow = c(3, 2))
+par(mfrow = c(2, 2))
 plot(fit_kw, ask = FALSE)
-#> Simulating envelope ( 100 iterations): .......... Done!
 
 
 # Example 1.4: Beta model for comparison
@@ -1069,7 +1071,7 @@ summary(fit_bfgs)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0286 -0.0086  0.0035 -0.0003  0.0082  0.0208 
+#> -0.0280 -0.0076  0.0038  0.0002  0.0098  0.0202 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
@@ -1121,9 +1123,9 @@ summary(fit_bfgs)
 #> Log-likelihood: 96.96 
 #> AIC: -169.9 
 #> BIC: -152.3 
-#> RMSE: 0.01285 
-#> Efron's R2: 0.9852 
-#> Mean Absolute Error: 0.01031 
+#> RMSE: 0.01278 
+#> Efron's R2: 0.9853 
+#> Mean Absolute Error: 0.01045 
 #> 
 #> Convergence status: Successful 
 #> 
@@ -1373,7 +1375,7 @@ summary(fit_diff)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0783 -0.0196  0.0032 -0.0043  0.0166  0.0284 
+#> -0.0783 -0.0131  0.0032 -0.0035  0.0166  0.0284 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
@@ -1425,9 +1427,9 @@ summary(fit_diff)
 #> Log-likelihood: 80.5 
 #> AIC: -137 
 #> BIC: -119.4 
-#> RMSE: 0.03005 
-#> Efron's R2: 0.9189 
-#> Mean Absolute Error: 0.02271 
+#> RMSE: 0.02954 
+#> Efron's R2: 0.9217 
+#> Mean Absolute Error: 0.02193 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 54 
@@ -1634,46 +1636,52 @@ fit <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
 #>   Standard errors and tests based on them are unreliable.
 
 # Example 7.1: All diagnostic plots (default)
-par(mfrow = c(3, 2))
+par(mfrow = c(2, 2))
 plot(fit, ask = FALSE)
-#> Simulating envelope ( 100 iterations): .......... Done!
-
 
 # Example 7.2: Select specific plots
 par(mfrow = c(3, 1))
-plot(fit, which = c(2, 4, 5)) # Cook's distance, Residuals, Half-normal
-#> Simulating envelope ( 100 iterations): .......... Done!
+plot(fit, which = c(1, 2, 3)) # Residuals, Half-normal
 
 
 # Example 7.3: Using ggplot2 for modern graphics
-plot(fit, use_ggplot = TRUE, arrange_plots = TRUE)
-#> Simulating envelope ( 100 iterations): .......... Done!
-#> Warning: Removed 1 row containing missing values or values outside the scale range
-#> (`geom_segment()`).
+if (requireNamespace("ggplot2", quietly = TRUE) &&
+  requireNamespace("gridExtra", quietly = TRUE)) {
+  plot(fit, use_ggplot = TRUE, arrange_plots = TRUE)
+}
 
 
 # Example 7.4: Customized half-normal plot
 par(mfrow = c(1, 1))
 plot(fit,
-  which = 5,
+  which = 3,
   type = "quantile",
   nsim = 200, # More simulations for smoother envelope
   level = 0.95
 ) # 95% confidence envelope
-#> Simulating envelope ( 200 iterations): .......... Done!
 
 
 # Example 7.5: Extract diagnostic data programmatically
 diagnostics <- plot(fit, save_diagnostics = TRUE)
-#> Simulating envelope ( 100 iterations): .......... Done!
-head(diagnostics$data) # Residuals, Cook's distance, etc.
-#>   index y_obs     fitted    resid abs_resid  cook_dist  leverage  linpred
-#> 1     1 0.122 0.11096498 1.845829  1.845829 0.08062570 0.3763283 2.589746
-#> 2     2 0.223 0.21725888 1.845829  1.845829 0.08301904 0.3813206 2.959491
-#> 3     3 0.347 0.35264598 1.845829  1.845829 0.08443101 0.3842021 3.329236
-#> 4     4 0.457 0.46718001 1.845829  1.845829 0.08606928 0.3874881 3.656724
-#> 5     5 0.080 0.07164438 1.845829  1.845829 0.08026648 0.3755669 2.411582
-#> 6     6 0.131 0.14248185 1.845829  1.845829 0.08500820 0.3853667 2.702096
+
+
+
+
+head(diagnostics$data) # Residuals, fitted means, envelope
+#>   index     y     fitted      resid  linpred hn_quantile   hn_lower hn_median
+#> 1     1 0.122 0.11027599  1.2746707 2.589746   1.1839468 0.90412243 1.1735924
+#> 2     2 0.223 0.21778872  0.2608517 2.959491   0.1021915 0.03523426 0.1081055
+#> 3     3 0.347 0.34869442 -0.2632601 3.329236   0.1413456 0.07251839 0.1518542
+#> 4     4 0.457 0.46788168 -0.8210100 3.656724   0.8021251 0.60059098 0.7915917
+#> 5     5 0.080 0.07180897  1.1076417 2.411582   0.9752075 0.74701731 0.9604831
+#> 6     6 0.131 0.13933383 -0.8053357 2.702096   0.7496121 0.56312543 0.7370646
+#>    hn_upper
+#> 1 1.4854519
+#> 2 0.2368028
+#> 3 0.2681569
+#> 4 1.0203233
+#> 5 1.2169241
+#> 6 0.9785282
 
 # SECTION 8: Real Data Example - Food Expenditure
 
@@ -1758,8 +1766,7 @@ AIC(fit_food, fit_food_beta)
 
 # Example 8.3: Model diagnostics
 par(mfrow = c(3, 1))
-plot(fit_food, which = c(2, 5, 6))
-#> Simulating envelope ( 100 iterations): .......... Done!
+plot(fit_food, which = c(1, 3, 4))
 
 
 # Example 8.4: Interpretation via effects
@@ -1850,7 +1857,7 @@ summary(fit_gkw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.4571 -0.1652 -0.0604 -0.0453  0.0646  0.6265 
+#> -0.3884 -0.1239 -0.0133 -0.0001  0.1148  0.6299 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)  
@@ -1901,9 +1908,9 @@ summary(fit_gkw)
 #> Log-likelihood: 861.6 
 #> AIC: -1703 
 #> BIC: -1647 
-#> RMSE: 0.1748 
-#> Efron's R2: 0.301 
-#> Mean Absolute Error: 0.1428 
+#> RMSE: 0.167 
+#> Efron's R2: 0.3613 
+#> Mean Absolute Error: 0.1359 
 #> 
 #> Convergence status: Successful 
 #> 
@@ -1975,8 +1982,8 @@ object.size(fit_minimal)
 #> 757440 bytes
 
 # Trade-off: Limited post-fitting capabilities
-# Can still use: coef(), logLik(), AIC(), BIC()
-# Cannot use: predict(), some diagnostics
+# Can still use: coef(), logLik(), AIC(), BIC(), fitted(), predict()
+# residuals() and plot() need the response (y = TRUE)
 
 # Example 11.2: Fast exploratory analysis
 # Fit many models quickly without standard errors
@@ -2021,7 +2028,7 @@ summary(fit_final)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.1216 -0.0344  0.0498  0.0343  0.0812  0.2504 
+#> -0.0410 -0.0013  0.0031  0.0014  0.0062  0.0118 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)
@@ -2089,9 +2096,9 @@ summary(fit_final)
 #> Log-likelihood: 110.7 
 #> AIC: -179.3 
 #> BIC: -148.5 
-#> RMSE: 0.0883 
-#> Efron's R2: 0.3 
-#> Mean Absolute Error: 0.07514 
+#> RMSE: 0.009419 
+#> Efron's R2: 0.992 
+#> Mean Absolute Error: 0.00634 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 224 
@@ -2165,24 +2172,29 @@ cv_rmse <- sapply(1:5, function(fold) {
 #>   Estimates and inference may be unreliable.
 #> Warning: Hessian is not positive definite or some standard errors are not finite.
 #>   Standard errors and tests based on them are unreliable.
+#> Warning: contrasts dropped from factor batch
 #> Warning: Optimizer did not converge: false convergence (8).
 #>   Estimates and inference may be unreliable.
 #> Warning: Hessian is not positive definite or some standard errors are not finite.
 #>   Standard errors and tests based on them are unreliable.
+#> Warning: contrasts dropped from factor batch
 #> Warning: Optimizer did not converge: false convergence (8).
 #>   Estimates and inference may be unreliable.
 #> Warning: Hessian is not positive definite or some standard errors are not finite.
 #>   Standard errors and tests based on them are unreliable.
+#> Warning: contrasts dropped from factor batch
 #> Warning: Optimizer did not converge: false convergence (8).
 #>   Estimates and inference may be unreliable.
 #> Warning: Hessian is not positive definite or some standard errors are not finite.
 #>   Standard errors and tests based on them are unreliable.
+#> Warning: contrasts dropped from factor batch
 #> Warning: Optimizer did not converge: false convergence (8).
 #>   Estimates and inference may be unreliable.
 #> Warning: Hessian is not positive definite or some standard errors are not finite.
 #>   Standard errors and tests based on them are unreliable.
+#> Warning: contrasts dropped from factor batch
 
 cat("Cross-validated RMSE:", mean(cv_rmse), "\n")
-#> Cross-validated RMSE: 0.09036221 
+#> Cross-validated RMSE: 0.0203245 
 # }
 ```

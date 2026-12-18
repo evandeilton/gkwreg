@@ -254,7 +254,7 @@ summary(fit_ekw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.1975 -0.0324 -0.0052  0.0110  0.0310  0.2989 
+#> -0.2107 -0.0326 -0.0063  0.0070  0.0292  0.2901 
 #> 
 #> Coefficients:
 #>                        Estimate Std. Error z value Pr(>|z|)    
@@ -299,9 +299,9 @@ summary(fit_ekw)
 #> Log-likelihood: 337.9 
 #> AIC: -659.9 
 #> BIC: -635 
-#> RMSE: 0.08709 
-#> Efron's R2: 0.5655 
-#> Mean Absolute Error: 0.05688 
+#> RMSE: 0.0857 
+#> Efron's R2: 0.5792 
+#> Mean Absolute Error: 0.05654 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 44 
@@ -334,7 +334,7 @@ summary(fit_mc)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.2474 -0.0371 -0.0164  0.0037  0.0242  0.2799 
+#> -0.2594 -0.0372 -0.0167  0.0011  0.0241  0.2770 
 #> 
 #> Coefficients:
 #>                        Estimate Std. Error z value Pr(>|z|)   
@@ -379,9 +379,9 @@ summary(fit_mc)
 #> Log-likelihood: 311.3 
 #> AIC: -606.5 
 #> BIC: -581.6 
-#> RMSE: 0.08867 
-#> Efron's R2: 0.5495 
-#> Mean Absolute Error: 0.06108 
+#> RMSE: 0.08682 
+#> Efron's R2: 0.5682 
+#> Mean Absolute Error: 0.06059 
 #> 
 #> Convergence status: Successful 
 #> 

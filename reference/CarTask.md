@@ -246,7 +246,7 @@ summary(fit_ekw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.2677 -0.1043  0.0323  0.0379  0.1323  0.6580 
+#> -0.2963 -0.1432 -0.0151 -0.0081  0.0932  0.6164 
 #> 
 #> Coefficients:
 #>                                 Estimate Std. Error z value Pr(>|z|)  
@@ -291,9 +291,9 @@ summary(fit_ekw)
 #> Log-likelihood: 55.62 
 #> AIC: -95.24 
 #> BIC: -70.89 
-#> RMSE: 0.1843 
-#> Efron's R2: -0.03669 
-#> Mean Absolute Error: 0.1508 
+#> RMSE: 0.1792 
+#> Efron's R2: 0.01985 
+#> Mean Absolute Error: 0.1451 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 65 

@@ -71,7 +71,7 @@ print(fit)
 #> 
 #> Response Residuals: 
 #>       Min        1Q    Median        3Q       Max 
-#> -0.030575 -0.007526  0.003631  0.009396  0.015936 
+#> -0.027944 -0.007817  0.003722  0.009784  0.019987 
 #> 
 #> Coefficients:
 #> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 
@@ -86,7 +86,7 @@ print(fit)
 #> Number of observations: 32;  Residual degrees of freedom: 20
 #> Residual Deviance: -193.9    AIC: -169.9
 #> Log-Lik: 96.97,  BIC: -152.3 
-#> R-squared: 0.9852,  RMSE: 0.01282 
+#> R-squared: 0.9854,  RMSE: 0.01275 
 #> 
 #> Warning: Algorithm did not converge
 #> Number of optimizer iterations: 69
@@ -101,7 +101,7 @@ print(fit, digits = 5)
 #> 
 #> Response Residuals: 
 #>        Min         1Q     Median         3Q        Max 
-#> -0.0305745 -0.0075257  0.0036307  0.0093963  0.0159358 
+#> -0.0279437 -0.0078171  0.0037219  0.0097843  0.0199872 
 #> 
 #> Coefficients:
 #> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 
@@ -116,7 +116,7 @@ print(fit, digits = 5)
 #> Number of observations: 32;  Residual degrees of freedom: 20
 #> Residual Deviance: -193.94   AIC: -169.94
 #> Log-Lik: 96.969,  BIC: -152.35 
-#> R-squared: 0.98524,  RMSE: 0.012823 
+#> R-squared: 0.9854,  RMSE: 0.012753 
 #> 
 #> Warning: Algorithm did not converge
 #> Number of optimizer iterations: 69

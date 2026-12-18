@@ -144,7 +144,7 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residuals:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Min      1Q  Median    Mean      3Q     Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.1701 -0.0087  0.0058  0.0053  0.0102  0.2546 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0309 -0.0069  0.0040  0.0000  0.0094  0.0180 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    Estimate Std. Error z value Pr(&gt;|z|)    </span>
@@ -198,9 +198,9 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 96.79 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -167.6 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -148.5 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.06399 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.6323 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.03356 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.01295 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.985 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.01063 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Failed </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 84 </span>
@@ -315,7 +315,7 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residuals:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Min      1Q  Median    Mean      3Q     Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0274 -0.0110 -0.0015  0.0059  0.0084  0.2229 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0218 -0.0041 -0.0003  0.0008  0.0067  0.0281 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                     Estimate Std. Error z value Pr(&gt;|z|)</span>
@@ -388,9 +388,9 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 114.2 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -182.4 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -148.7 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.04197 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.8418 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.01837 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.01197 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.9871 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.009063 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Failed </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 96 </span>
@@ -415,8 +415,7 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Diagnostic plots</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_kw</span>, which <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Simulating envelope ( 100 iterations): .......... Done!</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_kw</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="GasolineYield-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

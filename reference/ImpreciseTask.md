@@ -246,7 +246,7 @@ summary(fit_mc)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.3456 -0.0504  0.0672  0.0289  0.1231  0.3172 
+#> -0.3714 -0.0796  0.0345  0.0006  0.0975  0.2832 
 #> 
 #> Coefficients:
 #>                                     Estimate Std. Error z value Pr(>|z|)  
@@ -295,9 +295,9 @@ summary(fit_mc)
 #> Log-likelihood: 168.8 
 #> AIC: -317.6 
 #> BIC: -282.7 
-#> RMSE: 0.124 
-#> Efron's R2: 0.03728 
-#> Mean Absolute Error: 0.1053 
+#> RMSE: 0.1203 
+#> Efron's R2: 0.09339 
+#> Mean Absolute Error: 0.09867 
 #> 
 #> Convergence status: Successful 
 #> 

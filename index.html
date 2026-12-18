@@ -60,7 +60,7 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>gkwreg fits regression models for continuous responses in the open interval (0, 1), such as proportions, rates, and indices, using the Generalized Kumaraswamy (GKw) family of distributions. Each distribution parameter can have its own linear predictor and link function. Models are estimated by maximum likelihood with <a href="https://CRAN.R-project.org/package=TMB" class="external-link">TMB</a>, and fitted objects work with the usual methods (<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>).</p>
+<p>gkwreg fits regression models for continuous responses in the open interval (0, 1), such as proportions, rates, and indices, using the Generalized Kumaraswamy (GKw) family of distributions. Each distribution parameter can have its own linear predictor and link function. Models are estimated by maximum likelihood with <a href="https://CRAN.R-project.org/package=TMB" class="external-link">TMB</a>, and fitted objects work with the usual methods (<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>).</p>
 <div class="section level2">
 <h2 id="families">Families<a class="anchor" aria-label="anchor" href="#families"></a>
 </h2>
@@ -154,11 +154,11 @@
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                     Estimate Std. Error z value   Pr(&gt;|z|)</span></span>
-<span><span class="co">#&gt; alpha:(Intercept)  2.2770476  0.2024852 11.2455 2.4371e-29</span></span>
+<span><span class="co">#&gt; alpha:(Intercept)  2.2770474  0.2024850 11.2455 2.4368e-29</span></span>
 <span><span class="co">#&gt; alpha:income      -0.0050787  0.0013818 -3.6754 2.3751e-04</span></span>
-<span><span class="co">#&gt; alpha:persons     -0.1075342  0.0471248 -2.2819 2.2495e-02</span></span>
-<span><span class="co">#&gt; beta:(Intercept)   9.9004612  1.6260632  6.0886 1.1390e-09</span></span>
-<span><span class="co">#&gt; beta:persons      -1.0987192  0.3101408 -3.5426 3.9613e-04</span></span></code></pre></div>
+<span><span class="co">#&gt; alpha:persons     -0.1075341  0.0471248 -2.2819 2.2495e-02</span></span>
+<span><span class="co">#&gt; beta:(Intercept)   9.9004636  1.6260603  6.0886 1.1389e-09</span></span>
+<span><span class="co">#&gt; beta:persons      -1.0987191  0.3101405 -3.5426 3.9613e-04</span></span></code></pre></div>
 <p>Both parameters use the default log link, so the coefficients are on the log scale of <code>alpha</code> and <code>beta</code>. Nested fits are compared with a likelihood ratio test and information criteria:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/lrtest.html">lrtest</a></span><span class="op">(</span><span class="va">fit0</span>, <span class="va">fit1</span><span class="op">)</span></span>
@@ -172,7 +172,7 @@
 <span><span class="co">#&gt;      df     AIC</span></span>
 <span><span class="co">#&gt; fit0  4 -83.537</span></span>
 <span><span class="co">#&gt; fit1  5 -90.010</span></span></code></pre></div>
-<p><code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> returns response (default) and quantile residuals, among other types, and <code>plot(fit1)</code> draws diagnostic plots, including a half-normal plot of the residuals with a simulated envelope.</p>
+<p><code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> returns response (default), quantile, Cox-Snell and Pearson residuals, and <code>plot(fit1)</code> draws diagnostic plots, including a half-normal plot of the residuals with a simulated envelope.</p>
 </div>
 <div class="section level2">
 <h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>

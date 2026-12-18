@@ -34,8 +34,7 @@
 - [`family(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/family.gkwreg.md)
   : Extract Family from GKw Regression Model
 - [`fitted(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/fitted.gkwreg.md)
-  : Extract Fitted Values from a Generalized Kumaraswamy Regression
-  Model
+  : Fitted Means of a Generalized Kumaraswamy Regression Model
 - [`formula(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/formula.gkwreg.md)
   : Extract Formula from GKw Regression Model
 - [`getCall(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/getCall.gkwreg.md)
@@ -59,13 +58,13 @@
 - [`plot(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/plot.gkwreg.md)
   : Diagnostic Plots for Generalized Kumaraswamy Regression Models
 - [`predict(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/predict.gkwreg.md)
-  : Predictions from a Fitted Generalized Kumaraswamy Regression Model
+  : Predictions from a Generalized Kumaraswamy Regression Model
 - [`print(`*`<anova.gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/print.anova.gkwreg.md)
   : Print Method for ANOVA of GKw Models
 - [`print(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/print.gkwreg.md)
   : Print Method for Generalized Kumaraswamy Regression Models
 - [`residuals(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/residuals.gkwreg.md)
-  : Extract Residuals from a Generalized Kumaraswamy Regression Model
+  : Residuals of a Generalized Kumaraswamy Regression Model
 - [`retinal`](https://evandeilton.github.io/gkwreg/reference/retinal.md)
   : Intraocular Gas Decay in Retinal Surgery
 - [`sdac`](https://evandeilton.github.io/gkwreg/reference/sdac.md) :
