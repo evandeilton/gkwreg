@@ -1,6 +1,6 @@
 Package: gkwreg
 Title: Generalized Kumaraswamy Regression Models for Bounded Data
-Version: 2.1.18
+Version: 2.1.18.9000
 Authors@R: c(person(given = "José Evandeilton",
                     family = "Lopes",
                     role = c("aut", "cre"),
@@ -29,13 +29,10 @@ Depends:
 Imports: 
     Formula,
     ggplot2,
-    ggpubr,
     gkwdist,
     graphics,
     grDevices,
     gridExtra,
-    magrittr,
-    numDeriv,
     Rcpp,
     stats,
     TMB,
@@ -48,6 +45,7 @@ LinkingTo:
 Suggests: 
     betareg,
     knitr,
+    numDeriv,
     rmarkdown,
     testthat (>= 3.0.0)
 VignetteBuilder: 

@@ -2,7 +2,7 @@
 #'
 #' @param family The GKw family distribution name.
 #' @return A list with parameter information.
-#' @keywords internal
+#' @noRd
 .get_family_param_info <- function(family) {
   # Define parameter information and TMB parameter positions for each family
   family_params <- list(
@@ -62,7 +62,7 @@
 #' @param fixed_params List of fixed parameters.
 #' @param data Data frame containing the variables.
 #' @return A list of formula objects for each parameter.
-#' @keywords internal
+#' @noRd
 .process_formula_parts <- function(formula_obj, param_names, fixed_params, data) {
   # Get non-fixed parameters
   non_fixed_params <- setdiff(param_names, names(fixed_params))
@@ -108,7 +108,7 @@
 #' @param param_names Names of the parameters for the specified family.
 #' @param fixed_params List of fixed parameters.
 #' @return A list of link functions.
-#' @keywords internal
+#' @noRd
 .process_link <- function(link, param_names, fixed_params) {
   # Default link functions for each parameter
   default_links <- list(
@@ -186,7 +186,7 @@
 #' @param param_names Names of the parameters for the specified family.
 #' @param fixed_params List of fixed parameters.
 #' @return A list of link scales.
-#' @keywords internal
+#' @noRd
 .process_link_scale <- function(link_scale, link_list, param_names, fixed_params) {
   # Default scale values based on link type
   probability_link_types <- c("logit", "probit", "cloglog", "cauchy")
@@ -264,7 +264,7 @@
 #'
 #' @param link_list List of link function names
 #' @return List of link function integers for TMB
-#' @keywords internal
+#' @noRd
 .convert_links_to_int <- function(link_list) {
   link_map <- c(
     "log" = 1,
@@ -297,7 +297,7 @@
 #' @param model_data Model data list including matrices
 #' @param param_positions Parameter position mapping for the family
 #' @return Vector of formatted coefficient names
-#' @keywords internal
+#' @noRd
 .format_coefficient_names <- function(param_names, model_data, param_positions) {
   # Initialize vector to accumulate all coefficient names
   all_coef_names <- c()
@@ -337,7 +337,7 @@
 #' @param contrasts List of contrasts for factors.
 #' @param original_call The original function call.
 #' @return A list of model data including frames, matrices, etc.
-#' @keywords internal
+#' @noRd
 .extract_model_data <- function(formula_list, data, subset, weights, na.action,
                                 offset, contrasts, original_call) {
   # Initialize result list
@@ -398,7 +398,7 @@
 #' @param data Numeric vector to validate.
 #' @param n_params Number of parameters in the selected model.
 #' @return The validated data.
-#' @keywords internal
+#' @noRd
 .validate_data <- function(data, n_params) {
   # Check if data is numeric
   if (!is.numeric(data)) {
@@ -426,7 +426,7 @@
 #' @param param_names Names of the parameters for the specified family.
 #' @param fixed_params List of fixed parameters from the family definition.
 #' @return A list of processed fixed parameters and coefficients.
-#' @keywords internal
+#' @noRd
 .process_fixed <- function(fixed, param_names, fixed_params) {
   # If no additional fixed parameters, return the family's fixed parameters
   if (is.null(fixed)) {
@@ -448,118 +448,3 @@
 
   return(fixed_combined)
 }
-
-
-#' #' Map gkwreg parameter index to TMB parameter index
-#' #'
-#' #' @param object A fitted model object of class "gkwreg"
-#' #' @param param_idx Index of the parameter in the gkwreg coefficients vector
-#' #' @return The corresponding index in the TMB parameter vector, or NA if mapping fails
-#' #'
-#' #' @keywords internal
-#' .map_gkwreg_to_tmb_param <- function(object, param_idx) {
-#'   # Extract necessary information from the model object
-#'   cf_names <- names(object$coefficients)
-#'   param_name <- cf_names[param_idx]
-#'
-#'   # Try to extract the TMB parameter mapping
-#'   if (!is.null(object$tmb_param_map)) {
-#'     # If the model object already has a parameter map, use it
-#'     if (param_name %in% names(object$tmb_param_map)) {
-#'       return(object$tmb_param_map[param_name])
-#'     }
-#'   }
-#'
-#'   # Otherwise, we need to reconstruct the mapping
-#'   # This is implementation-specific and depends on how parameters are organized in TMB
-#'
-#'   # Parse the parameter name to determine the parameter type and position
-#'   param_parts <- strsplit(param_name, ":", fixed = TRUE)[[1]]
-#'
-#'   if (length(param_parts) < 2) {
-#'     # Cannot parse parameter name
-#'     return(NA)
-#'   }
-#'
-#'   param_type <- param_parts[1] # alpha, beta, gamma, delta, or lambda
-#'   covariate <- paste(param_parts[-1], collapse = ":") # The covariate name
-#'
-#'   # Get the model family
-#'   family <- object$family
-#'   if (is.null(family)) family <- "gkw" # Default to gkw
-#'
-#'   # Get parameter information for this family
-#'   param_info <- .get_family_param_info(family)
-#'
-#'   # Check if the parameter type is valid for this family
-#'   if (!param_type %in% param_info$names) {
-#'     # Parameter not valid for this family
-#'     return(NA)
-#'   }
-#'
-#'   # Get the parameter position for this family
-#'   param_pos <- param_info$positions[[param_type]]
-#'
-#'   # Get the model matrices to determine covariate position
-#'   if (!is.null(object$x) && param_type %in% names(object$x)) {
-#'     X_mat <- object$x[[param_type]]
-#'     cov_idx <- which(colnames(X_mat) == covariate)
-#'
-#'     if (length(cov_idx) == 1) {
-#'       # Calculate the TMB parameter index
-#'       # This formula depends on how parameters are organized in TMB
-#'       # The basic idea is to map (param_type, covariate) to a linear index
-#'
-#'       # Count parameters for previous types
-#'       offset <- 0
-#'       for (prev_type in param_info$names) {
-#'         if (prev_type == param_type) break
-#'
-#'         if (prev_type %in% names(object$x)) {
-#'           offset <- offset + ncol(object$x[[prev_type]])
-#'         }
-#'       }
-#'
-#'       return(offset + cov_idx)
-#'     }
-#'   }
-#'
-#'   # If we can't determine the exact mapping, try a simpler approach
-#'   # This assumes parameters are ordered as they appear in the coefficients vector
-#'   return(param_idx)
-#' }
-#'
-#'
-#' # Extract confidence intervals from TMB profile likelihood objects
-#' #' @keywords internal
-#' .extract_profile_ci <- function(profile_obj, level = 0.95) {
-#'   # Check if the profile object has the expected format
-#'   if (!is.data.frame(profile_obj) || !all(c("par", "value") %in% names(profile_obj))) {
-#'     stop("Profile object does not have the expected format")
-#'   }
-#'
-#'   # Negative log-likelihood profile (-logLik)
-#'   prof_data <- profile_obj[, c("par", "value")]
-#'
-#'   # Find the minimum value of -logLik (maximum of logLik)
-#'   min_value <- min(prof_data$value, na.rm = TRUE)
-#'
-#'   # Calculate threshold based on chi-square distribution
-#'   # For CI of level (1-alpha), we use the (1-alpha) quantile of chi-square with 1 d.f.
-#'   alpha <- 1 - level
-#'   threshold <- min_value + qchisq(level, df = 1) / 2
-#'
-#'   # Filter points within the confidence interval
-#'   ci_points <- prof_data[prof_data$value <= threshold, ]
-#'
-#'   # If there aren't enough points, return NA
-#'   if (nrow(ci_points) < 2) {
-#'     return(c(NA, NA))
-#'   }
-#'
-#'   # Extract lower and upper CI limits
-#'   ci_lower <- min(ci_points$par, na.rm = TRUE)
-#'   ci_upper <- max(ci_points$par, na.rm = TRUE)
-#'
-#'   return(c(ci_lower, ci_upper))
-#' }

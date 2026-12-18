@@ -18,7 +18,7 @@ On our machine `checking re-building of vignette outputs` drops from 205s to
 38s, and the full `R CMD check --as-cran` from 8m25s to 5m16s. `R CMD build`
 drops from 3m32s to 48s.
 
-We also fixed a timing artefact this exposed: the one-off TMB compilation was
+We also fixed a timing artifact this exposed: the one-off TMB compilation was
 being counted inside the first replicate's fit time and averaged over all 200.
 
 ## Submission summary
@@ -47,7 +47,7 @@ Changes relevant to CRAN:
   `citation("gkwreg")` returns the peer-reviewed reference.
 * Restored genuine UTF-8 characters in several help pages, where accented author
   names and mathematical symbols had regressed to literal `<U+XXXX>` escape
-  sequences, and normalised all sources to LF line endings.
+  sequences, and normalized all sources to LF line endings.
 
 ## Test environments
 
@@ -65,20 +65,11 @@ Changes relevant to CRAN:
 
 The only NOTE seen locally is `checking HTML version of manual`, raised because
 `tidy` and the `V8` package are unavailable on the test machine; it is an
-artefact of the local setup, not of the package.
+artifact of the local setup, not of the package.
 
 The full test suite was run separately with `NOT_CRAN=true`:
 `FAIL 0 | WARN 0 | SKIP 0 | PASS 1177`. The tests carry `skip_on_cran()` to keep
 the check time down, so they are skipped during `R CMD check` itself.
-
-## Vignette check time
-
-The single vignette runs a Monte Carlo study and dominates the check time. On
-this machine the full check takes 8m25s, of which the vignette rebuild is 3m25s
-and the `--run-donttest` examples are 3m56s. For the previous version the CRAN
-Linux flavours reported 6-12 minutes for the vignette alone. Its content is
-unchanged in this release; please let us know if a shorter vignette is
-preferred, and we will pre-compute the simulation results.
 
 ## Downstream dependencies
 
