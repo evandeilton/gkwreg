@@ -2,6 +2,21 @@
 
 * `family = "gkw"` maximizes the log-likelihood itself, so `logLik()`, `AIC()`,
   `BIC()`, the estimates and their standard errors change for this family.
+* `gkwreg()` warns when the optimizer does not converge or the Hessian is not
+  positive definite; `se` and `vcov` are `NA` when they cannot be computed.
+* `convergence` is `FALSE` when the log-likelihood is not finite.
+* Fitted values, residuals and stored parameter vectors are evaluated at the
+  estimates; in-sample results change slightly.
+* `family = "bkw"` fits store `lambda = 1`, so in-sample `predict()` and
+  `residuals()` work for this family.
+* A partial `link` or `link_scale` list keeps the defaults for unnamed
+  parameters; `fit$link` and `fit$link_scale` list every modeled parameter.
+* `print()` flags only fits that did not converge and labels response
+  residuals and optimizer iterations.
+* `summary()` names interval columns as `confint()` does (`2.5 %`, `97.5 %`)
+  and the residual summary `Min`, `1Q`, `Median`, `Mean`, `3Q`, `Max`.
+* `fit$iterations` holds optimizer iterations; `fit$evaluations` holds the
+  function and gradient evaluation counts.
 * For `family = "gkw"`, `fit$parameter_vectors` holds the fitted
   per-observation parameters, and `predict()` and `residuals()` use them.
 * Removed the `%>%` re-export and the `response()` generic. Use

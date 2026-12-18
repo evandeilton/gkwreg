@@ -22,13 +22,16 @@ the following components:
 \item{family}{Character string specifying the distribution family.}
 \item{coefficients}{A data frame (matrix) containing the coefficient estimates,
 standard errors, z-values, and p-values.}
-\item{conf.int}{A matrix containing the lower and upper bounds of the confidence
-intervals for the coefficients (if standard errors are available).}
+\item{conf.int}{A matrix with the lower and upper bounds of the Wald
+confidence intervals for the coefficients, with column names such as
+\code{"2.5 \%"} and \code{"97.5 \%"}; \code{NULL} if standard errors are
+not available.}
 \item{link}{A list of character strings specifying the link functions used.}
 \item{fitted_parameters}{A list containing the mean values of the estimated
 distribution parameters.}
-\item{residuals}{A named numeric vector containing summary statistics for the
-response residuals.}
+\item{residuals}{A numeric vector with the summary of the response
+residuals, named \code{Min}, \code{1Q}, \code{Median}, \code{Mean},
+\code{3Q} and \code{Max}.}
 \item{nobs}{Number of observations used in the fit.}
 \item{npar}{Total number of estimated regression coefficients.}
 \item{df.residual}{Residual degrees of freedom.}
@@ -38,8 +41,10 @@ response residuals.}
 \item{rmse}{Root Mean Squared Error of the residuals.}
 \item{efron_r2}{Efron's pseudo-R-squared value.}
 \item{mean_absolute_error}{Mean Absolute Error of the residuals.}
-\item{convergence}{Convergence code from the optimizer.}
-\item{iterations}{Number of iterations reported by the optimizer.}
+\item{convergence}{Logical: \code{TRUE} if the optimizer converged to a
+finite log-likelihood.}
+\item{iterations}{Number of optimizer iterations; \code{NA} for the
+\code{optim} methods, which do not count iterations.}
 \item{conf.level}{The confidence level used for calculating intervals.}
 }
 \description{
@@ -57,11 +62,14 @@ at the specified \code{conf.level}. The summary includes:
 \item A table of coefficients including estimates, standard errors, z-values,
 and p-values. Note: Significance stars are typically added by the
 corresponding \code{print.summary.gkwreg} method.
-\item Confidence intervals for the coefficients.
+\item Wald confidence intervals for the coefficients, with columns named
+as in \code{\link[stats]{confint}} (\code{"2.5 \%"} and \code{"97.5 \%"}
+for \code{conf.level = 0.95}).
 \item Link functions used for each parameter.
 \item Mean values of the fitted distribution parameters (\eqn{\alpha, \beta, \gamma, \delta, \lambda}).
-\item A five-number summary (Min, Q1, Median, Q3, Max) plus the mean of the
-response residuals.
+\item A summary of the response residuals (observed minus fitted mean),
+named \code{Min}, \code{1Q}, \code{Median}, \code{Mean}, \code{3Q} and
+\code{Max}.
 \item Key model fit statistics (Log-likelihood, AIC, BIC, RMSE, Efron's R^2).
 \item Information about model convergence and optimizer iterations.
 }

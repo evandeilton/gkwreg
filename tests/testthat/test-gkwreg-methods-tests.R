@@ -70,6 +70,48 @@ test_that("Test 3: print.gkwreg returns object invisibly", {
   expect_s3_class(result$value, "gkwreg")
 })
 
+test_that("print.gkwreg reports a converged fit without a convergence warning", {
+  setup <- setup_methods_data()
+  expect_true(setup$fit$convergence)
+
+  out <- paste(capture.output(print(setup$fit)), collapse = "\n")
+  expect_no_match(out, "did not converge", fixed = TRUE)
+  expect_match(out, "Response Residuals:", fixed = TRUE)
+  expect_match(out, sprintf(
+    "Number of observations: %d;  Residual degrees of freedom: %d",
+    setup$fit$nobs, setup$fit$df.residual
+  ), fixed = TRUE)
+  expect_match(out, sprintf(
+    "Number of optimizer iterations: %d", setup$fit$iterations
+  ), fixed = TRUE)
+})
+
+test_that("print.gkwreg flags a fit that did not converge", {
+  setup <- setup_methods_data()
+  fit <- suppressWarnings(gkwreg(y ~ x1 | x2,
+    data = setup$data, family = "kw",
+    control = gkw_control(iter.max = 2, hessian = FALSE)
+  ))
+  expect_false(fit$convergence)
+
+  out <- paste(capture.output(print(fit)), collapse = "\n")
+  expect_match(out, "Warning: Algorithm did not converge", fixed = TRUE)
+  expect_match(out, paste("Message:", fit$message), fixed = TRUE)
+  expect_match(out, "Number of optimizer iterations: 2", fixed = TRUE)
+})
+
+test_that("print.gkwreg reports function evaluations for optim methods", {
+  setup <- setup_methods_data()
+  fit <- suppressWarnings(gkwreg(y ~ x1 | x2,
+    data = setup$data, family = "kw",
+    control = gkw_control(method = "BFGS", hessian = FALSE)
+  ))
+
+  expect_output(print(fit), sprintf(
+    "Number of function evaluations: %d", fit$evaluations[["function"]]
+  ), fixed = TRUE)
+})
+
 # =============================================================================
 # TESTS FOR coef.gkwreg (2 tests)
 # =============================================================================
@@ -152,6 +194,31 @@ test_that("Test 8: summary.gkwreg computes confidence intervals", {
   width_95 <- summ_95$conf.int[1, 2] - summ_95$conf.int[1, 1]
   width_90 <- summ_90$conf.int[1, 2] - summ_90$conf.int[1, 1]
   expect_true(width_95 > width_90)
+})
+
+test_that("summary.gkwreg labels intervals and residuals as stats methods do", {
+  setup <- setup_methods_data()
+
+  expect_identical(
+    colnames(summary(setup$fit)$conf.int),
+    c("2.5 %", "97.5 %")
+  )
+  expect_identical(
+    colnames(summary(setup$fit, conf.level = 0.90)$conf.int),
+    colnames(stats::confint.default(setup$fit, level = 0.90))
+  )
+  expect_identical(
+    colnames(summary(setup$fit, conf.level = 0.999)$conf.int),
+    c("0.05 %", "99.95 %")
+  )
+
+  res <- summary(setup$fit)$residuals
+  expect_named(res, c("Min", "1Q", "Median", "Mean", "3Q", "Max"))
+  expect_equal(
+    unname(res[c("Min", "1Q", "Median", "3Q", "Max")]),
+    unname(stats::quantile(setup$fit$residuals))
+  )
+  expect_equal(res[["Mean"]], mean(setup$fit$residuals))
 })
 
 test_that("Test 9: summary.gkwreg includes residual summary", {

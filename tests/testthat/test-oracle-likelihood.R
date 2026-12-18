@@ -35,6 +35,12 @@ for (fam in c("kw", "beta", "ekw", "mc", "kkw", "bkw", "gkw")) {
     # The reported log-likelihood is the sum of gkwdist log-densities.
     expect_lt(abs(fit$loglik - oracle_loglik(fit)), 1e-8)
 
+    # The stored per-observation parameters are the inverse links of coef(),
+    # with the fixed parameters at their family values.
+    stored <- do.call(cbind, fit$parameter_vectors)
+    expect_identical(colnames(stored), paste0(colnames(oracle_params(fit)), "Vec"))
+    expect_lt(max(abs(stored - oracle_params(fit))), 1e-10)
+
     # The template gradient equals the numerical gradient of the oracle; the
     # tolerance covers the numDeriv error (differences are of order 1e-7).
     num_grad <- oracle_grad(fit)

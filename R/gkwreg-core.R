@@ -72,6 +72,7 @@
 #'       Example: \code{link = "log"} applies log link to all parameters.
 #'     \item \strong{Named list}: Parameter-specific links for fine control.
 #'       Example: \code{link = list(alpha = "log", beta = "log", delta = "logit")}
+#'       Parameters not named in the list keep their default link.
 #'   }
 #'
 #'   \strong{Default links} (used if \code{link = NULL}):
@@ -107,6 +108,7 @@
 #'     \item \strong{Single numeric}: Same scale for all parameters.
 #'     \item \strong{Named list}: Parameter-specific scales for fine-tuning.
 #'       Example: \code{link_scale = list(alpha = 10, beta = 10, delta = 1)}
+#'       Parameters not named in the list keep their default scale.
 #'   }
 #'
 #'   \strong{Default scales} (used if \code{link_scale = NULL}):
@@ -196,8 +198,10 @@
 #'   \item{\code{call}}{The matched function call}
 #'   \item{\code{formula}}{The \code{Formula} object used}
 #'   \item{\code{family}}{Character string: distribution family used}
-#'   \item{\code{link}}{Named list: link functions for each parameter}
-#'   \item{\code{link_scale}}{Named list: link scale values for each parameter}
+#'   \item{\code{link}}{Named list: link function of every modeled parameter
+#'     of the family, in the order of \code{param_names}}
+#'   \item{\code{link_scale}}{Named list: link scale of every modeled parameter
+#'     of the family, in the same order}
 #'   \item{\code{param_names}}{Character vector: names of parameters for this family}
 #'   \item{\code{fixed_params}}{Named list: parameters fixed by family definition}
 #'   \item{\code{control}}{The \code{gkw_control} object used for fitting}
@@ -208,18 +212,19 @@
 #'   \item{\code{coefficients}}{Named numeric vector: estimated regression coefficients
 #'     (on link scale). Names follow the pattern "parameter:predictor", e.g.,
 #'     "alpha:(Intercept)", "alpha:x1", "beta:(Intercept)", "beta:x2".}
-#'   \item{\code{fitted_parameters}}{Named list: mean values for each distribution
-#'     parameter (\eqn{\alpha, \beta, \gamma, \delta, \lambda}) averaged across
-#'     all observations}
+#'   \item{\code{fitted_parameters}}{Named list: mean over the observations of
+#'     each distribution parameter (\eqn{\alpha, \beta, \gamma, \delta, \lambda})}
 #'   \item{\code{parameter_vectors}}{Named list: observation-specific parameter
-#'     values. Contains vectors \code{alphaVec}, \code{betaVec}, \code{gammaVec},
-#'     \code{deltaVec}, \code{lambdaVec}, each of length \code{nobs}}
+#'     values at the estimates. Contains vectors \code{alphaVec}, \code{betaVec},
+#'     \code{gammaVec}, \code{deltaVec}, \code{lambdaVec}, each of length
+#'     \code{nobs}. Parameters fixed by the family hold their fixed value
+#'     (e.g., \code{lambdaVec} is 1 for \code{"bkw"})}
 #' }
 #'
 #' \strong{Fitted Values and Residuals:}
 #' \describe{
 #'   \item{\code{fitted.values}}{Numeric vector: fitted mean values
-#'     \eqn{E[Y|X]} for each observation}
+#'     \eqn{E[Y|X]} for each observation, at the estimates}
 #'   \item{\code{residuals}}{Numeric vector: response residuals
 #'     (observed - fitted) for each observation}
 #' }
@@ -231,6 +236,9 @@
 #'   \item{\code{se}}{Numeric vector: standard errors of coefficients.
 #'     Only present if \code{control$hessian = TRUE}. \code{NULL} otherwise.}
 #' }
+#' If the standard errors cannot be computed, \code{se} and \code{vcov} are
+#' filled with \code{NA} and a warning is issued. A warning is also issued when
+#' the Hessian is not positive definite or a standard error is not finite.
 #'
 #' \strong{Model Fit Statistics:}
 #' \describe{
@@ -257,10 +265,15 @@
 #'
 #' \strong{Optimization Details:}
 #' \describe{
-#'   \item{\code{convergence}}{Logical: \code{TRUE} if optimizer converged
-#'     successfully, \code{FALSE} otherwise}
+#'   \item{\code{convergence}}{Logical: \code{TRUE} if the optimizer reported
+#'     convergence and the log-likelihood is finite, \code{FALSE} otherwise.
+#'     A fit with \code{convergence = FALSE} is returned with a warning}
 #'   \item{\code{message}}{Character: convergence message from optimizer}
-#'   \item{\code{iterations}}{Integer: number of iterations used by optimizer}
+#'   \item{\code{iterations}}{Integer: number of optimizer iterations for
+#'     \code{method = "nlminb"}; \code{NA} for the \code{optim} methods, which
+#'     do not count iterations}
+#'   \item{\code{evaluations}}{Named integer vector: number of objective
+#'     function and gradient evaluations (\code{function}, \code{gradient})}
 #'   \item{\code{method}}{Character: optimization method used
 #'     (e.g., "nlminb", "BFGS")}
 #' }
@@ -1317,13 +1330,14 @@ gkwreg <- function(formula,
       }
     )
 
-    # Extract results
+    # Extract results at the optimizer's solution
     fit_result <- list(
-      coefficients = obj$env$last.par,
+      coefficients = opt$par,
       loglik = -opt$objective,
       convergence = (opt$convergence == 0),
       message = opt$message,
-      iterations = opt$iterations
+      iterations = opt$iterations,
+      evaluations = opt$evaluations
     )
   } else {
     # Use optim with specified method
@@ -1347,7 +1361,7 @@ gkwreg <- function(formula,
       }
     )
 
-    # Extract results
+    # Extract results; optim() counts evaluations, not iterations
     fit_result <- list(
       coefficients = opt$par,
       loglik = -opt$value,
@@ -1357,7 +1371,22 @@ gkwreg <- function(formula,
       } else {
         paste("Optimization failed (code ", opt$convergence, ")")
       },
-      iterations = opt$counts[1]
+      iterations = NA_integer_,
+      evaluations = opt$counts
+    )
+  }
+
+  # A fit without a finite log-likelihood is not a converged fit
+  if (!is.finite(fit_result$loglik)) {
+    fit_result$convergence <- FALSE
+    fit_result$message <- "Log-likelihood is not finite"
+  }
+
+  if (!fit_result$convergence) {
+    warning(
+      "Optimizer did not converge: ", fit_result$message, ".\n",
+      "  Estimates and inference may be unreliable.",
+      call. = FALSE
     )
   }
 
@@ -1374,16 +1403,21 @@ gkwreg <- function(formula,
   if (control$hessian) {
     if (!silent) message("Computing standard errors...")
 
-    tryCatch(
-      {
-        sd_report <- TMB::sdreport(obj, getJointPrecision = TRUE)
-        fit_result$se <- as.vector(sd_report$sd)
-        fit_result$vcov <- as.matrix(sd_report$cov)
+    n_coef <- length(coef_names)
 
-        # Add names
-        names(fit_result$se) <- coef_names
-        rownames(fit_result$vcov) <- coef_names
-        colnames(fit_result$vcov) <- coef_names
+    # A failed sdreport() gives NA standard errors of the usual dimensions
+    sd_result <- tryCatch(
+      {
+        # sdreport() warnings are covered by the fit-status warning below
+        sd_report <- suppressWarnings(TMB::sdreport(obj,
+          par.fixed = opt$par,
+          getJointPrecision = TRUE
+        ))
+        list(
+          se = as.vector(sd_report$sd),
+          vcov = as.matrix(sd_report$cov),
+          pd_hess = isTRUE(sd_report$pdHess)
+        )
       },
       error = function(e) {
         warning(
@@ -1391,17 +1425,31 @@ gkwreg <- function(formula,
           "  Model results are still valid for point estimates.",
           call. = FALSE
         )
-        fit_result$se <- rep(NA_real_, length(fit_result$coefficients))
-        fit_result$vcov <- matrix(
-          NA_real_,
-          length(fit_result$coefficients),
-          length(fit_result$coefficients)
+        list(
+          se = rep(NA_real_, n_coef),
+          vcov = matrix(NA_real_, n_coef, n_coef),
+          pd_hess = NA
         )
-        names(fit_result$se) <- coef_names
-        rownames(fit_result$vcov) <- coef_names
-        colnames(fit_result$vcov) <- coef_names
       }
     )
+
+    fit_result$se <- sd_result$se
+    fit_result$vcov <- sd_result$vcov
+
+    # Add names
+    names(fit_result$se) <- coef_names
+    rownames(fit_result$vcov) <- coef_names
+    colnames(fit_result$vcov) <- coef_names
+
+    # Standard errors from a Hessian that is not positive definite are unusable
+    if (!is.na(sd_result$pd_hess) &&
+      (!sd_result$pd_hess || any(!is.finite(fit_result$se)))) {
+      warning(
+        "Hessian is not positive definite or some standard errors are not ",
+        "finite.\n  Standard errors and tests based on them are unreliable.",
+        call. = FALSE
+      )
+    }
   } else {
     # Hessian not requested
     fit_result$se <- NULL
@@ -1412,45 +1460,24 @@ gkwreg <- function(formula,
   # EXTRACT TMB REPORT
 
 
-  tmb_report <- obj$report()
+  # Report at the estimate; sdreport() moves the internal parameter state
+  tmb_report <- obj$report(opt$par)
 
-  # Extract parameter means
-  alpha_mean <- tmb_report$alpha_mean
-  beta_mean <- tmb_report$beta_mean
-  gamma_mean <- tmb_report$gamma_mean
-  delta_mean <- tmb_report$delta_mean
-  lambda_mean <- tmb_report$lambda_mean
+  # Per-observation parameters. Parameters fixed by the family take their
+  # value from the family table; the template reports the modeled ones.
+  all_params <- c("alpha", "beta", "gamma", "delta", "lambda")
+  parameter_vectors <- lapply(all_params, function(p) {
+    if (p %in% names(fixed_params)) {
+      rep(fixed_params[[p]], length(y_var))
+    } else {
+      as.vector(tmb_report[[paste0(p, "Vec")]])
+    }
+  })
+  names(parameter_vectors) <- paste0(all_params, "Vec")
 
-  # Extract parameter vectors for each observation
-  alphaVec <- if ("alphaVec" %in% names(tmb_report)) {
-    tmb_report$alphaVec
-  } else {
-    rep(alpha_mean, length(y_var))
-  }
-
-  betaVec <- if ("betaVec" %in% names(tmb_report)) {
-    tmb_report$betaVec
-  } else {
-    rep(beta_mean, length(y_var))
-  }
-
-  gammaVec <- if ("gammaVec" %in% names(tmb_report)) {
-    tmb_report$gammaVec
-  } else {
-    rep(gamma_mean, length(y_var))
-  }
-
-  deltaVec <- if ("deltaVec" %in% names(tmb_report)) {
-    tmb_report$deltaVec
-  } else {
-    rep(delta_mean, length(y_var))
-  }
-
-  lambdaVec <- if ("lambdaVec" %in% names(tmb_report)) {
-    tmb_report$lambdaVec
-  } else {
-    rep(lambda_mean, length(y_var))
-  }
+  # Parameter means over the observations
+  fitted_parameters <- lapply(parameter_vectors, mean)
+  names(fitted_parameters) <- all_params
 
   # Extract fitted values
   fitted_values <- if ("fitted" %in% names(tmb_report)) {
@@ -1498,20 +1525,8 @@ gkwreg <- function(formula,
     coefficients = fit_result$coefficients,
     fitted.values = as.vector(fitted_values),
     residuals = as.vector(response_residuals),
-    fitted_parameters = list(
-      alpha = alpha_mean,
-      beta = beta_mean,
-      gamma = gamma_mean,
-      delta = delta_mean,
-      lambda = lambda_mean
-    ),
-    parameter_vectors = list(
-      alphaVec = alphaVec,
-      betaVec = betaVec,
-      gammaVec = gammaVec,
-      deltaVec = deltaVec,
-      lambdaVec = lambdaVec
-    ),
+    fitted_parameters = fitted_parameters,
+    parameter_vectors = parameter_vectors,
     link = link_list,
     link_scale = link_scale_list,
     param_names = param_names,
@@ -1528,6 +1543,7 @@ gkwreg <- function(formula,
     convergence = fit_result$convergence,
     message = fit_result$message,
     iterations = fit_result$iterations,
+    evaluations = fit_result$evaluations,
     rmse = rmse,
     efron_r2 = efron_r2,
     mean_absolute_error = mean_absolute_error,

@@ -168,11 +168,14 @@
       ))
     }
 
-    # Remove links for fixed parameters
-    fixed_param_names <- names(fixed_params)
-    link <- link[setdiff(link_names, fixed_param_names)]
+    # Parameters the list does not name keep their default link; fixed
+    # parameters have no link
+    non_fixed_params <- setdiff(param_names, names(fixed_params))
+    link_list <- default_links[non_fixed_params]
+    given <- intersect(link_names, non_fixed_params)
+    link_list[given] <- link[given]
 
-    return(link)
+    return(link_list)
   }
 
   stop("link must be either a character string or a list of character strings")
@@ -247,13 +250,12 @@
     fixed_param_names <- names(fixed_params)
     link_scale <- link_scale[setdiff(scale_names, fixed_param_names)]
 
-    # For parameters that have a link but no specified scale, use defaults
-    missing_scales <- setdiff(names(link_list), names(link_scale))
-    if (length(missing_scales) > 0) {
-      link_scale <- c(link_scale, default_scales[missing_scales])
-    }
+    # Parameters the list does not name keep their default scale
+    scale_list <- default_scales
+    given <- intersect(names(link_scale), names(link_list))
+    scale_list[given] <- link_scale[given]
 
-    return(link_scale)
+    return(scale_list)
   }
 
   stop("link_scale must be either a numeric value or a list of numeric values")

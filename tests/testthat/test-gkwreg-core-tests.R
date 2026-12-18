@@ -697,7 +697,7 @@ test_that("Offset vector is accepted", {
 test_that("gkw family returns per-observation parameter vectors", {
   # alphaVec must follow the alpha linear predictor, not repeat its mean
   data <- setup_test_data()
-  fit <- gkwreg(y ~ x1, data = data, family = "gkw")
+  fit <- suppressWarnings(gkwreg(y ~ x1, data = data, family = "gkw"))
   cf <- coef(fit)
   alpha_hat <- exp(cf[["alpha:(Intercept)"]] + cf[["alpha:x1"]] * data$x1)
 
@@ -705,4 +705,151 @@ test_that("gkw family returns per-observation parameter vectors", {
   expect_gt(stats::sd(fit$parameter_vectors$alphaVec), 0)
   expect_equal(as.vector(fit$parameter_vectors$alphaVec), alpha_hat,
                tolerance = 1e-8)
+})
+
+# =============================================================================
+# TESTS: Fit status
+# =============================================================================
+
+test_that("a collinear design gives a single warning", {
+  data <- setup_test_data()
+  data$x1_twice <- 2 * data$x1
+
+  w <- testthat::capture_warnings(
+    fit <- gkwreg(y ~ x1 + x1_twice, data = data, family = "kw")
+  )
+  expect_length(w, 1)
+  expect_s3_class(fit, "gkwreg")
+})
+
+test_that("a fit that stops at the iteration limit warns and is not converged", {
+  data <- setup_test_data()
+
+  expect_warning(
+    fit <- gkwreg(y ~ x1,
+      data = data, family = "kw",
+      control = gkw_control(iter.max = 2, hessian = FALSE)
+    ),
+    "Optimizer did not converge"
+  )
+  expect_false(fit$convergence)
+  expect_identical(fit$iterations, 2L)
+})
+
+test_that("a Hessian that is not positive definite warns", {
+  # A column equal to the intercept makes the Hessian singular
+  data <- setup_test_data()
+  data$one <- 1
+
+  expect_warning(
+    fit <- gkwreg(y ~ x1 + one, data = data, family = "kw"),
+    "not positive definite"
+  )
+  expect_length(fit$se, length(coef(fit)))
+  expect_false(all(is.finite(fit$se)))
+})
+
+test_that("a failing sdreport() gives NA standard errors of full dimension", {
+  data <- setup_test_data()
+  local_mocked_bindings(
+    sdreport = function(...) stop("forced failure"),
+    .package = "TMB"
+  )
+
+  expect_warning(
+    fit <- gkwreg(y ~ x1, data = data, family = "kw"),
+    "Could not compute standard errors"
+  )
+  npar <- length(coef(fit))
+  expect_identical(fit$se, stats::setNames(rep(NA_real_, npar), names(coef(fit))))
+  expect_identical(dim(fit$vcov), c(npar, npar))
+  expect_true(all(is.na(fit$vcov)))
+  expect_identical(rownames(fit$vcov), names(coef(fit)))
+})
+
+test_that("a non-finite log-likelihood is not a converged fit", {
+  data <- setup_test_data()
+  # Optimizer that reports success with an infinite objective
+  local_mocked_bindings(
+    nlminb = function(start, ...) {
+      list(
+        par = start, objective = -Inf, convergence = 0L, message = "stub",
+        iterations = 1L, evaluations = c("function" = 1L, gradient = 1L)
+      )
+    },
+    .package = "stats"
+  )
+
+  expect_warning(
+    fit <- gkwreg(y ~ x1,
+      data = data, family = "kw",
+      control = gkw_control(hessian = FALSE)
+    ),
+    "Log-likelihood is not finite"
+  )
+  expect_false(fit$convergence)
+})
+
+test_that("a converged fit with a positive definite Hessian does not warn", {
+  data <- setup_test_data()
+
+  expect_no_warning(fit <- gkwreg(y ~ x1, data = data, family = "kw"))
+  expect_true(fit$convergence)
+  expect_true(all(is.finite(fit$se)))
+})
+
+test_that("iterations and evaluations are stored separately", {
+  data <- setup_test_data()
+
+  fit_nlminb <- gkwreg(y ~ x1, data = data, family = "kw")
+  expect_type(fit_nlminb$iterations, "integer")
+  expect_gt(fit_nlminb$iterations, 0)
+  expect_named(fit_nlminb$evaluations, c("function", "gradient"))
+
+  # optim() counts evaluations only
+  fit_bfgs <- suppressWarnings(gkwreg(y ~ x1,
+    data = data, family = "kw",
+    control = gkw_control(method = "BFGS")
+  ))
+  expect_true(is.na(fit_bfgs$iterations))
+  expect_named(fit_bfgs$evaluations, c("function", "gradient"))
+  expect_gt(fit_bfgs$evaluations[["function"]], 0)
+})
+
+# =============================================================================
+# TESTS: Partial link specifications
+# =============================================================================
+
+test_that("a partial link list keeps the default links of the other parameters", {
+  data <- setup_test_data()
+
+  fit_kw <- suppressWarnings(gkwreg(y ~ x1,
+    data = data, family = "kw",
+    link = list(beta = "sqrt")
+  ))
+  expect_identical(fit_kw$link, list(alpha = "log", beta = "sqrt"))
+  expect_named(fit_kw$link_scale, c("alpha", "beta"))
+
+  # delta keeps its default logit link with scale 10
+  fit_beta <- gkwreg(y ~ x1,
+    data = data, family = "beta",
+    link = list(gamma = "log")
+  )
+  expect_identical(fit_beta$link, list(gamma = "log", delta = "logit"))
+  expect_identical(fit_beta$link_scale, list(gamma = 1, delta = 10))
+
+  # Same fit as with the default links spelled out
+  fit_default <- gkwreg(y ~ x1, data = data, family = "beta")
+  expect_equal(coef(fit_beta), coef(fit_default), tolerance = 1e-10)
+})
+
+test_that("a partial link_scale list keeps the default scales of the other parameters", {
+  data <- setup_test_data()
+
+  fit <- gkwreg(y ~ x1,
+    data = data, family = "beta",
+    link_scale = list(delta = 5)
+  )
+  expect_identical(fit$link_scale, list(gamma = 1, delta = 5))
+  expect_identical(fit$link, list(gamma = "log", delta = "logit"))
 })
