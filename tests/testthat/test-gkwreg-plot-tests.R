@@ -1,494 +1,293 @@
-# tests/testthat/test-plot-gkwreg.R
+# Diagnostic plots of fitted gkwreg models
 
-# Test Suite for plot.gkwreg Method
-# Author: Lopes, J. E.
-# Description: Tests for the diagnostic plotting function covering plot selection,
-#              residual types, customization options, and output validation
-
-# Skip on CRAN to reduce check time
 skip_on_cran()
 
-library(testthat)
-library(gkwreg)
-library(gkwdist)
-
-# Setup: Generate test data and fit model
-setup_plot_data <- function() {
+# Kumaraswamy data and fit shared by the tests
+plot_data <- local({
   set.seed(36925)
-  n <- 1000
+  n <- 300
   x1 <- rnorm(n)
   x2 <- runif(n, -1, 1)
+  data.frame(
+    y = gkwdist::rkw(n, alpha = exp(0.6 + 0.3 * x1), beta = exp(1.1 - 0.2 * x2)),
+    x1 = x1, x2 = x2
+  )
+})
+plot_fit <- gkwreg(y ~ x1 | x2, data = plot_data, family = "kw")
 
-  # Generate Kumaraswamy response
-  alpha <- exp(0.6 + 0.3 * x1)
-  beta <- exp(1.1 - 0.2 * x2)
-  y <- rkw(n, alpha = alpha, beta = beta)
-
-  # Ensure strictly in (0, 1)
-  y <- pmax(pmin(y, 1 - 1e-10), 1e-10)
-
-  data <- data.frame(y = y, x1 = x1, x2 = x2)
-
-  # Fit model
-  fit <- gkwreg(y ~ x1 | x2, data = data, family = "kw")
-
-  list(data = data, fit = fit, y = y)
+# Draws on a null device and returns the value of plot()
+quiet_plot <- function(...) {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  plot(...)
 }
 
-setup <- setup_plot_data()
+# State of the RNG of the session; NULL when it has none
+rng_state <- function() globalenv()[[".Random.seed"]]
 
-# =============================================================================
-# PLOT.GKWREG TESTS
-# =============================================================================
-
-test_that("Test 1: Basic plot execution works without errors", {
-  # Test that plot.gkwreg runs successfully with defaults
-  # setup <- setup_plot_data()
-
-  # Capture plot output to avoid displaying during tests
-  pdf(NULL) # Suppress plot display
-  on.exit(dev.off())
-
-  # Should execute without error
-  expect_no_error(
-    plot(setup$fit, ask = FALSE)
-  )
-
-  # Should return object invisibly
-  result <- plot(setup$fit, ask = FALSE)
-  expect_s3_class(result, "gkwreg")
-  expect_identical(result, setup$fit)
-})
-
-test_that("Test 2: which argument selects specific diagnostic plots", {
-  # Test that which parameter controls plot selection
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  # Single plot
-  expect_no_error(plot(setup$fit, which = 1, ask = FALSE))
-
-  # Subset of plots
-  expect_no_error(plot(setup$fit, which = c(2, 4, 6), ask = FALSE))
-
-  # All plots
-  expect_no_error(plot(setup$fit, which = 1:6, ask = FALSE))
-
-  # Out of order
-  expect_no_error(plot(setup$fit, which = c(5, 2, 1), ask = FALSE))
-})
-
-test_that("Test 3: Different residual types produce valid plots", {
-  # Test that all residual types work correctly
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  # Quantile residuals
-  expect_no_error(
-    plot(setup$fit, which = 4, type = "quantile", ask = FALSE)
-  )
-
-  # Pearson residuals
-  expect_no_error(
-    plot(setup$fit, which = 4, type = "pearson", ask = FALSE)
-  )
-
-  # Deviance residuals
-  expect_no_error(
-    plot(setup$fit, which = 4, type = "deviance", ask = FALSE)
-  )
-})
-
-test_that("Test 4: Caption customization with named list works", {
-  # Test new named list interface for partial caption customization
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  # Named list customization
-  custom_captions <- list(
-    "1" = "Custom Title for Plot 1",
-    "3" = "Custom Title for Plot 3"
-  )
-
-  expect_no_error(
-    plot(setup$fit,
-      which = c(1, 3, 5),
-      caption = custom_captions, ask = FALSE
+# Envelope computed one simulation at a time: responses by inversion,
+# residuals from residuals-type definitions, row quantiles of type 7
+naive_envelope <- function(fit, type, nsim, level, seed) {
+  p <- do.call(cbind, fit$parameter_vectors)
+  n <- nrow(p)
+  mu <- fitted(fit)
+  v <- predict(fit, type = "variance")
+  set.seed(seed)
+  u <- matrix(runif(n * nsim), n, nsim)
+  sim <- matrix(NA_real_, n, nsim)
+  for (j in seq_len(nsim)) {
+    y <- gkwdist::qgkw(u[, j], p[, 1], p[, 2], p[, 3], p[, 4], p[, 5])
+    cdf <- gkwdist::pgkw(y, p[, 1], p[, 2], p[, 3], p[, 4], p[, 5])
+    r <- switch(type,
+      quantile = qnorm(cdf),
+      "cox-snell" = -log(1 - cdf),
+      pearson = (y - mu) / sqrt(v),
+      response = y - mu
     )
-  )
+    sim[, j] <- sort(abs(r))
+  }
+  probs <- c((1 - level) / 2, 0.5, (1 + level) / 2)
+  q <- t(apply(sim, 1, quantile, probs = probs, type = 7, names = FALSE))
+  data.frame(hn_lower = q[, 1], hn_median = q[, 2], hn_upper = q[, 3])
+}
 
-  # Vector customization (backward compatibility)
-  caption_vector <- c(
-    "Title 1", "Title 2", "Title 3",
-    "Title 4", "Title 5", "Title 6"
-  )
-
-  expect_no_error(
-    plot(setup$fit,
-      which = 1:6,
-      caption = caption_vector, ask = FALSE
+test_that("diagnostics hold the residuals and fitted means of the fit", {
+  for (type in c("quantile", "pearson", "cox-snell", "response")) {
+    d <- quiet_plot(plot_fit, which = 1:4, type = type, save_diagnostics = TRUE)
+    expect_identical(d$type, type)
+    expect_identical(d$data$resid, residuals(plot_fit, type))
+    expect_identical(d$data$fitted, fitted(plot_fit))
+    expect_identical(d$data$y, plot_data$y)
+    expect_identical(d$data$index, seq_len(nrow(plot_data)))
+    expect_identical(
+      d$data$linpred,
+      unname(predict(plot_fit, type = "link")[[1]])
     )
-  )
+  }
+  expect_identical(d$level, 0.9)
+  expect_identical(d$nsim, 100)
 })
 
-test_that("Test 5: ggplot2 option produces different output type", {
-  # Test that use_ggplot creates ggplot objects
-  # setup <- setup_plot_data()
+test_that("diagnostics have the documented columns", {
+  base_cols <- c("index", "y", "fitted", "resid", "linpred")
+  hn_cols <- c("hn_quantile", "hn_lower", "hn_median", "hn_upper")
+  d <- quiet_plot(plot_fit, save_diagnostics = TRUE)
+  expect_named(d, c("data", "type", "level", "nsim"))
+  expect_named(d$data, c(base_cols, hn_cols))
+  expect_identical(nrow(d$data), nrow(plot_data))
+  expect_named(
+    quiet_plot(plot_fit, which = c(1, 4), save_diagnostics = TRUE)$data,
+    base_cols
+  )
 
-  # Skip if ggplot2 not available
+  # Without the design the linear predictor is left out
+  fit_y <- update(plot_fit, model = FALSE)
+  expect_named(
+    quiet_plot(fit_y, which = c(1, 3, 4), save_diagnostics = TRUE)$data,
+    c(setdiff(base_cols, "linpred"), hn_cols)
+  )
+  expect_error(quiet_plot(fit_y, which = 2), "model = TRUE")
+})
+
+test_that("half-normal coordinates follow the ranks of the absolute residuals", {
+  d <- quiet_plot(plot_fit, which = 3, seed = 1, save_diagnostics = TRUE)$data
+  n <- nrow(d)
+  ord <- order(abs(d$resid))
+  expect_equal(
+    d$hn_quantile[ord],
+    qnorm((seq_len(n) + n - 1 / 8) / (2 * n + 1 / 2))
+  )
+  expect_true(all(d$hn_lower <= d$hn_median & d$hn_median <= d$hn_upper))
+  expect_false(is.unsorted(d$hn_median[ord]))
+})
+
+test_that("the envelope equals a simulation-by-simulation reference", {
+  small <- gkwreg(y ~ x1, data = plot_data[1:40, ], family = "kw")
+  cols <- c("hn_lower", "hn_median", "hn_upper")
+  for (type in c("quantile", "cox-snell", "pearson", "response")) {
+    d <- quiet_plot(small,
+      which = 3, type = type, nsim = 19, level = 0.8, seed = 42,
+      save_diagnostics = TRUE
+    )$data
+    ord <- order(abs(d$resid))
+    expect_equal(
+      d[ord, cols], naive_envelope(small, type, 19, 0.8, 42),
+      tolerance = 1e-8, ignore_attr = TRUE
+    )
+  }
+})
+
+test_that("row quantiles equal stats::quantile of type 7", {
+  set.seed(7)
+  m <- t(apply(matrix(rnorm(12 * 25), 12, 25), 1, sort))
+  for (prob in c(0.025, 0.05, 0.5, 0.9, 0.975, 1)) {
+    expect_equal(
+      gkwreg:::.row_quantile(m, prob),
+      apply(m, 1, quantile, probs = prob, type = 7, names = FALSE)
+    )
+  }
+  # Infinite order statistics stay infinite
+  m[, 25] <- Inf
+  expect_identical(gkwreg:::.row_quantile(m, 1), rep(Inf, 12))
+  expect_identical(gkwreg:::.row_quantile(m, 0.99), rep(Inf, 12))
+})
+
+test_that("the same seed gives identical diagnostics", {
+  d1 <- quiet_plot(plot_fit, seed = 11, save_diagnostics = TRUE)
+  d2 <- quiet_plot(plot_fit, seed = 11, save_diagnostics = TRUE)
+  d3 <- quiet_plot(plot_fit, seed = 12, save_diagnostics = TRUE)
+  expect_identical(d1, d2)
+
+  # Another seed changes the envelope only
+  envelope <- c("hn_lower", "hn_median", "hn_upper")
+  others <- setdiff(names(d1$data), envelope)
+  expect_identical(d1$data[others], d3$data[others])
+  expect_false(isTRUE(all.equal(d1$data[envelope], d3$data[envelope])))
+})
+
+test_that("the RNG state of the session is unchanged", {
+  old <- rng_state()
+  on.exit(
+    if (is.null(old)) {
+      suppressWarnings(rm(".Random.seed", envir = globalenv()))
+    } else {
+      assign(".Random.seed", old, envir = globalenv())
+    }
+  )
+
+  set.seed(99)
+  before <- rng_state()
+  quiet_plot(plot_fit, which = 1)
+  expect_identical(rng_state(), before)
+  quiet_plot(plot_fit, which = c(1, 2, 4), use_ggplot = FALSE)
+  expect_identical(rng_state(), before)
+  quiet_plot(plot_fit, which = 3)
+  expect_identical(rng_state(), before)
+  quiet_plot(plot_fit, which = 3, seed = 5)
+  expect_identical(rng_state(), before)
+  quiet_plot(plot_fit, which = 3, type = "pearson", seed = 5)
+  expect_identical(rng_state(), before)
+
+  # A session without RNG state is left without one
+  rm(".Random.seed", envir = globalenv())
+  quiet_plot(plot_fit, which = 1)
+  expect_null(rng_state())
+  quiet_plot(plot_fit, which = 3)
+  expect_null(rng_state())
+  quiet_plot(plot_fit, which = 3, seed = 5)
+  expect_null(rng_state())
+})
+
+test_that("plot() prints nothing and keeps the graphical parameters", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))
+  settings <- c("mfrow", "mfcol", "mar", "oma", "mgp", "cex", "ask", "pch", "col")
+  before <- par(settings)
+
+  expect_identical(capture.output(value <- plot(plot_fit)), character(0))
+  expect_identical(value, plot_fit)
+  expect_identical(par(settings), before)
+  expect_false(grDevices::devAskNewPage())
+
+  expect_silent(plot(plot_fit, type = "pearson", pch = 19, col = "blue", cex = 0.5))
+  expect_silent(plot(plot_fit,
+    which = 2:3, main = "Model", sub.caption = NULL,
+    caption = c("3" = "Envelope"), xlab = "x", ylim = c(0, 5)
+  ))
+  expect_silent(plot(plot_fit, caption = c("a", "b", "c", "d")))
+  expect_identical(par(settings), before)
+})
+
+test_that("the envelope of a correctly specified model covers the residuals", {
+  d <- quiet_plot(plot_fit,
+    which = 3, level = 0.95, nsim = 200, seed = 2024, save_diagnostics = TRUE
+  )$data
+  outside <- mean(abs(d$resid) < d$hn_lower | abs(d$resid) > d$hn_upper)
+  expect_lt(outside, 0.05)
+
+  # The median curve follows the half-normal quantiles for quantile residuals
+  expect_lt(max(abs(d$hn_median - d$hn_quantile)), 0.15)
+})
+
+test_that("the ggplot2 path returns a named list of plots", {
   skip_if_not_installed("ggplot2")
+  panel_names <- c("index", "linpred", "half_normal", "observed")
 
-  pdf(NULL)
-  on.exit(dev.off())
+  for (i in 1:4) {
+    out <- capture.output(p <- quiet_plot(plot_fit, which = i, use_ggplot = TRUE, seed = 1))
+    expect_identical(out, character(0))
+    expect_named(p, panel_names[i])
+    expect_s3_class(p[[1]], "ggplot")
+  }
+  p <- quiet_plot(plot_fit,
+    use_ggplot = TRUE, seed = 1, main = "Model",
+    theme_fn = ggplot2::theme_bw
+  )
+  expect_named(p, panel_names)
+  expect_identical(p$half_normal$labels$title, "Model - Half-normal plot")
 
-  # Should work with ggplot2
-  expect_no_error(
-    result <- plot(setup$fit,
-      which = 1,
-      use_ggplot = TRUE, ask = FALSE
-    )
+  # The diagnostics carry the plots
+  d <- quiet_plot(plot_fit, use_ggplot = TRUE, seed = 1, save_diagnostics = TRUE)
+  expect_named(d, c("data", "type", "level", "nsim", "plots"))
+  expect_identical(
+    d$data,
+    quiet_plot(plot_fit, seed = 1, save_diagnostics = TRUE)$data
   )
 
-  # Test with multiple plots
-  expect_no_error(
-    plot(setup$fit,
-      which = c(1, 2, 4),
-      use_ggplot = TRUE, ask = FALSE
-    )
-  )
+  # Arguments of base graphics are errors
+  expect_error(quiet_plot(plot_fit, use_ggplot = TRUE, pch = 19), "unused argument: pch")
+  expect_error(quiet_plot(plot_fit, use_ggplot = TRUE, ask = FALSE), "base graphics only")
 })
 
-test_that("Test 6: save_diagnostics returns proper data structure", {
-  # Test that diagnostic data can be extracted
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  # Get diagnostics
-  diag <- plot(setup$fit,
-    which = 1:6,
-    save_diagnostics = TRUE, ask = FALSE
+test_that("the ggplot2 panels are arranged in a grid", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("gridExtra")
+  out <- capture.output(
+    p <- quiet_plot(plot_fit, use_ggplot = TRUE, arrange_plots = TRUE, seed = 1)
   )
-
-  expect_type(diag, "list")
-
-  # Check essential components
-  expect_true("data" %in% names(diag))
-  expect_true("model_info" %in% names(diag))
-
-  # Data should be a data frame
-  expect_s3_class(diag$data, "data.frame")
-  expect_equal(nrow(diag$data), nobs(setup$fit))
-
-  # Should contain key diagnostic measures
-  expect_true("resid" %in% names(diag$data))
-  expect_true("fitted" %in% names(diag$data))
-  expect_true("cook_dist" %in% names(diag$data))
-  expect_true("leverage" %in% names(diag$data))
-
-  # Model info should contain metadata
-  expect_true("n" %in% names(diag$model_info))
-  expect_true("p" %in% names(diag$model_info))
-  expect_equal(diag$model_info$n, nobs(setup$fit))
+  expect_identical(out, character(0))
+  expect_length(p, 4)
 })
 
-test_that("Test 7: Half-normal plot parameters control simulation", {
-  # Test nsim and level parameters for half-normal plot
-  # setup <- setup_plot_data()
+test_that("invalid arguments are errors", {
+  expect_error(quiet_plot(plot_fit, which = 5), "between 1 and 4")
+  expect_error(quiet_plot(plot_fit, which = 0:2), "between 1 and 4")
+  expect_error(quiet_plot(plot_fit, which = integer(0)), "between 1 and 4")
+  expect_error(quiet_plot(plot_fit, type = "deviance"), "should be one of")
+  expect_error(quiet_plot(plot_fit, sample_size = 50), "unused argument: sample_size")
+  expect_error(quiet_plot(plot_fit, family = "beta"), "unused argument: family")
+  expect_error(quiet_plot(plot_fit, nsim = 0), "'nsim'")
+  expect_error(quiet_plot(plot_fit, nsim = 2.5), "'nsim'")
+  expect_error(quiet_plot(plot_fit, level = 1), "'level'")
+  expect_error(quiet_plot(plot_fit, seed = "a"), "'seed'")
+  expect_error(quiet_plot(plot_fit, caption = c("a", "b")), "'caption'")
+  expect_error(quiet_plot(plot_fit, caption = c("7" = "a")), "'caption'")
 
-  pdf(NULL)
-  on.exit(dev.off())
+  # Arguments of the ggplot2 path are errors with base graphics
+  expect_error(quiet_plot(plot_fit, arrange_plots = TRUE), "use_ggplot = TRUE")
+  expect_error(quiet_plot(plot_fit, theme_fn = identity), "use_ggplot = TRUE")
+})
 
-  # Different simulation sizes
-  expect_no_error(
-    plot(setup$fit, which = 5, nsim = 50, ask = FALSE)
-  )
-
-  expect_no_error(
-    plot(setup$fit, which = 5, nsim = 200, ask = FALSE)
-  )
-
-  # Different confidence levels
-  expect_no_error(
-    plot(setup$fit, which = 5, level = 0.80, ask = FALSE)
-  )
-
-  expect_no_error(
-    plot(setup$fit, which = 5, level = 0.95, ask = FALSE)
-  )
-
-  # Extract diagnostics to verify envelope data
-  diag_90 <- plot(setup$fit,
-    which = 5, level = 0.90,
-    save_diagnostics = TRUE, ask = FALSE
-  )
-  diag_95 <- plot(setup$fit,
-    which = 5, level = 0.95,
-    save_diagnostics = TRUE, ask = FALSE
-  )
-
-  # Both should have half_normal data
-  expect_true("half_normal" %in% names(diag_90))
-  expect_true("half_normal" %in% names(diag_95))
-
-  # 95% envelope should be wider than 90%
-  if (!is.null(diag_90$half_normal) && !is.null(diag_95$half_normal)) {
-    range_90 <- max(diag_90$half_normal$upper) - min(diag_90$half_normal$lower)
-    range_95 <- max(diag_95$half_normal$upper) - min(diag_95$half_normal$lower)
-    expect_true(range_95 >= range_90)
+test_that("every family draws the four panels", {
+  dat <- plot_data[1:120, ]
+  for (fam in c("kw", "beta", "ekw", "mc", "kkw", "bkw", "gkw")) {
+    fit <- suppressWarnings(gkwreg(y ~ x1, data = dat, family = fam))
+    d <- suppressWarnings(
+      quiet_plot(fit, nsim = 20, seed = 1, save_diagnostics = TRUE)
+    )
+    expect_identical(nrow(d$data), nrow(dat))
+    expect_identical(d$data$resid, residuals(fit, "quantile"))
+    expect_named(d$data, c(
+      "index", "y", "fitted", "resid", "linpred",
+      "hn_quantile", "hn_lower", "hn_median", "hn_upper"
+    ))
   }
 })
 
-test_that("Test 8: sample_size reduces data for large datasets", {
-  # Test that sample_size parameter works for efficiency
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  # Use sample size smaller than dataset
-  sample_n <- 50
-
-  diag_sampled <- plot(setup$fit,
-    which = 1:6,
-    sample_size = sample_n,
-    save_diagnostics = TRUE, ask = FALSE
-  )
-
-  # Should use sampled data
-  expect_equal(nrow(diag_sampled$data), sample_n)
-  expect_true(diag_sampled$model_info$n <= nobs(setup$fit))
-
-  # Should still produce valid diagnostics
-  expect_true(all(is.finite(diag_sampled$data$resid)))
-  expect_true(all(is.finite(diag_sampled$data$fitted)))
-})
-
-test_that("Test 9: Invalid inputs produce appropriate errors or warnings", {
-  # Test error handling for invalid arguments
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  # Invalid level for half-normal plot
+test_that("panel expressions are not accepted as extra arguments", {
   expect_error(
-    plot(setup$fit, which = 5, level = 1.5, ask = FALSE),
-    regexp = "level|between|0.*1"
+    quiet_plot(plot_fit, which = 1, panel.first = graphics::grid()),
+    "unused argument: panel.first"
   )
-
-  expect_error(
-    plot(setup$fit, which = 5, level = -0.1, ask = FALSE),
-    regexp = "level|between|0.*1"
-  )
-
-  # Invalid nsim
-  expect_error(
-    plot(setup$fit, which = 5, nsim = -10, ask = FALSE),
-    regexp = "nsim|positive|integer"
-  )
-})
-
-test_that("Test 10: Plots work across different distribution families", {
-  # Test that diagnostic plots work for all supported families
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  families <- c("kw", "beta", "ekw")
-
-  for (fam in families) {
-    fit <- gkwreg(y ~ x1, data = setup$data, family = fam)
-
-    # Should produce plots without error
-    expect_no_error(
-      plot(fit, which = c(1, 4, 6), ask = FALSE)
-    )
-
-    # Diagnostics should be extractable
-    diag <- plot(fit,
-      which = 1:6,
-      save_diagnostics = TRUE, ask = FALSE
-    )
-
-    expect_s3_class(diag$data, "data.frame")
-    expect_true(all(is.finite(diag$data$resid)))
-  }
-
-  # Test family argument override
-  fit_kw <- gkwreg(y ~ x1, data = setup$data, family = "kw")
-
-  expect_no_error(
-    plot(fit_kw, which = 6, family = "beta", ask = FALSE)
-  )
-})
-
-# =============================================================================
-# ADDITIONAL VALIDATION TESTS
-# =============================================================================
-
-test_that("Plot handles models with different formula specifications", {
-  # Test plots with various model complexities
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  # Intercept only
-  fit_int <- gkwreg(y ~ 1, data = setup$data, family = "kw")
-  expect_no_error(plot(fit_int, which = c(1, 6), ask = FALSE))
-
-  # With interactions
-  fit_inter <- gkwreg(y ~ x1 * x2, data = setup$data, family = "kw")
-  expect_no_error(plot(fit_inter, which = c(4, 6), ask = FALSE))
-
-  # Different predictors per parameter
-  fit_diff <- gkwreg(y ~ x1 | x2, data = setup$data, family = "kw")
-  expect_no_error(plot(fit_diff, which = 1:6, ask = FALSE))
-})
-
-test_that("Plot respects ask parameter behavior", {
-  # Test ask parameter logic
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  # ask = FALSE should never prompt
-  expect_no_error(
-    plot(setup$fit, which = 1:6, ask = FALSE)
-  )
-
-  # ask = NULL should auto-detect (won't prompt in non-interactive)
-  expect_no_error(
-    plot(setup$fit, which = 1:6, ask = NULL)
-  )
-})
-
-test_that("Plot customization via ... works for base graphics", {
-  # Test that additional graphical parameters are accepted
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  # Custom point appearance
-  expect_no_error(
-    plot(setup$fit,
-      which = 1, pch = 16, col = "blue",
-      cex = 0.8, ask = FALSE
-    )
-  )
-
-  # Multiple customizations
-  expect_no_error(
-    plot(setup$fit,
-      which = 6, pch = 21, col = "red",
-      bg = "yellow", lwd = 2, ask = FALSE
-    )
-  )
-})
-
-test_that("Subtitle customization works correctly", {
-  # Test main and sub.caption arguments
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  # Custom subtitle
-  expect_no_error(
-    plot(setup$fit,
-      which = 1,
-      sub.caption = "Custom Model Description", ask = FALSE
-    )
-  )
-
-  # No subtitle
-  expect_no_error(
-    plot(setup$fit, which = 1, sub.caption = "", ask = FALSE)
-  )
-
-  # With main title
-  expect_no_error(
-    plot(setup$fit, which = 1, main = "Diagnostics:", ask = FALSE)
-  )
-})
-
-test_that("Cook's distance and leverage plots identify outliers", {
-  # Test that influence diagnostics are calculated
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  diag <- plot(setup$fit,
-    which = c(2, 3),
-    save_diagnostics = TRUE, ask = FALSE
-  )
-
-  # Should have Cook's distance
-  expect_true(all(diag$data$cook_dist >= 0))
-
-  # Should have leverage values
-  expect_true(all(diag$data$leverage >= 0))
-  expect_true(all(diag$data$leverage <= 1))
-
-  # Should have thresholds
-  expect_true("cook_threshold" %in% names(diag$model_info))
-  expect_true("leverage_threshold" %in% names(diag$model_info))
-})
-
-test_that("Plot handles very small datasets gracefully", {
-  # Test with minimal data
-  set.seed(111)
-  n_small <- 20
-  x <- rnorm(n_small)
-  y <- rkw(n_small, alpha = 2, beta = 2)
-  y <- pmax(pmin(y, 1 - 1e-10), 1e-10)
-
-  small_data <- data.frame(y = y, x = x)
-  fit_small <- gkwreg(y ~ x, data = small_data, family = "kw")
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  expect_no_error(
-    plot(fit_small, which = 1:6, ask = FALSE)
-  )
-
-  diag <- plot(fit_small, save_diagnostics = TRUE, ask = FALSE)
-  expect_equal(nrow(diag$data), n_small)
-})
-
-test_that("Half-normal plot includes envelope when requested", {
-  # Test that plot 5 generates envelope data
-  # setup <- setup_plot_data()
-
-  pdf(NULL)
-  on.exit(dev.off())
-
-  diag <- plot(setup$fit,
-    which = 5, nsim = 100,
-    save_diagnostics = TRUE, ask = FALSE
-  )
-
-  expect_true("half_normal" %in% names(diag))
-
-  if (!is.null(diag$half_normal)) {
-    expect_true("observed" %in% names(diag$half_normal))
-    expect_true("lower" %in% names(diag$half_normal))
-    expect_true("upper" %in% names(diag$half_normal))
-
-    # Envelope should bound expected values
-    expect_true(all(diag$half_normal$lower <= diag$half_normal$upper))
-  }
 })

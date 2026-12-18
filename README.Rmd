@@ -30,7 +30,7 @@ Kumaraswamy (GKw) family of distributions. Each distribution parameter can have
 its own linear predictor and link function. Models are estimated by maximum
 likelihood with [TMB](https://CRAN.R-project.org/package=TMB), and fitted
 objects work with the usual methods (`summary()`, `coef()`, `vcov()`,
-`confint()`, `fitted()`, `residuals()`, `anova()`, `plot()`).
+`confint()`, `fitted()`, `predict()`, `residuals()`, `anova()`, `plot()`).
 
 ## Families
 
@@ -105,9 +105,9 @@ lrtest(fit0, fit1)
 AIC(fit0, fit1)
 ```
 
-`residuals()` returns response (default) and quantile residuals, among other
-types, and `plot(fit1)` draws diagnostic plots, including a half-normal plot of
-the residuals with a simulated envelope.
+`residuals()` returns response (default), quantile, Cox-Snell and Pearson
+residuals, and `plot(fit1)` draws diagnostic plots, including a half-normal
+plot of the residuals with a simulated envelope.
 
 ## Learn more
 

@@ -192,7 +192,7 @@ test_that("Predict handles different families correctly", {
 })
 
 test_that("Predict type aliases work correctly", {
-  # Test that "mean" = "response", "pdf" = "density", "cdf" = "probability"
+  # Test that "pdf" = "density" and "cdf" = "probability"
   setup <- setup_predict_data()
 
   fit <- gkwreg(y ~ x1, data = setup$data, family = "kw")

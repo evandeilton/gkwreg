@@ -28,22 +28,16 @@ Depends:
     R (>= 3.5)
 Imports: 
     Formula,
-    ggplot2,
     gkwdist,
     graphics,
     grDevices,
-    gridExtra,
-    Rcpp,
     stats,
     TMB,
     utils
-LinkingTo: 
-    Rcpp,
-    RcppArmadillo,
-    RcppEigen,
-    TMB
 Suggests: 
     betareg,
+    ggplot2,
+    gridExtra,
     knitr,
     numDeriv,
     rmarkdown,
@@ -53,6 +47,6 @@ VignetteBuilder:
 Config/testthat/edition: 3
 Encoding: UTF-8
 LazyData: true
-NeedsCompilation: yes
+NeedsCompilation: no
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3

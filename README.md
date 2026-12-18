@@ -21,7 +21,7 @@ parameter can have its own linear predictor and link function. Models
 are estimated by maximum likelihood with
 [TMB](https://CRAN.R-project.org/package=TMB), and fitted objects work
 with the usual methods (`summary()`, `coef()`, `vcov()`, `confint()`,
-`fitted()`, `residuals()`, `anova()`, `plot()`).
+`fitted()`, `predict()`, `residuals()`, `anova()`, `plot()`).
 
 ## Families
 
@@ -86,11 +86,11 @@ fit1 <- gkwreg(share ~ income + persons | persons, data = food, family = "kw")
 
 coef(summary(fit1))
 #>                     Estimate Std. Error z value   Pr(>|z|)
-#> alpha:(Intercept)  2.2770476  0.2024852 11.2455 2.4371e-29
+#> alpha:(Intercept)  2.2770474  0.2024850 11.2455 2.4368e-29
 #> alpha:income      -0.0050787  0.0013818 -3.6754 2.3751e-04
-#> alpha:persons     -0.1075342  0.0471248 -2.2819 2.2495e-02
-#> beta:(Intercept)   9.9004612  1.6260632  6.0886 1.1390e-09
-#> beta:persons      -1.0987192  0.3101408 -3.5426 3.9613e-04
+#> alpha:persons     -0.1075341  0.0471248 -2.2819 2.2495e-02
+#> beta:(Intercept)   9.9004636  1.6260603  6.0886 1.1389e-09
+#> beta:persons      -1.0987191  0.3101405 -3.5426 3.9613e-04
 ```
 
 Both parameters use the default log link, so the coefficients are on the
@@ -111,8 +111,8 @@ AIC(fit0, fit1)
 #> fit1  5 -90.010
 ```
 
-`residuals()` returns response (default) and quantile residuals, among
-other types, and `plot(fit1)` draws diagnostic plots, including a
+`residuals()` returns response (default), quantile, Cox-Snell and
+Pearson residuals, and `plot(fit1)` draws diagnostic plots, including a
 half-normal plot of the residuals with a simulated envelope.
 
 ## Learn more

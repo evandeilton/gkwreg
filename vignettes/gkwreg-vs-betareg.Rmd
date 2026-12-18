@@ -144,7 +144,6 @@ if (!requireNamespace("betareg", quietly = TRUE)) {
   library(betareg)
 }
 library(gkwreg)
-library(ggplot2)
 ```
 
 ---

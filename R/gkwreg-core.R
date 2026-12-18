@@ -129,7 +129,9 @@
 #' @param model Logical. If \code{TRUE} (default), the model frame (the response
 #'   and the variables of all formula parts, for the observations used in the
 #'   fit) is returned as component \code{model} of the result. Set to
-#'   \code{FALSE} to reduce object size.
+#'   \code{FALSE} to reduce object size; in-sample linear predictors
+#'   (\code{predict(type = "link")} and their \code{plot()} panel) then
+#'   require \code{x = TRUE}.
 #'
 #' @param x Logical. If \code{TRUE}, the list of model matrices (one for each
 #'   modeled parameter) is returned as component \code{x}. Default \code{FALSE}.
@@ -179,8 +181,9 @@
 #'
 #' \strong{Fitted Values and Residuals:}
 #' \describe{
-#'   \item{\code{fitted.values}}{Numeric vector: fitted mean values
-#'     \eqn{E[Y|X]} for each observation, at the estimates}
+#'   \item{\code{fitted.values}}{Numeric vector: mean \eqn{E[Y|X]} of the
+#'     fitted distribution of each observation, at the estimates (see
+#'     \code{\link{predict.gkwreg}})}
 #'   \item{\code{residuals}}{Numeric vector: response residuals
 #'     (observed - fitted) for each observation}
 #' }
@@ -267,8 +270,10 @@
 #' \strong{Prediction and Fitted Values:}
 #' \itemize{
 #'   \item \code{\link{fitted.gkwreg}}: Extract fitted values
-#'   \item \code{\link{residuals.gkwreg}}: Extract residuals (multiple types available)
-#'   \item \code{\link{predict.gkwreg}}: Predict on new data
+#'   \item \code{\link{residuals.gkwreg}}: Response, quantile, Cox-Snell and
+#'     Pearson residuals
+#'   \item \code{\link{predict.gkwreg}}: Means, variances, parameters,
+#'     densities, probabilities and quantiles, in-sample or for new data
 #' }
 #'
 #' \strong{Inference:}
@@ -279,7 +284,7 @@
 #'
 #' \strong{Diagnostics:}
 #' \itemize{
-#'   \item \code{\link{plot.gkwreg}}: Comprehensive diagnostic plots (6 types)
+#'   \item \code{\link{plot.gkwreg}}: Diagnostic plots
 #' }
 #'
 #' @details
@@ -461,15 +466,14 @@
 #' Always check model adequacy using diagnostic plots:
 #' \preformatted{
 #'   fit <- gkwreg(y ~ x, data, family = "kw")
-#'   plot(fit)  # Six diagnostic plots
+#'   plot(fit)  # Four diagnostic plots
 #' }
 #'
 #' Key diagnostics:
 #' \itemize{
 #'   \item \strong{Residual plots}: Check for patterns, heteroscedasticity
 #'   \item \strong{Half-normal plot}: Assess distributional adequacy
-#'   \item \strong{Cook's distance}: Identify influential observations
-#'   \item \strong{Predicted vs observed}: Overall fit quality
+#'   \item \strong{Observed vs fitted}: Overall fit quality
 #' }
 #'
 #' See \code{\link{plot.gkwreg}} for detailed interpretation guidance.
@@ -584,7 +588,7 @@
 #' fit_kw <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 #' summary(fit_kw)
 #'
-#' par(mfrow = c(3, 2))
+#' par(mfrow = c(2, 2))
 #' plot(fit_kw, ask = FALSE)
 #'
 #' # Example 1.4: Beta model for comparison
@@ -734,20 +738,23 @@
 #' fit <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
 #'
 #' # Example 7.1: All diagnostic plots (default)
-#' par(mfrow = c(3, 2))
+#' par(mfrow = c(2, 2))
 #' plot(fit, ask = FALSE)
 #'
 #' # Example 7.2: Select specific plots
 #' par(mfrow = c(3, 1))
-#' plot(fit, which = c(2, 4, 5)) # Cook's distance, Residuals, Half-normal
+#' plot(fit, which = c(1, 2, 3)) # Residuals, Half-normal
 #'
 #' # Example 7.3: Using ggplot2 for modern graphics
-#' plot(fit, use_ggplot = TRUE, arrange_plots = TRUE)
+#' if (requireNamespace("ggplot2", quietly = TRUE) &&
+#'   requireNamespace("gridExtra", quietly = TRUE)) {
+#'   plot(fit, use_ggplot = TRUE, arrange_plots = TRUE)
+#' }
 #'
 #' # Example 7.4: Customized half-normal plot
 #' par(mfrow = c(1, 1))
 #' plot(fit,
-#'   which = 5,
+#'   which = 3,
 #'   type = "quantile",
 #'   nsim = 200, # More simulations for smoother envelope
 #'   level = 0.95
@@ -755,7 +762,7 @@
 #'
 #' # Example 7.5: Extract diagnostic data programmatically
 #' diagnostics <- plot(fit, save_diagnostics = TRUE)
-#' head(diagnostics$data) # Residuals, Cook's distance, etc.
+#' head(diagnostics$data) # Residuals, fitted means, envelope
 #'
 #' # SECTION 8: Real Data Example - Food Expenditure
 #'
@@ -784,7 +791,7 @@
 #'
 #' # Example 8.3: Model diagnostics
 #' par(mfrow = c(3, 1))
-#' plot(fit_food, which = c(2, 5, 6))
+#' plot(fit_food, which = c(1, 3, 4))
 #'
 #' # Example 8.4: Interpretation via effects
 #' # How does proportion spent on food change with income?
@@ -912,8 +919,8 @@
 #' object.size(fit_minimal)
 #'
 #' # Trade-off: Limited post-fitting capabilities
-#' # Can still use: coef(), logLik(), AIC(), BIC()
-#' # Cannot use: predict(), some diagnostics
+#' # Can still use: coef(), logLik(), AIC(), BIC(), fitted(), predict()
+#' # residuals() and plot() need the response (y = TRUE)
 #'
 #' # Example 11.2: Fast exploratory analysis
 #' # Fit many models quickly without standard errors
@@ -1312,34 +1319,26 @@ gkwreg <- function(formula,
   }
 
 
-  # EXTRACT TMB REPORT
+  # PARAMETERS AND FITTED MEANS
 
 
-  # Report at the estimate; sdreport() moves the internal parameter state
-  tmb_report <- obj$report(opt$par)
-
-  # Per-observation parameters. Parameters fixed by the family take their
-  # value from the family table; the template reports the modeled ones.
-  all_params <- c("alpha", "beta", "gamma", "delta", "lambda")
-  parameter_vectors <- lapply(all_params, function(p) {
-    if (p %in% names(fixed_params)) {
-      rep(fixed_params[[p]], length(y_var))
-    } else {
-      as.vector(tmb_report[[paste0(p, "Vec")]])
-    }
+  # Per-observation parameters at the estimates: inverse links of the linear
+  # predictors, with the family-fixed parameters at their fixed values
+  param_matrix <- .gkw_param_matrix(
+    model_data$matrices, fit_result$coefficients, family,
+    link_list, link_scale_list
+  )$params
+  parameter_vectors <- lapply(colnames(param_matrix), function(p) {
+    as.vector(param_matrix[, p])
   })
-  names(parameter_vectors) <- paste0(all_params, "Vec")
+  names(parameter_vectors) <- paste0(colnames(param_matrix), "Vec")
 
   # Parameter means over the observations
   fitted_parameters <- lapply(parameter_vectors, mean)
-  names(fitted_parameters) <- all_params
+  names(fitted_parameters) <- colnames(param_matrix)
 
-  # Extract fitted values
-  fitted_values <- if ("fitted" %in% names(tmb_report)) {
-    tmb_report$fitted
-  } else {
-    rep(NA_real_, length(y_var))
-  }
+  # Fitted means of the response
+  fitted_values <- .gkw_moments(param_matrix, family, warn = "mean")$mean
 
 
   # FIT STATISTICS
@@ -1454,9 +1453,10 @@ gkwreg <- function(formula,
   # Initialize TMB data
   tmb_data <- list(
     y = y,
-    useMeanCache = 1, # Enable mean caching
-    calcFitted = 1, # Calculate fitted values
-    userChunkSize = 100 # Reasonable chunk size
+    # The template evaluates the likelihood only; fitted means come from R
+    useMeanCache = 0,
+    calcFitted = 0,
+    userChunkSize = 100
   )
 
   # Design matrix, link type and link scale of each modeled parameter

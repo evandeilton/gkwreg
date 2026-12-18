@@ -1,5 +1,32 @@
 # gkwreg (development version)
 
+* `fitted()` and `predict()` compute means, variances, parameters, densities,
+  probabilities and quantiles from the fitted parameters and **gkwdist**;
+  in-sample results and results for the same rows given as `newdata` agree.
+  Fitted means change for `ekw`, `mc`, `kkw`, `bkw` and `gkw`.
+* `predict(newdata = )` uses the terms, factor levels and contrasts of the
+  fit, and missing values follow `na.action`. `type = "link"` returns the
+  linear predictors of the modeled parameters.
+* `predict(type = "variance")` and Pearson residuals use the variance of the
+  fitted distribution.
+* Quantile and Cox-Snell residuals are computed on the log scale in both
+  tails, without truncation.
+* `residuals()` has the types `"response"`, `"quantile"`, `"cox-snell"` and
+  `"pearson"`. The types `"deviance"`, `"modified.deviance"`, `"score"` and
+  `"partial"` and the arguments `covariate_idx` and `parameter` are removed.
+* `fitted()`, `predict()`, `residuals()` and `plot()` have no `family`
+  argument, and `plot()` has no `type = "deviance"`.
+* `plot()` draws four panels: residuals against the index, residuals against
+  the linear predictor, a half-normal plot with a simulated envelope and
+  observed against fitted values. `type` accepts every type of `residuals()`.
+* The leverage and Cook's distance panels and the argument `sample_size` of
+  `plot()` are removed.
+* `plot()` has a `seed` argument for the envelope and leaves the state of the
+  random number generator unchanged; it prints nothing.
+* `plot(use_ggplot = TRUE)` returns the list of plots. **ggplot2** and
+  **gridExtra** are optional (`Suggests`).
+* The package has no compiled code of its own; it does not import **Rcpp**
+  or link to **RcppArmadillo** and **RcppEigen**.
 * `gkw_control()` supports `method = "nlminb"` and `"BFGS"`; other methods are
   removed.
 * `gkw_control()` has the arguments `method`, `start`, `hessian`, `maxit`,

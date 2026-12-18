@@ -1,1945 +1,534 @@
 #' @title Diagnostic Plots for Generalized Kumaraswamy Regression Models
 #'
 #' @description
-#' Produces a comprehensive set of diagnostic plots for assessing the adequacy
-#' of a fitted Generalized Kumaraswamy (GKw) regression model (objects of class
-#' \code{"gkwreg"}). The function offers flexible plot selection, multiple
-#' residual types, and support for both base R graphics and \code{ggplot2} with
-#' extensive customization options. Designed for thorough model evaluation
-#' including residual analysis, influence diagnostics, and goodness-of-fit
-#' assessment.
+#' Draws up to four diagnostic panels for a fitted \code{"gkwreg"} model:
+#' residuals against the observation index and against the linear predictor,
+#' a half-normal plot of the absolute residuals with a simulated envelope, and
+#' the observed response against the fitted mean.
 #'
-#' @param x An object of class \code{"gkwreg"}, typically the result of a call
-#'   to \code{\link{gkwreg}}.
-#'
-#' @param which Integer vector specifying which diagnostic plots to produce.
-#'   If a subset of the plots is required, specify a subset of the numbers 1:6.
-#'   Defaults to \code{1:6} (all plots). The plots correspond to:
-#'   \enumerate{
-#'     \item \strong{Residuals vs. Observation Indices}: Checks for temporal
-#'       patterns, trends, or autocorrelation in residuals across observation order.
-#'     \item \strong{Cook's Distance Plot}: Identifies influential observations
-#'       that have disproportionate impact on model estimates. Points exceeding
-#'       the 4/n threshold warrant investigation.
-#'     \item \strong{Generalized Leverage vs. Fitted Values}: Identifies high
-#'       leverage points with unusual predictor combinations. Points exceeding
-#'       2p/n threshold may be influential.
-#'     \item \strong{Residuals vs. Linear Predictor}: Checks for non-linearity
-#'       in the predictor-response relationship and heteroscedasticity
-#'       (non-constant variance).
-#'     \item \strong{Half-Normal Plot with Simulated Envelope}: Assesses
-#'       normality of residuals (particularly useful for quantile residuals)
-#'       by comparing observed residuals against simulated quantiles. Points
-#'       outside the envelope indicate potential model misspecification.
-#'     \item \strong{Predicted vs. Observed Values}: Overall goodness-of-fit
-#'       check showing model prediction accuracy and systematic bias.
-#'   }
-#'
-#' @param type Character string indicating the type of residuals to be used for
-#'   plotting. Defaults to \code{"quantile"}. Valid options are:
-#'   \itemize{
-#'     \item \code{"quantile"}: Randomized quantile residuals (Dunn & Smyth, 1996).
-#'       \strong{Recommended for bounded responses} as they should be approximately
-#'       N(0,1) if the model is correctly specified. Most interpretable with
-#'       standard diagnostic tools.
-#'     \item \code{"pearson"}: Pearson residuals (response residual standardized
-#'       by estimated standard deviation). Useful for checking the variance function
-#'       and identifying heteroscedasticity patterns.
-#'     \item \code{"deviance"}: Deviance residuals. Related to the log-likelihood
-#'       contribution of each observation. Sum of squared deviance residuals equals
-#'       the model deviance.
-#'   }
-#'
-#' @param family Character string specifying the distribution family assumptions
-#'   to use when calculating residuals and other diagnostics. If \code{NULL}
-#'   (default), the family stored within the fitted \code{object} is used.
-#'   Specifying a different family can be useful for diagnostic comparisons
-#'   across competing model specifications. Available options match those in
-#'   \code{\link{gkwreg}}: \code{"gkw"}, \code{"bkw"}, \code{"kkw"},
-#'   \code{"ekw"}, \code{"mc"}, \code{"kw"}, \code{"beta"}.
-#'
-#' @param caption Titles for the diagnostic plots. Can be specified in three ways:
-#'   \itemize{
-#'     \item \code{NULL} (default): Uses standard default captions for all plots.
-#'     \item \strong{Character vector}: A vector of 6
-#'       strings corresponding to plots 1-6. Must provide all 6 titles even if
-#'       only customizing some.
-#'     \item \strong{Named list} (recommended): A list with plot numbers as
-#'       names (e.g., \code{list("3" = "My Custom Title")}). Only specified
-#'       plots are customized; others use defaults. This allows partial
-#'       customization without repeating all titles.
-#'   }
-#'   Default captions are:
-#'   \enumerate{
-#'     \item "Residuals vs. Observation Indices"
-#'     \item "Cook's Distance Plot"
-#'     \item "Generalized Leverage vs. Fitted Values"
-#'     \item "Residuals vs. Linear Predictor"
-#'     \item "Half-Normal Plot of Residuals"
-#'     \item "Predicted vs. Observed Values"
-#'   }
-#'
-#' @param main Character string to be prepended to individual plot captions
-#'   (from the \code{caption} argument). Useful for adding a common prefix
-#'   to all plot titles. Defaults to \code{""} (no prefix).
-#'
-#' @param sub.caption Character string used as a common subtitle positioned
-#'   above all plots (especially when multiple plots are arranged). If \code{NULL}
-#'   (default), automatically generates a subtitle from the model call
-#'   (\code{deparse(x$call)}). Set to \code{""} to suppress the subtitle entirely.
-#'
-#' @param ask Logical. If \code{TRUE} (and using base R graphics with multiple
-#'   plots on an interactive device), the user is prompted before displaying
-#'   each plot. If \code{NULL} (default), automatically determined: \code{TRUE}
-#'   if more plots are requested than fit on the current screen layout and the
-#'   session is interactive; \code{FALSE} otherwise. Explicitly set to
-#'   \code{FALSE} to disable prompting or \code{TRUE} to force prompting.
-#'
-#' @param use_ggplot Logical. If \code{TRUE}, plots are generated using the
-#'   \code{ggplot2} package, providing modern, publication-quality graphics
-#'   with extensive theming capabilities. If \code{FALSE} (default), uses base
-#'   R graphics, which are faster and require no additional dependencies.
-#'   Requires the \code{ggplot2} package to be installed if set to \code{TRUE}.
-#'
-#' @param arrange_plots Logical. Only relevant if \code{use_ggplot = TRUE} and
-#'   multiple plots are requested (\code{length(which) > 1}). If \code{TRUE},
-#'   attempts to arrange the generated \code{ggplot} objects into a grid layout
-#'   using the \code{gridExtra} package. If \code{FALSE} (default), plots are
-#'   displayed individually in sequence. Ignored when using base R graphics.
-#'
-#' @param nsim Integer. Number of simulations used to generate the confidence
-#'   envelope in the half-normal plot (\code{which = 5}). Higher values provide
-#'   more accurate envelopes but increase computation time. Defaults to 100,
-#'   which typically provides adequate precision. Must be a positive integer.
-#'   Typical range: 50-500.
-#'
-#' @param level Numeric. The confidence level (between 0 and 1) for the simulated
-#'   envelope in the half-normal plot (\code{which = 5}). Defaults to 0.90
-#'   (90\% confidence envelope). Common choices are 0.90, 0.95, or 0.99. Points
-#'   falling outside this envelope suggest potential model inadequacy or outliers.
-#'
-#' @param sample_size Integer or \code{NULL}. If specified as an integer less
-#'   than the total number of observations (\code{x$nobs}), a random sample of
-#'   this size is used for calculating diagnostics and plotting. This can
-#'   significantly speed up plot generation for very large datasets (n > 10,000)
-#'   with minimal impact on diagnostic interpretation. Defaults to \code{NULL}
-#'   (use all observations). Recommended values: 1000-5000 for large datasets.
-#'
-#' @param theme_fn A function. Only relevant if \code{use_ggplot = TRUE}.
-#'   Specifies a \code{ggplot2} theme function to apply to all plots for
-#'   consistent styling (e.g., \code{ggplot2::theme_bw},
-#'   \code{ggplot2::theme_classic}, \code{ggplot2::theme_minimal}). If
-#'   \code{NULL} (default), automatically uses \code{ggplot2::theme_minimal}
-#'   when \code{use_ggplot = TRUE}. Can also be a custom theme function.
-#'   Ignored when using base R graphics.
-#'
-#' @param save_diagnostics Logical. If \code{TRUE}, the function invisibly
-#'   returns a list containing all calculated diagnostic measures (residuals,
-#'   leverage, Cook's distance, fitted values, etc.) instead of the model object.
-#'   Useful for programmatic access to diagnostic values for custom analysis or
-#'   reporting. If \code{FALSE} (default), the function invisibly returns the
-#'   original model object \code{x}. The function is primarily called for its
-#'   side effect of generating plots.
-#'
-#' @param ... Additional graphical parameters passed to the underlying plotting
-#'   functions. For base R graphics, these are standard \code{par()} parameters
-#'   such as \code{col}, \code{pch}, \code{cex}, \code{lwd}, etc. For ggplot2,
-#'   these are typically ignored but can be used for specific geom customizations
-#'   in advanced usage. Always specified last to follow R best practices.
+#' @param x An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}, fitted with \code{y = TRUE} or \code{model = TRUE}
+#'   (the defaults).
+#' @param which Integer vector with the panels to draw, a subset of
+#'   \code{1:4} (default, all panels); see \sQuote{Details}.
+#' @param type Character string, the type of residual, as in
+#'   \code{\link{residuals.gkwreg}}: \code{"quantile"} (default),
+#'   \code{"pearson"}, \code{"cox-snell"} or \code{"response"}.
+#' @param caption Panel titles. \code{NULL} (default) uses
+#'   \code{"Residuals vs index"}, \code{"Residuals vs linear predictor"},
+#'   \code{"Half-normal plot"} and \code{"Observed vs fitted"}. Otherwise a
+#'   character vector or list, either with four unnamed titles or with
+#'   titles named by the panel numbers they replace, such as
+#'   \code{c("3" = "Envelope")}.
+#' @param main Character string placed before every panel title, separated by
+#'   \code{" - "}. Default \code{""} (nothing).
+#' @param sub.caption Character string drawn under every panel title (as the
+#'   subtitle with \pkg{ggplot2}). Default \code{""} (nothing); \code{NULL}
+#'   uses the model call.
+#' @param nsim Number of simulated response vectors of the envelope. Default
+#'   \code{100}.
+#' @param level Pointwise coverage of the envelope, in (0, 1). Default
+#'   \code{0.90}.
+#' @param seed \code{NULL} (default) or a single number passed to
+#'   \code{\link{set.seed}} before the envelope is simulated; \code{NULL}
+#'   simulates from the current state of the random number generator. The
+#'   state of the session is the same before and after the call, so repeated
+#'   calls give the same envelope until other random numbers are drawn.
+#' @param use_ggplot Logical. If \code{FALSE} (default) the panels are drawn
+#'   with base graphics; if \code{TRUE} with \pkg{ggplot2}, which must be
+#'   installed.
+#' @param arrange_plots Logical, for \code{use_ggplot = TRUE} only. If
+#'   \code{TRUE}, the panels are drawn on one page in a grid of two columns
+#'   with \pkg{gridExtra}, which must be installed. If \code{FALSE} (default),
+#'   each panel is printed on its own page.
+#' @param theme_fn A \pkg{ggplot2} theme function, for
+#'   \code{use_ggplot = TRUE} only. \code{NULL} (default) uses
+#'   \code{ggplot2::theme_minimal}.
+#' @param save_diagnostics Logical. If \code{TRUE}, the data of the panels
+#'   are returned; see \sQuote{Value}. Default \code{FALSE}.
+#' @param ask Logical, for base graphics only: ask before each new page? The
+#'   default is \code{TRUE} when the panels do not fit in the layout of an
+#'   interactive device, as in \code{\link[stats]{plot.lm}}.
+#' @param ... Arguments of \code{\link[graphics]{plot.default}} and
+#'   graphical parameters (\code{\link[graphics]{par}}) for every panel of the
+#'   base graphics, such as \code{pch}, \code{col}, \code{cex} or
+#'   \code{xlab}; the font \code{family} is not accepted. Any other argument
+#'   is an error, and so is any argument here with \code{use_ggplot = TRUE}.
 #'
 #' @details
-#' Diagnostic plots are essential for evaluating the assumptions and adequacy of
-#' fitted regression models. This function provides a comprehensive suite of
-#' standard diagnostic tools adapted specifically for \code{gkwreg} objects,
-#' which model bounded responses in the (0,1) interval.
+#' The residuals are \code{residuals(x, type = type)} and the fitted means are
+#' \code{fitted(x)}.
 #'
-#' \subsection{Residual Types and Interpretation}{
-#' The choice of residual type (\code{type}) is important and depends on the
-#' diagnostic goal:
+#' \strong{Panel 1} shows the residuals against the observation index, with a
+#' horizontal line at zero and a \code{\link[stats]{lowess}} curve. Trends
+#' point to dependence on the order of the data.
 #'
-#' \itemize{
-#'   \item \strong{Quantile Residuals} (\code{type = "quantile"}):
-#'     \strong{Recommended as default} for bounded response models. These residuals
-#'     are constructed to be approximately N(0,1) under a correctly specified model,
-#'     making standard diagnostic tools (QQ-plots, hypothesis tests) directly
-#'     applicable. They are particularly effective for detecting model
-#'     misspecification in the distributional family or systematic bias.
+#' \strong{Panel 2} shows the residuals against the linear predictor of the
+#' first modeled parameter of the family, with a line at zero and a lowess
+#' curve. Curvature points to a misspecified predictor or link. This panel
+#' needs the design of the fit (\code{model = TRUE} or \code{x = TRUE}).
 #'
-#'   \item \strong{Pearson Residuals} (\code{type = "pearson"}):
-#'     Standardized residuals that account for the mean-variance relationship.
-#'     Useful for assessing whether the assumed variance function is appropriate.
-#'     If plots show patterns or non-constant spread, this suggests the variance
-#'     model may be misspecified.
+#' \strong{Panel 3} shows the ordered absolute residuals against the
+#' half-normal quantiles
+#' \eqn{\Phi^{-1}\{(i + n - 1/8) / (2n + 1/2)\}}, \eqn{i = 1, \ldots, n},
+#' with a simulated envelope. \code{nsim} response vectors are drawn from the
+#' fitted distributions, their residuals of the same type are computed at the
+#' fitted parameters (the model is not refitted) and their absolute values are
+#' ordered within each simulation. The envelope is, at each rank, the
+#' \code{(1 - level) / 2} and \code{(1 + level) / 2} quantiles
+#' (\code{\link[stats]{quantile}}, type 7) across simulations, and the
+#' reference curve is the median. The envelope is pointwise: it covers the
+#' simulated absolute residual of each rank with probability \code{level}.
+#' The responses are simulated by inversion, \eqn{y^* = F_i^{-1}(u)} with
+#' uniform \eqn{u}; quantile and Cox-Snell residuals of \eqn{y^*} are
+#' \eqn{\Phi^{-1}(u)} and \eqn{-\log(1 - u)}.
 #'
-#'   \item \strong{Deviance Residuals} (\code{type = "deviance"}):
-#'     Based on the contribution of each observation to the model deviance.
-#'     Often have more symmetric distributions than Pearson residuals and are
-#'     useful for identifying observations that fit poorly according to the
-#'     likelihood criterion.
-#' }
-#' }
-#'
-#' \subsection{Individual Plot Interpretations}{
-#'
-#' \strong{Plot 1 - Residuals vs. Observation Indices}:
-#' \itemize{
-#'   \item \emph{Purpose}: Detect temporal patterns or autocorrelation
-#'   \item \emph{What to look for}: Random scatter around zero. Any systematic
-#'     patterns (trends, cycles, clusters) suggest autocorrelation or omitted
-#'     time-varying predictors.
-#'   \item \emph{Action}: If patterns are detected, consider adding time-related
-#'     predictors or modeling autocorrelation structure.
-#' }
-#'
-#' \strong{Plot 2 - Cook's Distance}:
-#' \itemize{
-#'   \item \emph{Purpose}: Identify influential observations affecting coefficient estimates
-#'   \item \emph{What to look for}: Points exceeding the 4/n reference line have
-#'     high influence. These observations, if removed, would substantially change
-#'     model estimates.
-#'   \item \emph{Action}: Investigate high-influence points for data entry errors,
-#'     outliers, or legitimately unusual cases. Consider sensitivity analysis.
-#' }
-#'
-#' \strong{Plot 3 - Leverage vs. Fitted Values}:
-#' \itemize{
-#'   \item \emph{Purpose}: Identify observations with unusual predictor combinations
-#'   \item \emph{What to look for}: Points exceeding the 2p/n reference line have
-#'     high leverage. These are unusual in predictor space but may or may not be
-#'     influential.
-#'   \item \emph{Action}: High leverage points deserve scrutiny but are only
-#'     problematic if they also have large residuals (check Plots 1, 4).
-#' }
-#'
-#' \strong{Plot 4 - Residuals vs. Linear Predictor}:
-#' \itemize{
-#'   \item \emph{Purpose}: Detect non-linearity and heteroscedasticity
-#'   \item \emph{What to look for}: Random scatter around zero with constant spread.
-#'     Curved patterns suggest non-linear relationships. Funnel shapes indicate
-#'     heteroscedasticity (non-constant variance).
-#'   \item \emph{Action}: For non-linearity, add polynomial terms or use splines.
-#'     For heteroscedasticity, consider alternative link functions or variance models.
-#' }
-#'
-#' \strong{Plot 5 - Half-Normal Plot with Envelope}:
-#' \itemize{
-#'   \item \emph{Purpose}: Assess overall distributional adequacy
-#'   \item \emph{What to look for}: Points should follow the reference line and
-#'     stay within the simulated envelope. Systematic deviations indicate
-#'     distributional misspecification. Isolated points outside the envelope
-#'     suggest outliers.
-#'   \item \emph{Action}: If many points fall outside the envelope, try a different
-#'     distributional family or check for outliers and data quality issues.
-#' }
-#'
-#' \strong{Plot 6 - Predicted vs. Observed}:
-#' \itemize{
-#'   \item \emph{Purpose}: Overall model fit and prediction accuracy
-#'   \item \emph{What to look for}: Points should cluster around the 45-degree line.
-#'     Systematic deviations above or below indicate over- or under-prediction.
-#'     Large scatter indicates poor predictive performance.
-#'   \item \emph{Action}: Poor fit suggests missing predictors, incorrect functional
-#'     form, or inappropriate distributional family.
-#' }
-#' }
-#'
-#' \subsection{Using Caption Customization}{
-#' The new \strong{named list interface} for \code{caption} allows elegant partial
-#' customization:
-#'
-#' \preformatted{
-#' # Character vector: all 6 titles are given
-#' plot(model, caption = c(
-#'   "Residuals vs. Observation Indices",
-#'   "Cook's Distance Plot",
-#'   "MY CUSTOM TITLE FOR PLOT 3",  # Only want to change this
-#'   "Residuals vs. Linear Predictor",
-#'   "Half-Normal Plot of Residuals",
-#'   "Predicted vs. Observed Values"
-#' ))
-#'
-#' # NEW WAY: Specify only what changes
-#' plot(model, caption = list(
-#'   "3" = "MY CUSTOM TITLE FOR PLOT 3"
-#' ))
-#' # Plots 1,2,4,5,6 automatically use defaults
-#'
-#' # Customize multiple plots
-#' plot(model, caption = list(
-#'   "1" = "Time Series of Residuals",
-#'   "5" = "Distributional Assessment"
-#' ))
-#' }
-#'
-#' A character vector with all six titles is also accepted.
-#' }
-#'
-#' \subsection{NULL Defaults and Intelligent Behavior}{
-#' Several arguments default to \code{NULL}, triggering intelligent automatic behavior:
-#'
-#' \itemize{
-#'   \item \code{sub.caption = NULL}: Automatically generates subtitle from model call
-#'   \item \code{ask = NULL}: Automatically prompts only when needed (multiple plots
-#'     on interactive device)
-#'   \item \code{theme_fn = NULL}: Automatically uses \code{theme_minimal} when
-#'     \code{use_ggplot = TRUE}
-#' }
-#'
-#' You can override these by explicitly setting values:
-#' \preformatted{
-#' plot(model, sub.caption = "")           # Disable subtitle
-#' plot(model, ask = FALSE)                # Never prompt
-#' plot(model, theme_fn = theme_classic)   # Custom theme
-#' }
-#' }
-#'
-#' \subsection{Performance Considerations}{
-#' For large datasets (n > 10,000):
-#' \itemize{
-#'   \item Use \code{sample_size} to work with a random subset (e.g.,
-#'     \code{sample_size = 2000})
-#'   \item Reduce \code{nsim} for half-normal plot (e.g., \code{nsim = 50})
-#'   \item Use base R graphics (\code{use_ggplot = FALSE}) for faster rendering
-#'   \item Skip computationally intensive plots: \code{which = c(1,2,4,6)}
-#'     (excludes half-normal plot)
-#' }
-#' }
-#'
-#' \subsection{Graphics Systems}{
-#' \strong{Base R Graphics} (\code{use_ggplot = FALSE}):
-#' \itemize{
-#'   \item Faster rendering, especially for large datasets
-#'   \item No external dependencies beyond base R
-#'   \item Traditional R look and feel
-#'   \item Interactive \code{ask} prompting supported
-#'   \item Customize via \code{...} parameters (standard \code{par()} settings)
-#' }
-#'
-#' \strong{ggplot2 Graphics} (\code{use_ggplot = TRUE}):
-#' \itemize{
-#'   \item Modern, publication-quality aesthetics
-#'   \item Consistent theming via \code{theme_fn}
-#'   \item Grid arrangement support via \code{arrange_plots}
-#'   \item Requires \code{ggplot2} package (and \code{gridExtra} for
-#'     arrangements)
-#'   \item No interactive \code{ask} prompting (ggplot limitation)
-#' }
-#' }
+#' \strong{Panel 4} shows the observed response against the fitted mean, with
+#' the identity line and a lowess curve.
 #'
 #' @return
-#' Invisibly returns either:
-#' \itemize{
-#'   \item The original fitted model object \code{x} (if
-#'     \code{save_diagnostics = FALSE}, the default). This allows piping or
-#'     chaining operations.
-#'   \item A list containing diagnostic measures (if \code{save_diagnostics = TRUE}),
-#'     including:
-#'     \itemize{
-#'       \item \code{data}: Data frame with observation indices, observed values,
-#'         fitted values, residuals, Cook's distance, leverage, and linear predictors
-#'       \item \code{model_info}: List with model metadata (n, p, thresholds,
-#'         family, type, etc.)
-#'       \item \code{half_normal}: Data frame with half-normal plot data and
-#'         envelope (if \code{which} includes 5)
-#'     }
-#' }
+#' Invisibly, \code{x} with base graphics and, with \code{use_ggplot = TRUE},
+#' the list of \code{ggplot} objects of the requested panels, named
+#' \code{"index"}, \code{"linpred"}, \code{"half_normal"} and
+#' \code{"observed"}.
 #'
-#' The function is primarily called for its side effect of generating diagnostic
-#' plots. The invisible return allows:
-#' \preformatted{
-#' # Silent plotting
-#' plot(model)
-#'
-#' # Or capture for further use
-#' diag <- plot(model, save_diagnostics = TRUE)
-#' head(diag$data)
-#' }
-#'
-#' @author Lopes, J. E.
-#'
-#' @seealso
-#' \itemize{
-#'   \item \code{\link{gkwreg}} for fitting Generalized Kumaraswamy regression models
-#'   \item \code{\link{residuals.gkwreg}} for extracting different types of residuals
-#'   \item \code{\link{fitted.gkwreg}} for extracting fitted values
-#'   \item \code{\link{summary.gkwreg}} for model summaries
-#'   \item \code{\link[stats]{plot.lm}} for analogous diagnostics in linear models
-#'   \item \code{\link[ggplot2]{ggplot}} for ggplot2 graphics system
-#'   \item \code{\link[gridExtra]{grid.arrange}} for arranging ggplot2 plots
+#' With \code{save_diagnostics = TRUE} the panels are drawn and the value is
+#' instead, invisibly, a list with
+#' \describe{
+#'   \item{\code{data}}{A data frame with one row per observation and the
+#'     columns \code{index}, \code{y} (observed response), \code{fitted}
+#'     (fitted mean) and \code{resid} (residual); \code{linpred} (linear
+#'     predictor of the first modeled parameter) when the fit stores its
+#'     model frame or design matrices; and, when panel 3 is requested,
+#'     \code{hn_quantile} (half-normal quantile at the rank of the absolute
+#'     residual), \code{hn_lower}, \code{hn_median} and \code{hn_upper}
+#'     (envelope and median at that rank).}
+#'   \item{\code{type}}{The residual type.}
+#'   \item{\code{level}, \code{nsim}}{The settings of the envelope.}
+#'   \item{\code{plots}}{The list of \code{ggplot} objects, with
+#'     \code{use_ggplot = TRUE} only.}
 #' }
 #'
 #' @references
-#' Dunn, P. K., & Smyth, G. K. (1996). Randomized Quantile Residuals.
-#' \emph{Journal of Computational and Graphical Statistics}, \strong{5}(3), 236-244.
-#' \doi{10.1080/10618600.1996.10474708}
-#'
-#' Cook, R. D. (1977). Detection of Influential Observation in Linear Regression.
-#' \emph{Technometrics}, \strong{19}(1), 15-18.
-#' \doi{10.1080/00401706.1977.10489493}
-#'
 #' Atkinson, A. C. (1985). \emph{Plots, Transformations and Regression}.
 #' Oxford University Press.
 #'
-#' @keywords plot methods regression diagnostics hplot
+#' Dunn, P. K., & Smyth, G. K. (1996). Randomized Quantile Residuals.
+#' \emph{Journal of Computational and Graphical Statistics}, \strong{5}(3),
+#' 236-244.
 #'
 #' @examples
 #' \donttest{
-#' # EXAMPLE 1: Basic Usage with Default Settings
-#'
-#' # Simulate data
-#' library(gkwdist)
-#'
-#' set.seed(123)
-#' n <- 200
-#' x1 <- runif(n, -2, 2)
-#' x2 <- rnorm(n)
-#'
-#' # True model parameters
-#' alpha_true <- exp(0.7 + 0.3 * x1)
-#' beta_true <- exp(1.2 - 0.2 * x2)
-#'
-#' # Generate response
-#' y <- rkw(n, alpha = alpha_true, beta = beta_true)
-#' df <- data.frame(y = y, x1 = x1, x2 = x2)
-#'
-#' # Fit model
-#' model <- gkwreg(y ~ x1 | x2, data = df, family = "kw")
-#'
-#' # Generate all diagnostic plots with defaults
-#' par(mfrow = c(3, 2))
-#' plot(model, ask = FALSE)
-#'
-#' # EXAMPLE 2: Selective Plots with Custom Residual Type
-#'
-#' # Focus on key diagnostic plots only
-#' par(mfrow = c(3, 1))
-#' plot(model,
-#'   which = c(2, 4, 5), # Cook's distance, Resid vs LinPred, Half-normal
-#'   type = "pearson"
-#' ) # Use Pearson residuals
-#'
-#' # Check for influential points (plot 2) and non-linearity (plot 4)
-#' par(mfrow = c(2, 1))
-#' plot(model,
-#'   which = c(2, 4),
-#'   type = "deviance"
+#' data(FoodExpenditure)
+#' fit <- gkwreg(I(food / income) ~ income + persons | persons,
+#'   data = FoodExpenditure, family = "kw"
 #' )
 #'
-#' # EXAMPLE 3: Caption Customization - New Named List Interface
+#' op <- par(mfrow = c(2, 2))
+#' plot(fit, seed = 1)
+#' par(op)
 #'
-#' # Customize only specific plot titles (RECOMMENDED NEW WAY)
-#' par(mfrow = c(3, 1))
-#' plot(model,
-#'   which = c(1, 4, 6),
-#'   caption = list(
-#'     "1" = "Time Pattern Check",
-#'     "4" = "Linearity Assessment",
-#'     "6" = "Predictive Accuracy"
-#'   )
-#' )
+#' # Half-normal plot of Pearson residuals with a 95% envelope
+#' plot(fit, which = 3, type = "pearson", level = 0.95, seed = 1)
 #'
-#' # Customize subtitle and main title
-#' par(mfrow = c(2, 1))
-#' plot(model,
-#'   which = c(1, 5),
-#'   main = "Model Diagnostics",
-#'   sub.caption = "Kumaraswamy Regression - Training Data",
-#'   caption = list("5" = "Normality Check with 95% Envelope")
-#' )
-#'
-#' # Suppress subtitle entirely
-#' par(mfrow = c(3, 2))
-#' plot(model, sub.caption = "")
-#'
-#' # EXAMPLE 4: Caption as a Character Vector
-#'
-#' # All six titles in one vector
-#' par(mfrow = c(3, 2))
-#' plot(model,
-#'   which = 1:6,
-#'   caption = c(
-#'     "Residual Pattern Analysis",
-#'     "Influence Diagnostics",
-#'     "Leverage Assessment",
-#'     "Linearity Check",
-#'     "Distributional Fit",
-#'     "Prediction Quality"
-#'   )
-#' )
-#'
-#' # EXAMPLE 5: ggplot2 Graphics with Theming
-#'
-#' # Modern publication-quality plots
-#' plot(model,
-#'   use_ggplot = TRUE,
-#'   arrange_plots = TRUE
-#' )
-#'
-#' # With custom theme
-#' plot(model,
-#'   use_ggplot = TRUE,
-#'   theme_fn = ggplot2::theme_bw,
-#'   arrange_plots = TRUE
-#' )
-#'
-#' # With classic theme and custom colors (via ...)
-#' plot(model,
-#'   use_ggplot = TRUE,
-#'   theme_fn = ggplot2::theme_classic,
-#'   arrange_plots = TRUE
-#' )
-#'
-#' # EXAMPLE 6: Arranged Multi-Panel ggplot2 Display
-#'
-#' # Requires the gridExtra package
-#' plot(model,
-#'   which = 1:4,
-#'   use_ggplot = TRUE,
-#'   arrange_plots = TRUE, # Arrange in grid
-#'   theme_fn = ggplot2::theme_minimal
-#' )
-#'
-#' # Focus plots in 2x2 grid
-#' plot(model,
-#'   which = c(2, 3, 4, 6),
-#'   use_ggplot = TRUE,
-#'   arrange_plots = TRUE,
-#'   caption = list(
-#'     "2" = "Influential Cases",
-#'     "3" = "High Leverage Points"
-#'   )
-#' )
-#'
-#' # EXAMPLE 7: Half-Normal Plot Customization
-#'
-#' # Higher precision envelope (more simulations)
-#' par(mfrow = c(1, 2))
-#' plot(model,
-#'   which = 5,
-#'   nsim = 500, # More accurate envelope
-#'   level = 0.95
-#' ) # 95% confidence level
-#'
-#' # Quick envelope for large datasets
-#' plot(model,
-#'   which = 5,
-#'   nsim = 500, # Faster computation
-#'   level = 0.90
-#' )
-#'
-#' # EXAMPLE 8: Different Residual Types Comparison
-#'
-#' # Compare different residual types
-#' par(mfrow = c(2, 2))
-#' plot(model, which = 4, type = "quantile", main = "Quantile")
-#' plot(model, which = 4, type = "pearson", main = "Pearson")
-#' plot(model, which = 4, type = "deviance", main = "Deviance")
-#' par(mfrow = c(1, 1))
-#'
-#' # Quantile residuals for half-normal plot (recommended)
-#' plot(model, which = 5, type = "quantile")
-#'
-#' # EXAMPLE 9: Family Comparison Diagnostics
-#'
-#' # Compare diagnostics under different distributional assumptions
-#' # Helps assess if alternative family would fit better
-#' par(mfrow = c(2, 2))
-#' plot(model,
-#'   which = c(5, 6),
-#'   family = "kw", # Original family
-#'   main = "Kumaraswamy"
-#' )
-#'
-#' plot(model,
-#'   which = c(5, 6),
-#'   family = "beta", # Alternative family
-#'   main = "Beta"
-#' )
-#' par(mfrow = c(1, 1))
-#'
-#' # EXAMPLE 10: Large Dataset - Performance Optimization
-#'
-#' # Simulate large dataset
-#' set.seed(456)
-#' n_large <- 50000
-#' x1_large <- runif(n_large, -2, 2)
-#' x2_large <- rnorm(n_large)
-#' alpha_large <- exp(0.5 + 0.2 * x1_large)
-#' beta_large <- exp(1.0 - 0.1 * x2_large)
-#' y_large <- rkw(n_large, alpha = alpha_large, beta = beta_large)
-#' df_large <- data.frame(y = y_large, x1 = x1_large, x2 = x2_large)
-#'
-#' model_large <- gkwreg(y ~ x1 | x2, data = df_large, family = "kw")
-#'
-#' # Optimized plotting for large dataset
-#' par(mfrow = c(2, 2), mar = c(3, 3, 2, 2))
-#' plot(model_large,
-#'   which = c(1, 2, 4, 6), # Skip computationally intensive plot 5
-#'   sample_size = 2000, # Use random sample of 2000 observations
-#'   ask = FALSE
-#' ) # Don't prompt
-#'
-#' # If half-normal plot needed, reduce simulations
-#' par(mfrow = c(1, 1))
-#' plot(model_large,
-#'   which = 5,
-#'   sample_size = 1000, # Smaller sample
-#'   nsim = 50
-#' ) # Fewer simulations
-#'
-#' # EXAMPLE 11: Saving Diagnostic Data for Custom Analysis
-#'
-#' # Extract diagnostic measures without plotting
-#' par(mfrow = c(1, 1))
-#' diag_data <- plot(model_large,
-#'   which = 1:6,
-#'   save_diagnostics = TRUE
-#' )
-#'
-#' # Examine structure
-#' str(diag_data)
-#'
-#' # Access diagnostic measures
-#' head(diag_data$data) # Residuals, Cook's distance, leverage, etc.
-#'
-#' # Identify influential observations
-#' influential <- which(diag_data$data$cook_dist > diag_data$model_info$cook_threshold)
-#' cat("Influential observations:", head(influential), "\n")
-#'
-#' # High leverage points
-#' high_lev <- which(diag_data$data$leverage > diag_data$model_info$leverage_threshold)
-#' cat("High leverage points:", head(high_lev), "\n")
-#'
-#' # Custom diagnostic plot using saved data
-#' plot(diag_data$data$fitted, diag_data$data$resid,
-#'   xlab = "Fitted Values", ylab = "Residuals",
-#'   main = "Custom Diagnostic Plot",
-#'   col = ifelse(diag_data$data$cook_dist >
-#'     diag_data$model_info$cook_threshold, "red", "black"),
-#'   pch = 16
-#' )
-#' abline(h = 0, col = "gray", lty = 2)
-#' legend("topright", legend = "Influential", col = "red", pch = 16)
-#'
-#' # EXAMPLE 12: Interactive Plotting Control
-#'
-#' # ask = TRUE Force prompting between plots (useful for presentations)
-#' # Disable prompting (batch processing)
-#' par(mfrow = c(3, 2))
-#' plot(model,
-#'   which = 1:6,
-#'   ask = FALSE
-#' ) # Never prompts
-#'
-#' # EXAMPLE 13: Base R Graphics Customization via ...
-#'
-#' # Customize point appearance
-#' par(mfrow = c(2, 2))
-#' plot(model,
-#'   which = c(1, 4, 6),
-#'   pch = 16, # Filled circles
-#'   col = "steelblue", # Blue points
-#'   cex = 0.8
-#' ) # Smaller points
-#'
-#' # Multiple customizations
-#' plot(model,
-#'   which = 2,
-#'   pch = 21, # Circles with border
-#'   col = "black", # Border color
-#'   bg = "lightblue", # Fill color
-#'   cex = 1.2, # Larger points
-#'   lwd = 2
-#' ) # Thicker lines
-#'
-#' # EXAMPLE 14: Comparing Models
-#'
-#' # Fit competing models
-#' model_kw <- gkwreg(y ~ x1 | x2, data = df, family = "kw")
-#' model_beta <- gkwreg(y ~ x1 | x2, data = df, family = "beta")
-#'
-#' # Compare diagnostics side-by-side
-#' par(mfrow = c(2, 2))
-#'
-#' # Kumaraswamy model
-#' plot(model_kw, which = 5, main = "Kumaraswamy - Half-Normal")
-#' plot(model_kw, which = 6, main = "Kumaraswamy - Pred vs Obs")
-#'
-#' # Beta model
-#' plot(model_beta, which = 5, main = "Beta - Half-Normal")
-#' plot(model_beta, which = 6, main = "Beta - Pred vs Obs")
-#'
-#' par(mfrow = c(1, 1))
+#' # Data of the panels
+#' diag <- plot(fit, seed = 1, save_diagnostics = TRUE)
+#' head(diag$data)
 #' }
 #'
+#' @seealso \code{\link{gkwreg}}, \code{\link{residuals.gkwreg}},
+#'   \code{\link{fitted.gkwreg}}
+#'
+#' @keywords hplot methods regression
 #' @export
 plot.gkwreg <- function(x,
-                        which = 1:6,
-                        type = c("quantile", "pearson", "deviance"),
-                        family = NULL,
+                        which = 1:4,
+                        type = c("quantile", "pearson", "cox-snell", "response"),
                         caption = NULL,
                         main = "",
                         sub.caption = "",
-                        ask = NULL,
-                        use_ggplot = FALSE,
-                        arrange_plots = FALSE,
                         nsim = 100,
                         level = 0.90,
-                        sample_size = NULL,
+                        seed = NULL,
+                        use_ggplot = FALSE,
+                        arrange_plots = FALSE,
                         theme_fn = NULL,
                         save_diagnostics = FALSE,
+                        ask = prod(par("mfcol")) < length(which) &&
+                          grDevices::dev.interactive(),
                         ...) {
-  default_captions <- list(
-    "1" = "Residuals vs. Observation Indices",
-    "2" = "Cook's Distance Plot",
-    "3" = "Generalized Leverage vs. Fitted Values",
-    "4" = "Residuals vs. Linear Predictor",
-    "5" = "Half-Normal Plot of Residuals",
-    "6" = "Predicted vs. Observed Values"
+  type <- match.arg(type)
+  if (!is.numeric(which) || length(which) == 0L || !all(which %in% 1:4)) {
+    stop("'which' must contain panel numbers between 1 and 4", call. = FALSE)
+  }
+  which <- unique(as.integer(which))
+  if (!is.numeric(nsim) || length(nsim) != 1L || !is.finite(nsim) ||
+    nsim < 1 || nsim != round(nsim)) {
+    stop("'nsim' must be a positive integer", call. = FALSE)
+  }
+  if (!is.numeric(level) || length(level) != 1L || is.na(level) ||
+    level <= 0 || level >= 1) {
+    stop("'level' must be a number in (0, 1)", call. = FALSE)
+  }
+  if (!is.null(seed) &&
+    (!is.numeric(seed) || length(seed) != 1L || !is.finite(seed))) {
+    stop("'seed' must be NULL or a single number", call. = FALSE)
+  }
+
+  # The RNG state of the session is put back as it was found, or removed if
+  # there was none
+  global <- globalenv()
+  old_seed <- global[[".Random.seed"]]
+  on.exit(
+    if (is.null(old_seed)) {
+      suppressWarnings(rm(".Random.seed", envir = global))
+    } else {
+      assign(".Random.seed", old_seed, envir = global)
+    }
   )
 
-  if (is.null(caption)) {
-    # Use defaults
-    caption_list <- default_captions
-  } else if (is.character(caption)) {
-    # A character vector of titles is converted to a list
-    if (is.null(names(caption))) {
-      # Unnamed vector - assume ordered 1:6
-      caption_list <- as.list(stats::setNames(caption, as.character(1:length(caption))))
-      # Fill missing with defaults
-      for (i in 1:6) {
-        if (!as.character(i) %in% names(caption_list)) {
-          caption_list[[as.character(i)]] <- default_captions[[as.character(i)]]
-        }
-      }
-    } else {
-      # Named vector - convert to list
-      caption_list <- as.list(caption)
-      # Merge with defaults for missing plots
-      caption_list <- utils::modifyList(default_captions, caption_list)
+  # Arguments of one graphics system are errors in the other
+  if (isTRUE(use_ggplot)) {
+    .check_unused_dots(...)
+    if (!missing(ask)) {
+      stop("'ask' applies to base graphics only", call. = FALSE)
     }
-  } else if (is.list(caption)) {
-    # NEW BEHAVIOR: Named list - merge with defaults
-    caption_list <- utils::modifyList(default_captions, caption)
+    for (pkg in c("ggplot2", if (isTRUE(arrange_plots)) "gridExtra")) {
+      if (!requireNamespace(pkg, quietly = TRUE)) {
+        stop("Package '", pkg, "' is needed for this plot; install it or ",
+          "use base graphics",
+          call. = FALSE
+        )
+      }
+    }
+    if (is.null(theme_fn)) theme_fn <- ggplot2::theme_minimal
+    if (!is.function(theme_fn)) {
+      stop("'theme_fn' must be a ggplot2 theme function", call. = FALSE)
+    }
   } else {
-    stop("'caption' must be NULL, a character vector, or a named list")
+    if (!isFALSE(arrange_plots) || !is.null(theme_fn)) {
+      stop("'arrange_plots' and 'theme_fn' apply to 'use_ggplot = TRUE' only",
+        call. = FALSE
+      )
+    }
+    # '...' holds arguments and graphical parameters of plot.default().
+    # 'family' names a distribution in this package and is not accepted as a
+    # font family. The names are read from the call, so no argument is
+    # evaluated before a panel exists
+    dots <- names(match.call(expand.dots = FALSE)$...)
+    known <- c(
+      setdiff(
+        names(formals(graphics::plot.default)),
+        c("x", "y", "panel.first", "panel.last", "...")
+      ),
+      "adj", "bg", "bty", "cex", "cex.axis", "cex.lab", "cex.main", "cex.sub",
+      "col", "col.axis", "col.lab", "col.main", "col.sub", "fg", "font",
+      "font.axis", "font.lab", "font.main", "font.sub", "lab", "las", "lend",
+      "ljoin", "lmitre", "lty", "lwd", "mgp", "pch", "tck", "tcl", "xaxp",
+      "xaxs", "xaxt", "xpd", "yaxp", "yaxs", "yaxt"
+    )
+    if (...length() > 0L && (is.null(dots) || !all(dots %in% known))) {
+      stop("unused argument",
+        if (!is.null(dots)) paste0(": ", paste(setdiff(dots, known), collapse = ", ")),
+        call. = FALSE
+      )
+    }
   }
 
-  # The plotting code indexes the titles as a vector
-  caption_vec <- character(6)
-  for (i in 1:6) {
-    caption_vec[i] <- caption_list[[as.character(i)]]
+  # Panel titles: defaults, replaced in full or by panel number
+  titles <- c(
+    "Residuals vs index", "Residuals vs linear predictor",
+    "Half-normal plot", "Observed vs fitted"
+  )
+  if (!is.null(caption)) {
+    caption <- unlist(caption)
+    by_number <- !is.null(names(caption))
+    if (!is.character(caption) ||
+      (by_number && !all(names(caption) %in% as.character(1:4))) ||
+      (!by_number && length(caption) != 4L)) {
+      stop("'caption' must hold four titles or titles named by panel ",
+        "numbers between 1 and 4",
+        call. = FALSE
+      )
+    }
+    titles[if (by_number) as.integer(names(caption)) else 1:4] <- caption
   }
-
-  # 2. SUB.CAPTION: Auto-generate if NULL
+  if (nzchar(main)) titles <- paste(main, "-", titles)
   if (is.null(sub.caption)) {
     sub.caption <- paste(deparse(x$call), collapse = "\n")
   }
 
-  # 3. ASK: Auto-detect if NULL
-  if (is.null(ask)) {
-    ask <- prod(par("mfcol")) < length(which) && dev.interactive()
-  }
+  diag <- .gkw_diagnostics(x, which, type, nsim, level, seed)
+  panels <- lapply(which, .gkw_panel,
+    data = diag$data, type = type, titles = titles, eta_name = x$param_names[1L]
+  )
+  names(panels) <- c("index", "linpred", "half_normal", "observed")[which]
 
-  # 4. THEME_FN: Default to theme_minimal if using ggplot
-  if (is.null(theme_fn) && use_ggplot) {
-    if (requireNamespace("ggplot2", quietly = TRUE)) {
-      theme_fn <- ggplot2::theme_minimal
+  if (isTRUE(use_ggplot)) {
+    plots <- lapply(panels, .gkw_panel_ggplot,
+      sub.caption = sub.caption, theme_fn = theme_fn
+    )
+    if (isTRUE(arrange_plots) && length(plots) > 1L) {
+      gridExtra::grid.arrange(grobs = plots, ncol = 2L)
     } else {
-      warning("ggplot2 not available, theme_fn set to NULL")
-      theme_fn <- function() {
-        NULL
-      } # Dummy function
+      for (p in plots) print(p)
     }
-  } else if (is.null(theme_fn)) {
-    # Not using ggplot, set dummy function
-    theme_fn <- function() {
-      NULL
+    value <- plots
+    diag$plots <- plots
+  } else {
+    if (ask) {
+      oask <- grDevices::devAskNewPage(TRUE)
+      on.exit(grDevices::devAskNewPage(oask), add = TRUE)
     }
+    for (panel in panels) {
+      grDevices::dev.hold()
+      .gkw_panel_base(panel, sub.caption, ...)
+      grDevices::dev.flush()
+    }
+    value <- x
   }
 
-  # 5. VALIDATE OTHER ARGUMENTS
-  type <- match.arg(type)
+  invisible(if (isTRUE(save_diagnostics)) diag else value)
+}
 
-  if (!all(which %in% 1:6)) {
-    stop("Argument 'which' must contain values between 1 and 6.")
-  }
 
-  if (max(which) > length(caption_vec)) {
-    stop("The 'caption' vector is too short for the selected 'which' plots.")
-  }
-
-  if (!is.numeric(nsim) || nsim <= 0 || nsim != round(nsim)) {
-    stop("Argument 'nsim' must be a positive integer.")
-  }
-
-  if (!is.numeric(level) || level <= 0 || level >= 1) {
-    stop("Argument 'level' must be between 0 and 1.")
-  }
-
-  # 6. CHECK DEPENDENCIES
-  if (use_ggplot && !requireNamespace("ggplot2", quietly = TRUE)) {
-    stop(
-      "Package 'ggplot2' is required for ggplot2 plotting. Please install it with install.packages('ggplot2')."
-    )
-  }
-
-  if (use_ggplot && arrange_plots &&
-    !requireNamespace("gridExtra", quietly = TRUE)) {
-    stop(
-      "Package 'gridExtra' is required for arranging plots. Please install it with install.packages('gridExtra')."
-    )
-  }
-
-  # DIAGNOSTIC DATA PREPARATION
-  # Validate and prepare diagnostic data using the helper function
-  diag_data <- .validate_and_prepare_gkwreg_diagnostics(
-    x = x,
-    which = which,
-    caption = caption_vec,
-    type = type,
-    family = family,
-    nsim = nsim,
-    level = level,
-    use_ggplot = use_ggplot,
-    arrange_plots = arrange_plots,
-    sample_size = sample_size,
-    theme_fn = theme_fn
+#' Data of the Diagnostic Panels
+#'
+#' @param x A \code{gkwreg} object.
+#' @param which Panel numbers.
+#' @param type Residual type.
+#' @param nsim,level,seed Settings of the half-normal envelope.
+#' @return A list with \code{data}, a data frame with one row per
+#'   observation, \code{type}, \code{level} and \code{nsim}.
+#' @noRd
+.gkw_diagnostics <- function(x, which, type, nsim, level, seed) {
+  resid <- residuals(x, type = type)
+  data <- data.frame(
+    index = seq_along(resid),
+    y = .gkw_response(x),
+    fitted = fitted(x),
+    resid = resid
   )
 
-  if (save_diagnostics) {
-    return(invisible(diag_data))
+  # The linear predictor needs the design of the fit; without it the column
+  # is left out unless its panel is requested
+  if (2L %in% which || !is.null(x$x) || !is.null(x$model)) {
+    data$linpred <- as.vector(.gkw_params(x, eta = TRUE)$eta[, 1L])
   }
 
-  # CREATE PLOT TITLES
-  # Get formatted plot titles
-  plot_titles <- .create_plot_titles(
-    which = which,
-    caption = caption_vec,
-    main = main,
-    family = diag_data$model_info$family,
-    orig_family = x$family
-  )
-
-
-  # GENERATE PLOTS
-  # Choose plotting implementation based on use_ggplot
-  if (!use_ggplot) {
-    # ----------------------------------------------------------------------- #
-    # BASE R GRAPHICS IMPLEMENTATION
-    # ----------------------------------------------------------------------- #
-    result <- .plot_gkwreg_base_r(
-      diag_data = diag_data,
-      which = which,
-      plot_titles = plot_titles,
-      sub.caption = sub.caption,
-      ask = ask,
-      ...
-    )
-  } else {
-    # ----------------------------------------------------------------------- #
-    # GGPLOT2 IMPLEMENTATION
-    # ----------------------------------------------------------------------- #
-    result <- .plot_gkwreg_ggplot(
-      diag_data = diag_data,
-      which = which,
-      plot_titles = plot_titles,
-      sub.caption = sub.caption,
-      ask = FALSE,
-      # ggplot doesn't support interactive ask
-      arrange_plots = arrange_plots,
-      theme_fn = theme_fn,
-      ...
-    )
-  }
-  return(invisible(x))
-}
-
-# HELPER FUNCTION: Validate inputs and prepare diagnostic data
-.validate_and_prepare_gkwreg_diagnostics <- function(x,
-                                                     which,
-                                                     caption,
-                                                     type = c("quantile", "pearson", "deviance"),
-                                                     family = NULL,
-                                                     nsim = 100,
-                                                     level = 0.90,
-                                                     use_ggplot = FALSE,
-                                                     arrange_plots = FALSE,
-                                                     sample_size = NULL,
-                                                     theme_fn = ggplot2::theme_minimal) {
-  # Input validation
-  if (!inherits(x, "gkwreg")) {
-    stop("The object must be of class 'gkwreg'.")
+  if (3L %in% which) {
+    # Each observation takes the coordinates of the rank of its |residual|
+    rank <- order(order(abs(resid)))
+    hn <- .gkw_half_normal(.gkw_params(x)$params, x$family, type, nsim, level, seed)
+    data <- cbind(data, hn[rank, , drop = FALSE])
+    rownames(data) <- NULL
   }
 
-  type <- match.arg(type)
-
-  # Get the family from the object if not specified
-  if (is.null(family)) {
-    if (!is.null(x$family)) {
-      family <- x$family
-    } else {
-      # Default to gkw when the object stores no family
-      family <- "gkw"
-      message("No family specified in the model. Using 'gkw' as default.")
-    }
-  } else {
-    # Validate the family parameter
-    family <- match.arg(family, c("gkw", "bkw", "kkw", "ekw", "mc", "kw", "beta"))
-
-    # If family is different from the model's family, show a message
-    if (!is.null(x$family) && family != x$family) {
-      message(paste0(
-        "Using different family (", family, ") than what was used to fit the model (",
-        x$family, ") for diagnostics."
-      ))
-    }
-  }
-
-  # Get parameter information for the family
-  param_info <- .get_family_param_info(family)
-
-  # Extract model components with error handling
-  y_obs <- x$y
-  if (is.null(y_obs)) {
-    stop("No 'y' component found in the model object. Ensure the model was fitted with y=TRUE.")
-  }
-
-  # Get fitted values using the specified family
-  fitted_vals <- fitted(x, family = family)
-  if (is.null(fitted_vals)) {
-    stop("Could not calculate fitted values.")
-  }
-
-  # Extract model matrices and parameters
-  model_matrices <- .extract_model_matrices(x)
-  model_params <- .extract_model_params(x)
-
-  # Sample data if requested
-  n <- length(y_obs)
-  idx <- seq_len(n)
-
-  if (!is.null(sample_size) && is.numeric(sample_size) && sample_size > 0 && sample_size < n) {
-    sampling_result <- .sample_model_data(
-      n = n,
-      sample_size = sample_size,
-      y_obs = y_obs,
-      fitted_vals = fitted_vals,
-      model_matrices = model_matrices
-    )
-
-    idx <- sampling_result$idx
-    y_obs <- sampling_result$y_obs
-    fitted_vals <- sampling_result$fitted_vals
-    model_matrices <- sampling_result$model_matrices
-  }
-
-  # Calculate model parameters for the specified family
-  param_mat <- .calculate_model_parameters(model_matrices, model_params, family)
-
-  # Extract parameter vectors
-  param_vectors <- .extract_parameter_vectors(param_mat)
-
-  # Calculate residuals
-  resid_vec <- .calculate_residuals(y_obs, fitted_vals, param_mat, type, family)
-
-  # Calculate diagnostic measures with family-specific handling
-  diagnostic_measures <- .calculate_diagnostic_measures(
-    y_obs = y_obs,
-    fitted_vals = fitted_vals,
-    resid_vec = resid_vec,
-    model_matrices = model_matrices,
-    model_params = model_params,
-    param_vectors = param_vectors,
-    idx = idx,
-    family = family,
-    param_info = param_info
-  )
-
-  # Calculate half-normal plot data if needed
-  half_normal_data <- NULL
-  if (5 %in% which) {
-    half_normal_data <- .calculate_half_normal_data(
-      resid_vec = resid_vec,
-      idx = idx,
-      nsim = nsim,
-      level = level,
-      param_mat = param_mat,
-      param_vectors = param_vectors,
-      type = type,
-      family = family
-    )
-  }
-
-  # Create the diagnostic data structure
-  diag_data <- list(
-    data = data.frame(
-      index = idx,
-      y_obs = y_obs,
-      fitted = fitted_vals,
-      resid = resid_vec,
-      abs_resid = abs(resid_vec),
-      cook_dist = diagnostic_measures$cook_dist,
-      leverage = diagnostic_measures$leverage,
-      linpred = diagnostic_measures$linpred
-    ),
-    model_info = list(
-      n = n,
-      p = diagnostic_measures$p,
-      cook_threshold = 4 / n,
-      leverage_threshold = 2 * diagnostic_measures$p / n,
-      family = family,
-      type = type,
-      param_info = param_info,
-      level = level
-    )
-  )
-
-  # Add half-normal data if available
-  if (!is.null(half_normal_data)) {
-    diag_data$half_normal <- half_normal_data
-  }
-
-  return(diag_data)
-}
-
-# HELPER FUNCTION: Extract model matrices with family-specific handling
-.extract_model_matrices <- function(x) {
-  # Get family parameter information
-  family <- x$family
-  if (is.null(family)) {
-    family <- "gkw" # Default to gkw if not specified
-    warning("No family specified in the model. Using 'gkw' as default.")
-  }
-
-  # Get parameter information for the specified family
-  param_info <- .get_family_param_info(family)
-  param_names <- param_info$names
-  param_positions <- param_info$positions
-
-  # Initialize matrices list with the correct number for this family
-  num_matrices <- max(unlist(param_positions))
-  matrices <- vector("list", num_matrices)
-  names(matrices) <- paste0("X", 1:num_matrices)
-
-  # Try different ways to get design matrices
-  if (!is.null(x$x)) {
-    # Model was fitted with x=TRUE
-    for (param in param_names) {
-      pos <- param_positions[[param]]
-      if (param %in% names(x$x)) {
-        matrices[[pos]] <- x$x[[param]]
-      } else {
-        # Default to intercept-only for missing matrices
-        n_obs <- ifelse(is.null(x$y), nrow(x$model), length(x$y))
-        matrices[[pos]] <- matrix(1, nrow = n_obs, ncol = 1)
-        colnames(matrices[[pos]]) <- "(Intercept)"
-      }
-    }
-  } else if (!is.null(x$model) && !is.null(x$formula)) {
-    # Recreate model matrices from the model frame and formula
-    mf <- x$model
-    formula_obj <- x$formula
-    if (inherits(formula_obj, "formula")) {
-      formula_obj <- Formula::as.Formula(formula_obj)
-    }
-
-    # Get number of rhs parts in the formula
-    n_parts <- length(attr(Formula::Formula(formula_obj), "rhs"))
-
-    # Extract matrices for each parameter
-    for (param in param_names) {
-      pos <- param_positions[[param]]
-      idx <- which(param_names == param)
-
-      if (idx <= n_parts) {
-        # Try to extract matrix using the formula part
-        matrices[[pos]] <- tryCatch(
-          model.matrix(formula_obj, data = mf, rhs = idx),
-          error = function(e) matrix(1, nrow(mf), 1, dimnames = list(NULL, "(Intercept)"))
-        )
-      } else {
-        # Default to intercept-only
-        matrices[[pos]] <- matrix(1, nrow(mf), 1, dimnames = list(NULL, "(Intercept)"))
-      }
-    }
-  } else if (!is.null(x$tmb_object) && !is.null(x$tmb_object$env$data)) {
-    # Use TMB object if available
-    tmb_data <- x$tmb_object$env$data
-
-    # Extract matrices by their TMB position
-    for (param in param_names) {
-      pos <- param_positions[[param]]
-      tmb_matrix_name <- paste0("X", pos)
-
-      if (!is.null(tmb_data[[tmb_matrix_name]])) {
-        matrices[[pos]] <- tmb_data[[tmb_matrix_name]]
-
-        # Add column names if missing
-        if (is.null(colnames(matrices[[pos]]))) {
-          if (ncol(matrices[[pos]]) == 1) {
-            colnames(matrices[[pos]]) <- "(Intercept)"
-          } else {
-            colnames(matrices[[pos]]) <- paste0(param, "_", 1:ncol(matrices[[pos]]))
-          }
-        }
-      }
-    }
-  } else {
-    stop("Cannot extract model matrices. Try fitting the model with x=TRUE.")
-  }
-
-  # Check for missing matrices and replace with default
-  for (i in 1:num_matrices) {
-    if (is.null(matrices[[i]])) {
-      n_obs <- ifelse(is.null(x$y), nrow(x$model), length(x$y))
-      matrices[[i]] <- matrix(1, n_obs, 1, dimnames = list(NULL, "(Intercept)"))
-    }
-  }
-
-  return(matrices)
+  list(data = data, type = type, level = level, nsim = nsim)
 }
 
 
-# HELPER FUNCTION: Extract model parameters with family-specific handling
-.extract_model_params <- function(x) {
-  # Get family information
-  family <- x$family
-  if (is.null(family)) family <- "gkw"
+#' Half-Normal Quantiles and Simulated Envelope
+#'
+#' @param params n x 5 matrix of fitted parameters.
+#' @param family Family name.
+#' @param type Residual type.
+#' @param nsim Number of simulated response vectors.
+#' @param level Pointwise coverage of the envelope.
+#' @param seed \code{NULL} or a seed for the simulation. The caller restores
+#'   the RNG state.
+#' @return A data frame with one row per rank of the absolute residuals:
+#'   \code{hn_quantile}, \code{hn_lower}, \code{hn_median} and
+#'   \code{hn_upper}.
+#' @noRd
+.gkw_half_normal <- function(params, family, type, nsim, level, seed) {
+  n <- nrow(params)
+  if (!is.null(seed)) set.seed(seed)
 
-  param_info <- .get_family_param_info(family)
-  param_names <- param_info$names
-  param_positions <- param_info$positions
-  fixed_params <- param_info$fixed
+  # Column j holds the uniforms of simulation j
+  u <- matrix(stats::runif(n * nsim), n, nsim)
 
-  # Initialize beta parameters for all possible positions
-  beta_params <- vector("list", 5)
-  names(beta_params) <- paste0("beta", 1:5)
-
-  # Extract coefficients
-  coefs <- x$coefficients
-
-  if (is.list(coefs)) {
-    # If coefficients are a list with parameter names
-    for (param in param_names) {
-      if (param %in% names(coefs)) {
-        pos <- param_positions[[param]]
-        beta_params[[pos]] <- coefs[[param]]
-      }
-    }
-  } else if (!is.null(names(coefs))) {
-    # If coefficients are named, extract them using regex patterns
-    for (param in param_names) {
-      pos <- param_positions[[param]]
-      param_coefs <- coefs[grep(paste0("^", param, ":"), names(coefs))]
-      if (length(param_coefs) > 0) {
-        beta_params[[pos]] <- param_coefs
-      }
-    }
-
-    # If regex didn't work, try alternative pattern matching
-    empty_positions <- sapply(beta_params[1:length(param_names)], is.null)
-    if (all(empty_positions)) {
-      # Try alternative pattern matching
-      for (param in param_names) {
-        pos <- param_positions[[param]]
-        param_coefs <- coefs[grep(param, names(coefs))]
-        if (length(param_coefs) > 0) {
-          beta_params[[pos]] <- param_coefs
-        }
-      }
-
-      # If still empty, raise error
-      if (all(sapply(beta_params[1:length(param_names)], is.null))) {
-        stop("Cannot determine coefficient mapping. Try a more recent version of the model.")
-      }
-    }
-  } else {
-    stop("Unrecognized coefficient structure. Try a more recent version of the model.")
-  }
-
-  # Assign default values for fixed parameters
-  for (param in names(fixed_params)) {
-    pos <- param_positions[[param]]
-    if (!is.null(pos)) {
-      # Use the fixed value for this parameter
-      beta_params[[pos]] <- fixed_params[[param]]
-    }
-  }
-
-  # Assign default values for any remaining NULL betas
-  for (i in 1:5) {
-    if (is.null(beta_params[[i]])) {
-      beta_params[[i]] <- 0
-    }
-  }
-
-  # Extract link information
-  if (!is.null(x$link_codes)) {
-    link_codes <- unlist(x$link_codes, use.names = FALSE)
-  } else if (!is.null(x$link)) {
-    # Convert link functions to codes
-    link_map <- c(
-      "log" = 1,
-      "logit" = 2,
-      "probit" = 3,
-      "cauchy" = 4,
-      "cloglog" = 5,
-      "identity" = 6,
-      "sqrt" = 7,
-      "inverse" = 8,
-      "inverse-square" = 9
-    )
-
-    # Default links (log for most, logit for delta)
-    link_codes <- c(1, 1, 1, 2, 1)
-
-    # Update with actual links from the model
-    for (param in param_names) {
-      if (param %in% names(x$link)) {
-        pos <- param_positions[[param]]
-        link_codes[pos] <- link_map[x$link[[param]]]
-      }
-    }
-  } else {
-    # Default link types if not specified
-    link_codes <- c(1, 1, 1, 2, 1) # log for most parameters, logit for delta
-  }
-
-  # Extract scale factors
-  if (!is.null(x$scale_factors)) {
-    scale_factors <- as.numeric(unlist(x$scale_factors))
-  } else {
-    # Default scale factors
-    scale_factors <- c(10, 10, 10, 1, 10) # 10 for most parameters, 1 for delta
-  }
-
-  return(c(
-    beta_params,
-    list(
-      link_codes = link_codes,
-      scale_factors = scale_factors
-    )
-  ))
-}
-
-# HELPER FUNCTION: Sample model data for large datasets
-.sample_model_data <- function(n, sample_size, y_obs, fitted_vals, model_matrices) {
-  # For reproducibility
-  idx <- sample(n, size = min(sample_size, n))
-
-  # Sample matrices - ensure we maintain the structure
-  sampled_matrices <- list()
-  for (matrix_name in names(model_matrices)) {
-    X <- model_matrices[[matrix_name]]
-    if (is.matrix(X) && nrow(X) == n) {
-      sampled_matrices[[matrix_name]] <- X[idx, , drop = FALSE]
-    } else {
-      # Handle non-matrix or incorrectly sized matrix
-      sampled_matrices[[matrix_name]] <- matrix(1, length(idx), 1)
-    }
-  }
-
-  return(list(
-    idx = idx,
-    y_obs = y_obs[idx],
-    fitted_vals = fitted_vals[idx],
-    model_matrices = sampled_matrices
-  ))
-}
-
-
-# HELPER FUNCTION: Calculate model parameters for the specified family
-.calculate_model_parameters <- function(model_matrices, model_params, family) {
-  # Get parameter information for this family
-  param_info <- .get_family_param_info(family)
-
-  # Calculate the number of required parameters based on family
-  num_params <- max(unlist(param_info$positions))
-
-  # Extract matrices for all parameters
-  X_matrices <- vector("list", 5)
-  for (i in 1:5) {
-    X_name <- paste0("X", i)
-    if (i <= num_params && X_name %in% names(model_matrices)) {
-      X_matrices[[i]] <- model_matrices[[X_name]]
-    } else {
-      # Default matrix for unused parameters
-      X_matrices[[i]] <- matrix(1, nrow(model_matrices[[1]]), 1)
-    }
-  }
-
-  # Extract beta parameters
-  beta_params <- vector("list", 5)
-  for (i in 1:5) {
-    beta_name <- paste0("beta", i)
-    if (beta_name %in% names(model_params)) {
-      beta_params[[i]] <- model_params[[beta_name]]
-    } else {
-      # Default for unused parameters
-      beta_params[[i]] <- 0
-    }
-  }
-
-  # Extract link codes and scale factors
-  link_codes <- model_params$link_codes
-  scale_factors <- model_params$scale_factors
-
-  # Call the calculateParameters function with proper unpacking
-  param_mat <- calculateParameters(
-    X1 = X_matrices[[1]],
-    X2 = X_matrices[[2]],
-    X3 = X_matrices[[3]],
-    X4 = X_matrices[[4]],
-    X5 = X_matrices[[5]],
-    beta1 = as.vector(beta_params[[1]]),
-    beta2 = as.vector(beta_params[[2]]),
-    beta3 = as.vector(beta_params[[3]]),
-    beta4 = as.vector(beta_params[[4]]),
-    beta5 = as.vector(beta_params[[5]]),
-    link_types = as.integer(link_codes),
-    scale_factors = as.vector(scale_factors),
-    family = as.character(family)
-  )
-
-  return(param_mat)
-}
-
-
-# HELPER FUNCTION: Extract parameter vectors from parameter matrix
-.extract_parameter_vectors <- function(param_mat) {
-  list(
-    alphaVec = param_mat[, 1],
-    betaVec = param_mat[, 2],
-    gammaVec = param_mat[, 3],
-    deltaVec = param_mat[, 4],
-    lambdaVec = param_mat[, 5]
-  )
-}
-
-# HELPER FUNCTION: Calculate residuals based on the specified type
-.calculate_residuals <- function(y_obs, fitted_vals, param_mat, type, family) {
-  # The following calculate*Residuals() are assumed to be internal package functions
-  if (type == "quantile") {
-    calculateQuantileResiduals(y_obs, param_mat, family = family)
-  } else if (type == "pearson") {
-    calculatePearsonResiduals(y_obs, fitted_vals, param_mat, family = family)
-  } else if (type == "deviance") {
-    calculateDevianceResiduals(y_obs, fitted_vals, param_mat, family = family)
-  } else {
-    stop("Unsupported residual type.")
-  }
-}
-
-# HELPER FUNCTION: Calculate diagnostic measures for plots
-.calculate_diagnostic_measures <- function(y_obs,
-                                           fitted_vals,
-                                           resid_vec,
-                                           model_matrices,
-                                           model_params,
-                                           param_vectors,
-                                           idx,
-                                           family,
-                                           param_info) {
-  # Get the first active parameter for this family to use for linear predictor
-  first_param <- param_info$names[1]
-  first_pos <- param_info$positions[[first_param]]
-
-  # Get the X matrix and beta coefficients for the first parameter
-  X_matrix <- model_matrices[[paste0("X", first_pos)]]
-  beta_coef <- model_params[[paste0("beta", first_pos)]]
-
-  # Calculate linear predictor
-  if (length(beta_coef) > 0 && !is.null(X_matrix)) {
-    if (is.matrix(X_matrix) && is.numeric(beta_coef) &&
-      ncol(X_matrix) == length(beta_coef)) {
-      linpred <- as.vector(X_matrix %*% beta_coef)
-    } else {
-      # Fallback for incompatible dimensions
-      linpred <- rep(0, length(idx))
-    }
-  } else {
-    # Fallback for missing data
-    linpred <- rep(0, length(idx))
-  }
-
-  # Calculate total number of parameters (excluding fixed ones)
-  p <- 0
-  for (param in param_info$names) {
-    pos <- param_info$positions[[param]]
-    beta_name <- paste0("beta", pos)
-    if (beta_name %in% names(model_params)) {
-      beta_val <- model_params[[beta_name]]
-      if (is.numeric(beta_val) && length(beta_val) > 0) {
-        p <- p + length(beta_val)
-      }
-    }
-  }
-
-  # Ensure p is at least 1 to avoid division by zero
-  p <- max(1, p)
-
-  # Mean squared error
-  mse <- mean(resid_vec^2, na.rm = TRUE)
-
-  # Approximate generalized leverage
-  n <- length(idx)
-  leverage <- rep(p / n, length(idx))
-
-  # Small noise addition for visual differentiation
-  leverage <- leverage + abs(stats::rnorm(length(idx), 0, 0.01))
-
-  # Calculate Cook's distance
-  cook_dist <- (resid_vec^2 / (p * mse)) * (leverage / ((1 - leverage)^2))
-  cook_dist[is.infinite(cook_dist) | cook_dist > 100 | is.na(cook_dist)] <- NA
-
-  list(
-    linpred = linpred,
-    p = p,
-    leverage = leverage,
-    cook_dist = cook_dist
-  )
-}
-
-# HELPER FUNCTION: Calculate half-normal plot data with envelope
-.calculate_half_normal_data <- function(resid_vec,
-                                        idx,
-                                        nsim,
-                                        level,
-                                        param_mat,
-                                        param_vectors,
-                                        type,
-                                        family) {
-  abs_resid <- abs(resid_vec)
-  sorted_abs_resid <- sort(abs_resid)
-  prob_points <- (seq_along(idx) - 0.5) / length(idx)
-  hn_q <- stats::qnorm(0.5 + prob_points / 2) # half-normal quantiles from normal
-
-  # Prepare data frame
-  half_normal_data <- data.frame(
-    index = seq_along(sorted_abs_resid),
-    theoretical = hn_q,
-    observed = sorted_abs_resid
-  )
-
-  # quantile
-
-  # Extract parameter vectors for simulation
-  alphaVec <- param_vectors$alphaVec
-  betaVec <- param_vectors$betaVec
-  gammaVec <- param_vectors$gammaVec
-  deltaVec <- param_vectors$deltaVec
-  lambdaVec <- param_vectors$lambdaVec
-
-  # Simulate envelope
-  envelope_data <- matrix(NA, nrow = length(idx), ncol = nsim)
-
-  cat("Simulating envelope (", nsim, "iterations): ")
-  progress_step <- max(1, floor(nsim / 10))
-
-  for (i in seq_len(nsim)) {
-    if (i %% progress_step == 0) cat(".")
-
-    # Generate simulated data using family-specific random generation
-    sim_y <- .simulate_from_distribution(
-      n = length(idx),
-      alphaVec = alphaVec,
-      betaVec = betaVec,
-      gammaVec = gammaVec,
-      deltaVec = deltaVec,
-      lambdaVec = lambdaVec,
-      family = family
-    )
-
-    # Calculate residuals for simulated data
-    sim_resid <- .calculate_sim_residuals(
-      sim_y = sim_y,
-      param_mat = param_mat,
-      type = type,
-      family = family
-    )
-
-    envelope_data[, i] <- sort(abs(sim_resid))
-  }
-  cat(" Done!\n")
-
-  # Calculate envelope bounds
-  lower_bound <- apply(envelope_data, 1, stats::quantile, probs = (1 - level) / 2, na.rm = TRUE)
-  upper_bound <- apply(envelope_data, 1, stats::quantile, probs = 1 - (1 - level) / 2, na.rm = TRUE)
-
-  half_normal_data$lower <- lower_bound
-  half_normal_data$upper <- upper_bound
-
-  half_normal_data
-}
-
-# HELPER FUNCTION: Simulate observations from a specified distribution family
-.simulate_from_distribution <- function(n,
-                                        alphaVec,
-                                        betaVec,
-                                        gammaVec,
-                                        deltaVec,
-                                        lambdaVec,
-                                        family) {
-  # Use the appropriate quantile function for each family
-  switch(family,
-    "gkw" = {
-      rgkw(n,
-        alpha = alphaVec, beta = betaVec, gamma = gammaVec,
-        delta = deltaVec, lambda = lambdaVec
-      )
-    },
-    "bkw" = {
-      rbkw(n, alpha = alphaVec, beta = betaVec, gamma = gammaVec, delta = deltaVec)
-    },
-    "kkw" = {
-      rkkw(n, alpha = alphaVec, beta = betaVec, delta = deltaVec, lambda = lambdaVec)
-    },
-    "ekw" = {
-      rekw(n, alpha = alphaVec, beta = betaVec, lambda = lambdaVec)
-    },
-    "mc" = {
-      rmc(n, gamma = gammaVec, delta = deltaVec, lambda = lambdaVec)
-    },
-    "kw" = {
-      rkw(n, alpha = alphaVec, beta = betaVec)
-    },
-    "beta" = {
-      rbeta_(n, gammaVec, deltaVec)
-    },
+  # Residuals of y* = F^{-1}(u) at the fitted parameters. F(y*) = u, so the
+  # quantile and Cox-Snell residuals are functions of u alone
+  sim <- switch(type,
+    "quantile" = stats::qnorm(u),
+    "cox-snell" = -log1p(-u),
     {
-      warning("Unrecognized family '", family, "'. Using GKw distribution instead.")
-      rgkw(n,
-        alpha = alphaVec, beta = betaVec, gamma = gammaVec,
-        delta = deltaVec, lambda = lambdaVec
-      )
+      # Column j of u is replaced by the residuals of simulation j
+      moments <- .gkw_moments(params, family, warn = character(0))
+      for (j in seq_len(nsim)) {
+        y <- .gkw_dist(gkwdist::qgkw, u[, j], params)
+        u[, j] <- .gkw_residuals(y, params, family, type, moments)
+      }
+      u
     }
+  )
+  sim <- abs(sim)
+
+  # Order statistics of each simulation (columns), then the same rank sorted
+  # across simulations (rows); NA last in both
+  sim[] <- sim[order(col(sim), sim)]
+  sim <- matrix(sim[order(row(sim), sim)], n, nsim, byrow = TRUE)
+
+  i <- seq_len(n)
+  data.frame(
+    hn_quantile = stats::qnorm((i + n - 1 / 8) / (2 * n + 1 / 2)),
+    hn_lower = .row_quantile(sim, (1 - level) / 2),
+    hn_median = .row_quantile(sim, 0.5),
+    hn_upper = .row_quantile(sim, (1 + level) / 2)
   )
 }
 
 
-# HELPER FUNCTION: Calculate residuals for simulated data
-.calculate_sim_residuals <- function(sim_y, param_mat, type, family) {
-  if (type == "quantile") {
-    calculateQuantileResiduals(sim_y, param_mat, family = family)
-  } else if (type == "pearson") {
-    sim_fitted <- calculateMeans(param_mat, family = family)
-    calculatePearsonResiduals(sim_y, sim_fitted, param_mat, family = family)
-  } else if (type == "deviance") {
-    sim_fitted <- calculateMeans(param_mat, family = family)
-    calculateDevianceResiduals(sim_y, sim_fitted, param_mat, family = family)
-  } else {
-    stop("Unsupported residual type.")
+#' Quantile of Each Row of a Matrix with Sorted Rows
+#'
+#' @param sorted Numeric matrix, each row in increasing order.
+#' @param prob A single probability.
+#' @return The type 7 quantile (the default of \code{stats::quantile}) of
+#'   every row.
+#' @noRd
+.row_quantile <- function(sorted, prob) {
+  # Position (m - 1) prob + 1 among m order statistics, as stats::quantile
+  h <- (ncol(sorted) - 1) * prob + 1
+  lo <- floor(h + 4 * .Machine$double.eps)
+  frac <- h - lo
+  if (abs(frac) < 4 * .Machine$double.eps) {
+    # Exact order statistic; avoids 0 * Inf
+    return(sorted[, lo])
   }
+  (1 - frac) * sorted[, lo] + frac * sorted[, lo + 1L]
 }
 
-# HELPER FUNCTION: Create formatted plot titles
-.create_plot_titles <- function(which, caption, main, family, orig_family) {
-  plot_titles <- rep("", length(which))
-  names(plot_titles) <- which
 
-  for (i in seq_along(which)) {
-    i_plot <- which[i]
-    base_title <- caption[i_plot]
-    if (!is.null(orig_family) && family != orig_family) {
-      base_title <- paste0(base_title, " (", family, ")")
-    }
-    if (nzchar(main)) {
-      plot_titles[as.character(i_plot)] <- paste(main, "-", base_title)
-    } else {
-      plot_titles[as.character(i_plot)] <- base_title
-    }
+#' Contents of One Diagnostic Panel
+#'
+#' @param i Panel number.
+#' @param data Data frame of \code{.gkw_diagnostics()}.
+#' @param type Residual type.
+#' @param titles The four panel titles.
+#' @param eta_name Name of the parameter of the linear predictor.
+#' @return A list with the points (\code{x}, \code{y}), the labels and the
+#'   reference elements of the panel: \code{line} (\code{"zero"} or
+#'   \code{"identity"}), \code{smooth} (lowess curve) and \code{envelope}.
+#' @noRd
+.gkw_panel <- function(i, data, type, titles, eta_name) {
+  label <- paste(
+    c(
+      quantile = "Quantile", pearson = "Pearson",
+      "cox-snell" = "Cox-Snell", response = "Response"
+    )[[type]],
+    "residuals"
+  )
+  panel <- switch(i,
+    list(
+      x = data$index, y = data$resid,
+      xlab = "Observation index", ylab = label, line = "zero"
+    ),
+    list(
+      x = data$linpred, y = data$resid,
+      xlab = paste0("Linear predictor (", eta_name, ")"),
+      ylab = label, line = "zero"
+    ),
+    {
+      # Points and envelope in increasing order of the half-normal quantile
+      ord <- order(data$hn_quantile)
+      list(
+        x = data$hn_quantile[ord], y = abs(data$resid)[ord],
+        xlab = "Half-normal quantiles", ylab = paste("Absolute", tolower(label)),
+        envelope = data[ord, c("hn_lower", "hn_median", "hn_upper")]
+      )
+    },
+    list(
+      x = data$fitted, y = data$y,
+      xlab = "Fitted mean", ylab = "Observed response", line = "identity"
+    )
+  )
+  panel$main <- titles[i]
+
+  # Lowess curve through the finite points of the scatter panels
+  ok <- is.finite(panel$x) & is.finite(panel$y)
+  if (i != 3L && sum(ok) > 1L) {
+    panel$smooth <- stats::lowess(panel$x[ok], panel$y[ok])
   }
-
-  plot_titles
+  panel
 }
 
-.plot_gkwreg_base_r <- function(diag_data, which, plot_titles, sub.caption, ask, ...) {
-  # Configure interactive prompting if requested
-  if (ask) {
-    oask <- grDevices::devAskNewPage(TRUE)
-    on.exit(grDevices::devAskNewPage(oask))
+
+#' Draw One Diagnostic Panel with Base Graphics
+#'
+#' @param panel Result of \code{.gkw_panel()}.
+#' @param sub.caption Text drawn under the title.
+#' @param ... Graphical parameters of \code{plot()}; they take precedence over
+#'   the labels and limits of the panel.
+#' @return \code{NULL}, invisibly.
+#' @noRd
+.gkw_panel_base <- function(panel, sub.caption, ...) {
+  args <- list(...)
+  defaults <- panel[c("x", "y", "xlab", "ylab", "main")]
+  if (!is.null(env <- panel$envelope)) {
+    # Room for the envelope
+    defaults$ylim <- range(panel$y, env$hn_lower, env$hn_upper, finite = TRUE)
   }
+  do.call("plot", c(defaults[setdiff(names(defaults), names(args))], args))
 
-  type <- diag_data$model_info$type
-
-  # Generate each requested diagnostic plot
-  for (i_plot in which) {
-    grDevices::dev.hold()
-    p_main <- plot_titles[as.character(i_plot)]
-
-    # Select and generate appropriate plot
-    if (i_plot == 1) {
-      .plot_base_r_residuals_vs_index(diag_data, p_main, type, ...)
-    } else if (i_plot == 2) {
-      .plot_base_r_cooks_distance(diag_data, p_main, ...)
-    } else if (i_plot == 3) {
-      .plot_base_r_leverage_vs_fitted(diag_data, p_main, ...)
-    } else if (i_plot == 4) {
-      .plot_base_r_residuals_vs_linpred(diag_data, p_main, type, ...)
-    } else if (i_plot == 5) {
-      .plot_base_r_half_normal(diag_data, p_main, type, ...)
-    } else if (i_plot == 6) {
-      .plot_base_r_predicted_vs_observed(diag_data, p_main, ...)
-    }
-
-    # Add model call as subtitle
+  if (identical(panel$line, "zero")) abline(h = 0, lty = 2, col = "gray")
+  if (identical(panel$line, "identity")) abline(0, 1, lty = 2, col = "gray")
+  if (!is.null(panel$smooth)) lines(panel$smooth, col = "red", lwd = 2)
+  if (!is.null(env)) {
+    lines(panel$x, env$hn_median, lty = 2, col = "gray")
+    lines(panel$x, env$hn_lower, lty = 2, col = "blue")
+    lines(panel$x, env$hn_upper, lty = 2, col = "blue")
+  }
+  if (nzchar(sub.caption)) {
     mtext(sub.caption, side = 3, line = 0.25, cex = 0.8, col = "gray40")
-
-    grDevices::dev.flush()
-  }
-
-  invisible(NULL)
-}
-
-
-
-# BASE R PLOT FUNCTIONS (Individual plots)
-.plot_base_r_residuals_vs_index <- function(diag_data, p_main, type, ...) {
-  plot(diag_data$data$index, diag_data$data$resid,
-    ylab = paste0(type, " residuals"),
-    xlab = "Observation Index",
-    main = p_main, ...
-  )
-  abline(h = 0, lty = 2, col = "gray")
-  lines(stats::lowess(diag_data$data$index, diag_data$data$resid),
-    col = "red", lwd = 2
-  )
-  invisible(NULL)
-}
-
-.plot_base_r_cooks_distance <- function(diag_data, p_main, ...) {
-  plot(diag_data$data$index, diag_data$data$cook_dist,
-    ylab = "Cook's Distance",
-    xlab = "Observation Index",
-    main = p_main, ...
-  )
-  threshold <- diag_data$model_info$cook_threshold
-  abline(h = threshold, lty = 2, col = "red")
-  text(0.9 * max(diag_data$data$index), threshold * 1.1,
-    "4/n",
-    col = "red", pos = 3
-  )
-  invisible(NULL)
-}
-
-.plot_base_r_leverage_vs_fitted <- function(diag_data, p_main, ...) {
-  plot(diag_data$data$fitted, diag_data$data$leverage,
-    xlab = "Fitted Values",
-    ylab = "Generalized Leverage",
-    main = p_main, ...
-  )
-  threshold <- diag_data$model_info$leverage_threshold
-  abline(h = threshold, lty = 2, col = "red")
-  text(0.9 * max(diag_data$data$fitted), threshold * 1.1,
-    "2p/n",
-    col = "red", pos = 3
-  )
-  invisible(NULL)
-}
-
-.plot_base_r_residuals_vs_linpred <- function(diag_data, p_main, type, ...) {
-  plot(diag_data$data$linpred, diag_data$data$resid,
-    xlab = "Linear Predictor (alpha)",
-    ylab = paste0(type, " residuals"),
-    main = p_main, ...
-  )
-  abline(h = 0, lty = 2, col = "gray")
-  lines(stats::lowess(diag_data$data$linpred, diag_data$data$resid),
-    col = "red", lwd = 2
-  )
-  invisible(NULL)
-}
-
-.plot_base_r_half_normal <- function(diag_data, p_main, type, ...) {
-  if (is.null(diag_data$half_normal)) {
-    stats::qqnorm(abs(diag_data$data$resid),
-      main = paste(p_main, "(Half-Normal)"),
-      ylab = paste0("|", type, " residuals|"), ...
-    )
-    stats::qqline(abs(diag_data$data$resid), lty = 2, col = "gray")
-    return(invisible(NULL))
-  }
-
-  hn_data <- diag_data$half_normal
-  plot(hn_data$theoretical, hn_data$observed,
-    xlab = "Theoretical Half-Normal Quantiles",
-    ylab = paste0("Ordered |", type, " residuals|"),
-    main = paste(p_main, "(Half-Normal)"), ...
-  )
-
-  abline(0, stats::sd(diag_data$data$abs_resid, na.rm = TRUE),
-    lty = 2, col = "gray"
-  )
-
-  if ("lower" %in% names(hn_data) && "upper" %in% names(hn_data)) {
-    lines(hn_data$theoretical, hn_data$lower, lty = 2, col = "blue", lwd = 1.5)
-    lines(hn_data$theoretical, hn_data$upper, lty = 2, col = "blue", lwd = 1.5)
-    level <- diag_data$model_info$level
-    text(max(hn_data$theoretical) * 0.8, max(hn_data$upper) * 0.9,
-      paste0(format(100 * level, digits = 2), "% envelope"),
-      col = "blue"
-    )
   }
   invisible(NULL)
 }
 
-.plot_base_r_predicted_vs_observed <- function(diag_data, p_main, ...) {
-  plot(diag_data$data$fitted, diag_data$data$y_obs,
-    xlab = "Fitted (Mean)",
-    ylab = "Observed (y)",
-    main = p_main, ...
-  )
-  abline(0, 1, col = "gray", lty = 2)
-  lines(stats::lowess(diag_data$data$fitted, diag_data$data$y_obs),
-    col = "red", lwd = 2
-  )
-  invisible(NULL)
-}
 
-# HELPER FUNCTION: Generate diagnostic plots using ggplot2
-.plot_gkwreg_ggplot <- function(diag_data,
-                                which,
-                                plot_titles,
-                                sub.caption,
-                                ask,
-                                arrange_plots,
-                                theme_fn,
-                                ...) {
-  if (!requireNamespace("ggplot2", quietly = TRUE)) {
-    stop("Package 'ggplot2' is required for ggplot2 plotting.")
-  }
-
-  type <- diag_data$model_info$type
-  p_list <- list()
-
-  for (i in seq_along(which)) {
-    i_plot <- which[i]
-    p_main <- plot_titles[as.character(i_plot)]
-
-    if (i_plot == 1) {
-      p_list[[i]] <- .plot_ggplot_residuals_vs_index(diag_data, p_main, sub.caption, type, theme_fn)
-    } else if (i_plot == 2) {
-      p_list[[i]] <- .plot_ggplot_cooks_distance(diag_data, p_main, sub.caption, theme_fn)
-    } else if (i_plot == 3) {
-      p_list[[i]] <- .plot_ggplot_leverage_vs_fitted(diag_data, p_main, sub.caption, theme_fn)
-    } else if (i_plot == 4) {
-      p_list[[i]] <- .plot_ggplot_residuals_vs_linpred(diag_data, p_main, sub.caption, type, theme_fn)
-    } else if (i_plot == 5) {
-      p_list[[i]] <- .plot_ggplot_half_normal(diag_data, p_main, sub.caption, type, theme_fn)
-    } else if (i_plot == 6) {
-      p_list[[i]] <- .plot_ggplot_predicted_vs_observed(diag_data, p_main, sub.caption, theme_fn)
-    }
-  }
-
-  if (arrange_plots && length(p_list) > 1) {
-    n_plots <- length(p_list)
-    n_cols <- min(2, n_plots)
-    n_rows <- ceiling(n_plots / n_cols)
-
-    if (requireNamespace("gridExtra", quietly = TRUE)) {
-      gridExtra::grid.arrange(grobs = p_list, ncol = n_cols, nrow = n_rows)
-    } else {
-      warning("Package 'gridExtra' is not installed. Displaying plots individually.")
-      for (i in seq_along(p_list)) {
-        print(p_list[[i]])
-        if (ask && i < length(p_list)) {
-          message("Press <ENTER> to continue to the next plot...")
-          invisible(readLines(con = "stdin", n = 1))
-        }
-      }
-    }
-  } else {
-    for (i in seq_along(p_list)) {
-      print(p_list[[i]])
-      if (ask && i < length(p_list)) {
-        message("Press <ENTER> to continue to the next plot...")
-        invisible(readLines(con = "stdin", n = 1))
-      }
-    }
-  }
-
-  invisible(NULL)
-}
-
-# GGPLOT2 PLOT FUNCTIONS (Individual plots)
-.plot_ggplot_residuals_vs_index <- function(diag_data, p_main, sub.caption, type, theme_fn) {
-  ggplot2::ggplot(diag_data$data, ggplot2::aes(x = index, y = resid)) +
-    ggplot2::geom_point() +
-    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", color = "gray") +
-    ggplot2::geom_smooth(
-      method = "loess", formula = y ~ x, se = FALSE,
-      color = "red", linewidth = 1
-    ) +
-    ggplot2::labs(
-      x = "Observation Index",
-      y = paste0(type, " residuals"),
-      title = p_main,
-      subtitle = sub.caption
-    ) +
-    theme_fn()
-}
-
-.plot_ggplot_cooks_distance <- function(diag_data, p_main, sub.caption, theme_fn) {
-  cook_ref <- diag_data$model_info$cook_threshold
-  df_data <- diag_data$data
-
-  p <- ggplot2::ggplot(df_data, ggplot2::aes(x = index, y = cook_dist)) +
-    ggplot2::geom_point() +
-    ggplot2::geom_hline(yintercept = cook_ref, linetype = "dashed", color = "red") +
-    ggplot2::annotate("text",
-      x = max(df_data$index) * 0.9, y = cook_ref * 1.1,
-      label = "4/n", color = "red", hjust = 0
-    ) +
-    ggplot2::labs(
-      x = "Observation Index",
-      y = "Cook's Distance",
-      title = p_main,
-      subtitle = sub.caption
-    ) +
-    theme_fn()
-
-  infl <- df_data$cook_dist > cook_ref & !is.na(df_data$cook_dist)
-  if (any(infl)) {
-    p <- p + ggplot2::geom_text(
-      data = df_data[infl, ],
-      ggplot2::aes(label = index),
-      vjust = -0.5, color = "red", size = 3
+#' Build One Diagnostic Panel with ggplot2
+#'
+#' @param panel Result of \code{.gkw_panel()}.
+#' @param sub.caption Subtitle.
+#' @param theme_fn A ggplot2 theme function.
+#' @return A \code{ggplot} object.
+#' @noRd
+.gkw_panel_ggplot <- function(panel, sub.caption, theme_fn) {
+  .data <- ggplot2::.data
+  line <- function(y, color, ...) {
+    ggplot2::geom_line(
+      data = data.frame(x = y$x, y = y$y), color = color, na.rm = TRUE, ...
     )
   }
 
-  p
-}
+  p <- ggplot2::ggplot(
+    data.frame(x = panel$x, y = panel$y),
+    ggplot2::aes(x = .data$x, y = .data$y)
+  ) +
+    ggplot2::geom_point(na.rm = TRUE)
 
-.plot_ggplot_leverage_vs_fitted <- function(diag_data, p_main, sub.caption, theme_fn) {
-  lev_ref <- diag_data$model_info$leverage_threshold
-  df_data <- diag_data$data
-
-  p <- ggplot2::ggplot(df_data, ggplot2::aes(x = fitted, y = leverage)) +
-    ggplot2::geom_point() +
-    ggplot2::geom_hline(yintercept = lev_ref, linetype = "dashed", color = "red") +
-    ggplot2::annotate("text",
-      x = max(df_data$fitted) * 0.9, y = lev_ref * 1.1,
-      label = "2p/n", color = "red", hjust = 0
-    ) +
-    ggplot2::labs(
-      x = "Fitted Values",
-      y = "Generalized Leverage",
-      title = p_main,
-      subtitle = sub.caption
-    ) +
-    theme_fn()
-
-  high_lev <- df_data$leverage > lev_ref
-  if (any(high_lev)) {
-    p <- p + ggplot2::geom_text(
-      data = df_data[high_lev, ],
-      ggplot2::aes(label = index),
-      vjust = -0.5, color = "red", size = 3
+  if (identical(panel$line, "zero")) {
+    p <- p + ggplot2::geom_hline(yintercept = 0, linetype = "dashed", color = "gray")
+  }
+  if (identical(panel$line, "identity")) {
+    p <- p + ggplot2::geom_abline(
+      intercept = 0, slope = 1, linetype = "dashed", color = "gray"
     )
   }
-
-  p
-}
-
-.plot_ggplot_residuals_vs_linpred <- function(diag_data, p_main, sub.caption, type, theme_fn) {
-  df_data <- diag_data$data
-  ggplot2::ggplot(df_data, ggplot2::aes(x = linpred, y = resid)) +
-    ggplot2::geom_point() +
-    ggplot2::geom_hline(yintercept = 0, linetype = "dashed", color = "gray") +
-    ggplot2::geom_smooth(
-      method = "loess", formula = y ~ x, se = FALSE,
-      color = "red", linewidth = 1
-    ) +
-    ggplot2::labs(
-      x = "Linear Predictor (alpha)",
-      y = paste0(type, " residuals"),
-      title = p_main,
-      subtitle = sub.caption
-    ) +
-    theme_fn()
-}
-
-.plot_ggplot_half_normal <- function(diag_data, p_main, sub.caption, type, theme_fn) {
-  level_value <- diag_data$model_info$level
-  if (is.null(level_value)) {
-    level_value <- 0.90
+  if (!is.null(panel$smooth)) {
+    p <- p + line(panel$smooth, "red")
   }
-
-  if (is.null(diag_data$half_normal)) {
-    return(
-      ggplot2::ggplot(diag_data$data, ggplot2::aes(sample = abs_resid)) +
-        ggplot2::stat_qq(distribution = function(p) stats::qnorm(p * 0.5 + 0.5)) +
-        ggplot2::stat_qq_line(
-          distribution = function(p) stats::qnorm(p * 0.5 + 0.5),
-          color = "gray", linetype = "dashed"
-        ) +
-        ggplot2::labs(
-          x = "Theoretical Half-Normal Quantiles",
-          y = paste0("|", type, " residuals|"),
-          title = paste(p_main, "(Half-Normal)"),
-          subtitle = sub.caption
-        ) +
-        theme_fn()
-    )
-  }
-
-  hn_data <- diag_data$half_normal
-  sd_abs <- stats::sd(diag_data$data$abs_resid, na.rm = TRUE)
-
-  p <- ggplot2::ggplot(hn_data, ggplot2::aes(x = theoretical, y = observed)) +
-    ggplot2::geom_point() +
-    ggplot2::geom_abline(
-      slope = sd_abs, intercept = 0,
-      linetype = "dashed", color = "gray"
-    ) +
-    ggplot2::labs(
-      x = "Theoretical Half-Normal Quantiles",
-      y = paste0("Ordered |", type, " residuals|"),
-      title = paste(p_main, "(Half-Normal)"),
-      subtitle = sub.caption
-    ) +
-    theme_fn()
-
-  if ("lower" %in% names(hn_data) && "upper" %in% names(hn_data)) {
+  if (!is.null(env <- panel$envelope)) {
     p <- p +
-      ggplot2::geom_line(ggplot2::aes(y = lower),
-        linetype = "dashed",
-        color = "blue", linewidth = 0.8
-      ) +
-      ggplot2::geom_line(ggplot2::aes(y = upper),
-        linetype = "dashed",
-        color = "blue", linewidth = 0.8
-      ) +
-      ggplot2::annotate(
-        "text",
-        x = max(hn_data$theoretical) * 0.8,
-        y = max(hn_data$upper) * 0.9,
-        label = paste0(format(100 * level_value, digits = 2), "% envelope"),
-        color = "blue"
-      )
+      line(list(x = panel$x, y = env$hn_median), "gray", linetype = "dashed") +
+      line(list(x = panel$x, y = env$hn_lower), "blue", linetype = "dashed") +
+      line(list(x = panel$x, y = env$hn_upper), "blue", linetype = "dashed")
   }
 
-  return(p)
-}
-
-.plot_ggplot_predicted_vs_observed <- function(diag_data, p_main, sub.caption, theme_fn) {
-  df_data <- diag_data$data
-  ggplot2::ggplot(df_data, ggplot2::aes(x = fitted, y = y_obs)) +
-    ggplot2::geom_point() +
-    ggplot2::geom_abline(
-      intercept = 0, slope = 1,
-      color = "gray", linetype = "dashed"
-    ) +
-    ggplot2::geom_smooth(
-      method = "loess", formula = y ~ x, se = FALSE,
-      color = "red", linewidth = 1
-    ) +
+  p +
     ggplot2::labs(
-      x = "Fitted (Mean)",
-      y = "Observed (y)",
-      title = p_main,
-      subtitle = sub.caption
+      x = panel$xlab, y = panel$ylab, title = panel$main,
+      subtitle = if (nzchar(sub.caption)) sub.caption
     ) +
     theme_fn()
 }

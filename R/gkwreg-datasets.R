@@ -110,7 +110,7 @@
 #'
 #' # Diagnostic plots
 #' par(mfrow = c(2, 2))
-#' plot(fit_kw, which = c(1, 2, 4, 5))
+#' plot(fit_kw)
 #' par(mfrow = c(1, 1))
 #' }
 "GasolineYield"

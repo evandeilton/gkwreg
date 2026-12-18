@@ -135,7 +135,9 @@ Default \code{gkw_control()}.}
 \item{model}{Logical. If \code{TRUE} (default), the model frame (the response
 and the variables of all formula parts, for the observations used in the
 fit) is returned as component \code{model} of the result. Set to
-\code{FALSE} to reduce object size.}
+\code{FALSE} to reduce object size; in-sample linear predictors
+(\code{predict(type = "link")} and their \code{plot()} panel) then
+require \code{x = TRUE}.}
 
 \item{x}{Logical. If \code{TRUE}, the list of model matrices (one for each
 modeled parameter) is returned as component \code{x}. Default \code{FALSE}.
@@ -185,8 +187,9 @@ values at the estimates. Contains vectors \code{alphaVec}, \code{betaVec},
 
 \strong{Fitted Values and Residuals:}
 \describe{
-\item{\code{fitted.values}}{Numeric vector: fitted mean values
-\eqn{E[Y|X]} for each observation, at the estimates}
+\item{\code{fitted.values}}{Numeric vector: mean \eqn{E[Y|X]} of the
+fitted distribution of each observation, at the estimates (see
+\code{\link{predict.gkwreg}})}
 \item{\code{residuals}}{Numeric vector: response residuals
 (observed - fitted) for each observation}
 }
@@ -448,15 +451,14 @@ To skip Hessian computation (faster, no SEs):
 Always check model adequacy using diagnostic plots:
 \preformatted{
   fit <- gkwreg(y ~ x, data, family = "kw")
-  plot(fit)  # Six diagnostic plots
+  plot(fit)  # Four diagnostic plots
 }
 
 Key diagnostics:
 \itemize{
 \item \strong{Residual plots}: Check for patterns, heteroscedasticity
 \item \strong{Half-normal plot}: Assess distributional adequacy
-\item \strong{Cook's distance}: Identify influential observations
-\item \strong{Predicted vs observed}: Overall fit quality
+\item \strong{Observed vs fitted}: Overall fit quality
 }
 
 See \code{\link{plot.gkwreg}} for detailed interpretation guidance.
@@ -499,8 +501,10 @@ tables, tests, and fit statistics
 \strong{Prediction and Fitted Values:}
 \itemize{
 \item \code{\link{fitted.gkwreg}}: Extract fitted values
-\item \code{\link{residuals.gkwreg}}: Extract residuals (multiple types available)
-\item \code{\link{predict.gkwreg}}: Predict on new data
+\item \code{\link{residuals.gkwreg}}: Response, quantile, Cox-Snell and
+Pearson residuals
+\item \code{\link{predict.gkwreg}}: Means, variances, parameters,
+densities, probabilities and quantiles, in-sample or for new data
 }
 
 \strong{Inference:}
@@ -511,7 +515,7 @@ tables, tests, and fit statistics
 
 \strong{Diagnostics:}
 \itemize{
-\item \code{\link{plot.gkwreg}}: Comprehensive diagnostic plots (6 types)
+\item \code{\link{plot.gkwreg}}: Diagnostic plots
 }
 }
 
@@ -537,7 +541,7 @@ summary(fit_default)
 fit_kw <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 summary(fit_kw)
 
-par(mfrow = c(3, 2))
+par(mfrow = c(2, 2))
 plot(fit_kw, ask = FALSE)
 
 # Example 1.4: Beta model for comparison
@@ -687,20 +691,23 @@ confint(fit, level = 0.99) # 99\% CI
 fit <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
 
 # Example 7.1: All diagnostic plots (default)
-par(mfrow = c(3, 2))
+par(mfrow = c(2, 2))
 plot(fit, ask = FALSE)
 
 # Example 7.2: Select specific plots
 par(mfrow = c(3, 1))
-plot(fit, which = c(2, 4, 5)) # Cook's distance, Residuals, Half-normal
+plot(fit, which = c(1, 2, 3)) # Residuals, Half-normal
 
 # Example 7.3: Using ggplot2 for modern graphics
-plot(fit, use_ggplot = TRUE, arrange_plots = TRUE)
+if (requireNamespace("ggplot2", quietly = TRUE) &&
+  requireNamespace("gridExtra", quietly = TRUE)) {
+  plot(fit, use_ggplot = TRUE, arrange_plots = TRUE)
+}
 
 # Example 7.4: Customized half-normal plot
 par(mfrow = c(1, 1))
 plot(fit,
-  which = 5,
+  which = 3,
   type = "quantile",
   nsim = 200, # More simulations for smoother envelope
   level = 0.95
@@ -708,7 +715,7 @@ plot(fit,
 
 # Example 7.5: Extract diagnostic data programmatically
 diagnostics <- plot(fit, save_diagnostics = TRUE)
-head(diagnostics$data) # Residuals, Cook's distance, etc.
+head(diagnostics$data) # Residuals, fitted means, envelope
 
 # SECTION 8: Real Data Example - Food Expenditure
 
@@ -737,7 +744,7 @@ AIC(fit_food, fit_food_beta)
 
 # Example 8.3: Model diagnostics
 par(mfrow = c(3, 1))
-plot(fit_food, which = c(2, 5, 6))
+plot(fit_food, which = c(1, 3, 4))
 
 # Example 8.4: Interpretation via effects
 # How does proportion spent on food change with income?
@@ -865,8 +872,8 @@ fit_minimal <- gkwreg(
 object.size(fit_minimal)
 
 # Trade-off: Limited post-fitting capabilities
-# Can still use: coef(), logLik(), AIC(), BIC()
-# Cannot use: predict(), some diagnostics
+# Can still use: coef(), logLik(), AIC(), BIC(), fitted(), predict()
+# residuals() and plot() need the response (y = TRUE)
 
 # Example 11.2: Fast exploratory analysis
 # Fit many models quickly without standard errors

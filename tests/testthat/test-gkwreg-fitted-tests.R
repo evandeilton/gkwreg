@@ -85,25 +85,11 @@ test_that("Test 4: Fitted values match stored fitted.values component", {
   expect_identical(fitted_vals, stored_vals)
 })
 
-test_that("Test 5: Specifying different family triggers recalculation", {
-  # Test that family argument changes fitted values appropriately
+test_that("Test 5: fitted() takes no family argument", {
   setup <- setup_fitted_data()
 
-  # Fit with Kumaraswamy family
-  fitted_kw <- fitted(setup$fit)
-
-  # Get fitted values under Beta family assumption
-  fitted_beta <- fitted(setup$fit, family = "beta")
-
-  expect_type(fitted_beta, "double")
-  expect_length(fitted_beta, nrow(setup$data))
-  expect_true(all(is.finite(fitted_beta)))
-
-  # Values should differ (unless coefficients happen to be identical)
-  # At minimum, they should both be valid
-  expect_true(all(fitted_beta > 0 & fitted_beta < 1))
+  expect_error(fitted(setup$fit, family = "beta"), "unused argument: family")
 })
-
 
 test_that("Test 6: Fitted values have correct length with subset", {
   # Test that fitted values length matches used observations
@@ -209,22 +195,16 @@ test_that("Fitted values with interaction terms work", {
 })
 
 test_that("Fitted values match manual calculation from parameters", {
-  # Test that fitted values can be reconstructed from parameter vectors
   setup <- setup_fitted_data()
 
-  fitted_vals <- fitted(setup$fit)
-
-  # Get parameter vectors
   alpha_vec <- setup$fit$parameter_vectors$alphaVec
   beta_vec <- setup$fit$parameter_vectors$betaVec
 
-  # Manually calculate means for Kumaraswamy distribution
-  # E[Y] for Kumaraswamy requires calculation via beta function
-  # For now, just verify we can access parameters
-  expect_length(alpha_vec, nrow(setup$data))
-  expect_length(beta_vec, nrow(setup$data))
-  expect_true(all(alpha_vec > 0))
-  expect_true(all(beta_vec > 0))
+  # Kumaraswamy mean: beta * B(1 + 1 / alpha, beta)
+  expect_equal(
+    fitted(setup$fit), beta_vec * beta(1 + 1 / alpha_vec, beta_vec),
+    tolerance = 1e-12
+  )
 })
 
 test_that("Fitted values are deterministic and reproducible", {

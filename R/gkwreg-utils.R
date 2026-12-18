@@ -398,3 +398,415 @@
 
   stats::setNames(as.numeric(y), names(y))
 }
+
+
+#' Inverse Link of a Distribution Parameter
+#'
+#' Maps linear predictors to the parameter scale with the same expressions as
+#' the likelihood template of the family, including the lower bound of 1e-10.
+#'
+#' @param eta Numeric vector of linear predictors.
+#' @param link Name of the link function.
+#' @param scale Link scale; multiplies the probability-type inverse links.
+#' @param family Family name; selects the template variant of the link.
+#' @return Numeric vector of parameter values.
+#' @noRd
+.inv_link <- function(eta, link, scale = 1, family = "kw") {
+  # The beta template bounds the argument of exp() to [-30, 30] and takes the
+  # inverse links of eta bounded below by 1e-6
+  bounded <- family == "beta"
+  ex <- if (bounded) function(z) exp(pmin(pmax(z, -30), 30)) else exp
+
+  # Shift of eta in the inverse and inverse-square links of the other templates
+  shift <- if (family == "gkw") 1e-10 else 1e-6
+
+  value <- switch(link,
+    "log" = ex(eta),
+    "logit" = scale / (1 + ex(-eta)),
+    "probit" = scale * stats::pnorm(eta),
+    "cauchy" = scale * (0.5 + atan(eta) / pi),
+    "cloglog" = scale * (1 - ex(-ex(eta))),
+    "identity" = eta,
+    "sqrt" = if (bounded) eta^2 else ifelse(eta > 0, eta^2, 0),
+    "inverse" = if (bounded) 1 / pmax(eta, 1e-6) else 1 / (eta + shift),
+    "inverse-square" = if (bounded) {
+      1 / sqrt(pmax(eta, 1e-6))
+    } else {
+      # NaN for eta below -shift, as in the template
+      suppressWarnings(1 / sqrt(eta + shift))
+    },
+    stop("Unsupported link function: ", link, call. = FALSE)
+  )
+
+  # Every parameter is bounded below by 1e-10
+  pmax(value, 1e-10)
+}
+
+
+#' Per-Observation Parameters from Design Matrices
+#'
+#' @param X Named list with one design matrix per modeled parameter.
+#' @param coefficients Coefficient vector named \code{parameter:term}.
+#' @param family Family name.
+#' @param link,link_scale Named lists with the link and link scale of every
+#'   modeled parameter.
+#' @return A list with \code{params}, the n x 5 matrix of alpha, beta, gamma,
+#'   delta and lambda, and \code{eta}, the matrix of linear predictors with one
+#'   column per modeled parameter.
+#' @noRd
+.gkw_param_matrix <- function(X, coefficients, family, link, link_scale) {
+  info <- .get_family_param_info(family)
+  all_params <- c("alpha", "beta", "gamma", "delta", "lambda")
+  n <- nrow(X[[info$names[1L]]])
+
+  params <- matrix(NA_real_, n, 5L, dimnames = list(NULL, all_params))
+  eta <- matrix(NA_real_, n, length(info$names), dimnames = list(NULL, info$names))
+
+  # Parameters fixed by the family take the value of the family table
+  for (p in names(info$fixed)) {
+    params[, p] <- info$fixed[[p]]
+  }
+
+  # Coefficients belong to the parameter named before the first colon
+  owner <- sub(":.*$", "", names(coefficients))
+  for (p in info$names) {
+    eta[, p] <- drop(X[[p]] %*% coefficients[owner == p])
+    params[, p] <- .inv_link(eta[, p], link[[p]], link_scale[[p]], family)
+  }
+
+  list(params = params, eta = eta)
+}
+
+
+#' Design Matrices of a Fitted Model
+#'
+#' @param object A \code{gkwreg} object.
+#' @param newdata Optional data frame; \code{NULL} for the data of the fit.
+#' @param na.action Function applied to the model frame of \code{newdata}.
+#' @return A list with \code{X}, one design matrix per modeled parameter, and
+#'   \code{na.action}, the rows removed from \code{newdata}, if any; always
+#'   \code{NULL} for the data of the fit.
+#' @noRd
+.gkw_design <- function(object, newdata = NULL, na.action = stats::na.pass) {
+  param_names <- object$param_names
+  in_sample <- is.null(newdata)
+
+  if (in_sample) {
+    if (!is.null(object$x)) {
+      return(list(X = object$x, na.action = NULL))
+    }
+    if (is.null(object$model)) {
+      stop("The linear predictors of the fit need its model frame or design ",
+        "matrices; fit with 'model = TRUE' or 'x = TRUE'",
+        call. = FALSE
+      )
+    }
+    mf <- object$model
+  } else {
+    # One model frame for every formula part, with the factor levels and the
+    # prediction calls (poly(), scale(), ...) of the fit
+    full_terms <- stats::delete.response(object$terms$full)
+    xlev <- do.call(c, unname(object$levels))
+    mf <- stats::model.frame(full_terms, newdata,
+      na.action = na.action, xlev = xlev[!duplicated(names(xlev))]
+    )
+    if (!is.null(classes <- attr(full_terms, "dataClasses"))) {
+      stats::.checkMFClasses(classes, mf)
+    }
+  }
+
+  X <- lapply(param_names, function(p) {
+    stats::model.matrix(object$terms[[p]], mf, contrasts.arg = object$contrasts[[p]])
+  })
+  names(X) <- param_names
+
+  # Rows dropped when the model was fitted are not rows of the fit
+  list(X = X, na.action = if (in_sample) NULL else attr(mf, "na.action"))
+}
+
+
+#' Per-Observation Parameters of a Fitted Model
+#'
+#' @param object A \code{gkwreg} object.
+#' @param newdata Optional data frame; \code{NULL} for the data of the fit.
+#' @param na.action Function applied to the model frame of \code{newdata}.
+#' @param eta Logical; are the linear predictors needed?
+#' @return A list with \code{params}, the n x 5 parameter matrix,
+#'   \code{eta}, the linear predictors (\code{NULL} unless computed), and
+#'   \code{na.action}, the rows removed from \code{newdata}, if any.
+#' @noRd
+.gkw_params <- function(object, newdata = NULL, na.action = stats::na.pass,
+                        eta = FALSE) {
+  # The fit stores its per-observation parameters, computed by
+  # .gkw_param_matrix() at the estimates
+  if (is.null(newdata) && !eta && !is.null(object$parameter_vectors)) {
+    params <- do.call(cbind, object$parameter_vectors)
+    colnames(params) <- sub("Vec$", "", colnames(params))
+    return(list(params = params, eta = NULL, na.action = NULL))
+  }
+
+  design <- .gkw_design(object, newdata, na.action)
+  out <- .gkw_param_matrix(
+    design$X, object$coefficients, object$family, object$link, object$link_scale
+  )
+  out$na.action <- design$na.action
+  out
+}
+
+
+#' Mean and Variance by Adaptive Quadrature, One Parameter Row
+#'
+#' @param p Numeric vector alpha, beta, gamma, delta, lambda.
+#' @return \code{c(E(Y), Var(Y))}, with \code{NA} for a moment that is not
+#'   determined to a relative error of 1e-8.
+#' @noRd
+.gkw_moments_integrate <- function(p) {
+  cdf <- function(y, lower.tail = TRUE) {
+    gkwdist::pgkw(y, p[1L], p[2L], p[3L], p[4L], p[5L], lower.tail = lower.tail)
+  }
+  quant <- function(log_prob, lower.tail) {
+    suppressWarnings(gkwdist::qgkw(log_prob, p[1L], p[2L], p[3L], p[4L], p[5L],
+      lower.tail = lower.tail, log.p = TRUE
+    ))
+  }
+
+  # Split points at quantiles of both tails, with probabilities on a log
+  # scale, so that every piece holds a comparable share of the mass
+  tail_probs <- log(10) * -c(300, 150, 75, 40, 20, 12, 8, 4, 2, 1)
+  cuts <- c(
+    quant(tail_probs, TRUE), quant(log(c(0.3, 0.5, 0.7)), TRUE),
+    quant(tail_probs, FALSE)
+  )
+  cuts <- sort(unique(cuts[is.finite(cuts)]))
+
+  # Integral of f over (lower, upper), piece by piece; NA unless the summed
+  # error estimates are within 1e-8 of a positive value
+  piecewise <- function(f, lower, upper) {
+    points <- c(lower, cuts[cuts > lower & cuts < upper], upper)
+    value <- error <- 0
+    for (i in seq_len(length(points) - 1L)) {
+      piece <- tryCatch(
+        stats::integrate(f, points[i], points[i + 1L],
+          rel.tol = 1e-10, abs.tol = 0, subdivisions = 200L,
+          stop.on.error = FALSE
+        ),
+        error = function(e) NULL
+      )
+      if (is.null(piece)) {
+        return(NA_real_)
+      }
+      value <- value + piece$value
+      error <- error + piece$abs.error
+    }
+    if (is.finite(value) && value > 0 && error <= 1e-8 * value) value else NA_real_
+  }
+
+  # E(Y) = int_0^1 S(y) dy, S = 1 - F
+  mu <- piecewise(function(y) cdf(y, lower.tail = FALSE), 0, 1)
+  if (is.na(mu)) {
+    return(c(NA_real_, NA_real_))
+  }
+
+  # Var(Y) = int_0^mu 2 (mu - y) F(y) dy + int_mu^1 2 (y - mu) S(y) dy, by
+  # parts on each side of mu; both terms are positive, so nothing cancels
+  variance <- piecewise(function(y) 2 * (mu - y) * cdf(y), 0, mu) +
+    piecewise(function(y) 2 * (y - mu) * cdf(y, lower.tail = FALSE), mu, 1)
+
+  c(mu, variance)
+}
+
+
+#' First Two Moments by Tanh-Sinh Quadrature
+#'
+#' @param params Matrix of finite parameter rows (alpha, beta, gamma, delta,
+#'   lambda).
+#' @return Two-column matrix with E(Y) and Var(Y).
+#' @noRd
+.gkw_moments_quadrature <- function(params) {
+  n <- nrow(params)
+  out <- matrix(NA_real_, n, 2L)
+  sums <- matrix(0, n, 2L)
+  previous <- matrix(NA_real_, n, 2L)
+  pending <- seq_len(n)
+
+  # Relative agreement required between two successive step sizes
+  tol <- 1e-8
+  # The trapezoidal rule in t, with y = 1 / (1 + exp(-pi sinh(t))) and
+  # dy = pi cosh(t) y (1 - y) dt on [-6, 6], is exact to rounding for
+  # integrands with algebraic end-point behavior; y reaches down to 1e-275
+  t_max <- 6
+  step <- 0.125
+
+  for (level in 1:4) {
+    # Halving the step adds the nodes halfway between the existing ones
+    t <- if (level == 1L) {
+      seq(-t_max, t_max, by = step)
+    } else {
+      step <- step / 2
+      seq(-t_max + step, t_max - step, by = 2 * step)
+    }
+    x <- pi * sinh(t)
+    y <- stats::plogis(x)
+    w <- pi * cosh(t) * y * stats::plogis(-x)
+
+    # Blocks of rows bound the size of the node-by-row evaluation
+    for (rows in split(pending, ceiling(seq_along(pending) / 2000L))) {
+      i <- rep(rows, each = length(y))
+      surv <- matrix(
+        gkwdist::pgkw(y, params[i, 1L], params[i, 2L], params[i, 3L],
+          params[i, 4L], params[i, 5L],
+          lower.tail = FALSE
+        ),
+        nrow = length(y)
+      )
+      # E(Y) = int_0^1 S(y) dy and E(Y^2) = int_0^1 2 y S(y) dy, S = 1 - F
+      sums[rows, ] <- sums[rows, , drop = FALSE] +
+        cbind(drop(w %*% surv), drop((2 * w * y) %*% surv))
+    }
+    # Var(Y) = E(Y^2) - E(Y)^2
+    est <- step * sums[pending, , drop = FALSE]
+    est[, 2L] <- est[, 2L] - est[, 1L]^2
+
+    if (level > 1L) {
+      # Two successive steps must agree on a positive mean and on a variance
+      # above 1e-6 of the squared mean; below that E(Y^2) - E(Y)^2 has lost
+      # its digits
+      old <- previous[pending, , drop = FALSE]
+      agree <- est[, 1L] > 0 & est[, 2L] > 1e-6 * est[, 1L]^2 &
+        abs(est[, 1L] - old[, 1L]) <= tol * est[, 1L] &
+        abs(est[, 2L] - old[, 2L]) <= tol * est[, 2L]
+      agree <- agree & !is.na(agree)
+      out[pending[agree], ] <- est[agree, , drop = FALSE]
+      est <- est[!agree, , drop = FALSE]
+      pending <- pending[!agree]
+      if (length(pending) == 0L) break
+    }
+    previous[pending, ] <- est
+  }
+
+  # Rows the rule does not resolve are integrated adaptively
+  for (r in pending) {
+    out[r, ] <- .gkw_moments_integrate(params[r, ])
+  }
+
+  out
+}
+
+
+#' Mean and Variance of the Response
+#'
+#' @param params n x 5 matrix of alpha, beta, gamma, delta and lambda.
+#' @param family Family name.
+#' @param warn Moments whose failure is reported with a warning.
+#' @return A list with the vectors \code{mean} and \code{variance}; \code{NA}
+#'   for rows with a non-finite parameter and for moments that cannot be
+#'   computed.
+#' @noRd
+.gkw_moments <- function(params, family, warn = c("mean", "variance")) {
+  n <- nrow(params)
+  mu <- variance <- rep(NA_real_, n)
+  ok <- rowSums(!is.finite(params)) == 0
+  if (!any(ok)) {
+    return(list(mean = mu, variance = variance))
+  }
+  p <- params[ok, , drop = FALSE]
+
+  # Var(Y) = E(Y^2) - E(Y)^2. At or below 1e-6 of the squared mean the
+  # difference has lost its digits and the variance is integrated adaptively
+  from_raw <- function(m1, m2) {
+    v <- m2 - m1^2
+    for (r in which(v <= 1e-6 * m1^2)) {
+      v[r] <- .gkw_moments_integrate(p[r, ])[2L]
+    }
+    cbind(m1, v)
+  }
+
+  moments <- switch(family,
+    "beta" = {
+      # Y ~ Beta(a, b) with a = gamma, b = delta + 1:
+      # E(Y) = a / (a + b), Var(Y) = a b / ((a + b)^2 (a + b + 1))
+      a <- p[, 3L]
+      b <- p[, 4L] + 1
+      cbind(a / (a + b), a * b / ((a + b)^2 * (a + b + 1)))
+    },
+    "kw" = {
+      # E(Y^r) = beta B(1 + r / alpha, beta)
+      from_raw(
+        exp(log(p[, 2L]) + lbeta(1 + 1 / p[, 1L], p[, 2L])),
+        exp(log(p[, 2L]) + lbeta(1 + 2 / p[, 1L], p[, 2L]))
+      )
+    },
+    "mc" = {
+      # Y^lambda ~ Beta(gamma, delta + 1), so
+      # E(Y^r) = B(gamma + r / lambda, delta + 1) / B(gamma, delta + 1)
+      base <- lbeta(p[, 3L], p[, 4L] + 1)
+      from_raw(
+        exp(lbeta(p[, 3L] + 1 / p[, 5L], p[, 4L] + 1) - base),
+        exp(lbeta(p[, 3L] + 2 / p[, 5L], p[, 4L] + 1) - base)
+      )
+    },
+    {
+      # Equal parameter rows are integrated once
+      key <- do.call(paste, c(as.data.frame(p), sep = "\r"))
+      first <- !duplicated(key)
+      unique_moments <- .gkw_moments_quadrature(p[first, , drop = FALSE])
+      unique_moments[match(key, key[first]), , drop = FALSE]
+    }
+  )
+  mu[ok] <- moments[, 1L]
+  variance[ok] <- moments[, 2L]
+
+  for (what in warn) {
+    failed <- sum(is.na(if (what == "mean") mu[ok] else variance[ok]))
+    if (failed > 0L) {
+      warning("The ", what, " of the response could not be computed for ",
+        failed, " observation(s); NA returned",
+        call. = FALSE
+      )
+    }
+  }
+
+  list(mean = mu, variance = variance)
+}
+
+
+#' Distribution Functions at Per-Observation Parameters
+#'
+#' @param fun One of \code{gkwdist::dgkw}, \code{pgkw} or \code{qgkw}.
+#' @param x Evaluation points, one per row of \code{params}.
+#' @param params Matrix of alpha, beta, gamma, delta and lambda.
+#' @param ... Further arguments of \code{fun}.
+#' @return Numeric vector; \code{NA} where \code{x} or a parameter is not
+#'   finite.
+#' @noRd
+.gkw_dist <- function(fun, x, params, ...) {
+  out <- rep(NA_real_, nrow(params))
+  ok <- rowSums(!is.finite(params)) == 0 & !is.na(x)
+  if (any(ok)) {
+    # The family is the gkw distribution with its fixed parameter values
+    out[ok] <- fun(x[ok], params[ok, 1L], params[ok, 2L], params[ok, 3L],
+      params[ok, 4L], params[ok, 5L], ...
+    )
+  }
+  out
+}
+
+
+#' Reject Arguments Passed Through Dots
+#'
+#' @param ... The dots of the calling method.
+#' @return \code{NULL}, invisibly; an error if any argument was passed.
+#' @noRd
+.check_unused_dots <- function(...) {
+  if (...length() > 0L) {
+    arg_names <- names(match.call(expand.dots = FALSE)$...)
+    stop("unused argument",
+      if (...length() > 1L) "s",
+      if (!is.null(arg_names) && any(nzchar(arg_names))) {
+        paste0(": ", paste(arg_names[nzchar(arg_names)], collapse = ", "))
+      },
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}
