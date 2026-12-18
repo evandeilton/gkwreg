@@ -1,5 +1,7 @@
 # gkwreg (development version)
 
+* `family = "gkw"` maximizes the log-likelihood itself, so `logLik()`, `AIC()`,
+  `BIC()`, the estimates and their standard errors change for this family.
 * For `family = "gkw"`, `fit$parameter_vectors` holds the fitted
   per-observation parameters, and `predict()` and `residuals()` use them.
 * Removed the `%>%` re-export and the `response()` generic. Use

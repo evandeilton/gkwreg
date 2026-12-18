@@ -18,13 +18,13 @@ oracle_sim <- function(family, n = 400, seed = 2026) {
     ekw = gkwdist::rekw(n, alpha = a, beta = b, lambda = 1.5),
     mc = gkwdist::rmc(n, gamma = a, delta = b, lambda = 1.5),
     kkw = gkwdist::rkkw(n, alpha = a, beta = b, delta = 1, lambda = 3),
-    bkw = gkwdist::rbkw(n, alpha = a, beta = b, gamma = 1.5, delta = 1.5)
+    bkw = gkwdist::rbkw(n, alpha = a, beta = b, gamma = 1.5, delta = 1.5),
+    gkw = gkwdist::rgkw(n, alpha = a, beta = b, gamma = 1.5, delta = 3, lambda = 2)
   )
   data.frame(y = y, x = x)
 }
 
-# gkw is excluded: its objective carries a penalty term.
-for (fam in c("kw", "beta", "ekw", "mc", "kkw", "bkw")) {
+for (fam in c("kw", "beta", "ekw", "mc", "kkw", "bkw", "gkw")) {
   test_that(paste0("fit matches the oracle for family '", fam, "'"), {
     oracle_data <- oracle_sim(fam)
     fit <- suppressWarnings(
@@ -42,7 +42,7 @@ for (fam in c("kw", "beta", "ekw", "mc", "kkw", "bkw")) {
     expect_lt(max(abs(ad_grad - num_grad)), 1e-5)
 
     # Score and standard errors are checked where the likelihood determines
-    # every coefficient well; kkw and bkw have nearly flat directions.
+    # every coefficient well; kkw, bkw and gkw have nearly flat directions.
     if (fam %in% c("kw", "beta", "ekw", "mc")) {
       se <- oracle_se(fit)
 
@@ -56,3 +56,18 @@ for (fam in c("kw", "beta", "ekw", "mc", "kkw", "bkw")) {
     }
   })
 }
+
+# kkw (gamma = 1) and bkw (lambda = 1) are special cases of gkw: the gkw
+# objective at their estimates equals their log-likelihood.
+test_that("gkw objective reproduces the kkw and bkw log-likelihoods", {
+  nested_data <- oracle_sim("gkw", n = 300)
+  fits <- lapply(c(gkw = "gkw", kkw = "kkw", bkw = "bkw"), function(f) {
+    suppressWarnings(gkwreg(y ~ x | x, data = nested_data, family = f))
+  })
+  nll <- fits$gkw$tmb_object$fn
+  b <- unname(coef(fits$bkw))
+  k <- unname(coef(fits$kkw))
+  # Coefficient order in gkw: alpha (2), beta (2), gamma, delta, lambda.
+  expect_lt(abs(-nll(c(b, 0)) - fits$bkw$loglik), 1e-8)
+  expect_lt(abs(-nll(c(k[1:4], 0, k[5:6])) - fits$kkw$loglik), 1e-8)
+})
