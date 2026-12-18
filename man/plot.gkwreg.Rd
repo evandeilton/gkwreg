@@ -6,661 +6,178 @@
 \usage{
 \method{plot}{gkwreg}(
   x,
-  which = 1:6,
-  type = c("quantile", "pearson"),
+  which = 1:4,
+  type = c("quantile", "pearson", "cox-snell", "response"),
   caption = NULL,
   main = "",
   sub.caption = "",
-  ask = NULL,
-  use_ggplot = FALSE,
-  arrange_plots = FALSE,
   nsim = 100,
   level = 0.9,
-  sample_size = NULL,
+  seed = NULL,
+  use_ggplot = FALSE,
+  arrange_plots = FALSE,
   theme_fn = NULL,
   save_diagnostics = FALSE,
+  ask = prod(par("mfcol")) < length(which) && grDevices::dev.interactive(),
   ...
 )
 }
 \arguments{
-\item{x}{An object of class \code{"gkwreg"}, typically the result of a call
-to \code{\link{gkwreg}}.}
+\item{x}{An object of class \code{"gkwreg"}, the result of
+\code{\link{gkwreg}}, fitted with \code{y = TRUE} or \code{model = TRUE}
+(the defaults).}
 
-\item{which}{Integer vector specifying which diagnostic plots to produce.
-If a subset of the plots is required, specify a subset of the numbers 1:6.
-Defaults to \code{1:6} (all plots). The plots correspond to:
-\enumerate{
-\item \strong{Residuals vs. Observation Indices}: Checks for temporal
-patterns, trends, or autocorrelation in residuals across observation order.
-\item \strong{Cook's Distance Plot}: Identifies influential observations
-that have disproportionate impact on model estimates. Points exceeding
-the 4/n threshold warrant investigation.
-\item \strong{Generalized Leverage vs. Fitted Values}: Identifies high
-leverage points with unusual predictor combinations. Points exceeding
-2p/n threshold may be influential.
-\item \strong{Residuals vs. Linear Predictor}: Checks for non-linearity
-in the predictor-response relationship and heteroscedasticity
-(non-constant variance).
-\item \strong{Half-Normal Plot with Simulated Envelope}: Assesses
-normality of residuals (particularly useful for quantile residuals)
-by comparing observed residuals against simulated quantiles. Points
-outside the envelope indicate potential model misspecification.
-\item \strong{Predicted vs. Observed Values}: Overall goodness-of-fit
-check showing model prediction accuracy and systematic bias.
-}}
+\item{which}{Integer vector with the panels to draw, a subset of
+\code{1:4} (default, all panels); see \sQuote{Details}.}
 
-\item{type}{Character string indicating the type of residuals to be used for
-plotting. Defaults to \code{"quantile"}. Valid options are:
-\itemize{
-\item \code{"quantile"}: Randomized quantile residuals (Dunn & Smyth, 1996).
-\strong{Recommended for bounded responses} as they should be approximately
-N(0,1) if the model is correctly specified. Most interpretable with
-standard diagnostic tools.
-\item \code{"pearson"}: Pearson residuals (response residual standardized
-by estimated standard deviation). Useful for checking the variance function
-and identifying heteroscedasticity patterns.
-}}
+\item{type}{Character string, the type of residual, as in
+\code{\link{residuals.gkwreg}}: \code{"quantile"} (default),
+\code{"pearson"}, \code{"cox-snell"} or \code{"response"}.}
 
-\item{caption}{Titles for the diagnostic plots. Can be specified in three ways:
-\itemize{
-\item \code{NULL} (default): Uses standard default captions for all plots.
-\item \strong{Character vector}: A vector of 6
-strings corresponding to plots 1-6. Must provide all 6 titles even if
-only customizing some.
-\item \strong{Named list} (recommended): A list with plot numbers as
-names (e.g., \code{list("3" = "My Custom Title")}). Only specified
-plots are customized; others use defaults. This allows partial
-customization without repeating all titles.
-}
-Default captions are:
-\enumerate{
-\item "Residuals vs. Observation Indices"
-\item "Cook's Distance Plot"
-\item "Generalized Leverage vs. Fitted Values"
-\item "Residuals vs. Linear Predictor"
-\item "Half-Normal Plot of Residuals"
-\item "Predicted vs. Observed Values"
-}}
+\item{caption}{Panel titles. \code{NULL} (default) uses
+\code{"Residuals vs index"}, \code{"Residuals vs linear predictor"},
+\code{"Half-normal plot"} and \code{"Observed vs fitted"}. Otherwise a
+character vector or list, either with four unnamed titles or with
+titles named by the panel numbers they replace, such as
+\code{c("3" = "Envelope")}.}
 
-\item{main}{Character string to be prepended to individual plot captions
-(from the \code{caption} argument). Useful for adding a common prefix
-to all plot titles. Defaults to \code{""} (no prefix).}
+\item{main}{Character string placed before every panel title, separated by
+\code{" - "}. Default \code{""} (nothing).}
 
-\item{sub.caption}{Character string used as a common subtitle positioned
-above all plots (especially when multiple plots are arranged). If \code{NULL}
-(default), automatically generates a subtitle from the model call
-(\code{deparse(x$call)}). Set to \code{""} to suppress the subtitle entirely.}
+\item{sub.caption}{Character string drawn under every panel title (as the
+subtitle with \pkg{ggplot2}). Default \code{""} (nothing); \code{NULL}
+uses the model call.}
 
-\item{ask}{Logical. If \code{TRUE} (and using base R graphics with multiple
-plots on an interactive device), the user is prompted before displaying
-each plot. If \code{NULL} (default), automatically determined: \code{TRUE}
-if more plots are requested than fit on the current screen layout and the
-session is interactive; \code{FALSE} otherwise. Explicitly set to
-\code{FALSE} to disable prompting or \code{TRUE} to force prompting.}
+\item{nsim}{Number of simulated response vectors of the envelope. Default
+\code{100}.}
 
-\item{use_ggplot}{Logical. If \code{TRUE}, plots are generated using the
-\code{ggplot2} package, providing modern, publication-quality graphics
-with extensive theming capabilities. If \code{FALSE} (default), uses base
-R graphics, which are faster and require no additional dependencies.
-Requires the \code{ggplot2} package to be installed if set to \code{TRUE}.}
+\item{level}{Pointwise coverage of the envelope, in (0, 1). Default
+\code{0.90}.}
 
-\item{arrange_plots}{Logical. Only relevant if \code{use_ggplot = TRUE} and
-multiple plots are requested (\code{length(which) > 1}). If \code{TRUE},
-attempts to arrange the generated \code{ggplot} objects into a grid layout
-using the \code{gridExtra} package. If \code{FALSE} (default), plots are
-displayed individually in sequence. Ignored when using base R graphics.}
+\item{seed}{\code{NULL} (default) or a single number passed to
+\code{\link{set.seed}} before the envelope is simulated; \code{NULL}
+simulates from the current state of the random number generator. The
+state of the session is the same before and after the call, so repeated
+calls give the same envelope until other random numbers are drawn.}
 
-\item{nsim}{Integer. Number of simulations used to generate the confidence
-envelope in the half-normal plot (\code{which = 5}). Higher values provide
-more accurate envelopes but increase computation time. Defaults to 100,
-which typically provides adequate precision. Must be a positive integer.
-Typical range: 50-500.}
+\item{use_ggplot}{Logical. If \code{FALSE} (default) the panels are drawn
+with base graphics; if \code{TRUE} with \pkg{ggplot2}, which must be
+installed.}
 
-\item{level}{Numeric. The confidence level (between 0 and 1) for the simulated
-envelope in the half-normal plot (\code{which = 5}). Defaults to 0.90
-(90\\% confidence envelope). Common choices are 0.90, 0.95, or 0.99. Points
-falling outside this envelope suggest potential model inadequacy or outliers.}
+\item{arrange_plots}{Logical, for \code{use_ggplot = TRUE} only. If
+\code{TRUE}, the panels are drawn on one page in a grid of two columns
+with \pkg{gridExtra}, which must be installed. If \code{FALSE} (default),
+each panel is printed on its own page.}
 
-\item{sample_size}{Integer or \code{NULL}. If specified as an integer less
-than the total number of observations (\code{x$nobs}), a random sample of
-this size is used for calculating diagnostics and plotting. This can
-significantly speed up plot generation for very large datasets (n > 10,000)
-with minimal impact on diagnostic interpretation. Defaults to \code{NULL}
-(use all observations). Recommended values: 1000-5000 for large datasets.}
+\item{theme_fn}{A \pkg{ggplot2} theme function, for
+\code{use_ggplot = TRUE} only. \code{NULL} (default) uses
+\code{ggplot2::theme_minimal}.}
 
-\item{theme_fn}{A function. Only relevant if \code{use_ggplot = TRUE}.
-Specifies a \code{ggplot2} theme function to apply to all plots for
-consistent styling (e.g., \code{ggplot2::theme_bw},
-\code{ggplot2::theme_classic}, \code{ggplot2::theme_minimal}). If
-\code{NULL} (default), automatically uses \code{ggplot2::theme_minimal}
-when \code{use_ggplot = TRUE}. Can also be a custom theme function.
-Ignored when using base R graphics.}
+\item{save_diagnostics}{Logical. If \code{TRUE}, the data of the panels
+are returned; see \sQuote{Value}. Default \code{FALSE}.}
 
-\item{save_diagnostics}{Logical. If \code{TRUE}, the function invisibly
-returns a list containing all calculated diagnostic measures (residuals,
-leverage, Cook's distance, fitted values, etc.) instead of the model object.
-Useful for programmatic access to diagnostic values for custom analysis or
-reporting. If \code{FALSE} (default), the function invisibly returns the
-original model object \code{x}. The function is primarily called for its
-side effect of generating plots.}
+\item{ask}{Logical, for base graphics only: ask before each new page? The
+default is \code{TRUE} when the panels do not fit in the layout of an
+interactive device, as in \code{\link[stats]{plot.lm}}.}
 
-\item{...}{Additional graphical parameters passed to the underlying plotting
-functions. For base R graphics, these are standard \code{par()} parameters
-such as \code{col}, \code{pch}, \code{cex}, \code{lwd}, etc. For ggplot2,
-these are typically ignored but can be used for specific geom customizations
-in advanced usage. Always specified last to follow R best practices.}
+\item{...}{Arguments of \code{\link[graphics]{plot.default}} and
+graphical parameters (\code{\link[graphics]{par}}) for every panel of the
+base graphics, such as \code{pch}, \code{col}, \code{cex} or
+\code{xlab}; the font \code{family} is not accepted. Any other argument
+is an error, and so is any argument here with \code{use_ggplot = TRUE}.}
 }
 \value{
-Invisibly returns either:
-\itemize{
-\item The original fitted model object \code{x} (if
-\code{save_diagnostics = FALSE}, the default). This allows piping or
-chaining operations.
-\item A list containing diagnostic measures (if \code{save_diagnostics = TRUE}),
-including:
-\itemize{
-\item \code{data}: Data frame with observation indices, observed values,
-fitted values, residuals, Cook's distance, leverage, and linear predictors
-\item \code{model_info}: List with model metadata (n, p, thresholds,
-family, type, etc.)
-\item \code{half_normal}: Data frame with half-normal plot data and
-envelope (if \code{which} includes 5)
-}
-}
+Invisibly, \code{x} with base graphics and, with \code{use_ggplot = TRUE},
+the list of \code{ggplot} objects of the requested panels, named
+\code{"index"}, \code{"linpred"}, \code{"half_normal"} and
+\code{"observed"}.
 
-The function is primarily called for its side effect of generating diagnostic
-plots. The invisible return allows:
-\preformatted{
-# Silent plotting
-plot(model)
-
-# Or capture for further use
-diag <- plot(model, save_diagnostics = TRUE)
-head(diag$data)
+With \code{save_diagnostics = TRUE} the panels are drawn and the value is
+instead, invisibly, a list with
+\describe{
+\item{\code{data}}{A data frame with one row per observation and the
+columns \code{index}, \code{y} (observed response), \code{fitted}
+(fitted mean) and \code{resid} (residual); \code{linpred} (linear
+predictor of the first modeled parameter) when the fit stores its
+model frame or design matrices; and, when panel 3 is requested,
+\code{hn_quantile} (half-normal quantile at the rank of the absolute
+residual), \code{hn_lower}, \code{hn_median} and \code{hn_upper}
+(envelope and median at that rank).}
+\item{\code{type}}{The residual type.}
+\item{\code{level}, \code{nsim}}{The settings of the envelope.}
+\item{\code{plots}}{The list of \code{ggplot} objects, with
+\code{use_ggplot = TRUE} only.}
 }
 }
 \description{
-Produces a comprehensive set of diagnostic plots for assessing the adequacy
-of a fitted Generalized Kumaraswamy (GKw) regression model (objects of class
-\code{"gkwreg"}). The function offers flexible plot selection, multiple
-residual types, and support for both base R graphics and \code{ggplot2} with
-extensive customization options. Designed for thorough model evaluation
-including residual analysis, influence diagnostics, and goodness-of-fit
-assessment.
+Draws up to four diagnostic panels for a fitted \code{"gkwreg"} model:
+residuals against the observation index and against the linear predictor,
+a half-normal plot of the absolute residuals with a simulated envelope, and
+the observed response against the fitted mean.
 }
 \details{
-Diagnostic plots are essential for evaluating the assumptions and adequacy of
-fitted regression models. This function provides a comprehensive suite of
-standard diagnostic tools adapted specifically for \code{gkwreg} objects,
-which model bounded responses in the (0,1) interval.
+The residuals are \code{residuals(x, type = type)} and the fitted means are
+\code{fitted(x)}.
 
-\subsection{Residual Types and Interpretation}{
-The choice of residual type (\code{type}) is important and depends on the
-diagnostic goal:
+\strong{Panel 1} shows the residuals against the observation index, with a
+horizontal line at zero and a \code{\link[stats]{lowess}} curve. Trends
+point to dependence on the order of the data.
 
-\itemize{
-\item \strong{Quantile Residuals} (\code{type = "quantile"}):
-\strong{Recommended as default} for bounded response models. These residuals
-are constructed to be approximately N(0,1) under a correctly specified model,
-making standard diagnostic tools (QQ-plots, hypothesis tests) directly
-applicable. They are particularly effective for detecting model
-misspecification in the distributional family or systematic bias.
+\strong{Panel 2} shows the residuals against the linear predictor of the
+first modeled parameter of the family, with a line at zero and a lowess
+curve. Curvature points to a misspecified predictor or link. This panel
+needs the design of the fit (\code{model = TRUE} or \code{x = TRUE}).
 
-\item \strong{Pearson Residuals} (\code{type = "pearson"}):
-Standardized residuals that account for the mean-variance relationship.
-Useful for assessing whether the assumed variance function is appropriate.
-If plots show patterns or non-constant spread, this suggests the variance
-model may be misspecified.
-}
-}
+\strong{Panel 3} shows the ordered absolute residuals against the
+half-normal quantiles
+\eqn{\Phi^{-1}\{(i + n - 1/8) / (2n + 1/2)\}}, \eqn{i = 1, \ldots, n},
+with a simulated envelope. \code{nsim} response vectors are drawn from the
+fitted distributions, their residuals of the same type are computed at the
+fitted parameters (the model is not refitted) and their absolute values are
+ordered within each simulation. The envelope is, at each rank, the
+\code{(1 - level) / 2} and \code{(1 + level) / 2} quantiles
+(\code{\link[stats]{quantile}}, type 7) across simulations, and the
+reference curve is the median. The envelope is pointwise: it covers the
+simulated absolute residual of each rank with probability \code{level}.
+The responses are simulated by inversion, \eqn{y^* = F_i^{-1}(u)} with
+uniform \eqn{u}; quantile and Cox-Snell residuals of \eqn{y^*} are
+\eqn{\Phi^{-1}(u)} and \eqn{-\log(1 - u)}.
 
-\subsection{Individual Plot Interpretations}{
-
-\strong{Plot 1 - Residuals vs. Observation Indices}:
-\itemize{
-\item \emph{Purpose}: Detect temporal patterns or autocorrelation
-\item \emph{What to look for}: Random scatter around zero. Any systematic
-patterns (trends, cycles, clusters) suggest autocorrelation or omitted
-time-varying predictors.
-\item \emph{Action}: If patterns are detected, consider adding time-related
-predictors or modeling autocorrelation structure.
-}
-
-\strong{Plot 2 - Cook's Distance}:
-\itemize{
-\item \emph{Purpose}: Identify influential observations affecting coefficient estimates
-\item \emph{What to look for}: Points exceeding the 4/n reference line have
-high influence. These observations, if removed, would substantially change
-model estimates.
-\item \emph{Action}: Investigate high-influence points for data entry errors,
-outliers, or legitimately unusual cases. Consider sensitivity analysis.
-}
-
-\strong{Plot 3 - Leverage vs. Fitted Values}:
-\itemize{
-\item \emph{Purpose}: Identify observations with unusual predictor combinations
-\item \emph{What to look for}: Points exceeding the 2p/n reference line have
-high leverage. These are unusual in predictor space but may or may not be
-influential.
-\item \emph{Action}: High leverage points deserve scrutiny but are only
-problematic if they also have large residuals (check Plots 1, 4).
-}
-
-\strong{Plot 4 - Residuals vs. Linear Predictor}:
-\itemize{
-\item \emph{Purpose}: Detect non-linearity and heteroscedasticity
-\item \emph{What to look for}: Random scatter around zero with constant spread.
-Curved patterns suggest non-linear relationships. Funnel shapes indicate
-heteroscedasticity (non-constant variance).
-\item \emph{Action}: For non-linearity, add polynomial terms or use splines.
-For heteroscedasticity, consider alternative link functions or variance models.
-}
-
-\strong{Plot 5 - Half-Normal Plot with Envelope}:
-\itemize{
-\item \emph{Purpose}: Assess overall distributional adequacy
-\item \emph{What to look for}: Points should follow the reference line and
-stay within the simulated envelope. Systematic deviations indicate
-distributional misspecification. Isolated points outside the envelope
-suggest outliers.
-\item \emph{Action}: If many points fall outside the envelope, try a different
-distributional family or check for outliers and data quality issues.
-}
-
-\strong{Plot 6 - Predicted vs. Observed}:
-\itemize{
-\item \emph{Purpose}: Overall model fit and prediction accuracy
-\item \emph{What to look for}: Points should cluster around the 45-degree line.
-Systematic deviations above or below indicate over- or under-prediction.
-Large scatter indicates poor predictive performance.
-\item \emph{Action}: Poor fit suggests missing predictors, incorrect functional
-form, or inappropriate distributional family.
-}
-}
-
-\subsection{Using Caption Customization}{
-The new \strong{named list interface} for \code{caption} allows elegant partial
-customization:
-
-\preformatted{
-# Character vector: all 6 titles are given
-plot(model, caption = c(
-  "Residuals vs. Observation Indices",
-  "Cook's Distance Plot",
-  "MY CUSTOM TITLE FOR PLOT 3",  # Only want to change this
-  "Residuals vs. Linear Predictor",
-  "Half-Normal Plot of Residuals",
-  "Predicted vs. Observed Values"
-))
-
-# NEW WAY: Specify only what changes
-plot(model, caption = list(
-  "3" = "MY CUSTOM TITLE FOR PLOT 3"
-))
-# Plots 1,2,4,5,6 automatically use defaults
-
-# Customize multiple plots
-plot(model, caption = list(
-  "1" = "Time Series of Residuals",
-  "5" = "Distributional Assessment"
-))
-}
-
-A character vector with all six titles is also accepted.
-}
-
-\subsection{NULL Defaults and Intelligent Behavior}{
-Several arguments default to \code{NULL}, triggering intelligent automatic behavior:
-
-\itemize{
-\item \code{sub.caption = NULL}: Automatically generates subtitle from model call
-\item \code{ask = NULL}: Automatically prompts only when needed (multiple plots
-on interactive device)
-\item \code{theme_fn = NULL}: Automatically uses \code{theme_minimal} when
-\code{use_ggplot = TRUE}
-}
-
-You can override these by explicitly setting values:
-\preformatted{
-plot(model, sub.caption = "")           # Disable subtitle
-plot(model, ask = FALSE)                # Never prompt
-plot(model, theme_fn = theme_classic)   # Custom theme
-}
-}
-
-\subsection{Performance Considerations}{
-For large datasets (n > 10,000):
-\itemize{
-\item Use \code{sample_size} to work with a random subset (e.g.,
-\code{sample_size = 2000})
-\item Reduce \code{nsim} for half-normal plot (e.g., \code{nsim = 50})
-\item Use base R graphics (\code{use_ggplot = FALSE}) for faster rendering
-\item Skip computationally intensive plots: \code{which = c(1,2,4,6)}
-(excludes half-normal plot)
-}
-}
-
-\subsection{Graphics Systems}{
-\strong{Base R Graphics} (\code{use_ggplot = FALSE}):
-\itemize{
-\item Faster rendering, especially for large datasets
-\item No external dependencies beyond base R
-\item Traditional R look and feel
-\item Interactive \code{ask} prompting supported
-\item Customize via \code{...} parameters (standard \code{par()} settings)
-}
-
-\strong{ggplot2 Graphics} (\code{use_ggplot = TRUE}):
-\itemize{
-\item Modern, publication-quality aesthetics
-\item Consistent theming via \code{theme_fn}
-\item Grid arrangement support via \code{arrange_plots}
-\item Requires \code{ggplot2} package (and \code{gridExtra} for
-arrangements)
-\item No interactive \code{ask} prompting (ggplot limitation)
-}
-}
+\strong{Panel 4} shows the observed response against the fitted mean, with
+the identity line and a lowess curve.
 }
 \examples{
 \donttest{
-# EXAMPLE 1: Basic Usage with Default Settings
-
-# Simulate data
-library(gkwdist)
-
-set.seed(123)
-n <- 200
-x1 <- runif(n, -2, 2)
-x2 <- rnorm(n)
-
-# True model parameters
-alpha_true <- exp(0.7 + 0.3 * x1)
-beta_true <- exp(1.2 - 0.2 * x2)
-
-# Generate response
-y <- rkw(n, alpha = alpha_true, beta = beta_true)
-df <- data.frame(y = y, x1 = x1, x2 = x2)
-
-# Fit model
-model <- gkwreg(y ~ x1 | x2, data = df, family = "kw")
-
-# Generate all diagnostic plots with defaults
-par(mfrow = c(3, 2))
-plot(model, ask = FALSE)
-
-# EXAMPLE 2: Selective Plots with Custom Residual Type
-
-# Focus on key diagnostic plots only
-par(mfrow = c(3, 1))
-plot(model,
-  which = c(2, 4, 5), # Cook's distance, Resid vs LinPred, Half-normal
-  type = "pearson"
-) # Use Pearson residuals
-
-# Check for influential points (plot 2) and non-linearity (plot 4)
-par(mfrow = c(2, 1))
-plot(model,
-  which = c(2, 4),
-  type = "quantile"
+data(FoodExpenditure)
+fit <- gkwreg(I(food / income) ~ income + persons | persons,
+  data = FoodExpenditure, family = "kw"
 )
 
-# EXAMPLE 3: Caption Customization - New Named List Interface
+op <- par(mfrow = c(2, 2))
+plot(fit, seed = 1)
+par(op)
 
-# Customize only specific plot titles (RECOMMENDED NEW WAY)
-par(mfrow = c(3, 1))
-plot(model,
-  which = c(1, 4, 6),
-  caption = list(
-    "1" = "Time Pattern Check",
-    "4" = "Linearity Assessment",
-    "6" = "Predictive Accuracy"
-  )
-)
+# Half-normal plot of Pearson residuals with a 95\% envelope
+plot(fit, which = 3, type = "pearson", level = 0.95, seed = 1)
 
-# Customize subtitle and main title
-par(mfrow = c(2, 1))
-plot(model,
-  which = c(1, 5),
-  main = "Model Diagnostics",
-  sub.caption = "Kumaraswamy Regression - Training Data",
-  caption = list("5" = "Normality Check with 95\% Envelope")
-)
-
-# Suppress subtitle entirely
-par(mfrow = c(3, 2))
-plot(model, sub.caption = "")
-
-# EXAMPLE 4: Caption as a Character Vector
-
-# All six titles in one vector
-par(mfrow = c(3, 2))
-plot(model,
-  which = 1:6,
-  caption = c(
-    "Residual Pattern Analysis",
-    "Influence Diagnostics",
-    "Leverage Assessment",
-    "Linearity Check",
-    "Distributional Fit",
-    "Prediction Quality"
-  )
-)
-
-# EXAMPLE 5: ggplot2 Graphics with Theming
-
-# Modern publication-quality plots
-plot(model,
-  use_ggplot = TRUE,
-  arrange_plots = TRUE
-)
-
-# With custom theme
-plot(model,
-  use_ggplot = TRUE,
-  theme_fn = ggplot2::theme_bw,
-  arrange_plots = TRUE
-)
-
-# With classic theme and custom colors (via ...)
-plot(model,
-  use_ggplot = TRUE,
-  theme_fn = ggplot2::theme_classic,
-  arrange_plots = TRUE
-)
-
-# EXAMPLE 6: Arranged Multi-Panel ggplot2 Display
-
-# Requires the gridExtra package
-plot(model,
-  which = 1:4,
-  use_ggplot = TRUE,
-  arrange_plots = TRUE, # Arrange in grid
-  theme_fn = ggplot2::theme_minimal
-)
-
-# Focus plots in 2x2 grid
-plot(model,
-  which = c(2, 3, 4, 6),
-  use_ggplot = TRUE,
-  arrange_plots = TRUE,
-  caption = list(
-    "2" = "Influential Cases",
-    "3" = "High Leverage Points"
-  )
-)
-
-# EXAMPLE 7: Half-Normal Plot Customization
-
-# Higher precision envelope (more simulations)
-par(mfrow = c(1, 2))
-plot(model,
-  which = 5,
-  nsim = 500, # More accurate envelope
-  level = 0.95
-) # 95\% confidence level
-
-# Quick envelope for large datasets
-plot(model,
-  which = 5,
-  nsim = 500, # Faster computation
-  level = 0.90
-)
-
-# EXAMPLE 8: Different Residual Types Comparison
-
-# Compare different residual types
-par(mfrow = c(2, 2))
-plot(model, which = 4, type = "quantile", main = "Quantile")
-plot(model, which = 4, type = "pearson", main = "Pearson")
-par(mfrow = c(1, 1))
-
-# Quantile residuals for half-normal plot (recommended)
-plot(model, which = 5, type = "quantile")
-
-# EXAMPLE 9: Large Dataset - Performance Optimization
-
-# Simulate large dataset
-set.seed(456)
-n_large <- 50000
-x1_large <- runif(n_large, -2, 2)
-x2_large <- rnorm(n_large)
-alpha_large <- exp(0.5 + 0.2 * x1_large)
-beta_large <- exp(1.0 - 0.1 * x2_large)
-y_large <- rkw(n_large, alpha = alpha_large, beta = beta_large)
-df_large <- data.frame(y = y_large, x1 = x1_large, x2 = x2_large)
-
-model_large <- gkwreg(y ~ x1 | x2, data = df_large, family = "kw")
-
-# Optimized plotting for large dataset
-par(mfrow = c(2, 2), mar = c(3, 3, 2, 2))
-plot(model_large,
-  which = c(1, 2, 4, 6), # Skip computationally intensive plot 5
-  sample_size = 2000, # Use random sample of 2000 observations
-  ask = FALSE
-) # Don't prompt
-
-# If half-normal plot needed, reduce simulations
-par(mfrow = c(1, 1))
-plot(model_large,
-  which = 5,
-  sample_size = 1000, # Smaller sample
-  nsim = 50
-) # Fewer simulations
-
-# EXAMPLE 10: Saving Diagnostic Data for Custom Analysis
-
-# Extract diagnostic measures without plotting
-par(mfrow = c(1, 1))
-diag_data <- plot(model_large,
-  which = 1:6,
-  save_diagnostics = TRUE
-)
-
-# Examine structure
-str(diag_data)
-
-# Access diagnostic measures
-head(diag_data$data) # Residuals, Cook's distance, leverage, etc.
-
-# Identify influential observations
-influential <- which(diag_data$data$cook_dist > diag_data$model_info$cook_threshold)
-cat("Influential observations:", head(influential), "\n")
-
-# High leverage points
-high_lev <- which(diag_data$data$leverage > diag_data$model_info$leverage_threshold)
-cat("High leverage points:", head(high_lev), "\n")
-
-# Custom diagnostic plot using saved data
-plot(diag_data$data$fitted, diag_data$data$resid,
-  xlab = "Fitted Values", ylab = "Residuals",
-  main = "Custom Diagnostic Plot",
-  col = ifelse(diag_data$data$cook_dist >
-    diag_data$model_info$cook_threshold, "red", "black"),
-  pch = 16
-)
-abline(h = 0, col = "gray", lty = 2)
-legend("topright", legend = "Influential", col = "red", pch = 16)
-
-# EXAMPLE 11: Interactive Plotting Control
-
-# ask = TRUE Force prompting between plots (useful for presentations)
-# Disable prompting (batch processing)
-par(mfrow = c(3, 2))
-plot(model,
-  which = 1:6,
-  ask = FALSE
-) # Never prompts
-
-# EXAMPLE 12: Base R Graphics Customization via ...
-
-# Customize point appearance
-par(mfrow = c(2, 2))
-plot(model,
-  which = c(1, 4, 6),
-  pch = 16, # Filled circles
-  col = "steelblue", # Blue points
-  cex = 0.8
-) # Smaller points
-
-# Multiple customizations
-plot(model,
-  which = 2,
-  pch = 21, # Circles with border
-  col = "black", # Border color
-  bg = "lightblue", # Fill color
-  cex = 1.2, # Larger points
-  lwd = 2
-) # Thicker lines
-
-# EXAMPLE 13: Comparing Models
-
-# Fit competing models
-model_kw <- gkwreg(y ~ x1 | x2, data = df, family = "kw")
-model_beta <- gkwreg(y ~ x1 | x2, data = df, family = "beta")
-
-# Compare diagnostics side-by-side
-par(mfrow = c(2, 2))
-
-# Kumaraswamy model
-plot(model_kw, which = 5, main = "Kumaraswamy - Half-Normal")
-plot(model_kw, which = 6, main = "Kumaraswamy - Pred vs Obs")
-
-# Beta model
-plot(model_beta, which = 5, main = "Beta - Half-Normal")
-plot(model_beta, which = 6, main = "Beta - Pred vs Obs")
-
-par(mfrow = c(1, 1))
+# Data of the panels
+diag <- plot(fit, seed = 1, save_diagnostics = TRUE)
+head(diag$data)
 }
 
 }
 \references{
-Dunn, P. K., & Smyth, G. K. (1996). Randomized Quantile Residuals.
-\emph{Journal of Computational and Graphical Statistics}, \strong{5}(3), 236-244.
-\doi{10.1080/10618600.1996.10474708}
-
-Cook, R. D. (1977). Detection of Influential Observation in Linear Regression.
-\emph{Technometrics}, \strong{19}(1), 15-18.
-\doi{10.1080/00401706.1977.10489493}
-
 Atkinson, A. C. (1985). \emph{Plots, Transformations and Regression}.
 Oxford University Press.
+
+Dunn, P. K., & Smyth, G. K. (1996). Randomized Quantile Residuals.
+\emph{Journal of Computational and Graphical Statistics}, \strong{5}(3),
+236-244.
 }
 \seealso{
-\itemize{
-\item \code{\link{gkwreg}} for fitting Generalized Kumaraswamy regression models
-\item \code{\link{residuals.gkwreg}} for extracting different types of residuals
-\item \code{\link{fitted.gkwreg}} for extracting fitted values
-\item \code{\link{summary.gkwreg}} for model summaries
-\item \code{\link[stats]{plot.lm}} for analogous diagnostics in linear models
-\item \code{\link[ggplot2]{ggplot}} for ggplot2 graphics system
-\item \code{\link[gridExtra]{grid.arrange}} for arranging ggplot2 plots
+\code{\link{gkwreg}}, \code{\link{residuals.gkwreg}},
+\code{\link{fitted.gkwreg}}
 }
-}
-\author{
-Lopes, J. E.
-}
-\keyword{diagnostics}
 \keyword{hplot}
 \keyword{methods}
-\keyword{plot}
 \keyword{regression}

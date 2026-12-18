@@ -387,12 +387,12 @@ test_that("in-sample methods use the stored quantities of the fit", {
   }
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
-  expect_no_error(suppressWarnings(plot(fit_y, which = c(1, 2, 5), ask = FALSE)))
+  expect_no_error(suppressWarnings(plot(fit_y, which = c(1, 3, 4), ask = FALSE)))
 
   # Linear predictors need the design; residuals need the response
   expect_identical(predict(fit_x, type = "link"), predict(fit, type = "link"))
   expect_error(predict(fit_y, type = "link"), "model = TRUE")
-  expect_error(plot(fit_y, which = 4), "model = TRUE")
+  expect_error(plot(fit_y, which = 2), "model = TRUE")
   expect_error(residuals(fit_none), "y = TRUE")
   no_newdata <- tryCatch(residuals(fit_none), error = conditionMessage)
   expect_false(grepl("newdata", no_newdata))

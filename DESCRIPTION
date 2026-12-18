@@ -28,16 +28,16 @@ Depends:
     R (>= 3.5)
 Imports: 
     Formula,
-    ggplot2,
     gkwdist,
     graphics,
     grDevices,
-    gridExtra,
     stats,
     TMB,
     utils
 Suggests: 
     betareg,
+    ggplot2,
+    gridExtra,
     knitr,
     numDeriv,
     rmarkdown,

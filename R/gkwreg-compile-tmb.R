@@ -314,7 +314,7 @@
     sep = "."
   )
   pkg_version <- tryCatch(
-    as.character(packageVersion(pkg_name)),
+    as.character(utils::packageVersion(pkg_name)),
     error = function(e) "dev"
   )
 
