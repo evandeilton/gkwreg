@@ -15,7 +15,6 @@
 //  --------------
 //  ✓ Complete log-scale cascade computing (numerical stability)
 //  ✓ OpenMP parallelization for n > 5000 (double mode only)
-//  ✓ Ridge regularization (prevents divergence; fixed λ_ridge = 0.01)
 //  ✓ Predictive validation (early rejection of invalid regions)
 //  ✓ Intelligent caching (double-mode only, gradient-safe)
 //  ✓ Adaptive quadrature (15 or 30 points based on variance)
@@ -56,10 +55,6 @@ struct NumericLimits {
   // Log-scale computing thresholds
   static constexpr double log1p_threshold  = 0.01;    // |x| < 0.01 → series
   static constexpr double expm1_threshold  = 0.01;    // unused but kept
-
-  // Regularization defaults
-  static constexpr double ridge_lambda_default   = 0.01;
-  static constexpr double ridge_scale_extension  = 0.05;  // Stronger for γ,δ,λ
 
   // Return values
   static Type inf_replacement() { return Type(1e10); }
@@ -490,47 +485,7 @@ inline Type calculate_mean_adaptive(const Type &alpha,
 }
 
 // =====================================================================
-// SECTION 8: REGULARIZATION
-// =====================================================================
-template <class Type>
-inline Type compute_ridge_penalty(const Type &alpha,
-                                  const Type &beta,
-                                  const Type &gamma,
-                                  const Type &delta,
-                                  const Type &lambda,
-                                  const Type &lambda_ridge) {
-
-  // Center parameters around reasonable values (in log-space)
-  // α, β, λ centered at 1 (log = 0)
-  // γ, δ centered at 1.5 (log ≈ 0.405)
-
-  Type penalty = Type(0.0);
-
-  Type log_alpha  = log(alpha);
-  Type log_beta   = log(beta);
-  Type log_gamma  = log(gamma);
-  Type log_delta  = log(delta);
-  Type log_lambda = log(lambda);
-
-  // Basic Ridge for shape parameters
-  penalty += lambda_ridge * (log_alpha * log_alpha + log_beta * log_beta);
-
-  // Stronger penalty for extension parameters (pull toward standard Kumaraswamy)
-  Type lambda_ext = lambda_ridge * Type(NumericLimits<Type>::ridge_scale_extension /
-    NumericLimits<Type>::ridge_lambda_default);
-
-  Type target_gamma_log = Type(0.4054651081081644);  // log(1.5)
-  Type target_delta_log = Type(0.4054651081081644);
-
-  penalty += lambda_ext * ((log_gamma - target_gamma_log) * (log_gamma - target_gamma_log) +
-    (log_delta - target_delta_log) * (log_delta - target_delta_log) +
-    log_lambda * log_lambda);
-
-  return penalty;
-}
-
-// =====================================================================
-// SECTION 9: MAIN OBJECTIVE FUNCTION
+// SECTION 8: MAIN OBJECTIVE FUNCTION
 // =====================================================================
 template<class Type>
 Type objective_function<Type>::operator() () {
@@ -644,9 +599,6 @@ Type objective_function<Type>::operator() () {
   // -------------------------------------------------------------------
   Type nll = Type(0.0);
 
-  // Ridge regularization strength (fixed; can be exposed to R if desired)
-  Type lambda_ridge = Type(NumericLimits<Type>::ridge_lambda_default);
-
 #ifdef _OPENMP
   bool use_parallel = (n > 5000) && isDouble<Type>::value;
 
@@ -735,21 +687,6 @@ Type objective_function<Type>::operator() () {
 #ifdef _OPENMP
   }
 #endif
-
-  // -------------------------------------------------------------------
-  // REGULARIZATION PENALTY
-  // -------------------------------------------------------------------
-  if (asDouble(lambda_ridge) > 0.0) {
-    Type total_penalty = Type(0.0);
-
-    for (int i = 0; i < n; i++) {
-      total_penalty += compute_ridge_penalty(alpha_vec(i), beta_vec(i),
-                                             gamma_vec(i), delta_vec(i),
-                                             lambda_vec(i), lambda_ridge);
-    }
-
-    nll += total_penalty / Type(n);  // Normalize by sample size
-  }
 
   // -------------------------------------------------------------------
   // MODEL DIAGNOSTICS

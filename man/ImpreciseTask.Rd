@@ -10,13 +10,14 @@ A data frame with 242 observations on 3 variables:
 \item{task}{factor with levels \verb{Boeing stock} and \verb{Sunday weather}.
 Indicates which task the participant performed.}
 \item{location}{numeric. Average of the lower estimate for the event not to
-occur and the upper estimate for the event to occur (proportion).}
-\item{difference}{numeric. Difference between upper and lower probability
-estimates, measuring imprecision or uncertainty.}
+occur and the upper estimate for the event to occur, from 0.02 to 0.93.}
+\item{difference}{numeric. Difference between the lower and upper estimates
+for the event to occur, from 0 to 1 (both boundary values occur).}
 }
 }
 \source{
-Taken from Smithson et al. (2011) supplements.
+Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+original source is the supplements of Smithson et al. (2011).
 }
 \usage{
 ImpreciseTask
@@ -28,13 +29,10 @@ judgment under uncertainty with imprecise probability assessments.
 }
 \details{
 All participants in the study were either first- or second-year undergraduate
-students in psychology at Australian universities, none of whom had a strong
-background in probability theory or were familiar with imprecise probability
-theories.
+students in psychology, none of whom had a strong background in probability
+or were familiar with imprecise probability theories.
 
-For the Sunday weather task, participants were asked to estimate the probability
-that the temperature at Canberra airport on Sunday would be higher than a
-specified value.
+The Sunday weather task is described in \code{\link{WeatherTask}}.
 
 For the Boeing stock task, participants were asked to estimate the probability
 that Boeing's stock would rise more than those in a list of 30 companies.
@@ -97,6 +95,10 @@ summary(fit_mc)
 }
 }
 \references{
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+\emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+\doi{10.18637/jss.v034.i02}
+
 Smithson, M., Merkle, E.C., and Verkuilen, J. (2011). Beta Regression Finite
 Mixture Models of Polarization and Priming. \emph{Journal of Educational and
 Behavioral Statistics}, \strong{36}(6), 804--831.

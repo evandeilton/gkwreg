@@ -72,6 +72,7 @@
 #'       Example: \code{link = "log"} applies log link to all parameters.
 #'     \item \strong{Named list}: Parameter-specific links for fine control.
 #'       Example: \code{link = list(alpha = "log", beta = "log", delta = "logit")}
+#'       Parameters not named in the list keep their default link.
 #'   }
 #'
 #'   \strong{Default links} (used if \code{link = NULL}):
@@ -107,6 +108,7 @@
 #'     \item \strong{Single numeric}: Same scale for all parameters.
 #'     \item \strong{Named list}: Parameter-specific scales for fine-tuning.
 #'       Example: \code{link_scale = list(alpha = 10, beta = 10, delta = 1)}
+#'       Parameters not named in the list keep their default scale.
 #'   }
 #'
 #'   \strong{Default scales} (used if \code{link_scale = NULL}):
@@ -196,8 +198,10 @@
 #'   \item{\code{call}}{The matched function call}
 #'   \item{\code{formula}}{The \code{Formula} object used}
 #'   \item{\code{family}}{Character string: distribution family used}
-#'   \item{\code{link}}{Named list: link functions for each parameter}
-#'   \item{\code{link_scale}}{Named list: link scale values for each parameter}
+#'   \item{\code{link}}{Named list: link function of every modeled parameter
+#'     of the family, in the order of \code{param_names}}
+#'   \item{\code{link_scale}}{Named list: link scale of every modeled parameter
+#'     of the family, in the same order}
 #'   \item{\code{param_names}}{Character vector: names of parameters for this family}
 #'   \item{\code{fixed_params}}{Named list: parameters fixed by family definition}
 #'   \item{\code{control}}{The \code{gkw_control} object used for fitting}
@@ -208,18 +212,19 @@
 #'   \item{\code{coefficients}}{Named numeric vector: estimated regression coefficients
 #'     (on link scale). Names follow the pattern "parameter:predictor", e.g.,
 #'     "alpha:(Intercept)", "alpha:x1", "beta:(Intercept)", "beta:x2".}
-#'   \item{\code{fitted_parameters}}{Named list: mean values for each distribution
-#'     parameter (\eqn{\alpha, \beta, \gamma, \delta, \lambda}) averaged across
-#'     all observations}
+#'   \item{\code{fitted_parameters}}{Named list: mean over the observations of
+#'     each distribution parameter (\eqn{\alpha, \beta, \gamma, \delta, \lambda})}
 #'   \item{\code{parameter_vectors}}{Named list: observation-specific parameter
-#'     values. Contains vectors \code{alphaVec}, \code{betaVec}, \code{gammaVec},
-#'     \code{deltaVec}, \code{lambdaVec}, each of length \code{nobs}}
+#'     values at the estimates. Contains vectors \code{alphaVec}, \code{betaVec},
+#'     \code{gammaVec}, \code{deltaVec}, \code{lambdaVec}, each of length
+#'     \code{nobs}. Parameters fixed by the family hold their fixed value
+#'     (e.g., \code{lambdaVec} is 1 for \code{"bkw"})}
 #' }
 #'
 #' \strong{Fitted Values and Residuals:}
 #' \describe{
 #'   \item{\code{fitted.values}}{Numeric vector: fitted mean values
-#'     \eqn{E[Y|X]} for each observation}
+#'     \eqn{E[Y|X]} for each observation, at the estimates}
 #'   \item{\code{residuals}}{Numeric vector: response residuals
 #'     (observed - fitted) for each observation}
 #' }
@@ -231,6 +236,9 @@
 #'   \item{\code{se}}{Numeric vector: standard errors of coefficients.
 #'     Only present if \code{control$hessian = TRUE}. \code{NULL} otherwise.}
 #' }
+#' If the standard errors cannot be computed, \code{se} and \code{vcov} are
+#' filled with \code{NA} and a warning is issued. A warning is also issued when
+#' the Hessian is not positive definite or a standard error is not finite.
 #'
 #' \strong{Model Fit Statistics:}
 #' \describe{
@@ -257,10 +265,15 @@
 #'
 #' \strong{Optimization Details:}
 #' \describe{
-#'   \item{\code{convergence}}{Logical: \code{TRUE} if optimizer converged
-#'     successfully, \code{FALSE} otherwise}
+#'   \item{\code{convergence}}{Logical: \code{TRUE} if the optimizer reported
+#'     convergence and the log-likelihood is finite, \code{FALSE} otherwise.
+#'     A fit with \code{convergence = FALSE} is returned with a warning}
 #'   \item{\code{message}}{Character: convergence message from optimizer}
-#'   \item{\code{iterations}}{Integer: number of iterations used by optimizer}
+#'   \item{\code{iterations}}{Integer: number of optimizer iterations for
+#'     \code{method = "nlminb"}; \code{NA} for the \code{optim} methods, which
+#'     do not count iterations}
+#'   \item{\code{evaluations}}{Named integer vector: number of objective
+#'     function and gradient evaluations (\code{function}, \code{gradient})}
 #'   \item{\code{method}}{Character: optimization method used
 #'     (e.g., "nlminb", "BFGS")}
 #' }
@@ -1317,13 +1330,14 @@ gkwreg <- function(formula,
       }
     )
 
-    # Extract results
+    # Extract results at the optimizer's solution
     fit_result <- list(
-      coefficients = obj$env$last.par,
+      coefficients = opt$par,
       loglik = -opt$objective,
       convergence = (opt$convergence == 0),
       message = opt$message,
-      iterations = opt$iterations
+      iterations = opt$iterations,
+      evaluations = opt$evaluations
     )
   } else {
     # Use optim with specified method
@@ -1347,7 +1361,7 @@ gkwreg <- function(formula,
       }
     )
 
-    # Extract results
+    # Extract results; optim() counts evaluations, not iterations
     fit_result <- list(
       coefficients = opt$par,
       loglik = -opt$value,
@@ -1357,7 +1371,22 @@ gkwreg <- function(formula,
       } else {
         paste("Optimization failed (code ", opt$convergence, ")")
       },
-      iterations = opt$counts[1]
+      iterations = NA_integer_,
+      evaluations = opt$counts
+    )
+  }
+
+  # A fit without a finite log-likelihood is not a converged fit
+  if (!is.finite(fit_result$loglik)) {
+    fit_result$convergence <- FALSE
+    fit_result$message <- "Log-likelihood is not finite"
+  }
+
+  if (!fit_result$convergence) {
+    warning(
+      "Optimizer did not converge: ", fit_result$message, ".\n",
+      "  Estimates and inference may be unreliable.",
+      call. = FALSE
     )
   }
 
@@ -1374,16 +1403,21 @@ gkwreg <- function(formula,
   if (control$hessian) {
     if (!silent) message("Computing standard errors...")
 
-    tryCatch(
-      {
-        sd_report <- TMB::sdreport(obj, getJointPrecision = TRUE)
-        fit_result$se <- as.vector(sd_report$sd)
-        fit_result$vcov <- as.matrix(sd_report$cov)
+    n_coef <- length(coef_names)
 
-        # Add names
-        names(fit_result$se) <- coef_names
-        rownames(fit_result$vcov) <- coef_names
-        colnames(fit_result$vcov) <- coef_names
+    # A failed sdreport() gives NA standard errors of the usual dimensions
+    sd_result <- tryCatch(
+      {
+        # sdreport() warnings are covered by the fit-status warning below
+        sd_report <- suppressWarnings(TMB::sdreport(obj,
+          par.fixed = opt$par,
+          getJointPrecision = TRUE
+        ))
+        list(
+          se = as.vector(sd_report$sd),
+          vcov = as.matrix(sd_report$cov),
+          pd_hess = isTRUE(sd_report$pdHess)
+        )
       },
       error = function(e) {
         warning(
@@ -1391,17 +1425,31 @@ gkwreg <- function(formula,
           "  Model results are still valid for point estimates.",
           call. = FALSE
         )
-        fit_result$se <- rep(NA_real_, length(fit_result$coefficients))
-        fit_result$vcov <- matrix(
-          NA_real_,
-          length(fit_result$coefficients),
-          length(fit_result$coefficients)
+        list(
+          se = rep(NA_real_, n_coef),
+          vcov = matrix(NA_real_, n_coef, n_coef),
+          pd_hess = NA
         )
-        names(fit_result$se) <- coef_names
-        rownames(fit_result$vcov) <- coef_names
-        colnames(fit_result$vcov) <- coef_names
       }
     )
+
+    fit_result$se <- sd_result$se
+    fit_result$vcov <- sd_result$vcov
+
+    # Add names
+    names(fit_result$se) <- coef_names
+    rownames(fit_result$vcov) <- coef_names
+    colnames(fit_result$vcov) <- coef_names
+
+    # Standard errors from a Hessian that is not positive definite are unusable
+    if (!is.na(sd_result$pd_hess) &&
+      (!sd_result$pd_hess || any(!is.finite(fit_result$se)))) {
+      warning(
+        "Hessian is not positive definite or some standard errors are not ",
+        "finite.\n  Standard errors and tests based on them are unreliable.",
+        call. = FALSE
+      )
+    }
   } else {
     # Hessian not requested
     fit_result$se <- NULL
@@ -1412,45 +1460,24 @@ gkwreg <- function(formula,
   # EXTRACT TMB REPORT
 
 
-  tmb_report <- obj$report()
+  # Report at the estimate; sdreport() moves the internal parameter state
+  tmb_report <- obj$report(opt$par)
 
-  # Extract parameter means
-  alpha_mean <- tmb_report$alpha_mean
-  beta_mean <- tmb_report$beta_mean
-  gamma_mean <- tmb_report$gamma_mean
-  delta_mean <- tmb_report$delta_mean
-  lambda_mean <- tmb_report$lambda_mean
+  # Per-observation parameters. Parameters fixed by the family take their
+  # value from the family table; the template reports the modeled ones.
+  all_params <- c("alpha", "beta", "gamma", "delta", "lambda")
+  parameter_vectors <- lapply(all_params, function(p) {
+    if (p %in% names(fixed_params)) {
+      rep(fixed_params[[p]], length(y_var))
+    } else {
+      as.vector(tmb_report[[paste0(p, "Vec")]])
+    }
+  })
+  names(parameter_vectors) <- paste0(all_params, "Vec")
 
-  # Extract parameter vectors for each observation
-  alphaVec <- if ("alphaVec" %in% names(tmb_report)) {
-    tmb_report$alphaVec
-  } else {
-    rep(alpha_mean, length(y_var))
-  }
-
-  betaVec <- if ("betaVec" %in% names(tmb_report)) {
-    tmb_report$betaVec
-  } else {
-    rep(beta_mean, length(y_var))
-  }
-
-  gammaVec <- if ("gammaVec" %in% names(tmb_report)) {
-    tmb_report$gammaVec
-  } else {
-    rep(gamma_mean, length(y_var))
-  }
-
-  deltaVec <- if ("deltaVec" %in% names(tmb_report)) {
-    tmb_report$deltaVec
-  } else {
-    rep(delta_mean, length(y_var))
-  }
-
-  lambdaVec <- if ("lambdaVec" %in% names(tmb_report)) {
-    tmb_report$lambdaVec
-  } else {
-    rep(lambda_mean, length(y_var))
-  }
+  # Parameter means over the observations
+  fitted_parameters <- lapply(parameter_vectors, mean)
+  names(fitted_parameters) <- all_params
 
   # Extract fitted values
   fitted_values <- if ("fitted" %in% names(tmb_report)) {
@@ -1498,20 +1525,8 @@ gkwreg <- function(formula,
     coefficients = fit_result$coefficients,
     fitted.values = as.vector(fitted_values),
     residuals = as.vector(response_residuals),
-    fitted_parameters = list(
-      alpha = alpha_mean,
-      beta = beta_mean,
-      gamma = gamma_mean,
-      delta = delta_mean,
-      lambda = lambda_mean
-    ),
-    parameter_vectors = list(
-      alphaVec = alphaVec,
-      betaVec = betaVec,
-      gammaVec = gammaVec,
-      deltaVec = deltaVec,
-      lambdaVec = lambdaVec
-    ),
+    fitted_parameters = fitted_parameters,
+    parameter_vectors = parameter_vectors,
     link = link_list,
     link_scale = link_scale_list,
     param_names = param_names,
@@ -1528,6 +1543,7 @@ gkwreg <- function(formula,
     convergence = fit_result$convergence,
     message = fit_result$message,
     iterations = fit_result$iterations,
+    evaluations = fit_result$evaluations,
     rmse = rmse,
     efron_r2 = efron_r2,
     mean_absolute_error = mean_absolute_error,
@@ -1556,7 +1572,7 @@ gkwreg <- function(formula,
 #' @param fixed List of fixed parameters.
 #' @param param_positions Parameter position mapping for the family.
 #' @return A list with TMB parameters.
-#' @keywords internal
+#' @noRd
 .prepare_tmb_params <- function(model_data, family, param_names, fixed, param_positions) {
   # Initialize params list with empty vectors for beta1, beta2, etc.
   params <- list()
@@ -1600,11 +1616,12 @@ gkwreg <- function(formula,
 
       # Set reasonable starting values for intercept
       if (ncol(X) > 0) {
-        # For the intercept, use a reasonable value
+        # Intercepts start at eta = 0 (slopes are already zero)
         if (param %in% c("alpha", "beta", "gamma", "lambda")) {
-          params[[mat_name]][1] <- 0.0 # log(1) = 0
+          params[[mat_name]][1] <- 0.0 # parameter = 1 under the log link
         } else if (param == "delta") {
-          params[[mat_name]][1] <- 0.0 # logit(0.5) = 0
+          # Scaled logit: delta = link_scale / 2 (5 with the default scale 10)
+          params[[mat_name]][1] <- 0.0
         }
       }
     }
@@ -1625,7 +1642,7 @@ gkwreg <- function(formula,
 #' @param y Response variable.
 #' @param param_positions Parameter position mapping for the family.
 #' @return A list with TMB data.
-#' @keywords internal
+#' @noRd
 .prepare_tmb_data <- function(model_data, family, param_names, fixed, link_ints, link_scale_list, y, param_positions) {
   # Initialize TMB data
   tmb_data <- list(
@@ -1694,749 +1711,3 @@ gkwreg <- function(formula,
 
   return(tmb_data)
 }
-
-
-#' #' Fit Generalized Kumaraswamy Regression Models
-#' #'
-#' #' @description
-#' #' Fits regression models using the Generalized Kumaraswamy (GKw) family of
-#' #' distributions for response variables strictly bounded in the interval (0, 1).
-#' #' The function allows modeling parameters from all seven submodels of the GKw
-#' #' family as functions of predictors using appropriate link functions. Estimation
-#' #' is performed using Maximum Likelihood via the TMB (Template Model Builder) package.
-#' #' Requires the \code{Formula} and \code{TMB} packages.
-#' #'
-#' #' @param formula An object of class \code{\link[Formula]{Formula}} (or one that
-#' #'   can be coerced to that class). It should be structured as
-#' #'   \code{y ~ model_alpha | model_beta | model_gamma | model_delta | model_lambda},
-#' #'   where \code{y} is the response variable and each \code{model_*} part specifies
-#' #'   the linear predictor for the corresponding parameter (\eqn{\alpha}, \eqn{\beta},
-#' #'   \eqn{\gamma}, \eqn{\delta}, \eqn{\lambda}). If a part is omitted or specified
-#' #'   as \code{~ 1} or \code{.}, an intercept-only model is used for that parameter.
-#' #'   See Details for parameter correspondence in subfamilies.
-#' #' @param data A data frame containing the variables specified in the \code{formula}.
-#' #' @param family A character string specifying the desired distribution family.
-#' #'   Defaults to \code{"gkw"}. Supported families are:
-#' #'   \itemize{
-#' #'     \item \code{"gkw"}: Generalized Kumaraswamy (5 parameters: \eqn{\alpha, \beta, \gamma, \delta, \lambda})
-#' #'     \item \code{"bkw"}: Beta-Kumaraswamy (4 parameters: \eqn{\alpha, \beta, \gamma, \delta}; \eqn{\lambda = 1} fixed)
-#' #'     \item \code{"kkw"}: Kumaraswamy-Kumaraswamy (4 parameters: \eqn{\alpha, \beta, \delta, \lambda}; \eqn{\gamma = 1} fixed)
-#' #'     \item \code{"ekw"}: Exponentiated Kumaraswamy (3 parameters: \eqn{\alpha, \beta, \lambda}; \eqn{\gamma = 1, \delta = 0} fixed)
-#' #'     \item \code{"mc"}: McDonald / Beta Power (3 parameters: \eqn{\gamma, \delta, \lambda}; \eqn{\alpha = 1, \beta = 1} fixed)
-#' #'     \item \code{"kw"}: Kumaraswamy (2 parameters: \eqn{\alpha, \beta}; \eqn{\gamma = 1, \delta = 0, \lambda = 1} fixed)
-#' #'     \item \code{"beta"}: Beta distribution (2 parameters: \eqn{\gamma, \delta}; \eqn{\alpha = 1, \beta = 1, \lambda = 1} fixed)
-#' #'   }
-#' #' @param link Either a single character string specifying the same link function
-#' #'   for all relevant parameters, or a named list specifying the link function for each
-#' #'   modeled parameter (e.g., \code{list(alpha = "log", beta = "log", delta = "logit")}).
-#' #'   Defaults are \code{"log"} for \eqn{\alpha, \beta, \gamma, \lambda} (parameters > 0)
-#' #'   and \code{"logit"} for \eqn{\delta} (parameter in (0, 1)).
-#' #'   Supported link functions are:
-#' #'   \itemize{
-#' #'     \item \code{"log"}: logarithmic link, maps \eqn{(0, \infty)} to \eqn{(-\infty, \infty)}
-#' #'     \item \code{"identity"}: identity link, no transformation
-#' #'     \item \code{"inverse"}: inverse link, maps \eqn{x} to \eqn{1/x}
-#' #'     \item \code{"sqrt"}: square root link, maps \eqn{x} to \eqn{\sqrt{x}}
-#' #'     \item \code{"inverse-square"}: inverse squared link, maps \eqn{x} to \eqn{1/x^2}
-#' #'     \item \code{"logit"}: logistic link, maps \eqn{(0, 1)} to \eqn{(-\infty, \infty)}
-#' #'     \item \code{"probit"}: probit link, using normal CDF
-#' #'     \item \code{"cloglog"}: complementary log-log
-#' #'     \item \code{"cauchy"}: Cauchy link, using Cauchy CDF
-#' #'   }
-#' #' @param link_scale Either a single numeric value specifying the same scale for all
-#' #'   link functions, or a named list specifying the scale for each parameter's link
-#' #'   function (e.g., \code{list(alpha = 10, beta = 5, delta = 1)}). The scale affects
-#' #'   how the link function transforms the linear predictor. Default is 10 for most
-#' #'   parameters and 1 for parameters using probability-type links (such as \code{delta}).
-#' #'   For probability-type links (logit, probit, cloglog, cauchy), smaller values
-#' #'   produce more extreme transformations.
-#' #' @param start An optional named list providing initial values for the regression
-#' #'   coefficients. Parameter names should match the distribution parameters (alpha,
-#' #'   beta, etc.), and values should be vectors corresponding to the coefficients
-#' #'   in the respective linear predictors (including intercept). If \code{NULL}
-#' #'   (default), suitable starting values are automatically determined based on
-#' #'   global parameter estimates.
-#' #' @param fixed An optional named list specifying parameters or coefficients to be
-#' #'   held fixed at specific values during estimation. Currently not fully implemented.
-#' #' @param method Character string specifying the optimization algorithm to use.
-#' #'   Options are \code{"nlminb"} (default, using \code{\link[stats]{nlminb}}),
-#' #'   \code{"BFGS"}, \code{"Nelder-Mead"}, \code{"CG"}, \code{"SANN"}, or \code{"L-BFGS-B"}.
-#' #'   If \code{"nlminb"} is selected, R's \code{\link[stats]{nlminb}} function is used;
-#' #'   otherwise, R's \code{\link[stats]{optim}} function is used with the specified method.
-#' #' @param hessian Logical. If \code{TRUE} (default), the Hessian matrix is computed
-#' #'   via \code{\link[TMB]{sdreport}} to obtain standard errors and the covariance
-#' #'   matrix of the estimated coefficients. Setting to \code{FALSE} speeds up fitting
-#' #'   but prevents calculation of standard errors and confidence intervals.
-#' #' @param plot Logical. If \code{TRUE} (default), enables the generation of diagnostic
-#' #'   plots when calling the generic \code{plot()} function on the fitted object.
-#' #'   Actual plotting is handled by the \code{plot.gkwreg} method.
-#' #' @param conf.level Numeric. The confidence level (1 - alpha) for constructing
-#' #'   confidence intervals for the parameters. Default is 0.95. Used only if
-#' #'   \code{hessian = TRUE}.
-#' #' @param optimizer.control A list of control parameters passed directly to the
-#' #'   chosen optimizer (\code{\link[stats]{nlminb}} or \code{\link[stats]{optim}}).
-#' #'   See their respective documentation for details.
-#' #' @param subset An optional vector specifying a subset of observations from \code{data}
-#' #'   to be used in the fitting process.
-#' #' @param weights An optional vector of prior weights (e.g., frequency weights)
-#' #'   to be used in the fitting process. Should be \code{NULL} or a numeric vector
-#' #'   of non-negative values.
-#' #' @param offset An optional numeric vector or matrix specifying an a priori known
-#' #'   component to be included *on the scale of the linear predictor* for each parameter.
-#' #'   If a vector, it's applied to the predictor of the first parameter in the standard
-#' #'   order (\eqn{\alpha}). If a matrix, columns must correspond to parameters in the
-#' #'   order \eqn{\alpha, \beta, \gamma, \delta, \lambda}.
-#' #' @param na.action A function which indicates what should happen when the data
-#' #'   contain \code{NA}s. The default (\code{na.fail}) stops if \code{NA}s are
-#' #'   present. Other options include \code{\link[stats]{na.omit}} or
-#' #'   \code{\link[stats]{na.exclude}}.
-#' #' @param contrasts An optional list specifying the contrasts to be used for factor
-#' #'   variables in the model. See the \code{contrasts.arg} of
-#' #'   \code{\link[stats]{model.matrix.default}}.
-#' #' @param x Logical. If \code{TRUE}, the list of model matrices (one for each modeled
-#' #'   parameter) is returned as component \code{x} of the fitted object. Default \code{FALSE}.
-#' #' @param y Logical. If \code{TRUE} (default), the response variable (after processing
-#' #'   by \code{na.action}, \code{subset}) is returned as component \code{y}.
-#' #' @param model Logical. If \code{TRUE} (default), the model frame (containing all
-#' #'   variables used from \code{data}) is returned as component \code{model}.
-#' #' @param silent Logical. If \code{TRUE} (default), suppresses progress messages
-#' #'   from TMB compilation and optimization. Set to \code{FALSE} for verbose output.
-#' #' @param ... Additional arguments, currently unused or passed down to internal
-#' #'   methods (potentially).
-#' #'
-#' #' @return An object of class \code{gkwreg}. This is a list containing the
-#' #'   following components:
-#' #'   \item{call}{The matched function call.}
-#' #'   \item{family}{The specified distribution family string.}
-#' #'   \item{formula}{The \code{\link[Formula]{Formula}} object used.}
-#' #'   \item{coefficients}{A named vector of estimated regression coefficients.}
-#' #'   \item{fitted.values}{Vector of estimated means (expected values) of the response.}
-#' #'   \item{residuals}{Vector of response residuals (observed - fitted mean).}
-#' #'   \item{fitted_parameters}{List containing the estimated mean value for each distribution parameter (\eqn{\alpha, \beta, \gamma, \delta, \lambda}).}
-#' #'   \item{parameter_vectors}{List containing vectors of the estimated parameters (\eqn{\alpha, \beta, \gamma, \delta, \lambda}) for each observation, evaluated on the link scale.}
-#' #'   \item{link}{List of link functions used for each parameter.}
-#' #'   \item{param_names}{Character vector of names of the parameters modeled by the family.}
-#' #'   \item{fixed_params}{Named list indicating which parameters are fixed by the family definition.}
-#' #'   \item{loglik}{The maximized log-likelihood value.}
-#' #'   \item{aic}{Akaike Information Criterion.}
-#' #'   \item{bic}{Bayesian Information Criterion.}
-#' #'   \item{deviance}{The deviance ( -2 * loglik ).}
-#' #'   \item{df.residual}{Residual degrees of freedom (nobs - npar).}
-#' #'   \item{nobs}{Number of observations used in the fit.}
-#' #'   \item{npar}{Total number of estimated parameters (coefficients).}
-#' #'   \item{vcov}{The variance-covariance matrix of the coefficients (if \code{hessian = TRUE}).}
-#' #'   \item{se}{Standard errors of the coefficients (if \code{hessian = TRUE}).}
-#' #'   \item{convergence}{Convergence code from the optimizer (0 typically indicates success).}
-#' #'   \item{message}{Convergence message from the optimizer.}
-#' #'   \item{iterations}{Number of iterations used by the optimizer.}
-#' #'   \item{rmse}{Root Mean Squared Error of response residuals.}
-#' #'   \item{efron_r2}{Efron's pseudo R-squared.}
-#' #'   \item{mean_absolute_error}{Mean Absolute Error of response residuals.}
-#' #'   \item{x}{List of model matrices (if \code{x = TRUE}).}
-#' #'   \item{y}{The response vector (if \code{y = TRUE}).}
-#' #'   \item{model}{The model frame (if \code{model = TRUE}).}
-#' #'   \item{tmb_object}{The raw object returned by \code{\link[TMB]{MakeADFun}}.}
-#' #'
-#' #' @details
-#' #' The \code{gkwreg} function provides a regression framework for the Generalized
-#' #' Kumaraswamy (GKw) family and its submodels, extending density estimation
-#' #' to include covariates. The response variable must be strictly bounded in the
-#' #' (0, 1) interval.
-#' #'
-#' #' \strong{Model Specification:}
-#' #' The extended \code{\link[Formula]{Formula}} syntax is crucial for specifying
-#' #' potentially different linear predictors for each relevant distribution parameter.
-#' #' The parameters (\eqn{\alpha, \beta, \gamma, \delta, \lambda}) correspond sequentially
-#' #' to the parts of the formula separated by \code{|}. For subfamilies where some
-#' #' parameters are fixed by definition (see \code{family} argument), the corresponding
-#' #' parts of the formula are automatically ignored. For example, in a \code{family = "kw"}
-#' #' model, only the first two parts (for \eqn{\alpha} and \eqn{\beta}) are relevant.
-#' #'
-#' #' \strong{Parameter Constraints and Link Functions:}
-#' #' The parameters \eqn{\alpha, \beta, \gamma, \lambda} are constrained to be positive,
-#' #' while \eqn{\delta} is constrained to the interval (0, 1). The default link functions
-#' #' (\code{"log"} for positive parameters, \code{"logit"} for \eqn{\delta}) ensure these
-#' #' constraints during estimation. Users can specify alternative link functions suitable
-#' #' for the parameter's domain via the \code{link} argument.
-#' #'
-#' #' \strong{Link Scales:}
-#' #' The \code{link_scale} parameter allows users to control how aggressively the link
-#' #' function transforms the linear predictor. For probability-type links (logit, probit,
-#' #' cloglog, cauchy), smaller values (e.g., 1) produce more extreme transformations,
-#' #' while larger values (e.g., 10) produce more gradual transformations. For continuous
-#' #' parameters, scale values control the sensitivity of the transformation.
-#' #'
-#' #' \strong{Families and Parameters:}
-#' #' The function automatically handles parameter fixing based on the chosen \code{family}:
-#' #' \itemize{
-#' #'   \item \strong{GKw}: All 5 parameters (\eqn{\alpha, \beta, \gamma, \delta, \lambda}) modeled.
-#' #'   \item \strong{BKw}: Models \eqn{\alpha, \beta, \gamma, \delta}; fixes \eqn{\lambda = 1}.
-#' #'   \item \strong{KKw}: Models \eqn{\alpha, \beta, \delta, \lambda}; fixes \eqn{\gamma = 1}.
-#' #'   \item \strong{EKw}: Models \eqn{\alpha, \beta, \lambda}; fixes \eqn{\gamma = 1, \delta = 0}.
-#' #'   \item \strong{Mc} (McDonald): Models \eqn{\gamma, \delta, \lambda}; fixes \eqn{\alpha = 1, \beta = 1}.
-#' #'   \item \strong{Kw} (Kumaraswamy): Models \eqn{\alpha, \beta}; fixes \eqn{\gamma = 1, \delta = 0, \lambda = 1}.
-#' #'   \item \strong{Beta}: Models \eqn{\gamma, \delta}; fixes \eqn{\alpha = 1, \beta = 1, \lambda = 1}. This parameterization corresponds to the standard Beta distribution with shape1 = \eqn{\gamma} and shape2 = \eqn{\delta}.
-#' #' }
-#' #'
-#' #' \strong{Estimation Engine:}
-#' #' Maximum Likelihood Estimation (MLE) is performed using C++ templates via the
-#' #' \code{TMB} package, which provides automatic differentiation and efficient
-#' #' optimization capabilities. The specific TMB template used depends on the chosen \code{family}.
-#' #'
-#' #' \strong{Optimizer Method (\code{method} argument):}
-#' #' \itemize{
-#' #'   \item \code{"nlminb"}: Uses R's built-in \code{stats::nlminb} optimizer. Good for problems with box constraints. Default option.
-#' #'   \item \code{"Nelder-Mead"}: Uses R's \code{stats::optim} with the Nelder-Mead simplex algorithm, which doesn't require derivatives.
-#' #'   \item \code{"BFGS"}: Uses R's \code{stats::optim} with the BFGS quasi-Newton method for unconstrained optimization.
-#' #'   \item \code{"CG"}: Uses R's \code{stats::optim} with conjugate gradients method for unconstrained optimization.
-#' #'   \item \code{"SANN"}: Uses R's \code{stats::optim} with simulated annealing, a global optimization method useful for problems with multiple local minima.
-#' #'   \item \code{"L-BFGS-B"}: Uses R's \code{stats::optim} with the limited-memory BFGS method with box constraints.
-#' #' }
-#' #'
-#' #' @examples
-#' #' \donttest{
-#' #'
-#' #' ## -------------------------------------------------------------------------
-#' #' ## 1. Real-world Case Studies
-#' #' ## -------------------------------------------------------------------------
-#' #'
-#' #' ## Example 1: Food Expenditure Data
-#' #' # Load required package
-#' #' require(gkwdist)
-#' #' require(gkwreg)
-#' #'
-#' #' # Get FoodExpenditure data and create response variable 'y' as proportion of income spent on food
-#' #' data(FoodExpenditure)
-#' #' food_data <- FoodExpenditure
-#' #' food_data <- within(food_data, {
-#' #'   y <- food / income
-#' #' })
-#' #'
-#' #' # Define formula: y depends on 'persons' with 'income' as predictor for second parameter
-#' #' formu_fe <- y ~ persons | income
-#' #'
-#' #' # Fit Kumaraswamy model with log link for both parameters
-#' #' kw_model <- gkwreg(formu_fe, food_data,
-#' #'   family = "kw",
-#' #'   link = rep("log", 2), method = "nlminb"
-#' #' )
-#' #'
-#' #' # Display model summary and diagnostics
-#' #' summary(kw_model)
-#' #' plot(kw_model, use_ggplot = TRUE, arrange_plots = TRUE, sub.caption = "")
-#' #'
-#' #' ## Example 2: Gasoline Yield Data
-#' #' # Load GasolineYield dataset
-#' #' data(GasolineYield)
-#' #' gasoline_data <- GasolineYield
-#' #'
-#' #' # Formula: yield depends on batch and temperature
-#' #' # First part (for alpha/gamma) includes batch and temp
-#' #' # Second part (for beta/delta/phi) includes only temp
-#' #' formu_gy <- yield ~ batch + temp | temp
-#' #'
-#' #' # Fit Kumaraswamy model with log link and BFGS optimization
-#' #' kw_model_gas <- gkwreg(formu_gy, gasoline_data,
-#' #'   family = "kw",
-#' #'   link = rep("log", 2), method = "BFGS"
-#' #' )
-#' #'
-#' #' # Display results
-#' #' summary(kw_model_gas)
-#' #' plot(kw_model_gas, use_ggplot = TRUE, arrange_plots = TRUE, sub.caption = "")
-#' #'
-#' #' ## -------------------------------------------------------------------------
-#' #' ## 2. Simulation Studies
-#' #' ## -------------------------------------------------------------------------
-#' #'
-#' #' ## Example 1: Simple Kumaraswamy Regression Model
-#' #' # Set seed for reproducibility
-#' #' set.seed(123)
-#' #' n <- 1000
-#' #' x1 <- runif(n, -2, 2)
-#' #' x2 <- rnorm(n)
-#' #'
-#' #' # Define true regression coefficients
-#' #' alpha_coef <- c(0.8, 0.3, -0.2) # Intercept, x1, x2
-#' #' beta_coef <- c(1.2, -0.4, 0.1) # Intercept, x1, x2
-#' #'
-#' #' # Generate linear predictors and transform using exponential link
-#' #' eta_alpha <- alpha_coef[1] + alpha_coef[2] * x1 + alpha_coef[3] * x2
-#' #' eta_beta <- beta_coef[1] + beta_coef[2] * x1 + beta_coef[3] * x2
-#' #' alpha_true <- exp(eta_alpha)
-#' #' beta_true <- exp(eta_beta)
-#' #'
-#' #' # Generate responses from Kumaraswamy distribution
-#' #' y <- rkw(n, alpha = alpha_true, beta = beta_true)
-#' #' df1 <- data.frame(y = y, x1 = x1, x2 = x2)
-#' #'
-#' #' # Fit Kumaraswamy regression model with formula notation
-#' #' # Model: alpha ~ x1 + x2 and beta ~ x1 + x2
-#' #' kw_reg <- gkwreg(y ~ x1 + x2 | x1 + x2, data = df1, family = "kw", silent = TRUE)
-#' #'
-#' #' # Alternative model with custom link scales
-#' #' kw_reg2 <- gkwreg(y ~ x1 + x2 | x1 + x2,
-#' #'   data = df1, family = "kw",
-#' #'   link_scale = list(alpha = 5, beta = 8), silent = TRUE
-#' #' )
-#' #'
-#' #' # Display model summary
-#' #' summary(kw_reg)
-#' #'
-#' #' ## Example 2: Generalized Kumaraswamy Regression
-#' #' # Set seed for reproducibility
-#' #' set.seed(456)
-#' #' n <- 1000
-#' #' x1 <- runif(n, -1, 1)
-#' #' x2 <- rnorm(n)
-#' #' x3 <- factor(rbinom(n, 1, 0.5), labels = c("A", "B")) # Factor variable
-#' #'
-#' #' # Define true regression coefficients for all parameters
-#' #' alpha_coef <- c(0.5, 0.2) # Intercept, x1
-#' #' beta_coef <- c(0.8, -0.3, 0.1) # Intercept, x1, x2
-#' #' gamma_coef <- c(0.6, 0.4) # Intercept, x3B
-#' #' delta_coef <- c(0.0, 0.2) # Intercept, x3B (logit scale)
-#' #' lambda_coef <- c(-0.2, 0.1) # Intercept, x2
-#' #'
-#' #' # Create design matrices
-#' #' X_alpha <- model.matrix(~x1, data = data.frame(x1 = x1))
-#' #' X_beta <- model.matrix(~ x1 + x2, data = data.frame(x1 = x1, x2 = x2))
-#' #' X_gamma <- model.matrix(~x3, data = data.frame(x3 = x3))
-#' #' X_delta <- model.matrix(~x3, data = data.frame(x3 = x3))
-#' #' X_lambda <- model.matrix(~x2, data = data.frame(x2 = x2))
-#' #'
-#' #' # Generate parameters through linear predictors and appropriate link functions
-#' #' alpha <- exp(X_alpha %*% alpha_coef)
-#' #' beta <- exp(X_beta %*% beta_coef)
-#' #' gamma <- exp(X_gamma %*% gamma_coef)
-#' #' delta <- plogis(X_delta %*% delta_coef) # logit link for delta
-#' #' lambda <- exp(X_lambda %*% lambda_coef)
-#' #'
-#' #' # Generate response from Generalized Kumaraswamy distribution
-#' #' y <- rgkw(n, alpha = alpha, beta = beta, gamma = gamma, delta = delta, lambda = lambda)
-#' #' df2 <- data.frame(y = y, x1 = x1, x2 = x2, x3 = x3)
-#' #'
-#' #' # Fit GKw regression with parameter-specific formulas
-#' #' gkw_reg <- gkwreg(y ~ x1 | x1 + x2 | x3 | x3 | x2, data = df2, family = "gkw")
-#' #'
-#' #' # Alternative model with custom link scales
-#' #' gkw_reg2 <- gkwreg(y ~ x1 | x1 + x2 | x3 | x3 | x2,
-#' #'   data = df2, family = "gkw",
-#' #'   link_scale = list(
-#' #'     alpha = 12, beta = 12, gamma = 12,
-#' #'     delta = 0.8, lambda = 12
-#' #'   )
-#' #' )
-#' #'
-#' #' # Compare true vs. estimated coefficients
-#' #' print("Estimated Coefficients (GKw):")
-#' #' print(coef(gkw_reg))
-#' #' print("True Coefficients (approx):")
-#' #' print(list(
-#' #'   alpha = alpha_coef, beta = beta_coef, gamma = gamma_coef,
-#' #'   delta = delta_coef, lambda = lambda_coef
-#' #' ))
-#' #'
-#' #' ## Example 3: Beta Regression for Comparison
-#' #' # Set seed for reproducibility
-#' #' set.seed(789)
-#' #' n <- 1000
-#' #' x1 <- runif(n, -1, 1)
-#' #'
-#' #' # True coefficients for Beta parameters (gamma = shape1, delta = shape2)
-#' #' gamma_coef <- c(1.0, 0.5) # Intercept, x1 (log scale)
-#' #' delta_coef <- c(1.5, -0.7) # Intercept, x1 (log scale)
-#' #'
-#' #' # Generate parameters through linear predictors and log link
-#' #' X_beta_eg <- model.matrix(~x1, data.frame(x1 = x1))
-#' #' gamma_true <- exp(X_beta_eg %*% gamma_coef)
-#' #' delta_true <- exp(X_beta_eg %*% delta_coef)
-#' #'
-#' #' # Generate response from Beta distribution
-#' #' y <- rbeta_(n, gamma_true, delta_true)
-#' #' df_beta <- data.frame(y = y, x1 = x1)
-#' #'
-#' #' # Fit Beta regression model using gkwreg
-#' #' beta_reg <- gkwreg(y ~ x1 | x1,
-#' #'   data = df_beta, family = "beta",
-#' #'   link = list(gamma = "log", delta = "log")
-#' #' )
-#' #'
-#' #' ## Example 4: Model Comparison using AIC/BIC
-#' #' # Fit an alternative model (Kumaraswamy) to the same beta-generated data
-#' #' kw_reg2 <- try(gkwreg(y ~ x1 | x1, data = df_beta, family = "kw"))
-#' #'
-#' #' # Compare models using information criteria
-#' #' print("AIC Comparison (Beta vs Kw):")
-#' #' c(AIC(beta_reg), AIC(kw_reg2))
-#' #' print("BIC Comparison (Beta vs Kw):")
-#' #' c(BIC(beta_reg), BIC(kw_reg2))
-#' #'
-#' #' ## Example 5: Prediction with Fitted Models
-#' #' # Create new data for predictions
-#' #' newdata <- data.frame(x1 = seq(-1, 1, length.out = 20))
-#' #'
-#' #' # Predict expected response (mean of the Beta distribution)
-#' #' pred_response <- predict(beta_reg, newdata = newdata, type = "response")
-#' #'
-#' #' # Predict parameters on the scale of the link function
-#' #' pred_link <- predict(beta_reg, newdata = newdata, type = "link")
-#' #'
-#' #' # Predict parameters on the original scale
-#' #' pred_params <- predict(beta_reg, newdata = newdata, type = "parameter")
-#' #'
-#' #' # Visualize fitted model and data
-#' #' plot(df_beta$x1, df_beta$y,
-#' #'   pch = 20, col = "grey", xlab = "x1", ylab = "y",
-#' #'   main = "Beta Regression Fit (using gkwreg)"
-#' #' )
-#' #' lines(newdata$x1, pred_response, col = "red", lwd = 2)
-#' #' legend("topright", legend = "Predicted Mean", col = "red", lty = 1, lwd = 2)
-#' #' }
-#' #'
-#' #' @references
-#' #' Kumaraswamy, P. (1980). A generalized probability density function for double-bounded
-#' #' random processes. \emph{Journal of Hydrology}, \strong{46}(1-2), 79-88.
-#' #'
-#' #' Cordeiro, G. M., & de Castro, M. (2011). A new family of generalized distributions.
-#' #' \emph{Journal of Statistical Computation and Simulation}, \strong{81}(7), 883-898.
-#' #'
-#' #' Ferrari, S. L. P., & Cribari-Neto, F. (2004). Beta regression for modelling rates and
-#' #' proportions. \emph{Journal of Applied Statistics}, \strong{31}(7), 799-815.
-#' #'
-#' #' Kristensen, K., Nielsen, A., Berg, C. W., Skaug, H., & Bell, B. M. (2016). TMB:
-#' #' Automatic Differentiation and Laplace Approximation. \emph{Journal of Statistical
-#' #' Software}, \strong{70}(5), 1-21.
-#' #' (Underlying TMB package)
-#' #'
-#' #' Zeileis, A., Kleiber, C., Jackman, S. (2008). Regression Models for Count Data in R.
-#' #' \emph{Journal of Statistical Software}, \strong{27}(8), 1-25.
-#' #'
-#' #'
-#' #' Smithson, M., & Verkuilen, J. (2006). A Better Lemon Squeezer? Maximum-Likelihood
-#' #' Regression with Beta-Distributed Dependent Variables. \emph{Psychological Methods},
-#' #' \strong{11}(1), 54–71.
-#' #'
-#' #' @author Lopes, J. E.
-#' #'
-#' #' @seealso \code{\link{summary.gkwreg}}, \code{\link{predict.gkwreg}},
-#' #'   \code{\link{plot.gkwreg}}, \code{\link{coef.gkwreg}}, \code{\link{vcov.gkwreg}},
-#' #'   \code{\link[stats]{logLik}}, \code{\link[stats]{AIC}},
-#' #'   \code{\link[Formula]{Formula}}, \code{\link[TMB]{MakeADFun}},
-#' #'   \code{\link[TMB]{sdreport}}
-#' #'
-#' #' @keywords regression models
-#' #' @author  Lopes, J. E.
-#' #' @export
-#' gkwreg <- function(formula,
-#'                    data,
-#'                    family = c("gkw", "bkw", "kkw", "ekw", "mc", "kw", "beta"),
-#'                    link = NULL,
-#'                    link_scale = NULL,
-#'                    start = NULL,
-#'                    fixed = NULL,
-#'                    method = c("nlminb", "BFGS", "Nelder-Mead", "CG", "SANN", "L-BFGS-B"),
-#'                    hessian = TRUE,
-#'                    plot = TRUE,
-#'                    conf.level = 0.95,
-#'                    optimizer.control = list(),
-#'                    subset = NULL,
-#'                    weights = NULL,
-#'                    offset = NULL,
-#'                    na.action = getOption("na.action"),
-#'                    contrasts = NULL,
-#'                    x = FALSE,
-#'                    y = TRUE,
-#'                    model = TRUE,
-#'                    silent = TRUE,
-#'                    ...) {
-#'   # Match arguments
-#'   family <- match.arg(family, choices = c("gkw", "bkw", "kkw", "ekw", "mc", "kw", "beta"))
-#'   method <- match.arg(method, choices = c("nlminb", "BFGS", "Nelder-Mead", "CG", "SANN", "L-BFGS-B"))
-#'
-#'   # Determine if we're using nlminb or optim (with specified method)
-#'   use_nlminb <- method == "nlminb"
-#'
-#'   call <- match.call()
-#'
-#'   # Load Formula package for multi-part formula
-#'   if (!requireNamespace("Formula", quietly = TRUE)) {
-#'     stop("The 'Formula' package is required for this function. Please install it.")
-#'   }
-#'
-#'   # Load TMB package for model fitting
-#'   if (!requireNamespace("TMB", quietly = TRUE)) {
-#'     stop("The 'TMB' package is required for this function. Please install it.")
-#'   }
-#'
-#'   # Get parameter information for the specified family
-#'   param_info <- .get_family_param_info(family)
-#'   param_names <- param_info$names
-#'   fixed_params <- param_info$fixed
-#'   param_positions <- param_info$positions
-#'
-#'   # Convert to Formula object
-#'   formula_obj <- Formula::as.Formula(formula)
-#'
-#'   # Process Formula object to get individual formulas for each parameter
-#'   formula_list <- .process_formula_parts(formula_obj, param_names, fixed_params, data)
-#'
-#'   # Process link functions
-#'   link_list <- .process_link(link, param_names, fixed_params)
-#'
-#'   # Process link scales
-#'   link_scale_list <- .process_link_scale(link_scale, link_list, param_names, fixed_params)
-#'
-#'   # Convert link strings to integers for TMB
-#'   link_ints <- .convert_links_to_int(link_list)
-#'
-#'   # Extract model frames, responses, and model matrices
-#'   model_data <- .extract_model_data(
-#'     formula_list = formula_list,
-#'     data = data,
-#'     subset = subset,
-#'     weights = weights,
-#'     na.action = na.action,
-#'     offset = offset,
-#'     contrasts = contrasts,
-#'     original_call = call # Pass the original call for correct scoping
-#'   )
-#'
-#'   # Validate response variable is in (0, 1)
-#'   y_var <- model_data$y
-#'   invisible(.validate_data(y_var, length(param_names)))
-#'
-#'   # Initialize result list
-#'   result <- list(
-#'     call = call,
-#'     family = family,
-#'     formula = formula,
-#'     link = link_list,
-#'     link_scale = link_scale_list,
-#'     param_names = param_names,
-#'     fixed_params = fixed_params
-#'   )
-#'
-#'   # Process fixed parameters
-#'   fixed_processed <- .process_fixed(fixed, param_names, fixed_params)
-#'
-#'   # Prepare TMB data with correct matrices based on family
-#'   tmb_data <- .prepare_tmb_data(
-#'     model_data, family, param_names, fixed_processed,
-#'     link_ints, link_scale_list, y_var, param_positions
-#'   )
-#'
-#'   # Prepare TMB parameters in the correct structure required by each family
-#'   tmb_params <- .prepare_tmb_params(
-#'     model_data, family, param_names, fixed_processed,
-#'     param_positions
-#'   )
-#'
-#'   # Compile and load the appropriate TMB model based on the family
-#'   if (family == "beta") {
-#'     dll_name <- "gkwbetareg"
-#'   } else {
-#'     dll_name <- paste0(family, "reg")
-#'   }
-#'
-#'   if (!silent) {
-#'     message("Using TMB model: ", dll_name)
-#'   }
-#'
-#'   # Use the existing function to check and compile the TMB model
-#'   .check_and_compile_TMB_code(dll_name, verbose = !silent)
-#'
-#'   # Create TMB object
-#'   obj <- TMB::MakeADFun(
-#'     data = tmb_data,
-#'     parameters = tmb_params,
-#'     DLL = dll_name,
-#'     silent = silent
-#'   )
-#'
-#'   # Set up optimizer control parameters
-#'   if (use_nlminb) {
-#'     default_control <- list(eval.max = 500, iter.max = 300, trace = ifelse(silent, 0, 1))
-#'   } else { # optim methods
-#'     default_control <- list(maxit = 500, trace = ifelse(silent, 0, 1))
-#'   }
-#'
-#'   opt_control <- utils::modifyList(default_control, optimizer.control)
-#'
-#'   # Optimize the model
-#'   if (use_nlminb) {
-#'     if (!silent) message("Optimizing with nlminb...")
-#'     opt <- tryCatch(
-#'       stats::nlminb(
-#'         start = obj$par,
-#'         objective = obj$fn,
-#'         gradient = obj$gr,
-#'         control = opt_control
-#'       ),
-#'       error = function(e) {
-#'         stop("Optimization with nlminb failed: ", e$message)
-#'       }
-#'     )
-#'     fit_result <- list(
-#'       coefficients = obj$env$last.par,
-#'       loglik = -opt$objective,
-#'       convergence = opt$convergence == 0,
-#'       message = opt$message,
-#'       iterations = opt$iterations
-#'     )
-#'   } else { # optim methods
-#'     if (!silent) message(paste("Optimizing with optim method:", method, "..."))
-#'     opt <- tryCatch(
-#'       stats::optim(
-#'         par = obj$par,
-#'         fn = obj$fn,
-#'         gr = obj$gr,
-#'         method = method,
-#'         control = opt_control
-#'       ),
-#'       error = function(e) {
-#'         stop(paste("Optimization with optim method", method, "failed:", e$message))
-#'       }
-#'     )
-#'     fit_result <- list(
-#'       coefficients = opt$par,
-#'       loglik = -opt$value,
-#'       convergence = opt$convergence == 0,
-#'       message = if (opt$convergence == 0) "Successful convergence" else "Optimization failed",
-#'       iterations = opt$counts[1]
-#'     )
-#'   }
-#'
-#'   # Format coefficient names with parameter mappings
-#'   coef_names <- .format_coefficient_names(param_names, model_data, param_positions)
-#'   names(fit_result$coefficients) <- coef_names
-#'
-#'   # Calculate standard errors and covariance matrix if requested
-#'   if (hessian) {
-#'     if (!silent) message("Computing standard errors...")
-#'     tryCatch(
-#'       {
-#'         sd_report <- TMB::sdreport(obj, getJointPrecision = TRUE)
-#'         fit_result$se <- as.vector(sd_report$sd)
-#'         fit_result$vcov <- as.matrix(sd_report$cov)
-#'
-#'         # Add parameter names to standard errors
-#'         names(fit_result$se) <- coef_names
-#'
-#'         # Add confidence intervals
-#'         alpha <- 1 - conf.level
-#'         z_value <- stats::qnorm(1 - alpha / 2)
-#'         fit_result$ci_lower <- fit_result$coefficients - z_value * fit_result$se
-#'         fit_result$ci_upper <- fit_result$coefficients + z_value * fit_result$se
-#'       },
-#'       error = function(e) {
-#'         warning("Could not compute standard errors: ", e$message)
-#'         fit_result$se <- rep(NA, length(fit_result$coefficients))
-#'         fit_result$vcov <- matrix(NA, length(fit_result$coefficients), length(fit_result$coefficients))
-#'         fit_result$ci_lower <- fit_result$ci_upper <- rep(NA, length(fit_result$coefficients))
-#'         names(fit_result$se) <- coef_names
-#'       }
-#'     )
-#'   }
-#'
-#'   # Extract TMB report
-#'   tmb_report <- obj$report()
-#'
-#'   # Extract parameter means
-#'   alpha_mean <- tmb_report$alpha_mean
-#'   beta_mean <- tmb_report$beta_mean
-#'   gamma_mean <- tmb_report$gamma_mean
-#'   delta_mean <- tmb_report$delta_mean
-#'   lambda_mean <- tmb_report$lambda_mean
-#'
-#'   # Extract parameter vectors for each observation
-#'   alphaVec <- if ("alphaVec" %in% names(tmb_report)) tmb_report$alphaVec else rep(alpha_mean, length(y_var))
-#'   betaVec <- if ("betaVec" %in% names(tmb_report)) tmb_report$betaVec else rep(beta_mean, length(y_var))
-#'   gammaVec <- if ("gammaVec" %in% names(tmb_report)) tmb_report$gammaVec else rep(gamma_mean, length(y_var))
-#'   deltaVec <- if ("deltaVec" %in% names(tmb_report)) tmb_report$deltaVec else rep(delta_mean, length(y_var))
-#'   lambdaVec <- if ("lambdaVec" %in% names(tmb_report)) tmb_report$lambdaVec else rep(lambda_mean, length(y_var))
-#'
-#'   # Extract fitted values
-#'   fitted_values <- if ("fitted" %in% names(tmb_report)) tmb_report$fitted else rep(NA, length(y_var))
-#'
-#'   # Calculate residuals
-#'   response_residuals <- y_var - fitted_values
-#'
-#'   # Calculate fit statistics
-#'   n_obs <- length(y_var)
-#'   npar <- length(fit_result$coefficients)
-#'
-#'   # Deviance, AIC, BIC
-#'   nll <- -fit_result$loglik
-#'   deviance <- 2.0 * nll
-#'   aic <- deviance + 2.0 * npar
-#'   bic <- deviance + log(n_obs) * npar
-#'
-#'   # Residual degrees of freedom
-#'   df.residual <- n_obs - npar
-#'
-#'   # Additional statistics
-#'   rmse <- sqrt(mean(response_residuals^2, na.rm = TRUE))
-#'   sse <- sum((y_var - fitted_values)^2, na.rm = TRUE)
-#'   sst <- sum((y_var - mean(y_var))^2, na.rm = TRUE)
-#'   efron_r2 <- if (sst > 0) 1 - sse / sst else NA
-#'   mean_absolute_error <- mean(abs(response_residuals), na.rm = TRUE)
-#'
-#'   # Build final result with all necessary components
-#'   result <- list(
-#'     call = call,
-#'     family = family,
-#'     formula = formula,
-#'     coefficients = fit_result$coefficients,
-#'     fitted.values = as.vector(fitted_values),
-#'     residuals = as.vector(response_residuals),
-#'     fitted_parameters = list(
-#'       alpha = alpha_mean,
-#'       beta = beta_mean,
-#'       gamma = gamma_mean,
-#'       delta = delta_mean,
-#'       lambda = lambda_mean
-#'     ),
-#'     parameter_vectors = list(
-#'       alphaVec = alphaVec,
-#'       betaVec = betaVec,
-#'       gammaVec = gammaVec,
-#'       deltaVec = deltaVec,
-#'       lambdaVec = lambdaVec
-#'     ),
-#'     link = link_list,
-#'     link_scale = link_scale_list,
-#'     param_names = param_names,
-#'     fixed_params = fixed_params,
-#'     loglik = fit_result$loglik,
-#'     aic = aic,
-#'     bic = bic,
-#'     deviance = deviance,
-#'     df.residual = df.residual,
-#'     nobs = n_obs,
-#'     npar = npar,
-#'     vcov = if (hessian) fit_result$vcov else NULL,
-#'     se = if (hessian) fit_result$se else NULL,
-#'     convergence = fit_result$convergence,
-#'     message = fit_result$message,
-#'     iterations = fit_result$iterations,
-#'     rmse = rmse,
-#'     efron_r2 = efron_r2,
-#'     mean_absolute_error = mean_absolute_error,
-#'     method = method
-#'   )
-#'
-#'   # Add extra information if requested
-#'   if (x) result$x <- model_data$matrices
-#'   if (y) result$y <- y_var
-#'   if (model) result$model <- model_data$model
-#'
-#'   # Store TMB object
-#'   result$tmb_object <- obj
-#'
-#'   # Set class for S3 methods
-#'   class(result) <- "gkwreg"
-#'
-#'   # Return the final result
-#'   return(result)
-#' }

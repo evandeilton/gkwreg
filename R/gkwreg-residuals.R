@@ -292,7 +292,11 @@ fitted.gkwreg <- function(object, family = NULL, ...) {
 
   # Method 3: Check TMB report for fitted values
   if (!is.null(object$tmb_object)) {
-    tmb_report <- try(object$tmb_object$report(), silent = TRUE)
+    # Report at the estimate, whatever the current state of the TMB object
+    tmb_report <- try(
+      object$tmb_object$report(unname(object$coefficients)),
+      silent = TRUE
+    )
 
     if (!inherits(tmb_report, "try-error") && "fitted" %in% names(tmb_report)) {
       fitted_from_tmb <- tmb_report$fitted

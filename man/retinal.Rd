@@ -5,19 +5,17 @@
 \alias{retinal}
 \title{Intraocular Gas Decay in Retinal Surgery}
 \format{
-A data frame with 40 observations on 7 variables:
+A data frame with 181 observations on 6 variables:
 \describe{
-\item{ID}{integer. Patient identification number for longitudinal tracking.}
-\item{Gas}{numeric. Proportion of intraocular gas remaining (0-1 scale).
-Response variable measuring the fraction of perfluoropropane gas still
-present in the vitreous cavity.}
-\item{Time}{numeric. Time point of measurement (days or weeks post-surgery).}
-\item{LogT}{numeric. Logarithm of time, log(Time). Used to linearize the
-exponential decay pattern.}
-\item{LogT2}{numeric. Squared logarithm of time, (log(Time))^2. Captures
-nonlinear decay patterns.}
-\item{Level}{factor. Initial gas concentration level at the time of injection.
-Different starting concentrations affect decay kinetics.}
+\item{Gas}{numeric. Proportion of intraocular gas remaining (response
+variable), from 0.001 to 0.999.}
+\item{Time}{integer. Time of measurement after surgery, from 1 to 78.}
+\item{LogT}{numeric. Logarithm of time, \code{log(Time)}.}
+\item{LogT2}{numeric. Squared logarithm of time, \code{log(Time)^2}.}
+\item{Level}{numeric. Gas concentration level coded -1, 0 or 1; constant
+within patient.}
+\item{ID}{factor with levels \code{1} to \code{31}. Patient identifier; each patient
+has between 3 and 15 measurements.}
 }
 }
 \source{

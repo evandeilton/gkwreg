@@ -8,18 +8,23 @@
 A data frame with 570 observations on 7 variables:
 \describe{
 \item{invest}{numeric. Average proportion of tokens invested across all 9
-rounds of the experiment (response variable).}
-\item{gender}{factor. Gender of the player (or team of players).}
-\item{male}{factor. Was (at least one of) the player(s) male (in the team)?}
-\item{age}{numeric. Age of the player (or average age in case of team).}
-\item{grade}{factor. School grade of the player(s).}
-\item{arrangement}{factor. Investment horizon treatment with levels \code{short}
-(1 round), \code{medium} (3 rounds), and \code{long} (9 rounds).}
-\item{treatment}{factor. Type of treatment: long vs. short.}
+rounds of the experiment (response variable), from 0 to 1. Both boundary
+values occur (8 zeros and 30 ones).}
+\item{gender}{factor with levels \code{female}, \code{female/male} and \code{male}. Gender
+of the player (or team of players).}
+\item{male}{factor with levels \code{no} and \code{yes}. Was (at least one of) the
+player(s) male (in the team)?}
+\item{age}{numeric. Age in years (averaged for teams), from 11.1 to 21.1.}
+\item{treatment}{factor with levels \code{long} and \code{short}. Type of treatment.}
+\item{grade}{factor with levels \code{6-8} and \code{10-12}. School grades of the
+player(s).}
+\item{arrangement}{factor with levels \code{single} and \code{team}. Is the player a
+single player or a team of two?}
 }
 }
 \source{
-Data collected by Matthias Sutter and Daniela Glätzle-Rützler, Universität
+Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+data were collected by Matthias Sutter and Daniela Glätzle-Rützler, Universität
 Innsbruck.
 }
 \usage{
@@ -27,7 +32,7 @@ LossAversion
 }
 \description{
 Data from a behavioral economics experiment assessing the extent of myopic loss
-aversion among adolescents aged 11 to 19 years. The experiment tests whether
+aversion among adolescents (mostly aged 11 to 19). The experiment tests whether
 short-term investment horizons lead to more conservative investment behavior.
 }
 \details{
@@ -37,15 +42,16 @@ Austria (Schwaz and Innsbruck). The experiment tests the theory of myopic loss
 aversion, which proposes that investors with shorter evaluation periods are more
 loss-averse and thus invest less in risky assets.
 
-Classical theory predicts that players with short investment horizons (myopic
-view) should invest less due to loss aversion. However, Sutter et al. (2015)
-found no evidence of myopic loss aversion in adolescents, contrary to findings
-in adult populations.
+In each of 9 rounds the students could invest X tokens (0 to 100) in a
+lottery that paid 100 + 2.5 X tokens with probability 1/3 and 100 - X tokens
+with probability 2/3. Investments could be modified in every round (treatment
+\code{short}) or only in rounds 1, 4 and 7 (treatment \code{long}). Decisions were made
+alone or in teams of two. Here the investments are averaged across the 9
+rounds for each player or team.
 
-The investment game structure: In each round, players could invest tokens in a
-risky asset with 50\% chance of doubling or losing the investment. The treatment
-varied the feedback frequency (short = every round, medium = every 3 rounds,
-long = only at the end).
+The literature on adults suggests lower investments in the short treatment
+(myopia) and higher investments for teams, for male players and with
+increasing age. See Glätzle-Rützler et al. (2015) for the original analysis.
 }
 \examples{
 \donttest{
@@ -118,13 +124,18 @@ boxplot(invest ~ arrangement,
 }
 }
 \references{
-Sutter, M., Kocher, M.G., Glätzle-Rützler, D., and Trautmann, S.T. (2015).
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+\emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+\doi{10.18637/jss.v034.i02}
+
+Glätzle-Rützler, D., Sutter, M., and Zeileis, A. (2015).
 No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 \emph{Journal of Economic Behavior & Organization}, \strong{111}, 169--176.
 \doi{10.1016/j.jebo.2014.12.021}
 
-Kosmidis, I., and Zeileis, A. (2024). Extended-Support Beta Regression for
-(0, 1) Responses. \emph{arXiv:2409.07233}.
-\doi{10.48550/arXiv.2409.07233}
+Kosmidis, I., and Zeileis, A. (2026). Extended-Support Beta Regression for
+[0, 1] Responses. \emph{Journal of the Royal Statistical Society C},
+\strong{75}(1), 139--157.
+\doi{10.1093/jrsssc/qlaf039}
 }
 \keyword{datasets}

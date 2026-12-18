@@ -20,13 +20,21 @@ The object \code{x}, invisibly.
 }
 \description{
 Print method for objects of class \code{"gkwreg"}. Provides a concise summary
-of the fitted model following the style of \code{\link[stats]{print.lm}}.
+of the fitted model.
 }
 \details{
-The print method provides a concise overview of the fitted model, showing:
-the call, deviance residuals summary, coefficient estimates, link functions,
-and basic fit statistics. For more detailed output including standard errors
-and significance tests, use \code{\link{summary.gkwreg}}.
+The print method shows the call, the quartiles of the response residuals
+(observed minus fitted mean), the coefficient estimates, the link functions,
+the number of observations and residual degrees of freedom, the deviance
+(\eqn{-2} times the log-likelihood), AIC, log-likelihood, BIC, Efron's
+pseudo R-squared and the RMSE.
+
+The last lines report the optimizer: the number of iterations when the
+optimizer counts them (\code{nlminb}) and the number of objective function
+evaluations otherwise. A fit that did not converge is flagged with
+\code{"Warning: Algorithm did not converge"} followed by the optimizer
+message. For standard errors and significance tests, use
+\code{\link{summary.gkwreg}}.
 }
 \examples{
 \donttest{

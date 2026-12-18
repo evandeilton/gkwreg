@@ -5,50 +5,43 @@
 \alias{WeatherTask}
 \title{Weather Task with Priming and Precise and Imprecise Probabilities}
 \format{
-A data frame with 345 observations on 4 variables:
+A data frame with 345 observations on 3 variables:
 \describe{
-\item{agreement}{numeric. Probability indicated by participants, or the
-average between minimum and maximum estimates in the imprecise condition.
-Response variable scaled to (0, 1).}
 \item{priming}{factor with levels \code{two-fold} (case prime) and \code{seven-fold}
 (class prime). Indicates the partition priming condition.}
 \item{eliciting}{factor with levels \code{precise} and \code{imprecise} (lower and
 upper limit). Indicates whether participants gave point estimates or
 interval estimates.}
+\item{agreement}{numeric. Probability indicated by participants, or the
+average between minimum and maximum estimates in the imprecise condition
+(response variable), from 0.011 to 0.949.}
 }
 }
 \source{
-Taken from Smithson et al. (2011) supplements.
+Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+original source is the supplements of Smithson et al. (2011).
 }
 \usage{
 WeatherTask
 }
 \description{
-Data from a cognitive psychology experiment on probabilistic learning and
-probability judgments. Participants estimated probabilities for weather events
-under different priming and precision conditions.
+Data from a cognitive psychology experiment in which participants judged how
+likely Sunday is to be the hottest day of the week, under different priming
+and elicitation conditions.
 }
 \details{
 All participants in the study were either first- or second-year undergraduate
 students in psychology, none of whom had a strong background in probability or
 were familiar with imprecise probability theories.
 
-\strong{Task description:} Participants were asked: "What is the probability that the
-temperature at Canberra airport on Sunday will be higher than 'specified
-temperature'?"
+\strong{Priming:} the question was either "What is the probability that the
+temperature at Canberra airport on Sunday will be higher than every other day
+next week?" (two-fold) or "What is the probability that the highest
+temperature of the week at Canberra airport will occur on Sunday?"
+(seven-fold).
 
-\strong{Experimental manipulations:}
-\itemize{
-\item \strong{Priming:} Two-fold (simple binary: above/below) vs. seven-fold (multiple
-temperature categories)
-\item \strong{Eliciting:} Precise (single probability estimate) vs. imprecise (lower and
-upper bounds)
-}
-
-The study examines how partition priming (number of response categories) and
-elicitation format affect probability judgments. Classical findings suggest that
-more categories (seven-fold) lead to different probability assessments than
-binary categories (two-fold).
+\strong{Eliciting:} participants assigned either a single probability estimate
+(precise) or a lower and an upper probability estimate (imprecise).
 }
 \examples{
 \donttest{
@@ -108,6 +101,10 @@ summary(fit_mc)
 }
 }
 \references{
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+\emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+\doi{10.18637/jss.v034.i02}
+
 Smithson, M., Merkle, E.C., and Verkuilen, J. (2011). Beta Regression Finite
 Mixture Models of Polarization and Priming. \emph{Journal of Educational and
 Behavioral Statistics}, \strong{36}(6), 804--831.

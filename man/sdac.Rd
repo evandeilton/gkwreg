@@ -5,17 +5,16 @@
 \alias{sdac}
 \title{Autologous Peripheral Blood Stem Cell Transplants Data}
 \format{
-A data frame with 60 observations on 5 variables:
+A data frame with 239 observations on 5 variables:
 \describe{
-\item{rcd}{numeric. Recovery rate of CD34+ cells (proportion in (0, 1)).
-Response variable measuring the proportion of CD34+ cells recovered after
-PBSC transplant.}
-\item{age}{numeric. Patient age in years (range: 18-71 years).}
-\item{ageadj}{numeric. Age-adjusted covariate. Centered and scaled version
-of age for improved numerical stability in regression models.}
-\item{chemo}{factor. Type of chemotherapy protocol used for stem cell
-mobilization. Levels include: \code{1-day}, \code{3-day}, \verb{G-CSF only}, and \code{other}.}
-\item{gender}{factor. Patient gender. Most patients in the study are male.}
+\item{age}{integer. Patient age in years, from 18 to 71.}
+\item{gender}{factor with levels \code{F} (71 patients) and \code{M} (168 patients).}
+\item{rcd}{numeric. Recovery rate of CD34+ cells (response variable), from
+0.40 to 0.99.}
+\item{ageadj}{numeric. Adjusted age, equal to \code{pmax(age - 40, 0)}: 0 for
+patients aged 40 or younger and \code{age - 40} otherwise.}
+\item{chemo}{numeric. Chemotherapy indicator coded 0 (130 patients) or 1
+(109 patients).}
 }
 }
 \source{
@@ -40,14 +39,6 @@ successful transplantation and hematopoietic recovery.
 hematological malignancies including multiple myeloma, non-Hodgkin's lymphoma,
 acute leukemia, and some solid tumors. The recovery rate of CD34+ cells is a
 crucial predictor of engraftment success and patient outcomes.
-
-\strong{Chemotherapy protocols:}
-\itemize{
-\item \strong{1-day protocol:} Single-day high-dose chemotherapy for mobilization
-\item \strong{3-day protocol:} Multi-day chemotherapy regimen
-\item \strong{G-CSF only:} Granulocyte colony-stimulating factor without chemotherapy
-\item \strong{Other:} Alternative or combined protocols
-}
 
 The proportion of recovered CD34+ cells naturally falls in the interval (0, 1),
 making it ideal for proportional data regression modeling. Age effects are

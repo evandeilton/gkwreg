@@ -7,21 +7,22 @@
 \format{
 A data frame with 38 observations on 3 variables:
 \describe{
-\item{food}{numeric. Annual food expenditure in U.S. dollars.}
-\item{income}{numeric. Annual household income in U.S. dollars.}
-\item{persons}{numeric. Number of persons in the household.}
+\item{food}{numeric. Household expenditure on food.}
+\item{income}{numeric. Household income.}
+\item{persons}{integer. Number of persons living in the household (1 to 7).}
 }
 }
 \source{
-Taken from Griffiths et al. (1993, Table 15.4).
+Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+original source is Griffiths et al. (1993, Table 15.4).
 }
 \usage{
 FoodExpenditure
 }
 \description{
-Cross-section data on annual food expenditure and annual income for a random
-sample of households in a large U.S. city. The dataset models the proportion
-of income spent on food as a function of total income and household size.
+Data on food expenditure and income for a random sample of 38 households in
+a large U.S. city. The quantity of interest is the proportion of income spent
+on food as a function of income and household size.
 }
 \details{
 This classic econometric dataset was taken from Griffiths et al. (1993, Table
@@ -30,8 +31,8 @@ Engel curves, which describe how household expenditure on a particular good or
 service varies with household income.
 
 The response variable of interest is typically \code{food/income}, the proportion
-of income spent on food, which follows beta distribution properties as it is
-bounded between 0 and 1.
+of income spent on food, which lies in (0, 1); it ranges from 0.108 to 0.561
+in these data.
 }
 \examples{
 \donttest{

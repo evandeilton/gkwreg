@@ -538,60 +538,6 @@ model.matrix.gkwreg <- function(object, ...) {
 }
 
 
-#' @title Extract Response Variable from GKw Regression Model
-#'
-#' @description
-#' Extracts the response variable from a fitted Generalized Kumaraswamy
-#' regression model object.
-#'
-#' @param object An object of class \code{"gkwreg"}.
-#' @param ... Currently not used.
-#'
-#' @return A numeric vector containing the response variable values.
-#'
-#' @author Lopes, J. E.
-#'
-#' @seealso \code{\link{gkwreg}}, \code{\link{fitted.gkwreg}}, \code{\link{residuals.gkwreg}}
-#'
-#' @examples
-#' \donttest{
-#' data(GasolineYield)
-#' fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#' y <- response(fit)
-#' head(y)
-#' }
-#'
-#' @export
-response <- function(object, ...) {
-  UseMethod("response")
-}
-
-
-#' @rdname response
-#' @method response gkwreg
-#' @export
-response.gkwreg <- function(object, ...) {
-  if (!inherits(object, "gkwreg")) {
-    stop("'object' must be of class 'gkwreg'", call. = FALSE)
-  }
-
-  if (!is.null(object$y)) {
-    return(object$y)
-  }
-
-  mf <- model.frame(object)
-  if (!is.null(mf)) {
-    tt <- terms(object)
-    response_var <- attr(tt, "response")
-    if (response_var > 0) {
-      return(mf[[response_var]])
-    }
-  }
-
-  stop("response variable not found in model object", call. = FALSE)
-}
-
-
 #' @title Get Call from GKw Regression Model
 #'
 #' @description

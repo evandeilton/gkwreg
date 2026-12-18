@@ -8,15 +8,15 @@
 A data frame with 166 observations on 2 variables:
 \describe{
 \item{stress}{numeric. Stress score transformed to the open unit interval
-(0, 1). Original scale ranged from 0 to 42 on the Depression Anxiety
-Stress Scales (DASS).}
+(0, 1), from 0.01 to 0.85. Original scale ranged from 0 to 42 on the
+Depression Anxiety Stress Scales (DASS).}
 \item{anxiety}{numeric. Anxiety score transformed to the open unit interval
-(0, 1). Original scale ranged from 0 to 42 on the DASS.}
+(0, 1), from 0.01 to 0.69. Original scale ranged from 0 to 42 on the DASS.}
 }
 }
 \source{
-Data from Smithson and Verkuilen (2006) supplements. Original data source not
-specified.
+Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+original source is the supplements of Smithson and Verkuilen (2006).
 }
 \usage{
 StressAnxiety
@@ -139,6 +139,10 @@ legend("topleft",
 }
 }
 \references{
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+\emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+\doi{10.18637/jss.v034.i02}
+
 Smithson, M., and Verkuilen, J. (2006). A Better Lemon Squeezer?
 Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
 \emph{Psychological Methods}, \strong{11}(1), 54--71.

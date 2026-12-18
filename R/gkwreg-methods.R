@@ -2,7 +2,7 @@
 #'
 #' @description
 #' Print method for objects of class \code{"gkwreg"}. Provides a concise summary
-#' of the fitted model following the style of \code{\link[stats]{print.lm}}.
+#' of the fitted model.
 #'
 #' @param x An object of class \code{"gkwreg"}, typically obtained from
 #'   \code{\link{gkwreg}}.
@@ -11,10 +11,18 @@
 #' @param ... Additional arguments passed to or from other methods.
 #'
 #' @details
-#' The print method provides a concise overview of the fitted model, showing:
-#' the call, deviance residuals summary, coefficient estimates, link functions,
-#' and basic fit statistics. For more detailed output including standard errors
-#' and significance tests, use \code{\link{summary.gkwreg}}.
+#' The print method shows the call, the quartiles of the response residuals
+#' (observed minus fitted mean), the coefficient estimates, the link functions,
+#' the number of observations and residual degrees of freedom, the deviance
+#' (\eqn{-2} times the log-likelihood), AIC, log-likelihood, BIC, Efron's
+#' pseudo R-squared and the RMSE.
+#'
+#' The last lines report the optimizer: the number of iterations when the
+#' optimizer counts them (\code{nlminb}) and the number of objective function
+#' evaluations otherwise. A fit that did not converge is flagged with
+#' \code{"Warning: Algorithm did not converge"} followed by the optimizer
+#' message. For standard errors and significance tests, use
+#' \code{\link{summary.gkwreg}}.
 #'
 #' @return The object \code{x}, invisibly.
 #'
@@ -45,17 +53,17 @@ print.gkwreg <- function(x, digits = max(3, getOption("digits") - 3), ...) {
   print(x$call)
   cat("\n")
 
-  # Deviance Residuals
+  # Response residuals (observed minus fitted mean)
   if (!is.null(x$residuals) && length(x$residuals) > 0) {
     resids <- x$residuals
     if (length(resids) > 5) {
-      # Use quantiles like glm
+      # Five-number summary
       rq <- structure(quantile(resids, na.rm = TRUE), names = c("Min", "1Q", "Median", "3Q", "Max"))
-      cat("Deviance Residuals: \n")
+      cat("Response Residuals: \n")
       print(rq, digits = digits)
     } else {
       # Print all if few residuals
-      cat("Deviance Residuals:\n")
+      cat("Response Residuals:\n")
       print(resids, digits = digits)
     }
     cat("\n")
@@ -82,8 +90,8 @@ print.gkwreg <- function(x, digits = max(3, getOption("digits") - 3), ...) {
 
   if (!is.null(nobs) && !is.null(df_residual)) {
     cat(sprintf(
-      "Degrees of Freedom: %d Total (i.e. Null);  %d Residual\n",
-      nobs - 1, df_residual
+      "Number of observations: %d;  Residual degrees of freedom: %d\n",
+      nobs, df_residual
     ))
   }
 
@@ -144,15 +152,17 @@ print.gkwreg <- function(x, digits = max(3, getOption("digits") - 3), ...) {
   cat("\n")
 
   # Convergence status
-  converged <- if (is.null(x$convergence)) TRUE else !x$convergence
+  converged <- is.null(x$convergence) || isTRUE(x$convergence)
 
   if (!converged) {
     cat("Warning: Algorithm did not converge\n")
   }
 
-  # Iterations
-  if (!is.null(x$iterations)) {
-    cat(sprintf("Number of Fisher Scoring iterations: %d\n", x$iterations))
+  # Iterations, or function evaluations when the optimizer counts only those
+  if (!is.null(x$iterations) && !is.na(x$iterations)) {
+    cat(sprintf("Number of optimizer iterations: %d\n", x$iterations))
+  } else if (!is.null(x$evaluations)) {
+    cat(sprintf("Number of function evaluations: %d\n", x$evaluations[1]))
   }
 
   # Convergence message if failed
@@ -223,11 +233,14 @@ coef.gkwreg <- function(object, ...) {
 #'   \item A table of coefficients including estimates, standard errors, z-values,
 #'     and p-values. Note: Significance stars are typically added by the
 #'     corresponding \code{print.summary.gkwreg} method.
-#'   \item Confidence intervals for the coefficients.
+#'   \item Wald confidence intervals for the coefficients, with columns named
+#'     as in \code{\link[stats]{confint}} (\code{"2.5 \%"} and \code{"97.5 \%"}
+#'     for \code{conf.level = 0.95}).
 #'   \item Link functions used for each parameter.
 #'   \item Mean values of the fitted distribution parameters (\eqn{\alpha, \beta, \gamma, \delta, \lambda}).
-#'   \item A five-number summary (Min, Q1, Median, Q3, Max) plus the mean of the
-#'     response residuals.
+#'   \item A summary of the response residuals (observed minus fitted mean),
+#'     named \code{Min}, \code{1Q}, \code{Median}, \code{Mean}, \code{3Q} and
+#'     \code{Max}.
 #'   \item Key model fit statistics (Log-likelihood, AIC, BIC, RMSE, Efron's R^2).
 #'   \item Information about model convergence and optimizer iterations.
 #' }
@@ -241,13 +254,16 @@ coef.gkwreg <- function(object, ...) {
 #' \item{family}{Character string specifying the distribution family.}
 #' \item{coefficients}{A data frame (matrix) containing the coefficient estimates,
 #'   standard errors, z-values, and p-values.}
-#' \item{conf.int}{A matrix containing the lower and upper bounds of the confidence
-#'   intervals for the coefficients (if standard errors are available).}
+#' \item{conf.int}{A matrix with the lower and upper bounds of the Wald
+#'   confidence intervals for the coefficients, with column names such as
+#'   \code{"2.5 \%"} and \code{"97.5 \%"}; \code{NULL} if standard errors are
+#'   not available.}
 #' \item{link}{A list of character strings specifying the link functions used.}
 #' \item{fitted_parameters}{A list containing the mean values of the estimated
 #'   distribution parameters.}
-#' \item{residuals}{A named numeric vector containing summary statistics for the
-#'   response residuals.}
+#' \item{residuals}{A numeric vector with the summary of the response
+#'   residuals, named \code{Min}, \code{1Q}, \code{Median}, \code{Mean},
+#'   \code{3Q} and \code{Max}.}
 #' \item{nobs}{Number of observations used in the fit.}
 #' \item{npar}{Total number of estimated regression coefficients.}
 #' \item{df.residual}{Residual degrees of freedom.}
@@ -257,8 +273,10 @@ coef.gkwreg <- function(object, ...) {
 #' \item{rmse}{Root Mean Squared Error of the residuals.}
 #' \item{efron_r2}{Efron's pseudo-R-squared value.}
 #' \item{mean_absolute_error}{Mean Absolute Error of the residuals.}
-#' \item{convergence}{Convergence code from the optimizer.}
-#' \item{iterations}{Number of iterations reported by the optimizer.}
+#' \item{convergence}{Logical: \code{TRUE} if the optimizer converged to a
+#'   finite log-likelihood.}
+#' \item{iterations}{Number of optimizer iterations; \code{NA} for the
+#'   \code{optim} methods, which do not count iterations.}
 #' \item{conf.level}{The confidence level used for calculating intervals.}
 #'
 #' @author Lopes, J. E.
@@ -333,9 +351,12 @@ summary.gkwreg <- function(object, conf.level = 0.95, ...) {
     ci_lower <- coef_est - z_value * se
     ci_upper <- coef_est + z_value * se
     conf_int <- cbind(ci_lower, ci_upper)
-    colnames(conf_int) <- c(
-      paste0(format(100 * alpha / 2, digits = 1), "%"),
-      paste0(format(100 * (1 - alpha / 2), digits = 1), "%")
+    # Percent labels formatted as in stats::confint()
+    colnames(conf_int) <- paste(
+      format(100 * c(alpha / 2, 1 - alpha / 2),
+        trim = TRUE, scientific = FALSE, digits = 3
+      ),
+      "%"
     )
     rownames(conf_int) <- names(coef_est)
   } else {
@@ -344,13 +365,14 @@ summary.gkwreg <- function(object, conf.level = 0.95, ...) {
 
   # Summarize residuals
   if (!is.null(object$residuals)) {
+    res_quart <- stats::quantile(object$residuals, na.rm = TRUE, names = FALSE)
     res_summary <- c(
-      Min = min(object$residuals, na.rm = TRUE),
-      Q1 = stats::quantile(object$residuals, 0.25, na.rm = TRUE),
-      Median = stats::median(object$residuals, na.rm = TRUE),
+      Min = res_quart[1],
+      "1Q" = res_quart[2],
+      Median = res_quart[3],
       Mean = mean(object$residuals, na.rm = TRUE),
-      Q3 = stats::quantile(object$residuals, 0.75, na.rm = TRUE),
-      Max = max(object$residuals, na.rm = TRUE)
+      "3Q" = res_quart[4],
+      Max = res_quart[5]
     )
   } else {
     res_summary <- NULL
@@ -497,7 +519,7 @@ print.summary.gkwreg <- function(x, digits = max(3, getOption("digits") - 3),
 
   # Display convergence information
   cat("\nConvergence status:", ifelse(as.numeric(x$convergence) == 1, "Successful", "Failed"), "\n")
-  if (!is.null(x$iterations)) {
+  if (!is.null(x$iterations) && !is.na(x$iterations)) {
     cat("Iterations:", x$iterations, "\n")
   }
 

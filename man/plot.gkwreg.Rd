@@ -119,9 +119,8 @@ Requires the \code{ggplot2} package to be installed if set to \code{TRUE}.}
 \item{arrange_plots}{Logical. Only relevant if \code{use_ggplot = TRUE} and
 multiple plots are requested (\code{length(which) > 1}). If \code{TRUE},
 attempts to arrange the generated \code{ggplot} objects into a grid layout
-using either the \code{gridExtra} or \code{ggpubr} package (requires one
-of them to be installed). If \code{FALSE} (default), plots are displayed
-individually in sequence. Ignored when using base R graphics.}
+using the \code{gridExtra} package. If \code{FALSE} (default), plots are
+displayed individually in sequence. Ignored when using base R graphics.}
 
 \item{nsim}{Integer. Number of simulations used to generate the confidence
 envelope in the half-normal plot (\code{which = 5}). Higher values provide
@@ -374,8 +373,8 @@ For large datasets (n > 10,000):
 \item Modern, publication-quality aesthetics
 \item Consistent theming via \code{theme_fn}
 \item Grid arrangement support via \code{arrange_plots}
-\item Requires \code{ggplot2} package (and optionally \code{gridExtra} or
-\code{ggpubr} for arrangements)
+\item Requires \code{ggplot2} package (and \code{gridExtra} for
+arrangements)
 \item No interactive \code{ask} prompting (ggplot limitation)
 }
 }
@@ -489,7 +488,7 @@ plot(model,
 
 # EXAMPLE 6: Arranged Multi-Panel ggplot2 Display
 
-# Requires gridExtra or ggpubr package
+# Requires the gridExtra package
 plot(model,
   which = 1:4,
   use_ggplot = TRUE,

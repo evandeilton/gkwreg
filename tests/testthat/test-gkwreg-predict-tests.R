@@ -353,3 +353,42 @@ test_that("Predict with missing required 'at' parameter errors appropriately", {
     predict(fit, type = "density")
   )
 })
+
+test_that("bkw fits carry lambda = 1 and predict parameters and quantiles", {
+  set.seed(8841)
+  n <- 300
+  x <- runif(n, -1, 1)
+  bkw_data <- data.frame(
+    y = rbkw(n,
+      alpha = exp(0.6 + 0.3 * x), beta = exp(0.9 - 0.4 * x),
+      gamma = 1.5, delta = 1.5
+    ),
+    x = x
+  )
+  fit <- suppressWarnings(gkwreg(y ~ x | x, data = bkw_data, family = "bkw"))
+
+  expect_identical(fit$parameter_vectors$lambdaVec, rep(1, n))
+  expect_identical(fit$fitted_parameters$lambda, 1)
+
+  params <- predict(fit, type = "parameter")
+  expect_named(params, c("alpha", "beta", "gamma", "delta", "lambda"))
+  expect_equal(nrow(params), n)
+  expect_identical(params$lambda, rep(1, n))
+
+  # In-sample quantiles and quantile residuals follow the bkw distribution
+  # at the per-observation parameters
+  med <- predict(fit, type = "quantile", at = 0.5)
+  expect_equal(
+    as.vector(med),
+    qbkw(0.5, params$alpha, params$beta, params$gamma, params$delta),
+    tolerance = 1e-8
+  )
+  expect_no_warning(expect_no_message(
+    res <- residuals(fit, type = "quantile")
+  ))
+  expect_equal(
+    as.vector(res),
+    qnorm(pbkw(bkw_data$y, params$alpha, params$beta, params$gamma, params$delta)),
+    tolerance = 1e-6
+  )
+})

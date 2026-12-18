@@ -81,6 +81,7 @@ See Details for guidance on family selection.}
 Example: \code{link = "log"} applies log link to all parameters.
 \item \strong{Named list}: Parameter-specific links for fine control.
 Example: \code{link = list(alpha = "log", beta = "log", delta = "logit")}
+Parameters not named in the list keep their default link.
 }
 
 \strong{Default links} (used if \code{link = NULL}):
@@ -116,6 +117,7 @@ of link functions. Can be:
 \item \strong{Single numeric}: Same scale for all parameters.
 \item \strong{Named list}: Parameter-specific scales for fine-tuning.
 Example: \code{link_scale = list(alpha = 10, beta = 10, delta = 1)}
+Parameters not named in the list keep their default scale.
 }
 
 \strong{Default scales} (used if \code{link_scale = NULL}):
@@ -205,8 +207,10 @@ components. Standard S3 methods are available for this class (see Methods sectio
 \item{\code{call}}{The matched function call}
 \item{\code{formula}}{The \code{Formula} object used}
 \item{\code{family}}{Character string: distribution family used}
-\item{\code{link}}{Named list: link functions for each parameter}
-\item{\code{link_scale}}{Named list: link scale values for each parameter}
+\item{\code{link}}{Named list: link function of every modeled parameter
+of the family, in the order of \code{param_names}}
+\item{\code{link_scale}}{Named list: link scale of every modeled parameter
+of the family, in the same order}
 \item{\code{param_names}}{Character vector: names of parameters for this family}
 \item{\code{fixed_params}}{Named list: parameters fixed by family definition}
 \item{\code{control}}{The \code{gkw_control} object used for fitting}
@@ -217,18 +221,19 @@ components. Standard S3 methods are available for this class (see Methods sectio
 \item{\code{coefficients}}{Named numeric vector: estimated regression coefficients
 (on link scale). Names follow the pattern "parameter:predictor", e.g.,
 "alpha:(Intercept)", "alpha:x1", "beta:(Intercept)", "beta:x2".}
-\item{\code{fitted_parameters}}{Named list: mean values for each distribution
-parameter (\eqn{\alpha, \beta, \gamma, \delta, \lambda}) averaged across
-all observations}
+\item{\code{fitted_parameters}}{Named list: mean over the observations of
+each distribution parameter (\eqn{\alpha, \beta, \gamma, \delta, \lambda})}
 \item{\code{parameter_vectors}}{Named list: observation-specific parameter
-values. Contains vectors \code{alphaVec}, \code{betaVec}, \code{gammaVec},
-\code{deltaVec}, \code{lambdaVec}, each of length \code{nobs}}
+values at the estimates. Contains vectors \code{alphaVec}, \code{betaVec},
+\code{gammaVec}, \code{deltaVec}, \code{lambdaVec}, each of length
+\code{nobs}. Parameters fixed by the family hold their fixed value
+(e.g., \code{lambdaVec} is 1 for \code{"bkw"})}
 }
 
 \strong{Fitted Values and Residuals:}
 \describe{
 \item{\code{fitted.values}}{Numeric vector: fitted mean values
-\eqn{E[Y|X]} for each observation}
+\eqn{E[Y|X]} for each observation, at the estimates}
 \item{\code{residuals}}{Numeric vector: response residuals
 (observed - fitted) for each observation}
 }
@@ -240,6 +245,9 @@ Only present if \code{control$hessian = TRUE}. \code{NULL} otherwise.}
 \item{\code{se}}{Numeric vector: standard errors of coefficients.
 Only present if \code{control$hessian = TRUE}. \code{NULL} otherwise.}
 }
+If the standard errors cannot be computed, \code{se} and \code{vcov} are
+filled with \code{NA} and a warning is issued. A warning is also issued when
+the Hessian is not positive definite or a standard error is not finite.
 
 \strong{Model Fit Statistics:}
 \describe{
@@ -266,10 +274,15 @@ residuals}
 
 \strong{Optimization Details:}
 \describe{
-\item{\code{convergence}}{Logical: \code{TRUE} if optimizer converged
-successfully, \code{FALSE} otherwise}
+\item{\code{convergence}}{Logical: \code{TRUE} if the optimizer reported
+convergence and the log-likelihood is finite, \code{FALSE} otherwise.
+A fit with \code{convergence = FALSE} is returned with a warning}
 \item{\code{message}}{Character: convergence message from optimizer}
-\item{\code{iterations}}{Integer: number of iterations used by optimizer}
+\item{\code{iterations}}{Integer: number of optimizer iterations for
+\code{method = "nlminb"}; \code{NA} for the \code{optim} methods, which
+do not count iterations}
+\item{\code{evaluations}}{Named integer vector: number of objective
+function and gradient evaluations (\code{function}, \code{gradient})}
 \item{\code{method}}{Character: optimization method used
 (e.g., "nlminb", "BFGS")}
 }
