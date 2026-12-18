@@ -7,8 +7,7 @@
 \method{plot}{gkwreg}(
   x,
   which = 1:6,
-  type = c("quantile", "pearson", "deviance"),
-  family = NULL,
+  type = c("quantile", "pearson"),
   caption = NULL,
   main = "",
   sub.caption = "",
@@ -60,18 +59,7 @@ standard diagnostic tools.
 \item \code{"pearson"}: Pearson residuals (response residual standardized
 by estimated standard deviation). Useful for checking the variance function
 and identifying heteroscedasticity patterns.
-\item \code{"deviance"}: Deviance residuals. Related to the log-likelihood
-contribution of each observation. Sum of squared deviance residuals equals
-the model deviance.
 }}
-
-\item{family}{Character string specifying the distribution family assumptions
-to use when calculating residuals and other diagnostics. If \code{NULL}
-(default), the family stored within the fitted \code{object} is used.
-Specifying a different family can be useful for diagnostic comparisons
-across competing model specifications. Available options match those in
-\code{\link{gkwreg}}: \code{"gkw"}, \code{"bkw"}, \code{"kkw"},
-\code{"ekw"}, \code{"mc"}, \code{"kw"}, \code{"beta"}.}
 
 \item{caption}{Titles for the diagnostic plots. Can be specified in three ways:
 \itemize{
@@ -223,12 +211,6 @@ Standardized residuals that account for the mean-variance relationship.
 Useful for assessing whether the assumed variance function is appropriate.
 If plots show patterns or non-constant spread, this suggests the variance
 model may be misspecified.
-
-\item \strong{Deviance Residuals} (\code{type = "deviance"}):
-Based on the contribution of each observation to the model deviance.
-Often have more symmetric distributions than Pearson residuals and are
-useful for identifying observations that fit poorly according to the
-likelihood criterion.
 }
 }
 
@@ -419,7 +401,7 @@ plot(model,
 par(mfrow = c(2, 1))
 plot(model,
   which = c(2, 4),
-  type = "deviance"
+  type = "quantile"
 )
 
 # EXAMPLE 3: Caption Customization - New Named List Interface
@@ -530,31 +512,12 @@ plot(model,
 par(mfrow = c(2, 2))
 plot(model, which = 4, type = "quantile", main = "Quantile")
 plot(model, which = 4, type = "pearson", main = "Pearson")
-plot(model, which = 4, type = "deviance", main = "Deviance")
 par(mfrow = c(1, 1))
 
 # Quantile residuals for half-normal plot (recommended)
 plot(model, which = 5, type = "quantile")
 
-# EXAMPLE 9: Family Comparison Diagnostics
-
-# Compare diagnostics under different distributional assumptions
-# Helps assess if alternative family would fit better
-par(mfrow = c(2, 2))
-plot(model,
-  which = c(5, 6),
-  family = "kw", # Original family
-  main = "Kumaraswamy"
-)
-
-plot(model,
-  which = c(5, 6),
-  family = "beta", # Alternative family
-  main = "Beta"
-)
-par(mfrow = c(1, 1))
-
-# EXAMPLE 10: Large Dataset - Performance Optimization
+# EXAMPLE 9: Large Dataset - Performance Optimization
 
 # Simulate large dataset
 set.seed(456)
@@ -584,7 +547,7 @@ plot(model_large,
   nsim = 50
 ) # Fewer simulations
 
-# EXAMPLE 11: Saving Diagnostic Data for Custom Analysis
+# EXAMPLE 10: Saving Diagnostic Data for Custom Analysis
 
 # Extract diagnostic measures without plotting
 par(mfrow = c(1, 1))
@@ -618,7 +581,7 @@ plot(diag_data$data$fitted, diag_data$data$resid,
 abline(h = 0, col = "gray", lty = 2)
 legend("topright", legend = "Influential", col = "red", pch = 16)
 
-# EXAMPLE 12: Interactive Plotting Control
+# EXAMPLE 11: Interactive Plotting Control
 
 # ask = TRUE Force prompting between plots (useful for presentations)
 # Disable prompting (batch processing)
@@ -628,7 +591,7 @@ plot(model,
   ask = FALSE
 ) # Never prompts
 
-# EXAMPLE 13: Base R Graphics Customization via ...
+# EXAMPLE 12: Base R Graphics Customization via ...
 
 # Customize point appearance
 par(mfrow = c(2, 2))
@@ -649,7 +612,7 @@ plot(model,
   lwd = 2
 ) # Thicker lines
 
-# EXAMPLE 14: Comparing Models
+# EXAMPLE 13: Comparing Models
 
 # Fit competing models
 model_kw <- gkwreg(y ~ x1 | x2, data = df, family = "kw")

@@ -129,7 +129,9 @@
 #' @param model Logical. If \code{TRUE} (default), the model frame (the response
 #'   and the variables of all formula parts, for the observations used in the
 #'   fit) is returned as component \code{model} of the result. Set to
-#'   \code{FALSE} to reduce object size.
+#'   \code{FALSE} to reduce object size; in-sample linear predictors
+#'   (\code{predict(type = "link")} and their \code{plot()} panel) then
+#'   require \code{x = TRUE}.
 #'
 #' @param x Logical. If \code{TRUE}, the list of model matrices (one for each
 #'   modeled parameter) is returned as component \code{x}. Default \code{FALSE}.
@@ -179,8 +181,9 @@
 #'
 #' \strong{Fitted Values and Residuals:}
 #' \describe{
-#'   \item{\code{fitted.values}}{Numeric vector: fitted mean values
-#'     \eqn{E[Y|X]} for each observation, at the estimates}
+#'   \item{\code{fitted.values}}{Numeric vector: mean \eqn{E[Y|X]} of the
+#'     fitted distribution of each observation, at the estimates (see
+#'     \code{\link{predict.gkwreg}})}
 #'   \item{\code{residuals}}{Numeric vector: response residuals
 #'     (observed - fitted) for each observation}
 #' }
@@ -267,8 +270,10 @@
 #' \strong{Prediction and Fitted Values:}
 #' \itemize{
 #'   \item \code{\link{fitted.gkwreg}}: Extract fitted values
-#'   \item \code{\link{residuals.gkwreg}}: Extract residuals (multiple types available)
-#'   \item \code{\link{predict.gkwreg}}: Predict on new data
+#'   \item \code{\link{residuals.gkwreg}}: Response, quantile, Cox-Snell and
+#'     Pearson residuals
+#'   \item \code{\link{predict.gkwreg}}: Means, variances, parameters,
+#'     densities, probabilities and quantiles, in-sample or for new data
 #' }
 #'
 #' \strong{Inference:}
@@ -912,8 +917,8 @@
 #' object.size(fit_minimal)
 #'
 #' # Trade-off: Limited post-fitting capabilities
-#' # Can still use: coef(), logLik(), AIC(), BIC()
-#' # Cannot use: predict(), some diagnostics
+#' # Can still use: coef(), logLik(), AIC(), BIC(), fitted(), predict()
+#' # residuals() and plot() need the response (y = TRUE)
 #'
 #' # Example 11.2: Fast exploratory analysis
 #' # Fit many models quickly without standard errors
@@ -1312,34 +1317,26 @@ gkwreg <- function(formula,
   }
 
 
-  # EXTRACT TMB REPORT
+  # PARAMETERS AND FITTED MEANS
 
 
-  # Report at the estimate; sdreport() moves the internal parameter state
-  tmb_report <- obj$report(opt$par)
-
-  # Per-observation parameters. Parameters fixed by the family take their
-  # value from the family table; the template reports the modeled ones.
-  all_params <- c("alpha", "beta", "gamma", "delta", "lambda")
-  parameter_vectors <- lapply(all_params, function(p) {
-    if (p %in% names(fixed_params)) {
-      rep(fixed_params[[p]], length(y_var))
-    } else {
-      as.vector(tmb_report[[paste0(p, "Vec")]])
-    }
+  # Per-observation parameters at the estimates: inverse links of the linear
+  # predictors, with the family-fixed parameters at their fixed values
+  param_matrix <- .gkw_param_matrix(
+    model_data$matrices, fit_result$coefficients, family,
+    link_list, link_scale_list
+  )$params
+  parameter_vectors <- lapply(colnames(param_matrix), function(p) {
+    as.vector(param_matrix[, p])
   })
-  names(parameter_vectors) <- paste0(all_params, "Vec")
+  names(parameter_vectors) <- paste0(colnames(param_matrix), "Vec")
 
   # Parameter means over the observations
   fitted_parameters <- lapply(parameter_vectors, mean)
-  names(fitted_parameters) <- all_params
+  names(fitted_parameters) <- colnames(param_matrix)
 
-  # Extract fitted values
-  fitted_values <- if ("fitted" %in% names(tmb_report)) {
-    tmb_report$fitted
-  } else {
-    rep(NA_real_, length(y_var))
-  }
+  # Fitted means of the response
+  fitted_values <- .gkw_moments(param_matrix, family, warn = "mean")$mean
 
 
   # FIT STATISTICS
@@ -1454,9 +1451,10 @@ gkwreg <- function(formula,
   # Initialize TMB data
   tmb_data <- list(
     y = y,
-    useMeanCache = 1, # Enable mean caching
-    calcFitted = 1, # Calculate fitted values
-    userChunkSize = 100 # Reasonable chunk size
+    # The template evaluates the likelihood only; fitted means come from R
+    useMeanCache = 0,
+    calcFitted = 0,
+    userChunkSize = 100
   )
 
   # Design matrix, link type and link scale of each modeled parameter

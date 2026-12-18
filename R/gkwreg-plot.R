@@ -45,18 +45,7 @@
 #'     \item \code{"pearson"}: Pearson residuals (response residual standardized
 #'       by estimated standard deviation). Useful for checking the variance function
 #'       and identifying heteroscedasticity patterns.
-#'     \item \code{"deviance"}: Deviance residuals. Related to the log-likelihood
-#'       contribution of each observation. Sum of squared deviance residuals equals
-#'       the model deviance.
 #'   }
-#'
-#' @param family Character string specifying the distribution family assumptions
-#'   to use when calculating residuals and other diagnostics. If \code{NULL}
-#'   (default), the family stored within the fitted \code{object} is used.
-#'   Specifying a different family can be useful for diagnostic comparisons
-#'   across competing model specifications. Available options match those in
-#'   \code{\link{gkwreg}}: \code{"gkw"}, \code{"bkw"}, \code{"kkw"},
-#'   \code{"ekw"}, \code{"mc"}, \code{"kw"}, \code{"beta"}.
 #'
 #' @param caption Titles for the diagnostic plots. Can be specified in three ways:
 #'   \itemize{
@@ -170,12 +159,6 @@
 #'     Useful for assessing whether the assumed variance function is appropriate.
 #'     If plots show patterns or non-constant spread, this suggests the variance
 #'     model may be misspecified.
-#'
-#'   \item \strong{Deviance Residuals} (\code{type = "deviance"}):
-#'     Based on the contribution of each observation to the model deviance.
-#'     Often have more symmetric distributions than Pearson residuals and are
-#'     useful for identifying observations that fit poorly according to the
-#'     likelihood criterion.
 #' }
 #' }
 #'
@@ -422,7 +405,7 @@
 #' par(mfrow = c(2, 1))
 #' plot(model,
 #'   which = c(2, 4),
-#'   type = "deviance"
+#'   type = "quantile"
 #' )
 #'
 #' # EXAMPLE 3: Caption Customization - New Named List Interface
@@ -533,31 +516,12 @@
 #' par(mfrow = c(2, 2))
 #' plot(model, which = 4, type = "quantile", main = "Quantile")
 #' plot(model, which = 4, type = "pearson", main = "Pearson")
-#' plot(model, which = 4, type = "deviance", main = "Deviance")
 #' par(mfrow = c(1, 1))
 #'
 #' # Quantile residuals for half-normal plot (recommended)
 #' plot(model, which = 5, type = "quantile")
 #'
-#' # EXAMPLE 9: Family Comparison Diagnostics
-#'
-#' # Compare diagnostics under different distributional assumptions
-#' # Helps assess if alternative family would fit better
-#' par(mfrow = c(2, 2))
-#' plot(model,
-#'   which = c(5, 6),
-#'   family = "kw", # Original family
-#'   main = "Kumaraswamy"
-#' )
-#'
-#' plot(model,
-#'   which = c(5, 6),
-#'   family = "beta", # Alternative family
-#'   main = "Beta"
-#' )
-#' par(mfrow = c(1, 1))
-#'
-#' # EXAMPLE 10: Large Dataset - Performance Optimization
+#' # EXAMPLE 9: Large Dataset - Performance Optimization
 #'
 #' # Simulate large dataset
 #' set.seed(456)
@@ -587,7 +551,7 @@
 #'   nsim = 50
 #' ) # Fewer simulations
 #'
-#' # EXAMPLE 11: Saving Diagnostic Data for Custom Analysis
+#' # EXAMPLE 10: Saving Diagnostic Data for Custom Analysis
 #'
 #' # Extract diagnostic measures without plotting
 #' par(mfrow = c(1, 1))
@@ -621,7 +585,7 @@
 #' abline(h = 0, col = "gray", lty = 2)
 #' legend("topright", legend = "Influential", col = "red", pch = 16)
 #'
-#' # EXAMPLE 12: Interactive Plotting Control
+#' # EXAMPLE 11: Interactive Plotting Control
 #'
 #' # ask = TRUE Force prompting between plots (useful for presentations)
 #' # Disable prompting (batch processing)
@@ -631,7 +595,7 @@
 #'   ask = FALSE
 #' ) # Never prompts
 #'
-#' # EXAMPLE 13: Base R Graphics Customization via ...
+#' # EXAMPLE 12: Base R Graphics Customization via ...
 #'
 #' # Customize point appearance
 #' par(mfrow = c(2, 2))
@@ -652,7 +616,7 @@
 #'   lwd = 2
 #' ) # Thicker lines
 #'
-#' # EXAMPLE 14: Comparing Models
+#' # EXAMPLE 13: Comparing Models
 #'
 #' # Fit competing models
 #' model_kw <- gkwreg(y ~ x1 | x2, data = df, family = "kw")
@@ -675,8 +639,7 @@
 #' @export
 plot.gkwreg <- function(x,
                         which = 1:6,
-                        type = c("quantile", "pearson", "deviance"),
-                        family = NULL,
+                        type = c("quantile", "pearson"),
                         caption = NULL,
                         main = "",
                         sub.caption = "",
@@ -689,6 +652,11 @@ plot.gkwreg <- function(x,
                         theme_fn = NULL,
                         save_diagnostics = FALSE,
                         ...) {
+  # 'family' is not an argument and must not reach the graphics functions
+  if ("family" %in% names(list(...))) {
+    stop("unused argument: family", call. = FALSE)
+  }
+
   default_captions <- list(
     "1" = "Residuals vs. Observation Indices",
     "2" = "Cook's Distance Plot",
@@ -798,7 +766,6 @@ plot.gkwreg <- function(x,
     which = which,
     caption = caption_vec,
     type = type,
-    family = family,
     nsim = nsim,
     level = level,
     use_ggplot = use_ggplot,
@@ -816,9 +783,7 @@ plot.gkwreg <- function(x,
   plot_titles <- .create_plot_titles(
     which = which,
     caption = caption_vec,
-    main = main,
-    family = diag_data$model_info$family,
-    orig_family = x$family
+    main = main
   )
 
 
@@ -859,8 +824,7 @@ plot.gkwreg <- function(x,
 .validate_and_prepare_gkwreg_diagnostics <- function(x,
                                                      which,
                                                      caption,
-                                                     type = c("quantile", "pearson", "deviance"),
-                                                     family = NULL,
+                                                     type = c("quantile", "pearson"),
                                                      nsim = 100,
                                                      level = 0.90,
                                                      use_ggplot = FALSE,
@@ -873,87 +837,44 @@ plot.gkwreg <- function(x,
   }
 
   type <- match.arg(type)
-
-  # Get the family from the object if not specified
-  if (is.null(family)) {
-    if (!is.null(x$family)) {
-      family <- x$family
-    } else {
-      # Default to gkw when the object stores no family
-      family <- "gkw"
-      message("No family specified in the model. Using 'gkw' as default.")
-    }
-  } else {
-    # Validate the family parameter
-    family <- match.arg(family, c("gkw", "bkw", "kkw", "ekw", "mc", "kw", "beta"))
-
-    # If family is different from the model's family, show a message
-    if (!is.null(x$family) && family != x$family) {
-      message(paste0(
-        "Using different family (", family, ") than what was used to fit the model (",
-        x$family, ") for diagnostics."
-      ))
-    }
-  }
+  family <- x$family
 
   # Get parameter information for the family
   param_info <- .get_family_param_info(family)
 
-  # Extract model components with error handling
-  y_obs <- x$y
-  if (is.null(y_obs)) {
-    stop("No 'y' component found in the model object. Ensure the model was fitted with y=TRUE.")
-  }
+  # Response, fitted means and residuals of the fit
+  y_obs <- .gkw_response(x)
+  fitted_vals <- fitted(x)
+  resid_vec <- residuals(x, type = type)
 
-  # Get fitted values using the specified family
-  fitted_vals <- fitted(x, family = family)
-  if (is.null(fitted_vals)) {
-    stop("Could not calculate fitted values.")
+  # Per-observation parameters; the linear predictor of the first modeled
+  # parameter needs the design of the fit and is left NA without it, unless
+  # its panel is requested
+  param_mat <- .gkw_params(x)$params
+  linpred <- if (4 %in% which || !is.null(x$x) || !is.null(x$model)) {
+    as.vector(.gkw_params(x, eta = TRUE)$eta[, 1L])
+  } else {
+    rep(NA_real_, nrow(param_mat))
   }
-
-  # Extract model matrices and parameters
-  model_matrices <- .extract_model_matrices(x)
-  model_params <- .extract_model_params(x)
 
   # Sample data if requested
   n <- length(y_obs)
   idx <- seq_len(n)
 
   if (!is.null(sample_size) && is.numeric(sample_size) && sample_size > 0 && sample_size < n) {
-    sampling_result <- .sample_model_data(
-      n = n,
-      sample_size = sample_size,
-      y_obs = y_obs,
-      fitted_vals = fitted_vals,
-      model_matrices = model_matrices
-    )
-
-    idx <- sampling_result$idx
-    y_obs <- sampling_result$y_obs
-    fitted_vals <- sampling_result$fitted_vals
-    model_matrices <- sampling_result$model_matrices
+    idx <- sample(n, size = sample_size)
+    y_obs <- y_obs[idx]
+    fitted_vals <- fitted_vals[idx]
+    resid_vec <- resid_vec[idx]
+    linpred <- linpred[idx]
+    param_mat <- param_mat[idx, , drop = FALSE]
   }
 
-  # Calculate model parameters for the specified family
-  param_mat <- .calculate_model_parameters(model_matrices, model_params, family)
-
-  # Extract parameter vectors
-  param_vectors <- .extract_parameter_vectors(param_mat)
-
-  # Calculate residuals
-  resid_vec <- .calculate_residuals(y_obs, fitted_vals, param_mat, type, family)
-
-  # Calculate diagnostic measures with family-specific handling
+  # Calculate diagnostic measures
   diagnostic_measures <- .calculate_diagnostic_measures(
-    y_obs = y_obs,
-    fitted_vals = fitted_vals,
     resid_vec = resid_vec,
-    model_matrices = model_matrices,
-    model_params = model_params,
-    param_vectors = param_vectors,
-    idx = idx,
-    family = family,
-    param_info = param_info
+    p = length(x$coefficients),
+    idx = idx
   )
 
   # Calculate half-normal plot data if needed
@@ -965,7 +886,6 @@ plot.gkwreg <- function(x,
       nsim = nsim,
       level = level,
       param_mat = param_mat,
-      param_vectors = param_vectors,
       type = type,
       family = family
     )
@@ -981,7 +901,7 @@ plot.gkwreg <- function(x,
       abs_resid = abs(resid_vec),
       cook_dist = diagnostic_measures$cook_dist,
       leverage = diagnostic_measures$leverage,
-      linpred = diagnostic_measures$linpred
+      linpred = linpred
     ),
     model_info = list(
       n = n,
@@ -1003,382 +923,8 @@ plot.gkwreg <- function(x,
   return(diag_data)
 }
 
-# HELPER FUNCTION: Extract model matrices with family-specific handling
-.extract_model_matrices <- function(x) {
-  # Get family parameter information
-  family <- x$family
-  if (is.null(family)) {
-    family <- "gkw" # Default to gkw if not specified
-    warning("No family specified in the model. Using 'gkw' as default.")
-  }
-
-  # Get parameter information for the specified family
-  param_info <- .get_family_param_info(family)
-  param_names <- param_info$names
-  param_positions <- param_info$positions
-
-  # Initialize matrices list with the correct number for this family
-  num_matrices <- max(unlist(param_positions))
-  matrices <- vector("list", num_matrices)
-  names(matrices) <- paste0("X", 1:num_matrices)
-
-  # Try different ways to get design matrices
-  if (!is.null(x$x)) {
-    # Model was fitted with x=TRUE
-    for (param in param_names) {
-      pos <- param_positions[[param]]
-      if (param %in% names(x$x)) {
-        matrices[[pos]] <- x$x[[param]]
-      } else {
-        # Default to intercept-only for missing matrices
-        n_obs <- ifelse(is.null(x$y), nrow(x$model), length(x$y))
-        matrices[[pos]] <- matrix(1, nrow = n_obs, ncol = 1)
-        colnames(matrices[[pos]]) <- "(Intercept)"
-      }
-    }
-  } else if (!is.null(x$model) && !is.null(x$formula)) {
-    # Recreate model matrices from the model frame and formula
-    mf <- x$model
-    formula_obj <- x$formula
-    if (inherits(formula_obj, "formula")) {
-      formula_obj <- Formula::as.Formula(formula_obj)
-    }
-
-    # Get number of rhs parts in the formula
-    n_parts <- length(attr(Formula::Formula(formula_obj), "rhs"))
-
-    # Extract matrices for each parameter
-    for (param in param_names) {
-      pos <- param_positions[[param]]
-      idx <- which(param_names == param)
-
-      if (idx <= n_parts) {
-        # Try to extract matrix using the formula part
-        matrices[[pos]] <- tryCatch(
-          model.matrix(formula_obj, data = mf, rhs = idx),
-          error = function(e) matrix(1, nrow(mf), 1, dimnames = list(NULL, "(Intercept)"))
-        )
-      } else {
-        # Default to intercept-only
-        matrices[[pos]] <- matrix(1, nrow(mf), 1, dimnames = list(NULL, "(Intercept)"))
-      }
-    }
-  } else if (!is.null(x$tmb_object) && !is.null(x$tmb_object$env$data)) {
-    # Use TMB object if available
-    tmb_data <- x$tmb_object$env$data
-
-    # Extract matrices by their TMB position
-    for (param in param_names) {
-      pos <- param_positions[[param]]
-      tmb_matrix_name <- paste0("X", pos)
-
-      if (!is.null(tmb_data[[tmb_matrix_name]])) {
-        matrices[[pos]] <- tmb_data[[tmb_matrix_name]]
-
-        # Add column names if missing
-        if (is.null(colnames(matrices[[pos]]))) {
-          if (ncol(matrices[[pos]]) == 1) {
-            colnames(matrices[[pos]]) <- "(Intercept)"
-          } else {
-            colnames(matrices[[pos]]) <- paste0(param, "_", 1:ncol(matrices[[pos]]))
-          }
-        }
-      }
-    }
-  } else {
-    stop("Cannot extract model matrices. Try fitting the model with x=TRUE.")
-  }
-
-  # Check for missing matrices and replace with default
-  for (i in 1:num_matrices) {
-    if (is.null(matrices[[i]])) {
-      n_obs <- ifelse(is.null(x$y), nrow(x$model), length(x$y))
-      matrices[[i]] <- matrix(1, n_obs, 1, dimnames = list(NULL, "(Intercept)"))
-    }
-  }
-
-  return(matrices)
-}
-
-
-# HELPER FUNCTION: Extract model parameters with family-specific handling
-.extract_model_params <- function(x) {
-  # Get family information
-  family <- x$family
-  if (is.null(family)) family <- "gkw"
-
-  param_info <- .get_family_param_info(family)
-  param_names <- param_info$names
-  param_positions <- param_info$positions
-  fixed_params <- param_info$fixed
-
-  # Initialize beta parameters for all possible positions
-  beta_params <- vector("list", 5)
-  names(beta_params) <- paste0("beta", 1:5)
-
-  # Extract coefficients
-  coefs <- x$coefficients
-
-  if (is.list(coefs)) {
-    # If coefficients are a list with parameter names
-    for (param in param_names) {
-      if (param %in% names(coefs)) {
-        pos <- param_positions[[param]]
-        beta_params[[pos]] <- coefs[[param]]
-      }
-    }
-  } else if (!is.null(names(coefs))) {
-    # If coefficients are named, extract them using regex patterns
-    for (param in param_names) {
-      pos <- param_positions[[param]]
-      param_coefs <- coefs[grep(paste0("^", param, ":"), names(coefs))]
-      if (length(param_coefs) > 0) {
-        beta_params[[pos]] <- param_coefs
-      }
-    }
-
-    # If regex didn't work, try alternative pattern matching
-    empty_positions <- sapply(beta_params[1:length(param_names)], is.null)
-    if (all(empty_positions)) {
-      # Try alternative pattern matching
-      for (param in param_names) {
-        pos <- param_positions[[param]]
-        param_coefs <- coefs[grep(param, names(coefs))]
-        if (length(param_coefs) > 0) {
-          beta_params[[pos]] <- param_coefs
-        }
-      }
-
-      # If still empty, raise error
-      if (all(sapply(beta_params[1:length(param_names)], is.null))) {
-        stop("Cannot determine coefficient mapping. Try a more recent version of the model.")
-      }
-    }
-  } else {
-    stop("Unrecognized coefficient structure. Try a more recent version of the model.")
-  }
-
-  # Assign default values for fixed parameters
-  for (param in names(fixed_params)) {
-    pos <- param_positions[[param]]
-    if (!is.null(pos)) {
-      # Use the fixed value for this parameter
-      beta_params[[pos]] <- fixed_params[[param]]
-    }
-  }
-
-  # Assign default values for any remaining NULL betas
-  for (i in 1:5) {
-    if (is.null(beta_params[[i]])) {
-      beta_params[[i]] <- 0
-    }
-  }
-
-  # Extract link information
-  if (!is.null(x$link_codes)) {
-    link_codes <- unlist(x$link_codes, use.names = FALSE)
-  } else if (!is.null(x$link)) {
-    # Convert link functions to codes
-    link_map <- c(
-      "log" = 1,
-      "logit" = 2,
-      "probit" = 3,
-      "cauchy" = 4,
-      "cloglog" = 5,
-      "identity" = 6,
-      "sqrt" = 7,
-      "inverse" = 8,
-      "inverse-square" = 9
-    )
-
-    # Default links (log for most, logit for delta)
-    link_codes <- c(1, 1, 1, 2, 1)
-
-    # Update with actual links from the model
-    for (param in param_names) {
-      if (param %in% names(x$link)) {
-        pos <- param_positions[[param]]
-        link_codes[pos] <- link_map[x$link[[param]]]
-      }
-    }
-  } else {
-    # Default link types if not specified
-    link_codes <- c(1, 1, 1, 2, 1) # log for most parameters, logit for delta
-  }
-
-  # Extract scale factors
-  if (!is.null(x$scale_factors)) {
-    scale_factors <- as.numeric(unlist(x$scale_factors))
-  } else {
-    # Default scale factors
-    scale_factors <- c(10, 10, 10, 1, 10) # 10 for most parameters, 1 for delta
-  }
-
-  return(c(
-    beta_params,
-    list(
-      link_codes = link_codes,
-      scale_factors = scale_factors
-    )
-  ))
-}
-
-# HELPER FUNCTION: Sample model data for large datasets
-.sample_model_data <- function(n, sample_size, y_obs, fitted_vals, model_matrices) {
-  # For reproducibility
-  idx <- sample(n, size = min(sample_size, n))
-
-  # Sample matrices - ensure we maintain the structure
-  sampled_matrices <- list()
-  for (matrix_name in names(model_matrices)) {
-    X <- model_matrices[[matrix_name]]
-    if (is.matrix(X) && nrow(X) == n) {
-      sampled_matrices[[matrix_name]] <- X[idx, , drop = FALSE]
-    } else {
-      # Handle non-matrix or incorrectly sized matrix
-      sampled_matrices[[matrix_name]] <- matrix(1, length(idx), 1)
-    }
-  }
-
-  return(list(
-    idx = idx,
-    y_obs = y_obs[idx],
-    fitted_vals = fitted_vals[idx],
-    model_matrices = sampled_matrices
-  ))
-}
-
-
-# HELPER FUNCTION: Calculate model parameters for the specified family
-.calculate_model_parameters <- function(model_matrices, model_params, family) {
-  # Get parameter information for this family
-  param_info <- .get_family_param_info(family)
-
-  # Calculate the number of required parameters based on family
-  num_params <- max(unlist(param_info$positions))
-
-  # Extract matrices for all parameters
-  X_matrices <- vector("list", 5)
-  for (i in 1:5) {
-    X_name <- paste0("X", i)
-    if (i <= num_params && X_name %in% names(model_matrices)) {
-      X_matrices[[i]] <- model_matrices[[X_name]]
-    } else {
-      # Default matrix for unused parameters
-      X_matrices[[i]] <- matrix(1, nrow(model_matrices[[1]]), 1)
-    }
-  }
-
-  # Extract beta parameters
-  beta_params <- vector("list", 5)
-  for (i in 1:5) {
-    beta_name <- paste0("beta", i)
-    if (beta_name %in% names(model_params)) {
-      beta_params[[i]] <- model_params[[beta_name]]
-    } else {
-      # Default for unused parameters
-      beta_params[[i]] <- 0
-    }
-  }
-
-  # Extract link codes and scale factors
-  link_codes <- model_params$link_codes
-  scale_factors <- model_params$scale_factors
-
-  # Call the calculateParameters function with proper unpacking
-  param_mat <- calculateParameters(
-    X1 = X_matrices[[1]],
-    X2 = X_matrices[[2]],
-    X3 = X_matrices[[3]],
-    X4 = X_matrices[[4]],
-    X5 = X_matrices[[5]],
-    beta1 = as.vector(beta_params[[1]]),
-    beta2 = as.vector(beta_params[[2]]),
-    beta3 = as.vector(beta_params[[3]]),
-    beta4 = as.vector(beta_params[[4]]),
-    beta5 = as.vector(beta_params[[5]]),
-    link_types = as.integer(link_codes),
-    scale_factors = as.vector(scale_factors),
-    family = as.character(family)
-  )
-
-  return(param_mat)
-}
-
-
-# HELPER FUNCTION: Extract parameter vectors from parameter matrix
-.extract_parameter_vectors <- function(param_mat) {
-  list(
-    alphaVec = param_mat[, 1],
-    betaVec = param_mat[, 2],
-    gammaVec = param_mat[, 3],
-    deltaVec = param_mat[, 4],
-    lambdaVec = param_mat[, 5]
-  )
-}
-
-# HELPER FUNCTION: Calculate residuals based on the specified type
-.calculate_residuals <- function(y_obs, fitted_vals, param_mat, type, family) {
-  # The following calculate*Residuals() are assumed to be internal package functions
-  if (type == "quantile") {
-    calculateQuantileResiduals(y_obs, param_mat, family = family)
-  } else if (type == "pearson") {
-    calculatePearsonResiduals(y_obs, fitted_vals, param_mat, family = family)
-  } else if (type == "deviance") {
-    calculateDevianceResiduals(y_obs, fitted_vals, param_mat, family = family)
-  } else {
-    stop("Unsupported residual type.")
-  }
-}
-
 # HELPER FUNCTION: Calculate diagnostic measures for plots
-.calculate_diagnostic_measures <- function(y_obs,
-                                           fitted_vals,
-                                           resid_vec,
-                                           model_matrices,
-                                           model_params,
-                                           param_vectors,
-                                           idx,
-                                           family,
-                                           param_info) {
-  # Get the first active parameter for this family to use for linear predictor
-  first_param <- param_info$names[1]
-  first_pos <- param_info$positions[[first_param]]
-
-  # Get the X matrix and beta coefficients for the first parameter
-  X_matrix <- model_matrices[[paste0("X", first_pos)]]
-  beta_coef <- model_params[[paste0("beta", first_pos)]]
-
-  # Calculate linear predictor
-  if (length(beta_coef) > 0 && !is.null(X_matrix)) {
-    if (is.matrix(X_matrix) && is.numeric(beta_coef) &&
-      ncol(X_matrix) == length(beta_coef)) {
-      linpred <- as.vector(X_matrix %*% beta_coef)
-    } else {
-      # Fallback for incompatible dimensions
-      linpred <- rep(0, length(idx))
-    }
-  } else {
-    # Fallback for missing data
-    linpred <- rep(0, length(idx))
-  }
-
-  # Calculate total number of parameters (excluding fixed ones)
-  p <- 0
-  for (param in param_info$names) {
-    pos <- param_info$positions[[param]]
-    beta_name <- paste0("beta", pos)
-    if (beta_name %in% names(model_params)) {
-      beta_val <- model_params[[beta_name]]
-      if (is.numeric(beta_val) && length(beta_val) > 0) {
-        p <- p + length(beta_val)
-      }
-    }
-  }
-
-  # Ensure p is at least 1 to avoid division by zero
-  p <- max(1, p)
-
+.calculate_diagnostic_measures <- function(resid_vec, p, idx) {
   # Mean squared error
   mse <- mean(resid_vec^2, na.rm = TRUE)
 
@@ -1394,7 +940,6 @@ plot.gkwreg <- function(x,
   cook_dist[is.infinite(cook_dist) | cook_dist > 100 | is.na(cook_dist)] <- NA
 
   list(
-    linpred = linpred,
     p = p,
     leverage = leverage,
     cook_dist = cook_dist
@@ -1407,7 +952,6 @@ plot.gkwreg <- function(x,
                                         nsim,
                                         level,
                                         param_mat,
-                                        param_vectors,
                                         type,
                                         family) {
   abs_resid <- abs(resid_vec)
@@ -1422,14 +966,8 @@ plot.gkwreg <- function(x,
     observed = sorted_abs_resid
   )
 
-  # quantile
-
-  # Extract parameter vectors for simulation
-  alphaVec <- param_vectors$alphaVec
-  betaVec <- param_vectors$betaVec
-  gammaVec <- param_vectors$gammaVec
-  deltaVec <- param_vectors$deltaVec
-  lambdaVec <- param_vectors$lambdaVec
+  # Mean and variance of each observation, needed by Pearson residuals only
+  moments <- if (type == "pearson") .gkw_moments(param_mat, family) else NULL
 
   # Simulate envelope
   envelope_data <- matrix(NA, nrow = length(idx), ncol = nsim)
@@ -1443,21 +981,16 @@ plot.gkwreg <- function(x,
     # Generate simulated data using family-specific random generation
     sim_y <- .simulate_from_distribution(
       n = length(idx),
-      alphaVec = alphaVec,
-      betaVec = betaVec,
-      gammaVec = gammaVec,
-      deltaVec = deltaVec,
-      lambdaVec = lambdaVec,
+      alphaVec = param_mat[, "alpha"],
+      betaVec = param_mat[, "beta"],
+      gammaVec = param_mat[, "gamma"],
+      deltaVec = param_mat[, "delta"],
+      lambdaVec = param_mat[, "lambda"],
       family = family
     )
 
     # Calculate residuals for simulated data
-    sim_resid <- .calculate_sim_residuals(
-      sim_y = sim_y,
-      param_mat = param_mat,
-      type = type,
-      family = family
-    )
+    sim_resid <- .gkw_residuals(sim_y, param_mat, family, type, moments)
 
     envelope_data[, i] <- sort(abs(sim_resid))
   }
@@ -1518,32 +1051,14 @@ plot.gkwreg <- function(x,
 }
 
 
-# HELPER FUNCTION: Calculate residuals for simulated data
-.calculate_sim_residuals <- function(sim_y, param_mat, type, family) {
-  if (type == "quantile") {
-    calculateQuantileResiduals(sim_y, param_mat, family = family)
-  } else if (type == "pearson") {
-    sim_fitted <- calculateMeans(param_mat, family = family)
-    calculatePearsonResiduals(sim_y, sim_fitted, param_mat, family = family)
-  } else if (type == "deviance") {
-    sim_fitted <- calculateMeans(param_mat, family = family)
-    calculateDevianceResiduals(sim_y, sim_fitted, param_mat, family = family)
-  } else {
-    stop("Unsupported residual type.")
-  }
-}
-
 # HELPER FUNCTION: Create formatted plot titles
-.create_plot_titles <- function(which, caption, main, family, orig_family) {
+.create_plot_titles <- function(which, caption, main) {
   plot_titles <- rep("", length(which))
   names(plot_titles) <- which
 
   for (i in seq_along(which)) {
     i_plot <- which[i]
     base_title <- caption[i_plot]
-    if (!is.null(orig_family) && family != orig_family) {
-      base_title <- paste0(base_title, " (", family, ")")
-    }
     if (nzchar(main)) {
       plot_titles[as.character(i_plot)] <- paste(main, "-", base_title)
     } else {

@@ -97,9 +97,10 @@ test_that("Test 3: Different residual types produce valid plots", {
     plot(setup$fit, which = 4, type = "pearson", ask = FALSE)
   )
 
-  # Deviance residuals
-  expect_no_error(
-    plot(setup$fit, which = 4, type = "deviance", ask = FALSE)
+  # Residual types without a plot are rejected
+  expect_error(
+    plot(setup$fit, which = 4, type = "deviance", ask = FALSE),
+    "should be one of"
   )
 })
 
@@ -322,13 +323,25 @@ test_that("Test 10: Plots work across different distribution families", {
     expect_s3_class(diag$data, "data.frame")
     expect_true(all(is.finite(diag$data$resid)))
   }
+})
 
-  # Test family argument override
-  fit_kw <- gkwreg(y ~ x1, data = setup$data, family = "kw")
+test_that("Diagnostic data hold the residuals, means and linear predictor of the fit", {
+  pdf(NULL)
+  on.exit(dev.off())
 
-  expect_no_error(
-    plot(fit_kw, which = 6, family = "beta", ask = FALSE)
-  )
+  for (type in c("quantile", "pearson")) {
+    diag <- plot(setup$fit,
+      which = c(1, 4, 6), type = type,
+      save_diagnostics = TRUE, ask = FALSE
+    )
+    expect_identical(diag$data$resid, residuals(setup$fit, type = type))
+    expect_identical(diag$data$fitted, fitted(setup$fit))
+    expect_identical(diag$data$y_obs, as.vector(setup$fit$y))
+    expect_identical(
+      diag$data$linpred, predict(setup$fit, type = "link")[[1]]
+    )
+    expect_identical(diag$model_info$p, length(coef(setup$fit)))
+  }
 })
 
 # =============================================================================

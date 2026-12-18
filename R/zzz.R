@@ -1,6 +1,6 @@
 utils::globalVariables(c(
-  "packageVersion", "dev.interactive", "calculateMean", "index", "theoretical",
-  "observed", "lower", "upper", "log", "log_scale", "calculateResponseResiduals",
+  "packageVersion", "dev.interactive", "index", "theoretical",
+  "observed", "lower", "upper", "log", "log_scale",
   "::", ":::", ".gkwreg_env", "get_tmb_info", "x", "Theoretical", "Empirical",
   "value", "loglik", "cook_dist", "fitted", "abs_resid", "leverage", "y_obs",
   "linpred", "resid", "model_label", "metric", "y", "Type", "Deviation", "object",
@@ -12,12 +12,8 @@ utils::globalVariables(c(
 ))
 
 ## usethis namespace: start
-#' @importFrom Rcpp sourceCpp evalCpp
 #' @import graphics
 #' @import gkwdist
 ## usethis namespace: end
-NULL
-
-#' @useDynLib gkwreg, .registration = TRUE
 NULL
 

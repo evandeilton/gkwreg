@@ -135,7 +135,9 @@ Default \code{gkw_control()}.}
 \item{model}{Logical. If \code{TRUE} (default), the model frame (the response
 and the variables of all formula parts, for the observations used in the
 fit) is returned as component \code{model} of the result. Set to
-\code{FALSE} to reduce object size.}
+\code{FALSE} to reduce object size; in-sample linear predictors
+(\code{predict(type = "link")} and their \code{plot()} panel) then
+require \code{x = TRUE}.}
 
 \item{x}{Logical. If \code{TRUE}, the list of model matrices (one for each
 modeled parameter) is returned as component \code{x}. Default \code{FALSE}.
@@ -185,8 +187,9 @@ values at the estimates. Contains vectors \code{alphaVec}, \code{betaVec},
 
 \strong{Fitted Values and Residuals:}
 \describe{
-\item{\code{fitted.values}}{Numeric vector: fitted mean values
-\eqn{E[Y|X]} for each observation, at the estimates}
+\item{\code{fitted.values}}{Numeric vector: mean \eqn{E[Y|X]} of the
+fitted distribution of each observation, at the estimates (see
+\code{\link{predict.gkwreg}})}
 \item{\code{residuals}}{Numeric vector: response residuals
 (observed - fitted) for each observation}
 }
@@ -499,8 +502,10 @@ tables, tests, and fit statistics
 \strong{Prediction and Fitted Values:}
 \itemize{
 \item \code{\link{fitted.gkwreg}}: Extract fitted values
-\item \code{\link{residuals.gkwreg}}: Extract residuals (multiple types available)
-\item \code{\link{predict.gkwreg}}: Predict on new data
+\item \code{\link{residuals.gkwreg}}: Response, quantile, Cox-Snell and
+Pearson residuals
+\item \code{\link{predict.gkwreg}}: Means, variances, parameters,
+densities, probabilities and quantiles, in-sample or for new data
 }
 
 \strong{Inference:}
@@ -865,8 +870,8 @@ fit_minimal <- gkwreg(
 object.size(fit_minimal)
 
 # Trade-off: Limited post-fitting capabilities
-# Can still use: coef(), logLik(), AIC(), BIC()
-# Cannot use: predict(), some diagnostics
+# Can still use: coef(), logLik(), AIC(), BIC(), fitted(), predict()
+# residuals() and plot() need the response (y = TRUE)
 
 # Example 11.2: Fast exploratory analysis
 # Fit many models quickly without standard errors
