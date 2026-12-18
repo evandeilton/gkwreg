@@ -76,7 +76,7 @@ across competing model specifications. Available options match those in
 \item{caption}{Titles for the diagnostic plots. Can be specified in three ways:
 \itemize{
 \item \code{NULL} (default): Uses standard default captions for all plots.
-\item \strong{Character vector} (backward compatibility): A vector of 6
+\item \strong{Character vector}: A vector of 6
 strings corresponding to plots 1-6. Must provide all 6 titles even if
 only customizing some.
 \item \strong{Named list} (recommended): A list with plot numbers as
@@ -301,7 +301,7 @@ The new \strong{named list interface} for \code{caption} allows elegant partial
 customization:
 
 \preformatted{
-# OLD WAY (still supported): Must repeat all 6 titles
+# Character vector: all 6 titles are given
 plot(model, caption = c(
   "Residuals vs. Observation Indices",
   "Cook's Distance Plot",
@@ -324,7 +324,7 @@ plot(model, caption = list(
 ))
 }
 
-The vector interface remains fully supported for backward compatibility.
+A character vector with all six titles is also accepted.
 }
 
 \subsection{NULL Defaults and Intelligent Behavior}{
@@ -448,9 +448,9 @@ plot(model,
 par(mfrow = c(3, 2))
 plot(model, sub.caption = "")
 
-# EXAMPLE 4: Backward Compatible Caption (Vector Interface)
+# EXAMPLE 4: Caption as a Character Vector
 
-# OLD WAY - still fully supported
+# All six titles in one vector
 par(mfrow = c(3, 2))
 plot(model,
   which = 1:6,

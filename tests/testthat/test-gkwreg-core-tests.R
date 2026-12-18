@@ -207,8 +207,7 @@ test_that("Test 17: No Hessian computation when disabled", {
   expect_null(fit$se)
 })
 
-test_that("Test 18: Different optimization methods produce convergence", {
-  # Test alternative optimizers
+test_that("Test 18: Both optimizers converge to the same maximum", {
   data <- setup_test_data()
 
   fit_nlminb <- gkwreg(y ~ x1,
@@ -224,6 +223,8 @@ test_that("Test 18: Different optimization methods produce convergence", {
   expect_true(fit_bfgs$convergence)
   expect_equal(fit_nlminb$method, "nlminb")
   expect_equal(fit_bfgs$method, "BFGS")
+  expect_lt(abs(fit_bfgs$loglik - fit_nlminb$loglik), 1e-6)
+  expect_equal(coef(fit_bfgs), coef(fit_nlminb), tolerance = 1e-4)
 })
 
 test_that("Test 19: Model components returned when requested", {
@@ -303,13 +304,17 @@ test_that("Subset argument filters data correctly", {
   expect_true(fit$nobs > 0)
 })
 
-test_that("Weights argument is accepted without error", {
-  # Test weights handling (experimental feature)
+test_that("weights and offset are not arguments of gkwreg()", {
   data <- setup_test_data()
-  weights <- runif(nrow(data), 0.5, 1.5)
+  w <- rep(1, nrow(data))
 
-  expect_no_error(
-    fit <- gkwreg(y ~ x1, data = data, family = "kw", weights = weights)
+  expect_error(
+    gkwreg(y ~ x1, data = data, family = "kw", weights = w),
+    "unused argument"
+  )
+  expect_error(
+    gkwreg(y ~ x1, data = data, family = "kw", offset = w),
+    "unused argument"
   )
 })
 
@@ -545,20 +550,21 @@ test_that("Coef method extracts coefficients correctly", {
 # =============================================================================
 
 test_that("Maximum iterations parameter is respected", {
-  # Test maxit control
   data <- setup_test_data()
 
-  fit <- gkwreg(y ~ x1,
-    data = data, family = "kw",
-    control = gkw_control(maxit = 50)
+  expect_warning(
+    fit <- gkwreg(y ~ x1,
+      data = data, family = "kw",
+      control = gkw_control(maxit = 3)
+    ),
+    "Optimizer did not converge"
   )
 
-  # May not converge with only 5 iterations
-  expect_true(fit$iterations <= 50)
+  expect_false(fit$convergence)
+  expect_identical(fit$iterations, 3L)
 })
 
 test_that("Tolerance parameters affect convergence", {
-  # Test reltol and abstol
   data <- setup_test_data()
 
   fit_tight <- gkwreg(y ~ x1,
@@ -567,11 +573,11 @@ test_that("Tolerance parameters affect convergence", {
   )
   fit_loose <- gkwreg(y ~ x1,
     data = data, family = "kw",
-    control = gkw_control(reltol = 1e-4)
+    control = gkw_control(reltol = 1e-2)
   )
 
-  expect_s3_class(fit_tight, "gkwreg")
-  expect_s3_class(fit_loose, "gkwreg")
+  expect_lt(fit_loose$iterations, fit_tight$iterations)
+  expect_lte(fit_loose$loglik, fit_tight$loglik)
 })
 
 test_that("Silent mode suppresses output", {
@@ -604,7 +610,8 @@ test_that("Probit link functions work correctly", {
   )
 
   data <- data.frame(y = y, x = x)
-  fit <- gkwreg(y ~ 1 | 1 | 1 | x | 1,
+  # The mc family models gamma | delta | lambda
+  fit <- gkwreg(y ~ 1 | x | 1,
     data = data, family = "mc",
     link = list(delta = "probit")
   )
@@ -630,7 +637,8 @@ test_that("Cloglog link function works", {
   # Test complementary log-log link
   data <- setup_test_data()
 
-  fit <- gkwreg(y ~ 1 | 1 | 1 | 1,
+  # The beta family models gamma | delta
+  fit <- gkwreg(y ~ 1 | 1,
     data = data, family = "beta",
     link = list(delta = "cloglog")
   )
@@ -680,20 +688,6 @@ test_that("Degrees of freedom calculated correctly", {
   expect_equal(fit$df.residual, expected_df)
 })
 
-# =============================================================================
-# TESTS: Offset Functionality
-# =============================================================================
-
-test_that("Offset vector is accepted", {
-  # Test offset parameter
-  data <- setup_test_data()
-  offset_vec <- rnorm(nrow(data), mean = 0, sd = 0.1)
-
-  expect_no_error(
-    fit <- gkwreg(y ~ x1, data = data, family = "kw", offset = offset_vec)
-  )
-})
-
 test_that("gkw family returns per-observation parameter vectors", {
   # alphaVec must follow the alpha linear predictor, not repeat its mean
   data <- setup_test_data()
@@ -711,15 +705,14 @@ test_that("gkw family returns per-observation parameter vectors", {
 # TESTS: Fit status
 # =============================================================================
 
-test_that("a collinear design gives a single warning", {
+test_that("a collinear design is an error", {
   data <- setup_test_data()
   data$x1_twice <- 2 * data$x1
 
-  w <- testthat::capture_warnings(
-    fit <- gkwreg(y ~ x1 + x1_twice, data = data, family = "kw")
+  expect_error(
+    gkwreg(y ~ x1 + x1_twice, data = data, family = "kw"),
+    "design matrix for 'alpha' is rank deficient"
   )
-  expect_length(w, 1)
-  expect_s3_class(fit, "gkwreg")
 })
 
 test_that("a fit that stops at the iteration limit warns and is not converged", {
@@ -728,7 +721,7 @@ test_that("a fit that stops at the iteration limit warns and is not converged", 
   expect_warning(
     fit <- gkwreg(y ~ x1,
       data = data, family = "kw",
-      control = gkw_control(iter.max = 2, hessian = FALSE)
+      control = gkw_control(maxit = 2, hessian = FALSE)
     ),
     "Optimizer did not converge"
   )
@@ -737,12 +730,16 @@ test_that("a fit that stops at the iteration limit warns and is not converged", 
 })
 
 test_that("a Hessian that is not positive definite warns", {
-  # A column equal to the intercept makes the Hessian singular
   data <- setup_test_data()
-  data$one <- 1
+  local_mocked_bindings(
+    sdreport = function(...) {
+      list(sd = c(NaN, 1, 1), cov = matrix(NaN, 3, 3), pdHess = FALSE)
+    },
+    .package = "TMB"
+  )
 
   expect_warning(
-    fit <- gkwreg(y ~ x1 + one, data = data, family = "kw"),
+    fit <- gkwreg(y ~ x1, data = data, family = "kw"),
     "not positive definite"
   )
   expect_length(fit$se, length(coef(fit)))

@@ -61,7 +61,7 @@
 #' @param caption Titles for the diagnostic plots. Can be specified in three ways:
 #'   \itemize{
 #'     \item \code{NULL} (default): Uses standard default captions for all plots.
-#'     \item \strong{Character vector} (backward compatibility): A vector of 6
+#'     \item \strong{Character vector}: A vector of 6
 #'       strings corresponding to plots 1-6. Must provide all 6 titles even if
 #'       only customizing some.
 #'     \item \strong{Named list} (recommended): A list with plot numbers as
@@ -248,7 +248,7 @@
 #' customization:
 #'
 #' \preformatted{
-#' # OLD WAY (still supported): Must repeat all 6 titles
+#' # Character vector: all 6 titles are given
 #' plot(model, caption = c(
 #'   "Residuals vs. Observation Indices",
 #'   "Cook's Distance Plot",
@@ -271,7 +271,7 @@
 #' ))
 #' }
 #'
-#' The vector interface remains fully supported for backward compatibility.
+#' A character vector with all six titles is also accepted.
 #' }
 #'
 #' \subsection{NULL Defaults and Intelligent Behavior}{
@@ -451,9 +451,9 @@
 #' par(mfrow = c(3, 2))
 #' plot(model, sub.caption = "")
 #'
-#' # EXAMPLE 4: Backward Compatible Caption (Vector Interface)
+#' # EXAMPLE 4: Caption as a Character Vector
 #'
-#' # OLD WAY - still fully supported
+#' # All six titles in one vector
 #' par(mfrow = c(3, 2))
 #' plot(model,
 #'   which = 1:6,
@@ -702,7 +702,7 @@ plot.gkwreg <- function(x,
     # Use defaults
     caption_list <- default_captions
   } else if (is.character(caption)) {
-    # BACKWARD COMPATIBILITY: Convert vector to list
+    # A character vector of titles is converted to a list
     if (is.null(names(caption))) {
       # Unnamed vector - assume ordered 1:6
       caption_list <- as.list(stats::setNames(caption, as.character(1:length(caption))))
@@ -725,7 +725,7 @@ plot.gkwreg <- function(x,
     stop("'caption' must be NULL, a character vector, or a named list")
   }
 
-  # Convert list back to vector for legacy code compatibility
+  # The plotting code indexes the titles as a vector
   caption_vec <- character(6)
   for (i in 1:6) {
     caption_vec[i] <- caption_list[[as.character(i)]]
@@ -879,7 +879,7 @@ plot.gkwreg <- function(x,
     if (!is.null(x$family)) {
       family <- x$family
     } else {
-      # Default to gkw for backward compatibility
+      # Default to gkw when the object stores no family
       family <- "gkw"
       message("No family specified in the model. Using 'gkw' as default.")
     }
@@ -911,7 +911,7 @@ plot.gkwreg <- function(x,
     stop("Could not calculate fitted values.")
   }
 
-  # Extract model matrices and parameters using the improved functions
+  # Extract model matrices and parameters
   model_matrices <- .extract_model_matrices(x)
   model_params <- .extract_model_params(x)
 

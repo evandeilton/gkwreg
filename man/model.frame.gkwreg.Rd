@@ -12,7 +12,9 @@
 \item{...}{Currently not used.}
 }
 \value{
-A data frame containing the variables used in fitting the model.
+A data frame with the response and the variables of all formula
+parts, for the observations used in the fit. An error if the model was
+fitted with \code{model = FALSE}.
 }
 \description{
 Extracts the model frame from a fitted Generalized Kumaraswamy regression
@@ -21,7 +23,7 @@ model object.
 \examples{
 \donttest{
 data(GasolineYield)
-fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 head(model.frame(fit))
 }
 

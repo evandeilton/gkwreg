@@ -65,7 +65,7 @@ inline Type safeExp(const Type &x) {
 }
 
 // ========================
-// Log Beta function - OPTIMIZED
+// Log Beta function
 // ========================
 template <class Type>
 inline Type logBeta(const Type &a, const Type &b) {
@@ -134,7 +134,7 @@ inline Type apply_positive_link(const Type &eta, const int link_type,
 }
 
 // ========================
-// BKw log-PDF - CORE FUNCTION, OPTIMIZED
+// BKw log-PDF
 // Uses NATIVE pow(), no CondExp overhead
 // ========================
 template <class Type>
@@ -205,7 +205,7 @@ inline Type log_pdf_bkw(const Type &y, const Type &alpha, const Type &beta,
 }
 
 // ========================
-// Cache structures (for compatibility)
+// Cache structures
 // ========================
 struct VectorIntHash {
   std::size_t operator()(const std::vector<int> &key) const {
@@ -237,7 +237,7 @@ inline std::vector<int> make_cache_key(const Type &alpha, const Type &beta,
 }
 
 // ========================
-// Numeric approximation of mean (quadrature 30 pts) - OPTIMIZED
+// Numeric approximation of mean (quadrature 30 pts)
 // ========================
 template <class Type>
 inline Type calc_mean_bkw(const Type &alpha, const Type &beta, 
@@ -320,9 +320,9 @@ Type objective_function<Type>::operator() () {
   DATA_SCALAR(scale3);
   DATA_SCALAR(scale4);
   
-  DATA_INTEGER(useMeanCache);  // For compatibility
+  DATA_INTEGER(useMeanCache);  // Passed from R; not used in the likelihood
   DATA_INTEGER(calcFitted);
-  DATA_INTEGER(userChunkSize);  // For compatibility
+  DATA_INTEGER(userChunkSize);  // Passed from R; not used in the likelihood
   (void) userChunkSize;
   
   // == PARAMETERS ==
@@ -336,11 +336,11 @@ Type objective_function<Type>::operator() () {
   if (n <= 0) return Constants<Type>::inf_repl;
   
   if ((X1.rows() != n) || (X2.rows() != n) || (X3.rows() != n) || (X4.rows() != n)) {
-    return Constants<Type>::inf_repl;
+    Rf_error("Design matrices must have one row per observation");
   }
   if ((X1.cols() != beta1.size()) || (X2.cols() != beta2.size()) || 
       (X3.cols() != beta3.size()) || (X4.cols() != beta4.size())) {
-    return Constants<Type>::inf_repl;
+    Rf_error("Design matrices and coefficient vectors do not conform");
   }
   
   // == LINEAR PREDICTORS ==
@@ -384,7 +384,7 @@ Type objective_function<Type>::operator() () {
   // This is a COMPILE-TIME branch, not runtime
   // ========================
   if (isDouble<Type>::value) {
-    // DOUBLE MODE - optimized path
+    // DOUBLE MODE
     for (int i = 0; i < n; i++) {
       Type alpha_i = alphaVec(i);
       Type beta_i = betaVec(i);
@@ -414,7 +414,7 @@ Type objective_function<Type>::operator() () {
       }
     }
   } else {
-    // AD MODE - still optimized
+    // AD MODE
     for (int i = 0; i < n; i++) {
       Type alpha_i = alphaVec(i);
       Type beta_i = betaVec(i);
@@ -470,7 +470,7 @@ Type objective_function<Type>::operator() () {
     REPORT(fitted);
   }
   
-  // == CACHE SIZE REPORT - FULL COMPATIBILITY ===
+  // == CACHE SIZE REPORT ===
   if (isDouble<Type>::value && (useMeanCache == 1)) {
     int cache_size = static_cast<int>(meanCache.size());
     REPORT(cache_size);

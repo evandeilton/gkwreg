@@ -122,7 +122,7 @@ inline Type logBeta(const Type &a, const Type &b) {
 }
 
 // ========================
-// McDonald log-PDF - CORE FUNCTION, OPTIMIZED
+// McDonald log-PDF
 // Uses NATIVE pow(), no CondExp overhead
 // ========================
 template <class Type>
@@ -285,11 +285,11 @@ Type objective_function<Type>::operator() () {
   if (n <= 0) return Constants<Type>::inf_repl;
   
   if ((X1.rows() != n) || (X2.rows() != n) || (X3.rows() != n)) {
-    return Constants<Type>::inf_repl;
+    Rf_error("Design matrices must have one row per observation");
   }
   if ((X1.cols() != beta1.size()) || (X2.cols() != beta2.size()) ||
       (X3.cols() != beta3.size())) {
-    return Constants<Type>::inf_repl;
+    Rf_error("Design matrices and coefficient vectors do not conform");
   }
   
   // == LINEAR PREDICTORS ==
@@ -349,7 +349,7 @@ Type objective_function<Type>::operator() () {
       }
     }
   } else {
-    // AD MODE or no caching - still optimized
+    // AD MODE or no caching
     for (int i = 0; i < n; i++) {
       Type gamma_i = gammaVec(i);
       Type delta_i = deltaVec(i);

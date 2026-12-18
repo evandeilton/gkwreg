@@ -32,8 +32,10 @@ for (fam in c("kw", "beta", "ekw", "mc", "kkw", "bkw", "gkw")) {
     )
     expect_true(fit$convergence)
 
-    # The reported log-likelihood is the sum of gkwdist log-densities.
-    expect_lt(abs(fit$loglik - oracle_loglik(fit)), 1e-8)
+    # The reported log-likelihood is the sum of gkwdist log-densities, to a
+    # relative error of 1e-10.
+    ref_loglik <- oracle_loglik(fit)
+    expect_lt(abs(fit$loglik - ref_loglik), 1e-10 * max(1, abs(ref_loglik)))
 
     # The stored per-observation parameters are the inverse links of coef(),
     # with the fixed parameters at their family values.

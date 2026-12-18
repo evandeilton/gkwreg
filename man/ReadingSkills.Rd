@@ -68,7 +68,7 @@ fit_kw <- gkwreg(
     dyslexia + iq,
   data = ReadingSkills,
   family = "kw",
-  control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+  control = gkw_control(method = "BFGS", maxit = 2000)
 )
 summary(fit_kw)
 
@@ -84,7 +84,7 @@ fit_kw_simple <- gkwreg(
     dyslexia + iq,
   data = ReadingSkills,
   family = "kw",
-  control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+  control = gkw_control(method = "BFGS", maxit = 2000)
 )
 
 # Test if interaction is significant
@@ -99,7 +99,7 @@ fit_ekw <- gkwreg(
     dyslexia, # lambda: ceiling effect by group
   data = ReadingSkills,
   family = "ekw",
-  control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+  control = gkw_control(method = "BFGS", maxit = 2000)
 )
 summary(fit_ekw)
 
@@ -118,7 +118,7 @@ fit_mc <- gkwreg(
     dyslexia * iq, # lambda: interaction affects tails
   data = ReadingSkills,
   family = "mc",
-  control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+  control = gkw_control(method = "BFGS", maxit = 2000)
 )
 summary(fit_mc)
 

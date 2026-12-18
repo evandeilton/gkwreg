@@ -1,5 +1,31 @@
 # gkwreg (development version)
 
+* `gkw_control()` supports `method = "nlminb"` and `"BFGS"`; other methods are
+  removed.
+* `gkw_control()` has the arguments `method`, `start`, `hessian`, `maxit`,
+  `reltol`, `trace` and `silent`. `maxit` and `reltol` apply to both
+  optimizers; any other argument is an error.
+* The default `reltol` is `1e-10`; estimates change in the last digits.
+* `gkwreg()` has no `weights` and `offset` arguments and no `...`; unknown
+  arguments are an error. Optimizer settings go in `control = gkw_control()`.
+* Fits do not store `fit$control`.
+* `gkwreg()` builds one model frame for all formula parts: `subset` is
+  evaluated in `data`, and a missing value in a variable of any part drops the
+  row for every parameter (or stops under `na.fail`).
+* Long formula parts, transformed responses such as `I(a / b)` and `.` in any
+  part are supported; `data` may be omitted.
+* A response outside (0, 1) and a rank-deficient design matrix (constant or
+  collinear columns) are errors; the latter names the parameter.
+* A formula with more parts than the family has modeled parameters, and an
+  `offset()` term in the formula, are errors.
+* Starting values in `gkw_control(start = )` that name a parameter the family
+  does not model, or have the wrong length, are errors.
+* `update()` accepts expressions evaluated in the data, such as
+  `subset = x1 > 0`.
+* Fits store `terms`, `levels` and `contrasts` for every modeled parameter.
+* `model.frame()` and `terms()` cover the variables of all formula parts, and
+  `model.matrix(fit, part = )` returns the design matrix of any modeled
+  parameter.
 * `family = "gkw"` maximizes the log-likelihood itself, so `logLik()`, `AIC()`,
   `BIC()`, the estimates and their standard errors change for this family.
 * `gkwreg()` warns when the optimizer does not converge or the Hessian is not

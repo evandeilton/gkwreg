@@ -682,7 +682,7 @@
 #'     dyslexia + iq,
 #'   data = ReadingSkills,
 #'   family = "kw",
-#'   control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+#'   control = gkw_control(method = "BFGS", maxit = 2000)
 #' )
 #' summary(fit_kw)
 #'
@@ -698,7 +698,7 @@
 #'     dyslexia + iq,
 #'   data = ReadingSkills,
 #'   family = "kw",
-#'   control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+#'   control = gkw_control(method = "BFGS", maxit = 2000)
 #' )
 #'
 #' # Test if interaction is significant
@@ -713,7 +713,7 @@
 #'     dyslexia, # lambda: ceiling effect by group
 #'   data = ReadingSkills,
 #'   family = "ekw",
-#'   control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+#'   control = gkw_control(method = "BFGS", maxit = 2000)
 #' )
 #' summary(fit_ekw)
 #'
@@ -732,7 +732,7 @@
 #'     dyslexia * iq, # lambda: interaction affects tails
 #'   data = ReadingSkills,
 #'   family = "mc",
-#'   control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+#'   control = gkw_control(method = "BFGS", maxit = 2000)
 #' )
 #' summary(fit_mc)
 #'

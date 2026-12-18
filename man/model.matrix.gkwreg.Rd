@@ -4,25 +4,31 @@
 \alias{model.matrix.gkwreg}
 \title{Extract Model Matrix from GKw Regression Model}
 \usage{
-\method{model.matrix}{gkwreg}(object, ...)
+\method{model.matrix}{gkwreg}(object, part = 1L, ...)
 }
 \arguments{
 \item{object}{An object of class \code{"gkwreg"}.}
 
+\item{part}{The modeled parameter whose design matrix is returned: a name
+(e.g. \code{"beta"}) or an index into \code{object$param_names}. Default
+is the first modeled parameter of the family.}
+
 \item{...}{Currently not used.}
 }
 \value{
-A design matrix.
+The design matrix of the chosen parameter, with one row per
+observation used in the fit.
 }
 \description{
-Extracts the model matrix (design matrix) from a fitted Generalized Kumaraswamy
-regression model object.
+Extracts the design matrix of one modeled parameter from a fitted
+Generalized Kumaraswamy regression model object.
 }
 \examples{
 \donttest{
 data(GasolineYield)
-fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 head(model.matrix(fit))
+head(model.matrix(fit, part = "beta"))
 }
 
 }

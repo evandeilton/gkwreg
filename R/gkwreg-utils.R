@@ -55,53 +55,6 @@
 }
 
 
-#' Process Formula Parts from a Formula Object
-#'
-#' @param formula_obj Formula object created with the Formula package.
-#' @param param_names Names of the parameters for the specified family.
-#' @param fixed_params List of fixed parameters.
-#' @param data Data frame containing the variables.
-#' @return A list of formula objects for each parameter.
-#' @noRd
-.process_formula_parts <- function(formula_obj, param_names, fixed_params, data) {
-  # Get non-fixed parameters
-  non_fixed_params <- setdiff(param_names, names(fixed_params))
-
-  # Extract the response variable from the formula
-  resp_var <- as.character(formula_obj[[2]])
-
-  # Create list to store formulas for each parameter
-  formula_list <- list()
-
-  # Get the max number of RHS parts in the formula
-  n_parts <- length(attr(Formula::Formula(formula_obj), "rhs"))
-
-  # Process each non-fixed parameter
-  for (i in seq_along(non_fixed_params)) {
-    param <- non_fixed_params[i]
-
-    if (i <= n_parts) {
-      # Extract the ith part of the formula
-      rhs_part <- stats::formula(formula_obj, rhs = i, lhs = 1)[[3]]
-
-      # Check if this part is just a dot
-      if (identical(as.character(rhs_part), ".") || identical(as.character(rhs_part), "1")) {
-        # Use intercept-only model
-        formula_list[[param]] <- Formula::as.Formula(paste(resp_var, "~", "1"))
-      } else {
-        # Use the specified formula part
-        formula_list[[param]] <- Formula::as.Formula(paste(resp_var, "~", deparse(rhs_part)))
-      }
-    } else {
-      # For parameters beyond the number of specified parts, use intercept-only model
-      formula_list[[param]] <- Formula::as.Formula(paste(resp_var, "~", "1"))
-    }
-  }
-
-  return(formula_list)
-}
-
-
 #' Process Link Functions for GKw Regression
 #'
 #' @param link A character string or list of character strings specifying link functions.
@@ -293,160 +246,155 @@
 }
 
 
-#' Format Coefficient Names Based on Family and Model Matrices
+#' Format Coefficient Names from the Design Matrices
 #'
-#' @param param_names Names of parameters for the family
-#' @param model_data Model data list including matrices
-#' @param param_positions Parameter position mapping for the family
-#' @return Vector of formatted coefficient names
+#' @param param_names Names of the modeled parameters.
+#' @param model_data Model data list including the design matrices.
+#' @return Vector of coefficient names of the form \code{parameter:term}.
 #' @noRd
-.format_coefficient_names <- function(param_names, model_data, param_positions) {
-  # Initialize vector to accumulate all coefficient names
-  all_coef_names <- c()
-  # For each parameter that has a model matrix
-  for (param in param_names) {
-    if (param %in% names(model_data$matrices)) {
-      # Get parameter position in TMB
-      tmb_pos <- param_positions[[param]]
-      # Get the model matrix
-      X <- model_data$matrices[[param]]
-      mat_coef_names <- colnames(X)
-      # Create names for coefficients
-      if (is.null(mat_coef_names)) {
-        # If there are no column names, use generic names
-        mat_coef_names <- paste0(param, "_", 1:ncol(X))
-      } else {
-        # Add parameter name prefix
-        mat_coef_names <- paste0(param, ":", mat_coef_names)
-      }
-      # Add to accumulator vector
-      all_coef_names <- c(all_coef_names, mat_coef_names)
-    }
-  }
-  # Return coefficient names
-  return(all_coef_names)
+.format_coefficient_names <- function(param_names, model_data) {
+  unlist(lapply(param_names, function(param) {
+    paste0(param, ":", colnames(model_data$matrices[[param]]))
+  }))
 }
 
 
-#' Extract Model Data for GKw Regression
+#' Terms of One Formula Part
 #'
-#' @param formula_list List of formulas for each parameter.
-#' @param data Data frame containing the variables.
-#' @param subset Optional subset specification.
-#' @param weights Optional weights.
-#' @param na.action Function to handle missing values.
-#' @param offset Optional offset.
-#' @param contrasts List of contrasts for factors.
-#' @param original_call The original function call.
-#' @return A list of model data including frames, matrices, etc.
+#' @param formula A \code{Formula} object with one response.
+#' @param part Index of the right-hand side part; \code{NA} for an
+#'   intercept-only part.
+#' @param data The \code{data} argument of the fit, used to expand \code{.}.
+#' @param full_terms Terms of the model frame.
+#' @return A terms object without response.
 #' @noRd
-.extract_model_data <- function(formula_list, data, subset, weights, na.action,
-                                offset, contrasts, original_call) {
-  # Initialize result list
-  model_data <- list()
-
-  # Get unique response variable name (should be the same for all formulas)
-  resp_names <- unique(vapply(formula_list, function(f) as.character(f[[2]]), character(1)))
-  if (length(resp_names) > 1) {
-    stop("All formulas must have the same response variable")
+.part_terms <- function(formula, part, data, full_terms) {
+  if (is.na(part)) {
+    return(stats::terms(~1))
   }
 
-  # Extract model frames, responses, and model matrices for each parameter
-  model_data$frames <- list()
-  model_data$responses <- list()
-  model_data$matrices <- list()
-  model_data$terms <- list()
+  part_terms <- stats::delete.response(
+    stats::terms(formula, data = data, rhs = part)
+  )
 
-  for (param in names(formula_list)) {
-    # Construct a list with arguments for model.frame
-    mf_args <- list(
-      formula = formula_list[[param]],
-      data = data,
-      subset = subset,
-      na.action = na.action,
-      drop.unused.levels = TRUE
+  # Reuse the prediction calls of the model frame (poly(), scale(), ...)
+  as_text <- function(v) paste(deparse(v, width.cutoff = 500L), collapse = " ")
+  idx <- match(
+    vapply(attr(part_terms, "variables"), as_text, ""),
+    vapply(attr(full_terms, "variables"), as_text, "")
+  )
+  attr(part_terms, "predvars") <- attr(full_terms, "predvars")[idx]
+
+  part_terms
+}
+
+
+#' Check the Design Matrix of One Parameter
+#'
+#' @param X Design matrix.
+#' @param param Name of the parameter the matrix belongs to.
+#' @return \code{NULL}, invisibly; an error if the matrix cannot be used.
+#' @noRd
+.check_design <- function(X, param) {
+  if (ncol(X) == 0L) {
+    stop("The formula part for '", param, "' has no terms; use '1' for an ",
+      "intercept-only part",
+      call. = FALSE
+    )
+  }
+
+  if (any(!is.finite(X))) {
+    stop("The design matrix for '", param, "' has missing or infinite values",
+      call. = FALSE
+    )
+  }
+
+  # Columns that are linear combinations of others leave coefficients undefined
+  qr_x <- qr(X, tol = 1e-7)
+  if (qr_x$rank < ncol(X)) {
+    aliased <- colnames(X)[qr_x$pivot[-seq_len(qr_x$rank)]]
+    stop("The design matrix for '", param, "' is rank deficient (rank ",
+      qr_x$rank, ", ", ncol(X), " columns). Remove constant or collinear ",
+      "terms: ", paste(aliased, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  invisible(NULL)
+}
+
+
+#' Design Matrices from the Model Frame
+#'
+#' @param mf Model frame built from the full formula.
+#' @param formula The \code{Formula} object the frame was built from.
+#' @param data The \code{data} argument of the fit, used to expand \code{.}.
+#' @param param_names Names of the modeled parameters, in formula-part order.
+#' @param contrasts Optional list of contrasts for factors.
+#' @return A list with, per parameter, the design \code{matrices},
+#'   \code{terms}, factor \code{levels} and \code{contrasts}; \code{terms} also
+#'   holds the terms of the frame as \code{full}.
+#' @noRd
+.extract_model_data <- function(mf, formula, data, param_names, contrasts) {
+  full_terms <- attr(mf, "terms")
+  n_parts <- length(formula)[2L]
+
+  model_data <- list(
+    matrices = list(),
+    terms = list(full = full_terms),
+    levels = list(),
+    contrasts = list()
+  )
+
+  for (i in seq_along(param_names)) {
+    param <- param_names[i]
+
+    # Formula part i belongs to the i-th parameter; missing parts are
+    # intercept-only
+    part_terms <- .part_terms(
+      formula, if (i <= n_parts) i else NA, data, full_terms
     )
 
-    # Evaluate and fix weights if provided
-    if (!is.null(weights)) {
-      weight_val <- tryCatch(weights, error = function(e) NULL)
-      if (!is.null(weight_val) && !is.function(weight_val)) {
-        mf_args$weights <- weight_val
-      }
-    }
+    # Contrasts apply to the factors that appear in this part
+    part_vars <- rownames(attr(part_terms, "factors"))
+    X <- stats::model.matrix(part_terms, mf,
+      contrasts.arg = contrasts[names(contrasts) %in% part_vars]
+    )
+    .check_design(X, param)
 
-    # Force the evaluation of the model frame in the proper environment
-    model_data$frames[[param]] <- do.call(stats::model.frame, mf_args)
-
-    # Extract response and model matrix
-    model_data$responses[[param]] <- stats::model.response(model_data$frames[[param]])
-    model_data$terms[[param]] <- attr(model_data$frames[[param]], "terms")
-    X <- stats::model.matrix(model_data$terms[[param]], model_data$frames[[param]], contrasts)
     model_data$matrices[[param]] <- X
+    model_data$terms[[param]] <- part_terms
+    model_data$levels[[param]] <- stats::.getXlevels(part_terms, mf)
+    model_data$contrasts[param] <- list(attr(X, "contrasts"))
   }
 
-  # Extract common response variable
-  model_data$y <- model_data$responses[[1]]
-
-  # Store model frame for the first parameter (all should have the same response)
-  model_data$model <- model_data$frames[[1]]
-
-  return(model_data)
+  model_data
 }
 
 
-#' Validate Data for GKw Regression
+#' Validate the Response of a GKw Regression
 #'
-#' @param data Numeric vector to validate.
-#' @param n_params Number of parameters in the selected model.
-#' @return The validated data.
+#' @param y Response taken from the model frame.
+#' @return The response as a numeric vector.
 #' @noRd
-.validate_data <- function(data, n_params) {
-  # Check if data is numeric
-  if (!is.numeric(data)) {
-    stop("Response variable must be numeric")
+.validate_response <- function(y) {
+  if (is.null(y) || !is.numeric(y) || !is.null(dim(y))) {
+    stop("The response must be a numeric vector", call. = FALSE)
   }
 
-  # Check for missing values
-  if (any(is.na(data))) {
-    stop("Response variable contains missing values")
+  if (anyNA(y)) {
+    stop("The response contains missing values", call. = FALSE)
   }
 
-  # Check for values in the (0, 1) interval
-  if (any(data <= 0 | data >= 1)) {
-    stop("Response variable must be in the open interval (0, 1)")
+  # The density is defined on the open unit interval only
+  outside <- y <= 0 | y >= 1
+  if (any(outside)) {
+    stop("The response must be in the open interval (0, 1); ", sum(outside),
+      " of ", length(y), " values are outside it (range ",
+      format(min(y)), " to ", format(max(y)), ")",
+      call. = FALSE
+    )
   }
 
-  # Return the validated data
-  return(data)
-}
-
-
-#' Process Fixed Parameters for GKw Regression
-#'
-#' @param fixed List of fixed parameters or coefficients.
-#' @param param_names Names of the parameters for the specified family.
-#' @param fixed_params List of fixed parameters from the family definition.
-#' @return A list of processed fixed parameters and coefficients.
-#' @noRd
-.process_fixed <- function(fixed, param_names, fixed_params) {
-  # If no additional fixed parameters, return the family's fixed parameters
-  if (is.null(fixed)) {
-    return(fixed_params)
-  }
-
-  # Check if fixed is a valid list
-  if (!is.list(fixed)) {
-    stop("fixed must be a list")
-  }
-
-  # Combine user-defined fixed parameters with family's fixed parameters
-  fixed_combined <- c(fixed, fixed_params)
-
-  # Check for duplicates
-  if (length(unique(names(fixed_combined))) < length(names(fixed_combined))) {
-    stop("Duplicate entries in fixed parameters")
-  }
-
-  return(fixed_combined)
+  stats::setNames(as.numeric(y), names(y))
 }

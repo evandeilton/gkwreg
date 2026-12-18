@@ -90,7 +90,7 @@ test_that("print.gkwreg flags a fit that did not converge", {
   setup <- setup_methods_data()
   fit <- suppressWarnings(gkwreg(y ~ x1 | x2,
     data = setup$data, family = "kw",
-    control = gkw_control(iter.max = 2, hessian = FALSE)
+    control = gkw_control(maxit = 2, hessian = FALSE)
   ))
   expect_false(fit$convergence)
 
@@ -100,7 +100,7 @@ test_that("print.gkwreg flags a fit that did not converge", {
   expect_match(out, "Number of optimizer iterations: 2", fixed = TRUE)
 })
 
-test_that("print.gkwreg reports function evaluations for optim methods", {
+test_that("print.gkwreg reports function evaluations for the BFGS method", {
   setup <- setup_methods_data()
   fit <- suppressWarnings(gkwreg(y ~ x1 | x2,
     data = setup$data, family = "kw",

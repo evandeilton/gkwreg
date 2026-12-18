@@ -15,28 +15,23 @@
 #' \code{\link[betareg]{betareg}}, making it immediately familiar to R users.
 #'
 #' @param formula An object of class \code{\link[Formula]{Formula}} (or one that
-#'   can be coerced to that class). The formula uses extended syntax to specify
-#'   potentially different linear predictors for each distribution parameter:
+#'   can be coerced to that class) with one response and up to one right-hand
+#'   side part per modeled parameter, separated by \code{|}:
 #'
-#'   \code{y ~ model_alpha | model_beta | model_gamma | model_delta | model_lambda}
+#'   \code{y ~ part_1 | part_2 | ...}
 #'
-#'   where:
-#'   \itemize{
-#'     \item \code{y} is the response variable (must be in the open interval (0, 1))
-#'     \item \code{model_alpha} specifies predictors for the \eqn{\alpha} parameter
-#'     \item \code{model_beta} specifies predictors for the \eqn{\beta} parameter
-#'     \item \code{model_gamma} specifies predictors for the \eqn{\gamma} parameter
-#'     \item \code{model_delta} specifies predictors for the \eqn{\delta} parameter
-#'     \item \code{model_lambda} specifies predictors for the \eqn{\lambda} parameter
-#'   }
+#'   Part \eqn{i} is the linear predictor of the \eqn{i}-th modeled parameter of
+#'   \code{family}, in the order listed under \code{family} (for example
+#'   \eqn{\alpha, \beta} for \code{"kw"} and \eqn{\gamma, \delta} for
+#'   \code{"beta"}). Omitted trailing parts are intercept-only, so
+#'   \code{y ~ x} models only the first parameter with \code{x}. More parts
+#'   than modeled parameters are an error. \code{offset()} terms are not
+#'   supported and are an error. The response must lie in the open interval
+#'   (0, 1) and may be an expression such as \code{I(a / b)}. See Details.
 #'
-#'   If a part is omitted or specified as \code{~ 1}, an intercept-only model is
-#'   used for that parameter. Parts corresponding to fixed parameters (determined
-#'   by \code{family}) are automatically ignored. See Details and Examples for
-#'   proper usage.
-#'
-#' @param data A data frame containing the variables specified in \code{formula}.
-#'   Standard R subsetting and missing value handling apply.
+#' @param data An optional data frame with the variables of \code{formula}.
+#'   Variables not found in \code{data} are taken from the environment of
+#'   \code{formula}.
 #'
 #' @param family A character string specifying the distribution family from the
 #'   Generalized Kumaraswamy hierarchy. Must be one of:
@@ -102,76 +97,39 @@
 #'     \item{\code{"inverse-square"}}{Inverse squared link. Maps \eqn{x \to 1/x^2}.}
 #'   }
 #'
-#' @param link_scale Numeric scale factor(s) controlling the transformation intensity
-#'   of link functions. Can be:
-#'   \itemize{
-#'     \item \strong{Single numeric}: Same scale for all parameters.
-#'     \item \strong{Named list}: Parameter-specific scales for fine-tuning.
-#'       Example: \code{link_scale = list(alpha = 10, beta = 10, delta = 1)}
-#'       Parameters not named in the list keep their default scale.
-#'   }
+#' @param link_scale Scale of the bounded links (\code{"logit"},
+#'   \code{"probit"}, \code{"cloglog"}, \code{"cauchy"}): the upper bound of
+#'   the parameter, which then lies in (0, \code{link_scale}); the default is
+#'   10. The other links do not use it (default 1). Either a single positive
+#'   number for all modeled parameters or a named list such as
+#'   \code{link_scale = list(delta = 20)}; parameters not named keep their
+#'   default.
 #'
-#'   \strong{Default scales} (used if \code{link_scale = NULL}):
-#'   \itemize{
-#'     \item 10 for \eqn{\alpha, \beta, \gamma, \lambda}
-#'     \item 1 for \eqn{\delta}
-#'   }
+#' @param subset An optional expression, evaluated in \code{data}, that selects
+#'   the observations used in the fit (e.g., \code{subset = x1 > 0}).
 #'
-#'   Larger values produce more gradual transformations; smaller values produce
-#'   more extreme transformations. For probability-type links (logit, probit),
-#'   smaller scales (e.g., 0.5-2) create steeper response curves, while larger
-#'   scales (e.g., 5-20) create gentler curves. Adjust if convergence issues arise
-#'   or if you need different response sensitivities.
-#'
-#' @param subset Optional vector specifying a subset of observations to be used
-#'   in fitting. Can be a logical vector, integer indices, or expression evaluating
-#'   to one of these. Standard R subsetting rules apply.
-#'
-#' @param weights Optional numeric vector of prior weights (e.g., frequency weights)
-#'   for observations. Should be non-negative. Currently experimental; use with
-#'   caution and validate results.
-#'
-#' @param offset Optional numeric vector or matrix specifying an \emph{a priori} known
-#'   component to be included in the linear predictor(s). If a vector, it is applied
-#'   to the first parameter's predictor. If a matrix, columns correspond to parameters
-#'   in order (\eqn{\alpha, \beta, \gamma, \delta, \lambda}). Offsets are added to
-#'   the linear predictor \emph{before} applying the link function.
-#'
-#' @param na.action A function specifying how to handle missing values (\code{NA}s).
-#'   Options include:
-#'   \describe{
-#'     \item{\code{na.fail}}{Stop with error if \code{NA}s present (default via
-#'       \code{getOption("na.action")})}
-#'     \item{\code{\link[stats]{na.omit}}}{Remove observations with \code{NA}s}
-#'     \item{\code{\link[stats]{na.exclude}}}{Like \code{na.omit} but preserves
-#'       original length in residuals/fitted values}
-#'   }
-#'   See \code{\link[stats]{na.action}} for details.
+#' @param na.action A function that handles missing values in the variables of
+#'   any formula part; the default is \code{getOption("na.action")}, usually
+#'   \code{\link[stats]{na.omit}}, which drops every row with a missing value.
+#'   \code{\link[stats]{na.fail}} stops with an error.
+#'   \code{\link[stats]{na.exclude}} drops the same rows as \code{na.omit};
+#'   fitted values and residuals are not padded with \code{NA}.
 #'
 #' @param contrasts Optional list specifying contrasts for factor variables in the
 #'   model. Format: named list where names are factor variable names and values are
 #'   contrast specifications. See \code{\link[stats]{contrasts}} and the
 #'   \code{contrasts.arg} argument of \code{\link[stats]{model.matrix}}.
 #'
-#' @param control A list of control parameters from \code{\link{gkw_control}}
-#'   specifying technical details of the fitting process. This includes:
-#'   \itemize{
-#'     \item Optimization algorithm (\code{method})
-#'     \item Starting values (\code{start})
-#'     \item Fixed parameters (\code{fixed})
-#'     \item Convergence tolerances (\code{maxit}, \code{reltol}, \code{abstol})
-#'     \item Hessian computation (\code{hessian})
-#'     \item Verbosity (\code{silent}, \code{trace})
-#'   }
+#' @param control An object from \code{\link{gkw_control}} with the optimizer
+#'   (\code{method}), the starting values (\code{start}), the iteration limit
+#'   and tolerance (\code{maxit}, \code{reltol}), the Hessian computation
+#'   (\code{hessian}) and the verbosity (\code{silent}, \code{trace}).
+#'   Default \code{gkw_control()}.
 #'
-#'   Default is \code{gkw_control()} which uses sensible defaults for most problems.
-#'   See \code{\link{gkw_control}} for complete documentation of all options.
-#'   \strong{Most users never need to modify control parameters.}
-#'
-#' @param model Logical. If \code{TRUE} (default), the model frame (data frame
-#'   containing all variables used in fitting) is returned as component \code{model}
-#'   of the result. Useful for prediction and diagnostics. Set to \code{FALSE} to
-#'   reduce object size.
+#' @param model Logical. If \code{TRUE} (default), the model frame (the response
+#'   and the variables of all formula parts, for the observations used in the
+#'   fit) is returned as component \code{model} of the result. Set to
+#'   \code{FALSE} to reduce object size.
 #'
 #' @param x Logical. If \code{TRUE}, the list of model matrices (one for each
 #'   modeled parameter) is returned as component \code{x}. Default \code{FALSE}.
@@ -182,13 +140,6 @@
 #'   by \code{na.action} and \code{subset}) is returned as component \code{y}.
 #'   Useful for residual calculations and diagnostics.
 #'
-#' @param ... Additional arguments. Currently used only for backward compatibility
-#'   with deprecated arguments from earlier versions. Using deprecated arguments
-#'   triggers informative warnings with migration guidance. Examples of deprecated
-#'   arguments: \code{plot}, \code{conf.level}, \code{method}, \code{start},
-#'   \code{fixed}, \code{hessian}, \code{silent}, \code{optimizer.control}.
-#'   These should now be passed via the \code{control} argument.
-#'
 #' @return
 #' An object of class \code{"gkwreg"}, which is a list containing the following
 #' components. Standard S3 methods are available for this class (see Methods section).
@@ -196,7 +147,7 @@
 #' \strong{Model Specification:}
 #' \describe{
 #'   \item{\code{call}}{The matched function call}
-#'   \item{\code{formula}}{The \code{Formula} object used}
+#'   \item{\code{formula}}{The \code{formula} argument as passed in the call}
 #'   \item{\code{family}}{Character string: distribution family used}
 #'   \item{\code{link}}{Named list: link function of every modeled parameter
 #'     of the family, in the order of \code{param_names}}
@@ -204,7 +155,12 @@
 #'     of the family, in the same order}
 #'   \item{\code{param_names}}{Character vector: names of parameters for this family}
 #'   \item{\code{fixed_params}}{Named list: parameters fixed by family definition}
-#'   \item{\code{control}}{The \code{gkw_control} object used for fitting}
+#'   \item{\code{terms}}{Named list of terms objects: \code{full}, the terms of
+#'     the model frame, and one per modeled parameter for its formula part}
+#'   \item{\code{levels}}{Named list with, per modeled parameter, the levels of
+#'     the factors in its formula part}
+#'   \item{\code{contrasts}}{Named list with, per modeled parameter, the
+#'     contrasts used for the factors in its formula part}
 #' }
 #'
 #' \strong{Parameter Estimates:}
@@ -270,8 +226,8 @@
 #'     A fit with \code{convergence = FALSE} is returned with a warning}
 #'   \item{\code{message}}{Character: convergence message from optimizer}
 #'   \item{\code{iterations}}{Integer: number of optimizer iterations for
-#'     \code{method = "nlminb"}; \code{NA} for the \code{optim} methods, which
-#'     do not count iterations}
+#'     \code{method = "nlminb"}; \code{NA} for \code{method = "BFGS"},
+#'     because \code{optim} does not count iterations}
 #'   \item{\code{evaluations}}{Named integer vector: number of objective
 #'     function and gradient evaluations (\code{function}, \code{gradient})}
 #'   \item{\code{method}}{Character: optimization method used
@@ -280,7 +236,8 @@
 #'
 #' \strong{Optional Components} (returned if requested via \code{model}, \code{x}, \code{y}):
 #' \describe{
-#'   \item{\code{model}}{Data frame: the model frame (if \code{model = TRUE})}
+#'   \item{\code{model}}{Data frame: the model frame of all formula parts
+#'     (if \code{model = TRUE})}
 #'   \item{\code{x}}{Named list: model matrices for each parameter
 #'     (if \code{x = TRUE})}
 #'   \item{\code{y}}{Numeric vector: the response variable (if \code{y = TRUE})}
@@ -374,37 +331,32 @@
 #'
 #' \subsection{Formula Specification}{
 #'
-#' The extended formula syntax allows different predictors for each parameter:
+#' Each formula part is the linear predictor of one modeled parameter:
 #'
-#' \strong{Basic Examples:}
 #' \preformatted{
-#'   # Same predictors for both parameters (two-parameter family)
-#'   y ~ x1 + x2
-#'   # Equivalent to: y ~ x1 + x2 | x1 + x2
+#'   # family = "kw" models alpha and beta
+#'   y ~ x1 + x2            # alpha ~ x1 + x2, beta ~ 1
+#'   y ~ x1 + x2 | x3 + x4  # alpha ~ x1 + x2, beta ~ x3 + x4
+#'   y ~ 1 | x3             # alpha ~ 1,       beta ~ x3
 #'
-#'   # Different predictors per parameter
-#'   y ~ x1 + x2 | x3 + x4
-#'   # alpha depends on x1, x2
-#'   # beta depends on x3, x4
+#'   # family = "beta" models gamma and delta
+#'   y ~ x1 | x2            # gamma ~ x1, delta ~ x2
 #'
-#'   # Intercept-only for some parameters
-#'   y ~ x1 | 1
-#'   # alpha depends on x1
-#'   # beta has only intercept
-#'
-#'   # Complex specification (five-parameter family)
+#'   # family = "gkw" models alpha, beta, gamma, delta and lambda
 #'   y ~ x1 | x2 | x3 | x4 | x5
-#'   # alpha ~ x1, beta ~ x2, gamma ~ x3, delta ~ x4, lambda ~ x5
 #' }
 #'
-#' \strong{Important Notes:}
 #' \itemize{
-#'   \item Formula parts correspond to parameters in order:
-#'     \eqn{\alpha}, \eqn{\beta}, \eqn{\gamma}, \eqn{\delta}, \eqn{\lambda}
-#'   \item Unused parts (due to family constraints) are automatically ignored
-#'   \item Use \code{.} to include all predictors: \code{y ~ . | .}
-#'   \item Standard R formula features work: interactions (\code{x1:x2}),
-#'     polynomials (\code{poly(x, 2)}), transformations (\code{log(x)}), etc.
+#'   \item The parts follow the modeled parameters of the family, not the fixed
+#'     ones: for \code{"mc"} they are \eqn{\gamma}, \eqn{\delta}, \eqn{\lambda}.
+#'   \item One model frame is built from all parts, so \code{subset} and
+#'     \code{na.action} select the same observations for every parameter.
+#'   \item \code{.} in a part stands for all variables in \code{data} other
+#'     than the response: \code{y ~ . | .}
+#'   \item Factors, interactions (\code{x1:x2}), and transformations
+#'     (\code{poly(x, 2)}, \code{log(x)}) work as in \code{\link[stats]{lm}}.
+#'   \item The design matrix of every part must have full column rank; a
+#'     constant or collinear column is an error that names the parameter.
 #' }
 #' }
 #'
@@ -424,49 +376,34 @@
 #' }
 #'
 #' \strong{Link Scales:}
-#' The \code{link_scale} parameter controls transformation intensity. Think of it
-#' as a "sensitivity" parameter:
-#' \itemize{
-#'   \item \strong{Larger values} (e.g., 20): Gentler response to predictor changes
-#'   \item \strong{Smaller values} (e.g., 2): Steeper response to predictor changes
-#'   \item \strong{Default (10)}: Balanced, works well for most cases
-#' }
-#'
-#' Adjust only if:
-#' \itemize{
-#'   \item Convergence difficulties arise
-#'   \item You need very steep or very gentle response curves
-#'   \item Predictors have unusual scales (very large or very small)
-#' }
+#' Under a bounded link (logit, probit, cloglog, cauchy) the parameter is
+#' \code{link_scale} times the inverse link of the linear predictor, so it
+#' lies in (0, \code{link_scale}). The default is 10; the other links do not
+#' use the scale.
 #' }
 #'
 #' \subsection{Optimization and Convergence}{
 #'
-#' The default optimizer (\code{method = "nlminb"}) works well for most problems.
-#' If convergence issues occur:
+#' The negative log-likelihood is minimized with \code{\link[stats]{nlminb}}
+#' (default) or with the BFGS method of \code{\link[stats]{optim}}, both using
+#' the gradient computed by automatic differentiation; see
+#' \code{\link{gkw_control}}. If convergence issues occur:
 #'
 #' \strong{1. Check Data:}
 #' \itemize{
-#'   \item Ensure response is strictly in (0, 1)
 #'   \item Check for extreme outliers or influential points
-#'   \item Verify predictors aren't perfectly collinear
+#'   \item Check for nearly collinear predictors
 #'   \item Consider rescaling predictors to similar ranges
 #' }
 #'
-#' \strong{2. Try Alternative Optimizers:}
+#' \strong{2. Try the Other Optimizer:}
 #' \preformatted{
-#'   # BFGS often more robust for difficult problems
 #'   fit <- gkwreg(y ~ x, data,
 #'                 control = gkw_control(method = "BFGS"))
-#'
-#'   # Nelder-Mead for non-smooth objectives
-#'   fit <- gkwreg(y ~ x, data,
-#'                 control = gkw_control(method = "Nelder-Mead"))
 #' }
 #'
-#' \strong{3. Adjust Tolerances:}
+#' \strong{3. Adjust the Iteration Limit and Tolerance:}
 #' \preformatted{
-#'   # Increase iterations and loosen tolerance
 #'   fit <- gkwreg(y ~ x, data,
 #'                 control = gkw_control(maxit = 1000, reltol = 1e-6))
 #' }
@@ -917,14 +854,14 @@
 #'   y ~ x | x | x | x | x,
 #'   data = sim_data2,
 #'   family = "gkw",
-#'   control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+#'   control = gkw_control(method = "BFGS", maxit = 2000)
 #' )
 #' summary(fit_gkw)
 #'
 #' # SECTION 10: Handling Convergence Issues
 #'
-#' # Example 10.1: Try different optimizers
-#' methods <- c("nlminb", "BFGS", "Nelder-Mead", "CG")
+#' # Example 10.1: Try both optimizers
+#' methods <- c("nlminb", "BFGS")
 #' fits_methods <- lapply(methods, function(m) {
 #'   tryCatch(
 #'     gkwreg(yield ~ batch + temp, GasolineYield,
@@ -1057,102 +994,13 @@ gkwreg <- function(formula,
                    family = c("gkw", "bkw", "kkw", "ekw", "mc", "kw", "beta"),
                    link = NULL,
                    link_scale = NULL,
-                   subset = NULL,
-                   weights = NULL,
-                   offset = NULL,
-                   na.action = getOption("na.action"),
+                   subset,
+                   na.action,
                    contrasts = NULL,
                    control = gkw_control(),
                    model = TRUE,
                    x = FALSE,
-                   y = TRUE,
-                   ...) {
-  # BACKWARD COMPATIBILITY LAYER
-  # Handle deprecated arguments with informative warnings
-
-
-  dots <- list(...)
-
-  # Check for completely removed arguments (violated Separation of Concerns)
-  if ("plot" %in% names(dots)) {
-    warning(
-      "Argument 'plot' has been removed from gkwreg().\n",
-      "  Reason: This argument had no effect and was misleading.\n",
-      "  Solution: Use plot(fitted_model) after fitting to generate diagnostics.\n",
-      "  Example: fit <- gkwreg(...); plot(fit)",
-      call. = FALSE
-    )
-    dots$plot <- NULL
-  }
-
-  if ("conf.level" %in% names(dots)) {
-    warning(
-      "Argument 'conf.level' has been removed from gkwreg().\n",
-      "  Reason: Confidence intervals can be computed at any level without refitting.\n",
-      "  Solution: Use confint(fitted_model, level = your_level) after fitting.\n",
-      "  Example: fit <- gkwreg(...); confint(fit, level = 0.90)",
-      call. = FALSE
-    )
-    dots$conf.level <- NULL
-  }
-
-  # Check for arguments that moved to control object
-  moved_to_control <- c(
-    "method", "start", "fixed", "hessian",
-    "silent", "optimizer.control"
-  )
-  found_moved <- intersect(names(dots), moved_to_control)
-
-  if (length(found_moved) > 0) {
-    warning(
-      "Arguments ", paste0("'", found_moved, "'", collapse = ", "),
-      " should now be passed via 'control' argument.\n",
-      "  New syntax: gkwreg(..., control = gkw_control(",
-      paste(found_moved, "= ...", collapse = ", "), "))\n",
-      "  Attempting to use provided values, but please update your code.",
-      call. = FALSE, immediate. = TRUE
-    )
-
-    # Build control from deprecated arguments
-    deprecated_control_args <- list()
-    for (arg in found_moved) {
-      if (arg == "optimizer.control") {
-        # Special handling: merge optimizer.control into control
-        opt_ctrl <- dots[[arg]]
-        if (is.list(opt_ctrl)) {
-          deprecated_control_args <- utils::modifyList(deprecated_control_args, opt_ctrl)
-        }
-      } else {
-        deprecated_control_args[[arg]] <- dots[[arg]]
-      }
-      dots[[arg]] <- NULL
-    }
-
-    # Merge deprecated args with user-provided control (user takes precedence)
-    if (inherits(control, "gkw_control")) {
-      # Convert control object to list, merge, then recreate
-      control_list <- as.list(control)
-      control_list <- utils::modifyList(deprecated_control_args, control_list)
-      control <- do.call(gkw_control, control_list[names(control_list) %in%
-        names(formals(gkw_control))])
-    } else {
-      # User provided a list directly, merge it
-      deprecated_control_args <- utils::modifyList(
-        deprecated_control_args,
-        as.list(control)
-      )
-      control <- do.call(gkw_control, deprecated_control_args)
-    }
-  }
-
-  # Warn about completely unused arguments
-  if (length(dots) > 0) {
-    warning(
-      "Unused arguments: ", paste(names(dots), collapse = ", "),
-      call. = FALSE
-    )
-  }
-
+                   y = TRUE) {
   # VALIDATION & SETUP
   # Store the call for the result
   call <- match.call()
@@ -1191,23 +1039,13 @@ gkwreg <- function(formula,
   use_nlminb <- (method == "nlminb")
   silent <- control$silent
 
-  # PARAMETER & FORMULA PROCESSING
-  # Using existing internal functions
+  # PARAMETERS & LINKS
 
   # Get parameter information for the specified family
   param_info <- .get_family_param_info(family)
   param_names <- param_info$names
   fixed_params <- param_info$fixed
   param_positions <- param_info$positions
-
-  # Convert to Formula object
-  formula_obj <- Formula::as.Formula(formula)
-
-  # Process formula parts for each parameter
-  formula_list <- .process_formula_parts(
-    formula_obj, param_names,
-    fixed_params, data
-  )
 
   # Process link functions
   link_list <- .process_link(link, param_names, fixed_params)
@@ -1221,74 +1059,90 @@ gkwreg <- function(formula,
   # Convert link strings to integers for TMB
   link_ints <- .convert_links_to_int(link_list)
 
-  # DATA EXTRACTION & VALIDATION
-  # Using existing internal functions
+  # MODEL FRAME & DESIGN MATRICES
 
-  # Extract model frames, responses, and model matrices
+  formula_obj <- Formula::as.Formula(formula)
+  if (length(formula_obj)[1L] != 1L) {
+    stop("'formula' must have exactly one response", call. = FALSE)
+  }
+
+  # Formula part i belongs to the i-th modeled parameter of the family, so
+  # there cannot be more parts than modeled parameters
+  n_parts <- length(formula_obj)[2L]
+  if (n_parts > length(param_names)) {
+    stop("'formula' has ", n_parts, " parts but family '", family,
+      "' models ", length(param_names), " parameters (",
+      paste(param_names, collapse = ", "), ")",
+      call. = FALSE
+    )
+  }
+
+  # One model frame for all parts, so that data, subset and na.action act on
+  # every variable of the model at once
+  mf <- call[c(1L, match(c("formula", "data", "subset", "na.action"), names(call), 0L))]
+  mf$formula <- formula_obj
+  mf$drop.unused.levels <- TRUE
+  mf[[1L]] <- quote(stats::model.frame)
+  mf <- eval(mf, parent.frame())
+
+  # The design matrices carry no offset, so an offset() term cannot be used
+  if (!is.null(attr(attr(mf, "terms"), "offset"))) {
+    stop("offset() terms are not supported in 'formula'", call. = FALSE)
+  }
+
+  if (nrow(mf) == 0L) {
+    stop("No observations left after applying 'subset' and 'na.action'",
+      call. = FALSE
+    )
+  }
+
+  # Response in (0, 1)
+  y_var <- .validate_response(stats::model.response(mf))
+
+  # One full-rank design matrix per modeled parameter
   model_data <- .extract_model_data(
-    formula_list = formula_list,
-    data = data,
-    subset = subset,
-    weights = weights,
-    na.action = na.action,
-    offset = offset,
-    contrasts = contrasts,
-    original_call = call
+    mf = mf,
+    formula = formula_obj,
+    data = if (missing(data)) NULL else data,
+    param_names = param_names,
+    contrasts = contrasts
   )
 
-  # Get response variable
-  y_var <- model_data$y
-
-  # Validate response is in (0, 1)
-  invisible(.validate_data(y_var, length(param_names)))
-
-  # FIXED PARAMETERS PROCESSING
-  # Using existing internal function
-
-  # Process fixed parameters (from control or family definition)
-  fixed_processed <- .process_fixed(control$fixed, param_names, fixed_params)
-
   # TMB PREPARATION
-  # Using existing internal functions
 
   # Prepare TMB data with correct matrices based on family
   tmb_data <- .prepare_tmb_data(
-    model_data, family, param_names, fixed_processed,
-    link_ints, link_scale_list, y_var, param_positions
-  )
-
-  # Prepare TMB parameters in the correct structure for the family
-  tmb_params <- .prepare_tmb_params(
-    model_data, family, param_names, fixed_processed,
+    model_data, param_names, link_ints, link_scale_list, y_var,
     param_positions
   )
 
-  # Override with user-provided starting values if available
-  if (!is.null(control$start)) {
-    for (param_name in names(control$start)) {
-      if (param_name %in% param_names) {
-        pos <- param_positions[[param_name]]
-        tmb_param_name <- paste0("beta", pos)
-        if (tmb_param_name %in% names(tmb_params)) {
-          user_start <- control$start[[param_name]]
-          expected_length <- length(tmb_params[[tmb_param_name]])
-          if (length(user_start) == expected_length) {
-            tmb_params[[tmb_param_name]] <- user_start
-          } else {
-            warning(
-              "Starting value for '", param_name, "' has length ",
-              length(user_start), " but expected ", expected_length,
-              ". Ignoring user-provided starting value.",
-              call. = FALSE
-            )
-          }
-        }
-      }
+  # Prepare TMB parameters in the correct structure for the family
+  tmb_params <- .prepare_tmb_params(model_data, param_names, param_positions)
+
+  # User starting values: one finite value per design column of a modeled
+  # parameter
+  for (param_name in names(control$start)) {
+    if (!param_name %in% param_names) {
+      stop("'start' names '", param_name, "', which is not a modeled ",
+        "parameter of family '", family, "' (",
+        paste(param_names, collapse = ", "), ")",
+        call. = FALSE
+      )
     }
+    user_start <- control$start[[param_name]]
+    tmb_param_name <- paste0("beta", param_positions[[param_name]])
+    expected_length <- length(tmb_params[[tmb_param_name]])
+    if (!is.numeric(user_start) || length(user_start) != expected_length ||
+      any(!is.finite(user_start))) {
+      stop("'start$", param_name, "' must have ", expected_length,
+        " finite numeric value(s)",
+        call. = FALSE
+      )
+    }
+    tmb_params[[tmb_param_name]] <- as.numeric(user_start)
   }
 
   # TMB MODEL COMPILATION
-  # Using existing internal function
 
   # Determine TMB model name based on family
   if (family == "beta") {
@@ -1323,7 +1177,7 @@ gkwreg <- function(formula,
         start = obj$par,
         objective = obj$fn,
         gradient = obj$gr,
-        control = control$nlminb_control
+        control = .optimizer_control(control)
       ),
       error = function(e) {
         stop("Optimization with nlminb failed: ", e$message, call. = FALSE)
@@ -1351,7 +1205,7 @@ gkwreg <- function(formula,
         fn = obj$fn,
         gr = obj$gr,
         method = method,
-        control = control$optim_control
+        control = .optimizer_control(control)
       ),
       error = function(e) {
         stop("Optimization with optim (", method, ") failed: ",
@@ -1368,8 +1222,10 @@ gkwreg <- function(formula,
       convergence = (opt$convergence == 0),
       message = if (opt$convergence == 0) {
         "Successful convergence"
+      } else if (opt$convergence == 1) {
+        "iteration limit reached without convergence"
       } else {
-        paste("Optimization failed (code ", opt$convergence, ")")
+        paste0("Optimization failed (code ", opt$convergence, ")")
       },
       iterations = NA_integer_,
       evaluations = opt$counts
@@ -1391,10 +1247,9 @@ gkwreg <- function(formula,
   }
 
   # COEFFICIENT NAMING
-  # Using existing internal function
 
   # Format coefficient names with parameter mappings
-  coef_names <- .format_coefficient_names(param_names, model_data, param_positions)
+  coef_names <- .format_coefficient_names(param_names, model_data)
   names(fit_result$coefficients) <- coef_names
 
   # HESSIAN & STANDARD ERRORS
@@ -1515,7 +1370,6 @@ gkwreg <- function(formula,
 
 
   # BUILD RESULT OBJECT
-  # CRITICAL: Maintain exact same structure and names as original
 
 
   result <- list(
@@ -1548,14 +1402,16 @@ gkwreg <- function(formula,
     efron_r2 = efron_r2,
     mean_absolute_error = mean_absolute_error,
     method = method,
-    control = control, # Store control for reference
+    terms = model_data$terms,
+    levels = model_data$levels,
+    contrasts = model_data$contrasts,
     tmb_object = obj
   )
 
   # Add optional components
   if (x) result$x <- model_data$matrices
   if (y) result$y <- y_var
-  if (model) result$model <- model_data$model
+  if (model) result$model <- mf
 
   # Set class
   class(result) <- "gkwreg"
@@ -1567,64 +1423,17 @@ gkwreg <- function(formula,
 #' Prepare TMB Parameters for GKw Regression
 #'
 #' @param model_data List of model data.
-#' @param family Family name.
-#' @param param_names Names of parameters.
-#' @param fixed List of fixed parameters.
+#' @param param_names Names of the modeled parameters.
 #' @param param_positions Parameter position mapping for the family.
 #' @return A list with TMB parameters.
 #' @noRd
-.prepare_tmb_params <- function(model_data, family, param_names, fixed, param_positions) {
-  # Initialize params list with empty vectors for beta1, beta2, etc.
+.prepare_tmb_params <- function(model_data, param_names, param_positions) {
   params <- list()
 
-  # Number of beta parameters needed depends on the family
-  num_params <- switch(family,
-    "gkw" = 5,
-    "bkw" = 4,
-    "kkw" = 4,
-    "ekw" = 3,
-    "mc" = 3,
-    "kw" = 2,
-    "beta" = 2
-  )
-
-  # Initialize empty vectors for all beta parameters
-  for (i in 1:num_params) {
-    params[[paste0("beta", i)]] <- numeric(0)
-  }
-
-  # Get non-fixed parameters
-  non_fixed_params <- setdiff(param_names, names(fixed))
-
-  # Fill in the parameter vectors
-  for (param in non_fixed_params) {
-    # Get TMB parameter position based on family
-    tmb_pos <- param_positions[[param]]
-
-    # Skip if not mapped
-    if (is.null(tmb_pos) || is.na(tmb_pos)) next
-
-    # Get the model matrix for this parameter
-    mat_name <- paste0("beta", tmb_pos)
-
-    # If parameter exists in model_data, use it
-    if (param %in% names(model_data$matrices)) {
-      X <- model_data$matrices[[param]]
-
-      # Initialize with zeros
-      params[[mat_name]] <- rep(0, ncol(X))
-
-      # Set reasonable starting values for intercept
-      if (ncol(X) > 0) {
-        # Intercepts start at eta = 0 (slopes are already zero)
-        if (param %in% c("alpha", "beta", "gamma", "lambda")) {
-          params[[mat_name]][1] <- 0.0 # parameter = 1 under the log link
-        } else if (param == "delta") {
-          # Scaled logit: delta = link_scale / 2 (5 with the default scale 10)
-          params[[mat_name]][1] <- 0.0
-        }
-      }
-    }
+  # Coefficients start at zero, so eta = 0 for every observation
+  for (param in param_names) {
+    params[[paste0("beta", param_positions[[param]])]] <-
+      rep(0, ncol(model_data$matrices[[param]]))
   }
 
   return(params)
@@ -1634,16 +1443,14 @@ gkwreg <- function(formula,
 #' Prepare TMB Data for GKw Regression
 #'
 #' @param model_data List of model data.
-#' @param family Family name.
-#' @param param_names Names of parameters.
-#' @param fixed List of fixed parameters and coefficients.
+#' @param param_names Names of the modeled parameters.
 #' @param link_ints List of link function integers.
 #' @param link_scale_list List of link scale values.
 #' @param y Response variable.
 #' @param param_positions Parameter position mapping for the family.
 #' @return A list with TMB data.
 #' @noRd
-.prepare_tmb_data <- function(model_data, family, param_names, fixed, link_ints, link_scale_list, y, param_positions) {
+.prepare_tmb_data <- function(model_data, param_names, link_ints, link_scale_list, y, param_positions) {
   # Initialize TMB data
   tmb_data <- list(
     y = y,
@@ -1652,61 +1459,13 @@ gkwreg <- function(formula,
     userChunkSize = 100 # Reasonable chunk size
   )
 
-  # All families need matrices and link types
-  # The number of X matrices and link types needed depends on the family
-  num_params <- switch(family,
-    "gkw" = 5,
-    "bkw" = 4,
-    "kkw" = 4,
-    "ekw" = 3,
-    "mc" = 3,
-    "kw" = 2,
-    "beta" = 2
-  )
-
-  # Initialize default matrices and links for all required parameters
-  for (i in 1:num_params) {
-    matrix_name <- paste0("X", i)
-    link_name <- paste0("link_type", i)
-    scale_name <- paste0("scale", i)
-
-    # Default empty matrix with 1 column (intercept only)
-    tmb_data[[matrix_name]] <- matrix(0, nrow = length(y), ncol = 1)
-
-    # Default link is log (1) and scale is 10
-    tmb_data[[link_name]] <- 1
-    tmb_data[[scale_name]] <- 10.0
-  }
-
-  # Fill in actual matrices and links for non-fixed parameters
-  non_fixed_params <- setdiff(param_names, names(fixed))
-
-  for (param in non_fixed_params) {
-    # Get TMB parameter position based on family
+  # Design matrix, link type and link scale of each modeled parameter
+  for (param in param_names) {
     tmb_pos <- param_positions[[param]]
 
-    # Skip if not mapped
-    if (is.null(tmb_pos) || is.na(tmb_pos)) next
-
-    # Update matrix, link type and scale
-    matrix_name <- paste0("X", tmb_pos)
-    link_name <- paste0("link_type", tmb_pos)
-    scale_name <- paste0("scale", tmb_pos)
-
-    # If parameter exists in model_data, use it
-    if (param %in% names(model_data$matrices)) {
-      tmb_data[[matrix_name]] <- model_data$matrices[[param]]
-
-      # If link exists, use it
-      if (param %in% names(link_ints)) {
-        tmb_data[[link_name]] <- link_ints[[param]]
-      }
-
-      # If link_scale exists for this parameter, use it
-      if (param %in% names(link_scale_list)) {
-        tmb_data[[scale_name]] <- link_scale_list[[param]]
-      }
-    }
+    tmb_data[[paste0("X", tmb_pos)]] <- model_data$matrices[[param]]
+    tmb_data[[paste0("link_type", tmb_pos)]] <- link_ints[[param]]
+    tmb_data[[paste0("scale", tmb_pos)]] <- link_scale_list[[param]]
   }
 
   return(tmb_data)
