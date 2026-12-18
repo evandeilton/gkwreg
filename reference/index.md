@@ -7,7 +7,7 @@
 - [`BIC(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/BIC.gkwreg.md)
   : Bayesian Information Criterion for GKw Regression Models
 - [`CarTask`](https://evandeilton.github.io/gkwreg/reference/CarTask.md)
-  : Partition-Primed Probability Judgement Task for Car Dealership
+  : Partition-Primed Probability Judgment Task for Car Dealership
 - [`FoodExpenditure`](https://evandeilton.github.io/gkwreg/reference/FoodExpenditure.md)
   : Proportion of Household Income Spent on Food
 - [`GasolineYield`](https://evandeilton.github.io/gkwreg/reference/GasolineYield.md)
@@ -66,8 +66,6 @@
   : Print Method for Generalized Kumaraswamy Regression Models
 - [`residuals(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/residuals.gkwreg.md)
   : Extract Residuals from a Generalized Kumaraswamy Regression Model
-- [`response()`](https://evandeilton.github.io/gkwreg/reference/response.md)
-  : Extract Response Variable from GKw Regression Model
 - [`retinal`](https://evandeilton.github.io/gkwreg/reference/retinal.md)
   : Intraocular Gas Decay in Retinal Surgery
 - [`sdac`](https://evandeilton.github.io/gkwreg/reference/sdac.md) :

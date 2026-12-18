@@ -17,27 +17,27 @@ A data frame with 44 observations on 4 variables:
 
 - accuracy:
 
-  numeric. Reading accuracy score scaled to the open unit interval (0,
-  1). Perfect scores of 1 were replaced with 0.99.
-
-- accuracy1:
-
-  numeric. Unrestricted reading accuracy score in (0, 1), including
-  boundary observations.
+  numeric. Reading accuracy score with the maximum restricted to 0.99
+  rather than 1, from 0.459 to 0.99.
 
 - dyslexia:
 
-  factor. Is the child dyslexic? Levels: `no` (control group) and `yes`
-  (dyslexic group). Sum contrast coding is employed.
+  factor with levels `no` (control group) and `yes` (dyslexic group). Is
+  the child dyslexic? Sum contrast coding is employed.
 
 - iq:
 
-  numeric. Non-verbal intelligence quotient transformed to z-scores
-  (mean = 0, SD = 1).
+  numeric. Non-verbal intelligence quotient transformed to z-scores.
+
+- accuracy1:
+
+  numeric. Unrestricted reading accuracy score with a maximum of 1 (13
+  observations equal 1).
 
 ## Source
 
-Data collected by Pammer and Kevan (2004).
+Taken from the betareg package (Cribari-Neto and Zeileis, 2010). The
+data were collected by Pammer and Kevan (2004).
 
 ## Details
 
@@ -80,9 +80,10 @@ in R: Shaken, Stirred, Mixed, and Partitioned. *Journal of Statistical
 Software*, **48**(11), 1–25.
 [doi:10.18637/jss.v048.i11](https://doi.org/10.18637/jss.v048.i11)
 
-Kosmidis, I., and Zeileis, A. (2024). Extended-Support Beta Regression
-for (0, 1) Responses. *arXiv:2409.07233*.
-[doi:10.48550/arXiv.2409.07233](https://doi.org/10.48550/arXiv.2409.07233)
+Kosmidis, I., and Zeileis, A. (2026). Extended-Support Beta Regression
+for \[0, 1\] Responses. *Journal of the Royal Statistical Society C*,
+**75**(1), 139–157.
+[doi:10.1093/jrsssc/qlaf039](https://doi.org/10.1093/jrsssc/qlaf039)
 
 Pammer, K., and Kevan, A. (2004). *The Contribution of Visual
 Sensitivity, Phonological Processing and Nonverbal IQ to Children's
@@ -124,8 +125,8 @@ summary(fit_kw)
 #>         maxit = 2000))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.2641 -0.0305  0.0093  0.0159  0.0601  0.2986 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.2641 -0.0305  0.0092  0.0159  0.0600  0.2984 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
@@ -140,7 +141,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%     98%
+#>                     2.5 %  97.5 %
 #> alpha:(Intercept)  1.2479  2.1837
 #> alpha:dyslexia     0.3689  1.3576
 #> alpha:iq           0.8329  1.7125
@@ -155,7 +156,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 26.55
-#> beta: 204.8
+#> beta: 204.9
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -168,11 +169,10 @@ summary(fit_kw)
 #> AIC: -122.9 
 #> BIC: -110.4 
 #> RMSE: 0.1094 
-#> Efron's R2: 0.6179 
-#> Mean Absolute Error: 0.0753 
+#> Efron's R2: 0.6181 
+#> Mean Absolute Error: 0.07529 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 82 
 #> 
 
 # Interpretation:
@@ -214,6 +214,8 @@ fit_ekw <- gkwreg(
   family = "ekw",
   control = gkw_control(method = "L-BFGS-B", maxit = 2000)
 )
+#> Warning: Optimizer did not converge: Optimization failed (code  1 ).
+#>   Estimates and inference may be unreliable.
 summary(fit_ekw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -226,8 +228,8 @@ summary(fit_ekw)
 #>         maxit = 2000))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.2447 -0.0243  0.0120  0.0152  0.0687  0.2098 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.2446 -0.0244  0.0119  0.0153  0.0687  0.2101 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)  
@@ -244,7 +246,7 @@ summary(fit_ekw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                          3%     98%
+#>                       2.5 %  97.5 %
 #> alpha:(Intercept)  -10.6284  6.7466
 #> alpha:dyslexia      -3.6319 14.2617
 #> alpha:iq             0.3162  4.3161
@@ -265,7 +267,7 @@ summary(fit_ekw)
 #> beta: 82487
 #> gamma: 1
 #> delta: 0
-#> lambda: 406.7
+#> lambda: 406.3
 #> 
 #> Model fit statistics:
 #> Number of observations: 44 
@@ -274,12 +276,11 @@ summary(fit_ekw)
 #> Log-likelihood: 70.62 
 #> AIC: -123.2 
 #> BIC: -107.2 
-#> RMSE: 0.09657 
-#> Efron's R2: 0.7022 
+#> RMSE: 0.0966 
+#> Efron's R2: 0.702 
 #> Mean Absolute Error: 0.0724 
 #> 
 #> Convergence status: Failed 
-#> Iterations: 117 
 #> 
 
 # Interpretation:
@@ -309,6 +310,8 @@ fit_mc <- gkwreg(
   family = "mc",
   control = gkw_control(method = "L-BFGS-B", maxit = 2000)
 )
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -321,8 +324,8 @@ summary(fit_mc)
 #>     maxit = 2000))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.1376  0.0292  0.7058  0.5179  0.9899  0.9899 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.1373  0.0291  0.7058  0.5179  0.9899  0.9899 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)
@@ -339,18 +342,18 @@ summary(fit_mc)
 #> lambda:dyslexia:iq   2.1484        NaN     NaN      NaN
 #> 
 #> Confidence intervals (95%):
-#>                     3% 98%
-#> gamma:(Intercept)  NaN NaN
-#> gamma:dyslexia     NaN NaN
-#> gamma:iq           NaN NaN
-#> gamma:dyslexia:iq  NaN NaN
-#> delta:(Intercept)  NaN NaN
-#> delta:dyslexia     NaN NaN
-#> delta:iq           NaN NaN
-#> lambda:(Intercept) NaN NaN
-#> lambda:dyslexia    NaN NaN
-#> lambda:iq          NaN NaN
-#> lambda:dyslexia:iq NaN NaN
+#>                    2.5 % 97.5 %
+#> gamma:(Intercept)    NaN    NaN
+#> gamma:dyslexia       NaN    NaN
+#> gamma:iq             NaN    NaN
+#> gamma:dyslexia:iq    NaN    NaN
+#> delta:(Intercept)    NaN    NaN
+#> delta:dyslexia       NaN    NaN
+#> delta:iq             NaN    NaN
+#> lambda:(Intercept)   NaN    NaN
+#> lambda:dyslexia      NaN    NaN
+#> lambda:iq            NaN    NaN
+#> lambda:dyslexia:iq   NaN    NaN
 #> 
 #> Link functions:
 #> gamma: log
@@ -362,7 +365,7 @@ summary(fit_mc)
 #> beta: 1
 #> gamma: 23301179
 #> delta: 4.318
-#> lambda: 14.28
+#> lambda: 14.29
 #> 
 #> Model fit statistics:
 #> Number of observations: 44 
@@ -376,7 +379,6 @@ summary(fit_mc)
 #> Mean Absolute Error: 0.5331 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 173 
 #> 
 
 # Compare 3-parameter models

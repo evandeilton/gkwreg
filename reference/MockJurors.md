@@ -15,26 +15,28 @@ MockJurors
 
 A data frame with 104 observations on 3 variables:
 
-- confidence:
-
-  numeric. Juror confidence in their verdict, scaled to the open unit
-  interval (0, 1). Original scale was 0-100.
-
 - verdict:
 
-  factor indicating whether a two-option verdict (guilty vs. acquittal)
-  or three-option verdict (with Scottish 'not proven' alternative) was
-  requested. Sum contrast coding is employed.
+  factor with levels `two-option` and `three-option`, indicating whether
+  a two-option verdict (guilty vs. acquittal) or a three-option verdict
+  (with the Scottish 'not proven' alternative) was requested. Sum
+  contrast coding is employed.
 
 - conflict:
 
-  factor. Is there conflicting testimonial evidence? Values are `no` or
-  `yes`. Sum contrast coding is employed.
+  factor with levels `no` and `yes`. Is there conflicting testimonial
+  evidence? Sum contrast coding is employed.
+
+- confidence:
+
+  numeric. Juror confidence in their verdict, scaled to the open unit
+  interval (0, 1), from 0.005 to 0.995. Original scale was 0-100.
 
 ## Source
 
-Data collected by Deady (2004), analyzed by Smithson and Verkuilen
-(2006).
+Taken from the betareg package (Cribari-Neto and Zeileis, 2010). The
+data were collected by Deady (2004) and analyzed by Smithson and
+Verkuilen (2006).
 
 ## Details
 
@@ -54,6 +56,10 @@ statistics, histograms, etc.) suggest that it actually means yes/no,
 which was employed in the corrected `MockJurors` dataset.
 
 ## References
+
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R. *Journal
+of Statistical Software*, **34**(2), 1–24.
+[doi:10.18637/jss.v034.i02](https://doi.org/10.18637/jss.v034.i02)
 
 Deady, S. (2004). *The Psychological Third Verdict: 'Not Proven' or 'Not
 Willing to Make a Decision'?* Unpublished honors thesis, The Australian
@@ -92,8 +98,8 @@ summary(fit_kw)
 #>     conflict, data = MockJurors, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.6484 -0.1143  0.0515  0.0152  0.1827  0.3416 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.6486 -0.1145  0.0517  0.0152  0.1825  0.3414 
 #> 
 #> Coefficients:
 #>                       Estimate Std. Error z value Pr(>|z|)    
@@ -108,7 +114,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                            3%     98%
+#>                         2.5 %  97.5 %
 #> alpha:(Intercept)      0.4368  0.9747
 #> alpha:verdict         -0.6258 -0.0050
 #> alpha:conflict        -0.0856  0.5217
@@ -123,7 +129,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 2.184
-#> beta: 0.9347
+#> beta: 0.9346
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -136,8 +142,8 @@ summary(fit_kw)
 #> AIC: -57.12 
 #> BIC: -38.61 
 #> RMSE: 0.2084 
-#> Efron's R2: 0.0305 
-#> Mean Absolute Error: 0.1657 
+#> Efron's R2: 0.03034 
+#> Mean Absolute Error: 0.1658 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 18 
@@ -168,8 +174,8 @@ summary(fit_kw_interact)
 #>     conflict, data = MockJurors, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.6078 -0.1026  0.0131  0.0076  0.1653  0.3822 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.6080 -0.1026  0.0132  0.0075  0.1654  0.3820 
 #> 
 #> Coefficients:
 #>                        Estimate Std. Error z value Pr(>|z|)    
@@ -185,7 +191,7 @@ summary(fit_kw_interact)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                             3%     98%
+#>                          2.5 %  97.5 %
 #> alpha:(Intercept)       0.5235  1.0486
 #> alpha:verdict          -0.5743 -0.0491
 #> alpha:conflict          0.0427  0.5678
@@ -201,7 +207,7 @@ summary(fit_kw_interact)
 #> 
 #> Fitted parameter means:
 #> alpha: 2.549
-#> beta: 0.9711
+#> beta: 0.9712
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -214,7 +220,7 @@ summary(fit_kw_interact)
 #> AIC: -64.24 
 #> BIC: -43.09 
 #> RMSE: 0.2078 
-#> Efron's R2: 0.03573 
+#> Efron's R2: 0.03589 
 #> Mean Absolute Error: 0.1631 
 #> 
 #> Convergence status: Successful 
@@ -253,6 +259,8 @@ fit_mc <- gkwreg(
     reltol = 1e-8
   )
 )
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -265,8 +273,8 @@ summary(fit_mc)
 #>     control = gkw_control(method = "BFGS", maxit = 1500, reltol = 1e-08))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.4395 -0.0471  0.0520  0.1064  0.2500  0.7032 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.4397 -0.0470  0.0522  0.1064  0.2502  0.7034 
 #> 
 #> Coefficients:
 #>                        Estimate Std. Error z value Pr(>|z|)    
@@ -285,7 +293,7 @@ summary(fit_mc)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                              3%     98%
+#>                           2.5 %  97.5 %
 #> gamma:(Intercept)       -8.0418 14.4790
 #> gamma:verdict           -8.7798 12.8196
 #> gamma:conflict          -2.0136  0.5300
@@ -308,7 +316,7 @@ summary(fit_mc)
 #> beta: 1
 #> gamma: 100.7
 #> delta: 0.4194
-#> lambda: 0.8955
+#> lambda: 0.8962
 #> 
 #> Model fit statistics:
 #> Number of observations: 104 
@@ -318,11 +326,10 @@ summary(fit_mc)
 #> AIC: -17.96 
 #> BIC: 11.13 
 #> RMSE: 0.2857 
-#> Efron's R2: -0.8222 
+#> Efron's R2: -0.8225 
 #> Mean Absolute Error: 0.2204 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 38 
 #> 
 
 # Interpretation:
@@ -341,7 +348,8 @@ fit_ekw <- gkwreg(
     maxit = 1500
   )
 )
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_ekw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -354,8 +362,8 @@ summary(fit_ekw)
 #>     maxit = 1500))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.7253 -0.2066 -0.0576 -0.0722  0.0744  0.2647 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.7250 -0.2068 -0.0578 -0.0722  0.0742  0.2650 
 #> 
 #> Coefficients:
 #>                        Estimate Std. Error z value Pr(>|z|)
@@ -370,7 +378,7 @@ summary(fit_ekw)
 #> lambda:conflict         0.09766        NaN     NaN      NaN
 #> 
 #> Confidence intervals (95%):
-#>                             3%    98%
+#>                          2.5 % 97.5 %
 #> alpha:(Intercept)          NaN    NaN
 #> alpha:verdict          -0.2924 0.1916
 #> alpha:conflict             NaN    NaN
@@ -391,7 +399,7 @@ summary(fit_ekw)
 #> beta: 0.5339
 #> gamma: 1
 #> delta: 0
-#> lambda: 1.589
+#> lambda: 1.59
 #> 
 #> Model fit statistics:
 #> Number of observations: 104 
@@ -400,12 +408,11 @@ summary(fit_ekw)
 #> Log-likelihood: 9.75 
 #> AIC: -1.499 
 #> BIC: 22.3 
-#> RMSE: 0.2213 
-#> Efron's R2: -0.09353 
+#> RMSE: 0.2214 
+#> Efron's R2: -0.09376 
 #> Mean Absolute Error: 0.1677 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 5 
 #> 
 
 # Compare 3-parameter models

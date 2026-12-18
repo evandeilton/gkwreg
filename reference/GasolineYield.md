@@ -16,7 +16,8 @@ A data frame with 32 observations on 6 variables:
 - yield:
 
   numeric. Proportion of crude oil converted to gasoline after
-  distillation and fractionation (response variable).
+  distillation and fractionation (response variable), from 0.028 to
+  0.457.
 
 - gravity:
 
@@ -39,12 +40,13 @@ A data frame with 32 observations on 6 variables:
 
 - batch:
 
-  factor. Batch indicator distinguishing the 10 different crude oils
-  used in the experiment.
+  factor with levels `1` to `10`. Batch indicator distinguishing the 10
+  different crude oils used in the experiment.
 
 ## Source
 
-Taken from Prater (1956).
+Taken from the betareg package (Cribari-Neto and Zeileis, 2010). The
+original source is Prater (1956).
 
 ## Details
 
@@ -98,6 +100,10 @@ fit_kw <- gkwreg(yield ~ batch + temp | temp,
   data = GasolineYield,
   family = "kw"
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_kw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -109,8 +115,8 @@ summary(fit_kw)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.0456 -0.0070  0.0019  0.0025  0.0074  0.0707 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.1059 -0.0041  0.0071  0.0172  0.0173  0.2510 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error   z value Pr(>|z|)    
@@ -131,7 +137,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%     98%
+#>                     2.5 %  97.5 %
 #> alpha:(Intercept)  0.1949  0.3086
 #> alpha:batch1       0.7709  0.8850
 #> alpha:batch2       0.5233  0.6458
@@ -152,7 +158,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 19.06
-#> beta: 2.377e+13
+#> beta: 3.6e+13
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -164,9 +170,9 @@ summary(fit_kw)
 #> Log-likelihood: 96.75 
 #> AIC: -167.5 
 #> BIC: -148.4 
-#> RMSE: 0.02249 
-#> Efron's R2: 0.9546 
-#> Mean Absolute Error: 0.01503 
+#> RMSE: 0.05865 
+#> Efron's R2: 0.6912 
+#> Mean Absolute Error: 0.03149 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 76 
@@ -184,7 +190,8 @@ fit_kw_full <- gkwreg(
   data = GasolineYield,
   family = "kw"
 )
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_kw_full)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -196,8 +203,8 @@ summary(fit_kw_full)
 #>     temp10 + temp, data = GasolineYield, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.0516 -0.0169 -0.0034 -0.0053  0.0033  0.0444 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.0416 -0.0127  0.0028  0.0011  0.0099  0.0526 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
@@ -213,7 +220,7 @@ summary(fit_kw_full)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%    98%
+#>                     2.5 % 97.5 %
 #> alpha:(Intercept)  0.1321 0.7830
 #> alpha:gravity     -0.0061 0.0092
 #> alpha:pressure    -0.0007 0.0500
@@ -229,7 +236,7 @@ summary(fit_kw_full)
 #> 
 #> Fitted parameter means:
 #> alpha: 9.935
-#> beta: 59340415
+#> beta: 88056451
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -241,9 +248,9 @@ summary(fit_kw_full)
 #> Log-likelihood: 80.45 
 #> AIC: -144.9 
 #> BIC: -133.2 
-#> RMSE: 0.02081 
-#> Efron's R2: 0.9611 
-#> Mean Absolute Error: 0.01542 
+#> RMSE: 0.01997 
+#> Efron's R2: 0.9642 
+#> Mean Absolute Error: 0.0152 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 70 
@@ -262,6 +269,10 @@ fit_ekw <- gkwreg(
   data = GasolineYield,
   family = "ekw"
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_ekw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -273,7 +284,7 @@ summary(fit_ekw)
 #>     family = "ekw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
+#>     Min      1Q  Median    Mean      3Q     Max 
 #> -0.0360 -0.0143 -0.0047  0.0017  0.0049  0.2229 
 #> 
 #> Coefficients:
@@ -303,30 +314,30 @@ summary(fit_ekw)
 #> lambda:batch9      -0.021619        NaN     NaN      NaN
 #> 
 #> Confidence intervals (95%):
-#>                     3% 98%
-#> alpha:(Intercept)  NaN NaN
-#> alpha:batch1       NaN NaN
-#> alpha:batch2       NaN NaN
-#> alpha:batch3       NaN NaN
-#> alpha:batch4       NaN NaN
-#> alpha:batch5       NaN NaN
-#> alpha:batch6       NaN NaN
-#> alpha:batch7       NaN NaN
-#> alpha:batch8       NaN NaN
-#> alpha:batch9       NaN NaN
-#> alpha:temp         NaN NaN
-#> beta:(Intercept)   NaN NaN
-#> beta:temp          NaN NaN
-#> lambda:(Intercept) NaN NaN
-#> lambda:batch1      NaN NaN
-#> lambda:batch2      NaN NaN
-#> lambda:batch3      NaN NaN
-#> lambda:batch4      NaN NaN
-#> lambda:batch5      NaN NaN
-#> lambda:batch6      NaN NaN
-#> lambda:batch7      NaN NaN
-#> lambda:batch8      NaN NaN
-#> lambda:batch9      NaN NaN
+#>                    2.5 % 97.5 %
+#> alpha:(Intercept)    NaN    NaN
+#> alpha:batch1         NaN    NaN
+#> alpha:batch2         NaN    NaN
+#> alpha:batch3         NaN    NaN
+#> alpha:batch4         NaN    NaN
+#> alpha:batch5         NaN    NaN
+#> alpha:batch6         NaN    NaN
+#> alpha:batch7         NaN    NaN
+#> alpha:batch8         NaN    NaN
+#> alpha:batch9         NaN    NaN
+#> alpha:temp           NaN    NaN
+#> beta:(Intercept)     NaN    NaN
+#> beta:temp            NaN    NaN
+#> lambda:(Intercept)   NaN    NaN
+#> lambda:batch1        NaN    NaN
+#> lambda:batch2        NaN    NaN
+#> lambda:batch3        NaN    NaN
+#> lambda:batch4        NaN    NaN
+#> lambda:batch5        NaN    NaN
+#> lambda:batch6        NaN    NaN
+#> lambda:batch7        NaN    NaN
+#> lambda:batch8        NaN    NaN
+#> lambda:batch9        NaN    NaN
 #> 
 #> Link functions:
 #> alpha: log

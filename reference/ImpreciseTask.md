@@ -23,27 +23,27 @@ A data frame with 242 observations on 3 variables:
 - location:
 
   numeric. Average of the lower estimate for the event not to occur and
-  the upper estimate for the event to occur (proportion).
+  the upper estimate for the event to occur, from 0.02 to 0.93.
 
 - difference:
 
-  numeric. Difference between upper and lower probability estimates,
-  measuring imprecision or uncertainty.
+  numeric. Difference between the lower and upper estimates for the
+  event to occur, from 0 to 1 (both boundary values occur).
 
 ## Source
 
-Taken from Smithson et al. (2011) supplements.
+Taken from the betareg package (Cribari-Neto and Zeileis, 2010). The
+original source is the supplements of Smithson et al. (2011).
 
 ## Details
 
 All participants in the study were either first- or second-year
-undergraduate students in psychology at Australian universities, none of
-whom had a strong background in probability theory or were familiar with
-imprecise probability theories.
+undergraduate students in psychology, none of whom had a strong
+background in probability or were familiar with imprecise probability
+theories.
 
-For the Sunday weather task, participants were asked to estimate the
-probability that the temperature at Canberra airport on Sunday would be
-higher than a specified value.
+The Sunday weather task is described in
+[`WeatherTask`](https://evandeilton.github.io/gkwreg/reference/WeatherTask.md).
 
 For the Boeing stock task, participants were asked to estimate the
 probability that Boeing's stock would rise more than those in a list of
@@ -53,6 +53,10 @@ For each task, participants were asked to provide lower and upper
 estimates for the event to occur and not to occur.
 
 ## References
+
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R. *Journal
+of Statistical Software*, **34**(2), 1–24.
+[doi:10.18637/jss.v034.i02](https://doi.org/10.18637/jss.v034.i02)
 
 Smithson, M., Merkle, E.C., and Verkuilen, J. (2011). Beta Regression
 Finite Mixture Models of Polarization and Priming. *Journal of
@@ -89,8 +93,8 @@ summary(fit_kw)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.3556 -0.0788  0.0274  0.0019  0.0944  0.3499 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.3555 -0.0787  0.0275  0.0020  0.0945  0.3500 
 #> 
 #> Coefficients:
 #>                                     Estimate Std. Error z value Pr(>|z|)    
@@ -103,7 +107,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                                          3%    98%
+#>                                       2.5 % 97.5 %
 #> alpha:(Intercept)                    1.0241 1.4786
 #> alpha:taskSunday weather            -0.3131 0.1223
 #> alpha:difference                    -0.1393 0.7117
@@ -116,7 +120,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 3.805
-#> beta: 15.47
+#> beta: 15.49
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -130,7 +134,7 @@ summary(fit_kw)
 #> BIC: -296.9 
 #> RMSE: 0.1198 
 #> Efron's R2: 0.101 
-#> Mean Absolute Error: 0.0981 
+#> Mean Absolute Error: 0.09811 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 21 
@@ -160,8 +164,8 @@ summary(fit_kw_hetero)
 #>     data = ImpreciseTask, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.3607 -0.0787  0.0333  0.0010  0.0907  0.3574 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.3607 -0.0787  0.0333  0.0011  0.0907  0.3575 
 #> 
 #> Coefficients:
 #>                                     Estimate Std. Error z value Pr(>|z|)    
@@ -176,7 +180,7 @@ summary(fit_kw_hetero)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                                          3%     98%
+#>                                       2.5 %  97.5 %
 #> alpha:(Intercept)                    1.4798  2.0009
 #> alpha:taskSunday weather            -0.7589 -0.2237
 #> alpha:difference                    -0.5272  0.3136
@@ -191,7 +195,7 @@ summary(fit_kw_hetero)
 #> 
 #> Fitted parameter means:
 #> alpha: 4.164
-#> beta: 25.37
+#> beta: 25.38
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -229,7 +233,8 @@ fit_mc <- gkwreg(
   )
 )
 #> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -242,8 +247,8 @@ summary(fit_mc)
 #>     maxit = 1500))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.2631  0.1058  0.2147  0.1669  0.2255  0.6379 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.2634  0.1058  0.2144  0.1667  0.2255  0.6376 
 #> 
 #> Coefficients:
 #>                                     Estimate Std. Error z value Pr(>|z|)
@@ -259,7 +264,7 @@ summary(fit_mc)
 #> lambda:taskSunday weather            0.17376        NaN     NaN      NaN
 #> 
 #> Confidence intervals (95%):
-#>                                          3%    98%
+#>                                       2.5 % 97.5 %
 #> gamma:(Intercept)                       NaN    NaN
 #> gamma:taskSunday weather            -0.6562 0.8226
 #> gamma:difference                        NaN    NaN
@@ -281,7 +286,7 @@ summary(fit_mc)
 #> beta: 1
 #> gamma: 1.212
 #> delta: 4.668
-#> lambda: 1.457
+#> lambda: 1.458
 #> 
 #> Model fit statistics:
 #> Number of observations: 242 
@@ -290,12 +295,11 @@ summary(fit_mc)
 #> Log-likelihood: 20.49 
 #> AIC: -20.97 
 #> BIC: 13.92 
-#> RMSE: 0.2123 
-#> Efron's R2: -1.824 
-#> Mean Absolute Error: 0.1885 
+#> RMSE: 0.2122 
+#> Efron's R2: -1.82 
+#> Mean Absolute Error: 0.1884 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 7 
 #> 
 
 # Interpretation:

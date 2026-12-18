@@ -47,8 +47,9 @@ following components:
 
 - conf.int:
 
-  A matrix containing the lower and upper bounds of the confidence
-  intervals for the coefficients (if standard errors are available).
+  A matrix with the lower and upper bounds of the Wald confidence
+  intervals for the coefficients, with column names such as `"2.5 %"`
+  and `"97.5 %"`; `NULL` if standard errors are not available.
 
 - link:
 
@@ -61,8 +62,8 @@ following components:
 
 - residuals:
 
-  A named numeric vector containing summary statistics for the response
-  residuals.
+  A numeric vector with the summary of the response residuals, named
+  `Min`, `1Q`, `Median`, `Mean`, `3Q` and `Max`.
 
 - nobs:
 
@@ -102,11 +103,12 @@ following components:
 
 - convergence:
 
-  Convergence code from the optimizer.
+  Logical: `TRUE` if the optimizer converged to a finite log-likelihood.
 
 - iterations:
 
-  Number of iterations reported by the optimizer.
+  Number of optimizer iterations; `NA` for the `optim` methods, which do
+  not count iterations.
 
 - conf.level:
 
@@ -128,15 +130,17 @@ includes:
   z-values, and p-values. Note: Significance stars are typically added
   by the corresponding `print.summary.gkwreg` method.
 
-- Confidence intervals for the coefficients.
+- Wald confidence intervals for the coefficients, with columns named as
+  in [`confint`](https://rdrr.io/r/stats/confint.html) (`"2.5 %"` and
+  `"97.5 %"` for `conf.level = 0.95`).
 
 - Link functions used for each parameter.
 
 - Mean values of the fitted distribution parameters (\\\alpha, \beta,
   \gamma, \delta, \lambda\\).
 
-- A five-number summary (Min, Q1, Median, Q3, Max) plus the mean of the
-  response residuals.
+- A summary of the response residuals (observed minus fitted mean),
+  named `Min`, `1Q`, `Median`, `Mean`, `3Q` and `Max`.
 
 - Key model fit statistics (Log-likelihood, AIC, BIC, RMSE, Efron's
   R^2).
@@ -194,8 +198,8 @@ print(summary_kw)
 #> gkwreg(formula = y ~ x1 + x2 | x1 + x2, data = df, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.4910 -0.0942  0.0028  0.0042  0.1329  0.5094 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.4911 -0.0940  0.0029  0.0042  0.1330  0.5096 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
@@ -209,7 +213,7 @@ print(summary_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%     98%
+#>                     2.5 %  97.5 %
 #> alpha:(Intercept)  0.5372  0.9345
 #> alpha:x1           0.0851  0.4324
 #> alpha:x2          -0.2974  0.0486
@@ -236,8 +240,8 @@ print(summary_kw)
 #> AIC: -80.27 
 #> BIC: -64.63 
 #> RMSE: 0.1728 
-#> Efron's R2: 0.5496 
-#> Mean Absolute Error: 0.1365 
+#> Efron's R2: 0.5497 
+#> Mean Absolute Error: 0.1364 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 27 

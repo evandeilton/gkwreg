@@ -119,7 +119,10 @@ data(GasolineYield)
 fit1 <- gkwreg(yield ~ 1, data = GasolineYield, family = "kw")
 fit2 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
 fit3 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # ANOVA table for single model
 anova(fit3)

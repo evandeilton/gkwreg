@@ -114,7 +114,7 @@ abline(0, 1, col = "red", lwd = 2)
 
 # Calculate R-squared analogue
 cor(FoodExpenditure$prop, fitted_vals)^2
-#> [1] 0.4596754
+#> [1] 0.4608733
 
 # Example 2: Comparing fitted values across families
 data(GasolineYield)
@@ -123,6 +123,10 @@ fit_ekw <- gkwreg(yield ~ batch + temp | temp | batch,
   data = GasolineYield,
   family = "ekw"
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Fitted values under different family assumptions
 fitted_ekw <- fitted(fit_ekw)
@@ -174,6 +178,8 @@ fit_mc <- gkwreg(
   data = ReadingSkills,
   family = "mc"
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 
 fitted_vals <- fitted(fit_mc)
 
@@ -226,6 +232,6 @@ length(fitted_large)
 #> [1] 5000
 summary(fitted_large)
 #>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-#> 0.003856 0.207005 0.322890 0.330228 0.440560 0.848744 
+#> 0.003877 0.207077 0.322788 0.330193 0.440420 0.848616 
 # }
 ```

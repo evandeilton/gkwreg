@@ -1,7 +1,7 @@
 # (No) Myopic Loss Aversion in Adolescents
 
 Data from a behavioral economics experiment assessing the extent of
-myopic loss aversion among adolescents aged 11 to 19 years. The
+myopic loss aversion among adolescents (mostly aged 11 to 19). The
 experiment tests whether short-term investment horizons lead to more
 conservative investment behavior.
 
@@ -18,36 +18,40 @@ A data frame with 570 observations on 7 variables:
 - invest:
 
   numeric. Average proportion of tokens invested across all 9 rounds of
-  the experiment (response variable).
+  the experiment (response variable), from 0 to 1. Both boundary values
+  occur (8 zeros and 30 ones).
 
 - gender:
 
-  factor. Gender of the player (or team of players).
+  factor with levels `female`, `female/male` and `male`. Gender of the
+  player (or team of players).
 
 - male:
 
-  factor. Was (at least one of) the player(s) male (in the team)?
+  factor with levels `no` and `yes`. Was (at least one of) the player(s)
+  male (in the team)?
 
 - age:
 
-  numeric. Age of the player (or average age in case of team).
-
-- grade:
-
-  factor. School grade of the player(s).
-
-- arrangement:
-
-  factor. Investment horizon treatment with levels `short` (1 round),
-  `medium` (3 rounds), and `long` (9 rounds).
+  numeric. Age in years (averaged for teams), from 11.1 to 21.1.
 
 - treatment:
 
-  factor. Type of treatment: long vs. short.
+  factor with levels `long` and `short`. Type of treatment.
+
+- grade:
+
+  factor with levels `6-8` and `10-12`. School grades of the player(s).
+
+- arrangement:
+
+  factor with levels `single` and `team`. Is the player a single player
+  or a team of two?
 
 ## Source
 
-Data collected by Matthias Sutter and Daniela Glätzle-Rützler,
+Taken from the betareg package (Cribari-Neto and Zeileis, 2010). The
+data were collected by Matthias Sutter and Daniela Glätzle-Rützler,
 Universität Innsbruck.
 
 ## Details
@@ -59,26 +63,33 @@ of myopic loss aversion, which proposes that investors with shorter
 evaluation periods are more loss-averse and thus invest less in risky
 assets.
 
-Classical theory predicts that players with short investment horizons
-(myopic view) should invest less due to loss aversion. However, Sutter
-et al. (2015) found no evidence of myopic loss aversion in adolescents,
-contrary to findings in adult populations.
+In each of 9 rounds the students could invest X tokens (0 to 100) in a
+lottery that paid 100 + 2.5 X tokens with probability 1/3 and 100 - X
+tokens with probability 2/3. Investments could be modified in every
+round (treatment `short`) or only in rounds 1, 4 and 7 (treatment
+`long`). Decisions were made alone or in teams of two. Here the
+investments are averaged across the 9 rounds for each player or team.
 
-The investment game structure: In each round, players could invest
-tokens in a risky asset with 50% chance of doubling or losing the
-investment. The treatment varied the feedback frequency (short = every
-round, medium = every 3 rounds, long = only at the end).
+The literature on adults suggests lower investments in the short
+treatment (myopia) and higher investments for teams, for male players
+and with increasing age. See Glätzle-Rützler et al. (2015) for the
+original analysis.
 
 ## References
 
-Sutter, M., Kocher, M.G., Glätzle-Rützler, D., and Trautmann, S.T.
-(2015). No Myopic Loss Aversion in Adolescents? – An Experimental Note.
-*Journal of Economic Behavior & Organization*, **111**, 169–176.
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R. *Journal
+of Statistical Software*, **34**(2), 1–24.
+[doi:10.18637/jss.v034.i02](https://doi.org/10.18637/jss.v034.i02)
+
+Glätzle-Rützler, D., Sutter, M., and Zeileis, A. (2015). No Myopic Loss
+Aversion in Adolescents? – An Experimental Note. *Journal of Economic
+Behavior & Organization*, **111**, 169–176.
 [doi:10.1016/j.jebo.2014.12.021](https://doi.org/10.1016/j.jebo.2014.12.021)
 
-Kosmidis, I., and Zeileis, A. (2024). Extended-Support Beta Regression
-for (0, 1) Responses. *arXiv:2409.07233*.
-[doi:10.48550/arXiv.2409.07233](https://doi.org/10.48550/arXiv.2409.07233)
+Kosmidis, I., and Zeileis, A. (2026). Extended-Support Beta Regression
+for \[0, 1\] Responses. *Journal of the Royal Statistical Society C*,
+**75**(1), 139–157.
+[doi:10.1093/jrsssc/qlaf039](https://doi.org/10.1093/jrsssc/qlaf039)
 
 ## Examples
 
@@ -104,6 +115,8 @@ fit_kw <- gkwreg(
   data = LossAversion,
   family = "kw"
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 summary(fit_kw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -115,8 +128,8 @@ summary(fit_kw)
 #>     arrangement + male, data = LossAversion, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.5002 -0.2002  0.0000  0.0037  0.1999  0.5000 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.5000 -0.2000  0.0000  0.0038  0.2000  0.5000 
 #> 
 #> Coefficients:
 #>                         Estimate Std. Error z value Pr(>|z|)
@@ -130,7 +143,7 @@ summary(fit_kw)
 #> beta:maleyes          -1.490e-11  1.394e-01       0        1
 #> 
 #> Confidence intervals (95%):
-#>                            3%    98%
+#>                         2.5 % 97.5 %
 #> alpha:(Intercept)     -0.9281 0.9281
 #> alpha:arrangementteam -0.3598 0.3598
 #> alpha:age             -0.0739 0.0739
@@ -146,7 +159,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 1
-#> beta: 0.9996
+#> beta: 1
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -158,9 +171,9 @@ summary(fit_kw)
 #> Log-likelihood: -3e+11 
 #> AIC: 6e+11 
 #> BIC: 6e+11 
-#> RMSE: 0.2678 
-#> Efron's R2: 7.819e-05 
-#> Mean Absolute Error: 0.2217 
+#> RMSE: 0.2679 
+#> Efron's R2: -0.0001995 
+#> Mean Absolute Error: 0.2218 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 2 
@@ -180,6 +193,8 @@ fit_kw_interact <- gkwreg(
   data = LossAversion,
   family = "kw"
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 summary(fit_kw_interact)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -191,8 +206,8 @@ summary(fit_kw_interact)
 #>     arrangement + male + grade, data = LossAversion, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.5002 -0.2002  0.0000  0.0037  0.2000  0.5000 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.5000 -0.2000  0.0000  0.0038  0.2000  0.5000 
 #> 
 #> Coefficients:
 #>                                    Estimate Std. Error z value Pr(>|z|)
@@ -209,7 +224,7 @@ summary(fit_kw_interact)
 #> beta:grade10-12                   1.314e-10  1.440e-01       0        1
 #> 
 #> Confidence intervals (95%):
-#>                                       3%    98%
+#>                                    2.5 % 97.5 %
 #> alpha:(Intercept)                -1.3237 1.3237
 #> alpha:grade10-12                 -2.1959 2.1959
 #> alpha:arrangementteam            -0.4142 0.4142
@@ -228,7 +243,7 @@ summary(fit_kw_interact)
 #> 
 #> Fitted parameter means:
 #> alpha: 1
-#> beta: 0.9996
+#> beta: 1
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -241,7 +256,7 @@ summary(fit_kw_interact)
 #> AIC: 6e+11 
 #> BIC: 6e+11 
 #> RMSE: 0.2679 
-#> Efron's R2: -0.0001649 
+#> Efron's R2: -0.0001995 
 #> Mean Absolute Error: 0.2218 
 #> 
 #> Convergence status: Failed 
@@ -261,6 +276,8 @@ fit_xbx <- gkwreg(
   data = LossAversion,
   family = "kw" # Note: for true [0,1] support, use extended-support models
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 summary(fit_xbx)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -272,8 +289,8 @@ summary(fit_xbx)
 #>     arrangement + male + grade, data = LossAversion, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.5002 -0.2002  0.0000  0.0037  0.2000  0.5000 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.5000 -0.2000  0.0000  0.0038  0.2000  0.5000 
 #> 
 #> Coefficients:
 #>                                    Estimate Std. Error z value Pr(>|z|)
@@ -290,7 +307,7 @@ summary(fit_xbx)
 #> beta:grade10-12                   1.314e-10  1.440e-01       0        1
 #> 
 #> Confidence intervals (95%):
-#>                                       3%    98%
+#>                                    2.5 % 97.5 %
 #> alpha:(Intercept)                -1.3237 1.3237
 #> alpha:grade10-12                 -2.1959 2.1959
 #> alpha:arrangementteam            -0.4142 0.4142
@@ -309,7 +326,7 @@ summary(fit_xbx)
 #> 
 #> Fitted parameter means:
 #> alpha: 1
-#> beta: 0.9996
+#> beta: 1
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -322,7 +339,7 @@ summary(fit_xbx)
 #> AIC: 6e+11 
 #> BIC: 6e+11 
 #> RMSE: 0.2679 
-#> Efron's R2: -0.0001649 
+#> Efron's R2: -0.0001995 
 #> Mean Absolute Error: 0.2218 
 #> 
 #> Convergence status: Failed 

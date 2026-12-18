@@ -1145,25 +1145,19 @@ Maximum-likelihood regression with beta-distributed dependent variables.
     [1] stats     graphics  grDevices utils     datasets  methods   base     
 
     other attached packages:
-    [1] ggplot2_4.0.4 gkwreg_2.1.18 betareg_3.2-6
+    [1] ggplot2_4.0.5      gkwreg_2.1.18.9000 betareg_3.2-6     
 
     loaded via a namespace (and not attached):
-     [1] sandwich_3.1-3      sass_0.4.10         generics_0.1.4     
-     [4] lattice_0.23-1      digest_0.6.39       magrittr_2.0.5     
-     [7] evaluate_1.0.5      grid_4.6.2          RColorBrewer_1.1-3 
-    [10] fastmap_1.2.0       jsonlite_2.0.0      Matrix_1.7-6       
-    [13] nnet_7.3-21         Formula_1.2-6       scales_1.4.0       
-    [16] numDeriv_2016.8-1.1 modeltools_0.2-25   textshaping_1.0.5  
-    [19] jquerylib_0.1.4     cli_3.6.6           rlang_1.3.0        
-    [22] withr_3.0.3         cachem_1.1.0        yaml_2.3.12        
-    [25] otel_0.3.0          tools_4.6.2         flexmix_2.3-21     
-    [28] dplyr_1.2.1         vctrs_0.7.3         R6_2.6.1           
-    [31] stats4_4.6.2        zoo_1.9-1           lifecycle_1.0.5    
-    [34] fs_2.1.0            ragg_1.5.2          pkgconfig_2.0.3    
-    [37] desc_1.4.3          pillar_1.11.1       pkgdown_2.2.1      
-    [40] bslib_0.12.0        gtable_0.3.6        glue_1.8.1         
-    [43] Rcpp_1.1.2          systemfonts_1.3.3   tidyselect_1.2.1   
-    [46] tibble_3.3.1        xfun_0.62           lmtest_0.9-40      
-    [49] knitr_1.52          farver_2.1.2        htmltools_0.5.9    
-    [52] rmarkdown_2.32      gkwdist_1.1.7       TMB_1.9.25         
-    [55] compiler_4.6.2      S7_1.0.0           
+     [1] Matrix_1.7-6       gtable_0.3.6       jsonlite_2.0.0     compiler_4.6.2    
+     [5] Rcpp_1.1.2         jquerylib_0.1.4    scales_1.4.0       systemfonts_1.3.6 
+     [9] textshaping_1.1.0  yaml_2.3.12        fastmap_1.2.0      lattice_0.23-1    
+    [13] R6_2.6.1           lmtest_0.9-40      Formula_1.2-6      knitr_1.52        
+    [17] desc_1.4.3         nnet_7.3-21        RColorBrewer_1.1-3 bslib_0.12.0      
+    [21] TMB_1.9.27         rlang_1.3.0        cachem_1.1.0       xfun_0.63         
+    [25] S7_1.0.1           fs_2.1.0           modeltools_0.2-25  sass_0.5.0        
+    [29] otel_0.3.0         cli_3.6.6          withr_3.0.3        pkgdown_2.2.1     
+    [33] magrittr_2.0.5     digest_0.6.39      grid_4.6.2         flexmix_2.3-21    
+    [37] sandwich_3.1-3     lifecycle_1.0.5    vctrs_0.7.4        gkwdist_1.1.7     
+    [41] glue_1.8.1         evaluate_1.0.5     farver_2.1.2       ragg_1.6.0        
+    [45] zoo_1.9-1          stats4_4.6.2       rmarkdown_2.32     tools_4.6.2       
+    [49] htmltools_0.5.9   

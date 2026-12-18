@@ -8,8 +8,8 @@
 <!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="katex-auto.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Ubuntu-0.4.10/font.css" rel="stylesheet">
-<link href="deps/Ubuntu_Mono-0.4.10/font.css" rel="stylesheet">
+<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Ubuntu-0.5.0/font.css" rel="stylesheet">
+<link href="deps/Ubuntu_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="index.html">gkwreg</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.18</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.18.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,656 +56,153 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="gkwreg-generalized-kumaraswamy-regression-models-for-bounded-data-">gkwreg: Generalized Kumaraswamy Regression Models for Bounded Data <img src="reference/figures/gkwreg.png" align="right" height="138"><a class="anchor" aria-label="anchor" href="#gkwreg-generalized-kumaraswamy-regression-models-for-bounded-data-"></a>
+<div class="page-header"><h1 id="gkwreg-">gkwreg <img src="reference/figures/gkwreg.png" align="right" height="138" alt="gkwreg logo"><a class="anchor" aria-label="anchor" href="#gkwreg-"></a>
 </h1></div>
-<p><a href="https://CRAN.R-project.org/package=gkwreg" class="external-link"><img src="https://www.r-pkg.org/badges/version/gkwreg" alt="CRAN status"></a> <a href="https://doi.org/10.21105/joss.08991" class="external-link"><img src="https://joss.theoj.org/papers/10.21105/joss.08991/status.svg" alt="DOI"></a> <a href="https://cran.r-project.org/package=gkwreg" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/gkwreg" alt="Downloads"></a> <a href="https://github.com/evandeilton/gkwreg/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/evandeilton/gkwreg/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a></p>
+<!-- badges: start -->
+
+<p>gkwreg fits regression models for continuous responses in the open interval (0, 1), such as proportions, rates, and indices, using the Generalized Kumaraswamy (GKw) family of distributions. Each distribution parameter can have its own linear predictor and link function. Models are estimated by maximum likelihood with <a href="https://CRAN.R-project.org/package=TMB" class="external-link">TMB</a>, and fitted objects work with the usual methods (<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>).</p>
 <div class="section level2">
-<h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
+<h2 id="families">Families<a class="anchor" aria-label="anchor" href="#families"></a>
 </h2>
-<p>The <strong>gkwreg</strong> package provides a comprehensive and computationally efficient framework for regression modeling of data restricted to the standard unit interval <span class="math inline">(0, 1)</span>, including proportions, rates, fractions, percentages, and bounded indices.</p>
-<p>While Beta regression is the traditional approach for such data, <strong>gkwreg</strong> focuses on the <strong>Generalized Kumaraswamy (GKw)</strong> distribution family. This offers exceptional flexibility by encompassing seven important bounded distributions, including Beta and Kumaraswamy as special or limiting cases.</p>
-<p>The package enables full <strong>distributional regression</strong>, where <em>all</em> relevant parameters can be modeled as functions of covariates through flexible link functions. Maximum Likelihood estimation is performed efficiently via the <strong>Template Model Builder (TMB)</strong> framework, leveraging <strong>Automatic Differentiation (AD)</strong> for superior computational speed, numerical accuracy, and optimization stability.</p>
-</div>
-<div class="section level2">
-<h2 id="table-of-contents">Table of Contents<a class="anchor" aria-label="anchor" href="#table-of-contents"></a>
-</h2>
-<ul>
-<li><a href="https://www.google.com/search?q=%23key-features" class="external-link">Key Features</a></li>
-<li><a href="https://www.google.com/search?q=%23installation" class="external-link">Installation</a></li>
-<li><a href="https://www.google.com/search?q=%23quick-start" class="external-link">Quick Start</a></li>
-<li><a href="https://www.google.com/search?q=%23real-data-example" class="external-link">Real Data Example</a></li>
-<li><a href="https://www.google.com/search?q=%23advanced-features" class="external-link">Advanced Features</a></li>
-<li><a href="https://www.google.com/search?q=%23mathematical-background" class="external-link">Mathematical Background</a></li>
-<li><a href="https://www.google.com/search?q=%23comparison-with-other-packages" class="external-link">Comparison with Other Packages</a></li>
-<li><a href="https://www.google.com/search?q=%23citation" class="external-link">Citation</a></li>
-</ul>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="key-features">Key Features<a class="anchor" aria-label="anchor" href="#key-features"></a>
-</h2>
-<div class="section level3">
-<h3 id="flexible-distribution-hierarchy">Flexible Distribution Hierarchy<a class="anchor" aria-label="anchor" href="#flexible-distribution-hierarchy"></a>
-</h3>
-<p>Model bounded data using the <strong>5-parameter Generalized Kumaraswamy (GKw)</strong> distribution and its <strong>seven nested subfamilies</strong>:</p>
+<p><code><a href="reference/gkwreg.html">gkwreg()</a></code> supports the five-parameter GKw distribution and six special cases, selected with the <code>family</code> argument:</p>
 <table class="table">
 <colgroup>
-<col width="20%">
-<col width="20%">
-<col width="20%">
-<col width="20%">
-<col width="20%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
 </colgroup>
 <thead><tr>
+<th align="left"><code>family</code></th>
 <th align="left">Distribution</th>
-<th align="left">Code</th>
-<th align="left">Parameters Modeled</th>
-<th align="left">Fixed Parameters</th>
-<th align="left"># Params</th>
+<th align="left">Modeled parameters</th>
+<th align="left">Fixed parameters</th>
 </tr></thead>
 <tbody>
 <tr>
+<td align="left"><code>"gkw"</code></td>
 <td align="left">Generalized Kumaraswamy</td>
-<td align="left"><code>gkw</code></td>
-<td align="left"><span class="math inline">\alpha, \beta, \gamma, \delta, \lambda</span></td>
-<td align="left">None</td>
-<td align="left">5</td>
+<td align="left">alpha, beta, gamma, delta, lambda</td>
+<td align="left">none</td>
 </tr>
 <tr>
+<td align="left"><code>"bkw"</code></td>
 <td align="left">Beta-Kumaraswamy</td>
-<td align="left"><code>bkw</code></td>
-<td align="left"><span class="math inline">\alpha, \beta, \gamma, \delta</span></td>
-<td align="left"><span class="math inline">\lambda = 1</span></td>
-<td align="left">4</td>
+<td align="left">alpha, beta, gamma, delta</td>
+<td align="left">lambda = 1</td>
 </tr>
 <tr>
+<td align="left"><code>"kkw"</code></td>
 <td align="left">Kumaraswamy-Kumaraswamy</td>
-<td align="left"><code>kkw</code></td>
-<td align="left"><span class="math inline">\alpha, \beta, \delta, \lambda</span></td>
-<td align="left"><span class="math inline">\gamma = 1</span></td>
-<td align="left">4</td>
+<td align="left">alpha, beta, delta, lambda</td>
+<td align="left">gamma = 1</td>
 </tr>
 <tr>
+<td align="left"><code>"ekw"</code></td>
 <td align="left">Exponentiated Kumaraswamy</td>
-<td align="left"><code>ekw</code></td>
-<td align="left"><span class="math inline">\alpha, \beta, \lambda</span></td>
-<td align="left"><span class="math inline">\gamma = 1, \delta = 0</span></td>
-<td align="left">3</td>
+<td align="left">alpha, beta, lambda</td>
+<td align="left">gamma = 1, delta = 0</td>
 </tr>
 <tr>
-<td align="left">McDonald (Beta Power)</td>
-<td align="left"><code>mc</code></td>
-<td align="left"><span class="math inline">\gamma, \delta, \lambda</span></td>
-<td align="left"><span class="math inline">\alpha = 1, \beta = 1</span></td>
-<td align="left">3</td>
+<td align="left"><code>"mc"</code></td>
+<td align="left">McDonald</td>
+<td align="left">gamma, delta, lambda</td>
+<td align="left">alpha = 1, beta = 1</td>
 </tr>
 <tr>
+<td align="left"><code>"kw"</code></td>
 <td align="left">Kumaraswamy</td>
-<td align="left"><code>kw</code></td>
-<td align="left"><span class="math inline">\alpha, \beta</span></td>
-<td align="left"><span class="math inline">\gamma = 1, \delta = 0, \lambda = 1</span></td>
-<td align="left">2</td>
+<td align="left">alpha, beta</td>
+<td align="left">gamma = 1, delta = 0, lambda = 1</td>
 </tr>
 <tr>
+<td align="left"><code>"beta"</code></td>
 <td align="left">Beta</td>
-<td align="left"><code>beta</code></td>
-<td align="left"><span class="math inline">\gamma, \delta</span></td>
-<td align="left"><span class="math inline">\alpha = 1, \beta = 1, \lambda = 1</span></td>
-<td align="left">2</td>
+<td align="left">gamma, delta</td>
+<td align="left">alpha = 1, beta = 1, lambda = 1</td>
 </tr>
 </tbody>
 </table>
-<p>Each family offers distinct flexibility-parsimony tradeoffs. Start simple (<code>kw</code> or <code>beta</code>) and compare nested models using likelihood ratio tests or information criteria.</p>
-</div>
-<div class="section level3">
-<h3 id="advanced-regression-modeling">Advanced Regression Modeling<a class="anchor" aria-label="anchor" href="#advanced-regression-modeling"></a>
-</h3>
-<ul>
-<li>
-<p><strong>Extended formula syntax</strong> for parameter-specific linear predictors:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">y</span> <span class="op">~</span> <span class="va">alpha_predictors</span> <span class="op">|</span> <span class="va">beta_predictors</span> <span class="op">|</span> <span class="va">gamma_predictors</span> <span class="op">|</span> <span class="va">delta_predictors</span> <span class="op">|</span> <span class="va">lambda_predictors</span></span></code></pre></div>
-<p><em>Example:</em> <code>yield ~ batch + temp | temp | 1 | temp | batch</code></p>
-</li>
-<li>
-<p><strong>Multiple link functions</strong> with optional scaling:</p>
-<ul>
-<li>
-<strong>Positive parameters</strong> (<span class="math inline">\alpha, \beta, \gamma, \lambda</span>): <code>log</code> (default), <code>sqrt</code>, <code>inverse</code>, <code>identity</code>
-</li>
-<li>
-<strong>Probability parameters</strong> (<span class="math inline">\delta \in (0,1)</span>): <code>logit</code> (default), <code>probit</code>, <code>cloglog</code>, <code>cauchy</code>
-</li>
-<li>
-<strong>Link scaling</strong>: Control transformation intensity via <code>link_scale</code> (useful for numerical stability)</li>
-</ul>
-</li>
-<li>
-<p><strong>Flexible control</strong> via <code><a href="reference/gkw_control.html">gkw_control()</a></code>:</p>
-<ul>
-<li>Multiple optimizers: <code>nlminb</code> (default), <code>BFGS</code>, <code>Nelder-Mead</code>, <code>CG</code>, <code>SANN</code>, <code>L-BFGS-B</code>
-</li>
-<li>Custom starting values, convergence tolerances, iteration limits</li>
-<li>Fast fitting mode (disable Hessian computation for point estimates only)</li>
-</ul>
-</li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="computational-efficiency">Computational Efficiency<a class="anchor" aria-label="anchor" href="#computational-efficiency"></a>
-</h3>
-<ul>
-<li>
-<p><strong>TMB-powered estimation</strong>: Compiled C++ templates with automatic differentiation.</p>
-<ul>
-<li>Exact gradients and Hessians (machine precision).</li>
-<li>
-<strong>10-100× faster</strong> than numerical differentiation.</li>
-<li>Superior convergence stability.</li>
-</ul>
-</li>
-<li>
-<p><strong>Performance optimizations</strong>:</p>
-<ul>
-<li>Intelligent caching of intermediate calculations.</li>
-<li>Vectorized operations via Eigen/Armadillo.</li>
-<li>Memory-efficient for large datasets (<span class="math inline">n &gt; 100,000</span>).</li>
-</ul>
-</li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="comprehensive-inference-tools">Comprehensive Inference Tools<a class="anchor" aria-label="anchor" href="#comprehensive-inference-tools"></a>
-</h3>
-<p><strong>Standard R Methods</strong> (familiar workflow):</p>
-<ul>
-<li>
-<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>
-</li>
-<li>
-<code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code>
-</li>
-<li>
-<code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>
-</li>
-<li>
-<code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> for nested model comparisons</li>
-</ul>
-<p><strong>Advanced Prediction</strong> (<code>predict.gkwreg</code>):</p>
-<ul>
-<li>Multiple prediction types: <code>"response"</code>, <code>"parameter"</code>, <code>"link"</code>, <code>"variance"</code>, <code>"density"</code>, <code>"probability"</code>, <code>"quantile"</code>.</li>
-<li>Predictions under alternative distributional assumptions.</li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="sophisticated-diagnostics">Sophisticated Diagnostics<a class="anchor" aria-label="anchor" href="#sophisticated-diagnostics"></a>
-</h3>
-<p><strong>6 Diagnostic Plot Types</strong> (<code>plot.gkwreg</code>):</p>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Residuals vs Indices</strong>: Detect autocorrelation.</li>
-<li>
-<strong>Cook’s Distance</strong>: Identify influential observations.</li>
-<li>
-<strong>Leverage vs Fitted</strong>: Flag high-leverage points.</li>
-<li>
-<strong>Residuals vs Linear Predictor</strong>: Check linearity/heteroscedasticity.</li>
-<li>
-<strong>Half-Normal Plot with Envelope</strong>: Assess distributional adequacy.</li>
-<li>
-<strong>Predicted vs Observed</strong>: Overall goodness-of-fit.</li>
-</ol>
-<hr>
-</div>
+<p>With <code>family = "beta"</code>, the response follows a Beta distribution with <code>shape1 = gamma</code> and <code>shape2 = delta + 1</code>. The default link is log for <code>alpha</code>, <code>beta</code>, <code>gamma</code>, and <code>lambda</code>, and a logit scaled to (0, 10) for <code>delta</code>; use the <code>link</code> and <code>link_scale</code> arguments to change them.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>You can install the stable version from CRAN (once accepted) or the development version from GitHub.</p>
+<p>Install the released version from CRAN:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"gkwreg"</span><span class="op">)</span></span></code></pre></div>
+<p>Or the development version from GitHub:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Install from CRAN (stable release):</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"gkwreg"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Install companion distribution package:</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"gkwdist"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Or install development versions from GitHub:</span></span>
-<span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"evandeilton/gkwdist"</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"evandeilton/gkwreg"</span><span class="op">)</span></span></code></pre></div>
-<hr>
+<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"evandeilton/gkwreg"</span><span class="op">)</span></span></code></pre></div>
+<p>The model for each family is a TMB template that is compiled the first time that family is fitted in an R session. A C++ toolchain is therefore required (Rtools on Windows, Xcode Command Line Tools on macOS), and the first fit of a family takes longer than later ones.</p>
 </div>
 <div class="section level2">
-<h2 id="quick-start">Quick Start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
+<h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
-<div class="section level3">
-<h3 id="basic-regression">Basic Regression<a class="anchor" aria-label="anchor" href="#basic-regression"></a>
-</h3>
+<p>The formula has one right-hand side part per modeled parameter, separated by <code>|</code> and given in the order in which the family’s parameters are listed in the table above. Trailing parts may be omitted and then get an intercept-only predictor; use <code>1</code> for an intercept-only part in the middle. The example fits Kumaraswamy regressions to the share of household income spent on food in the <code>FoodExpenditure</code> data, with and without a covariate in the <code>beta</code> part.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/evandeilton/gkwreg" class="external-link">gkwreg</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/evandeilton/gkwdist" class="external-link">gkwdist</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Simulate data</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
-<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">500</span></span>
-<span><span class="va">x1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">x2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">food</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">FoodExpenditure</span>, share <span class="op">=</span> <span class="va">food</span> <span class="op">/</span> <span class="va">income</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># True parameters (log link)</span></span>
-<span><span class="va">alpha_true</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.8</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">x1</span><span class="op">)</span></span>
-<span><span class="va">beta_true</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1.2</span> <span class="op">-</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">x2</span><span class="op">)</span></span>
+<span><span class="co"># alpha depends on income and household size; beta is constant</span></span>
+<span><span class="va">fit0</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">share</span> <span class="op">~</span> <span class="va">income</span> <span class="op">+</span> <span class="va">persons</span>, data <span class="op">=</span> <span class="va">food</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Generate response from Kumaraswamy distribution</span></span>
-<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://evandeilton.github.io/gkwdist/reference/rkw.html" class="external-link">rkw</a></span><span class="op">(</span><span class="va">n</span>, alpha <span class="op">=</span> <span class="va">alpha_true</span>, beta <span class="op">=</span> <span class="va">beta_true</span><span class="op">)</span></span>
-<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">y</span>, <span class="fl">1</span> <span class="op">-</span> <span class="fl">1e-7</span><span class="op">)</span>, <span class="fl">1e-7</span><span class="op">)</span> <span class="co"># Ensure strict bounds</span></span>
-<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">y</span>, x1 <span class="op">=</span> <span class="va">x1</span>, x2 <span class="op">=</span> <span class="va">x2</span><span class="op">)</span></span>
+<span><span class="co"># beta also depends on household size</span></span>
+<span><span class="va">fit1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">share</span> <span class="op">~</span> <span class="va">income</span> <span class="op">+</span> <span class="va">persons</span> <span class="op">|</span> <span class="va">persons</span>, data <span class="op">=</span> <span class="va">food</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Fit Kumaraswamy regression</span></span>
-<span><span class="co"># Formula: alpha ~ x1, beta ~ x2 (intercept-only models also supported)</span></span>
-<span><span class="va">fit_kw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">|</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># View results</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_kw</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="advanced-prediction">Advanced Prediction<a class="anchor" aria-label="anchor" href="#advanced-prediction"></a>
-</h3>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                     Estimate Std. Error z value   Pr(&gt;|z|)</span></span>
+<span><span class="co">#&gt; alpha:(Intercept)  2.2770476  0.2024852 11.2455 2.4371e-29</span></span>
+<span><span class="co">#&gt; alpha:income      -0.0050787  0.0013818 -3.6754 2.3751e-04</span></span>
+<span><span class="co">#&gt; alpha:persons     -0.1075342  0.0471248 -2.2819 2.2495e-02</span></span>
+<span><span class="co">#&gt; beta:(Intercept)   9.9004612  1.6260632  6.0886 1.1390e-09</span></span>
+<span><span class="co">#&gt; beta:persons      -1.0987192  0.3101408 -3.5426 3.9613e-04</span></span></code></pre></div>
+<p>Both parameters use the default log link, so the coefficients are on the log scale of <code>alpha</code> and <code>beta</code>. Nested fits are compared with a likelihood ratio test and information criteria:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Create prediction grid</span></span>
-<span><span class="va">newdata</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  x1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span>, length.out <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>,</span>
-<span>  x2 <span class="op">=</span> <span class="fl">0</span></span>
-<span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/lrtest.html">lrtest</a></span><span class="op">(</span><span class="va">fit0</span>, <span class="va">fit1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Likelihood Ratio Test for Nested GKw Models</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; data:  fit0 vs fit1</span></span>
+<span><span class="co">#&gt; LRT = 8.47, df = 1, p-value = 0.0036</span></span>
 <span></span>
-<span><span class="co"># Predict different quantities</span></span>
-<span><span class="va">pred_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_kw</span>, <span class="va">newdata</span>, type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span> <span class="co"># E(Y|X)</span></span>
-<span><span class="va">pred_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_kw</span>, <span class="va">newdata</span>, type <span class="op">=</span> <span class="st">"variance"</span><span class="op">)</span> <span class="co"># Var(Y|X)</span></span>
-<span><span class="va">pred_alpha</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_kw</span>, <span class="va">newdata</span>, type <span class="op">=</span> <span class="st">"alpha"</span><span class="op">)</span> <span class="co"># α parameter</span></span>
-<span><span class="va">pred_params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_kw</span>, <span class="va">newdata</span>, type <span class="op">=</span> <span class="st">"parameter"</span><span class="op">)</span> <span class="co"># All parameters</span></span>
-<span></span>
-<span><span class="co"># Evaluate density at y = 0.5 for each observation</span></span>
-<span><span class="va">dens_values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_kw</span>, <span class="va">newdata</span>, type <span class="op">=</span> <span class="st">"density"</span>, at <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Compute quantiles (10th, 50th, 90th percentiles)</span></span>
-<span><span class="va">quantiles</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit_kw</span>, <span class="va">newdata</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"quantile"</span>,</span>
-<span>  at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span><span class="op">)</span>, elementwise <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="model-comparison">Model Comparison<a class="anchor" aria-label="anchor" href="#model-comparison"></a>
-</h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Fit nested models</span></span>
-<span><span class="va">fit0</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span> <span class="co"># Null model</span></span>
-<span><span class="va">fit1</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span>, data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span> <span class="co"># + x1</span></span>
-<span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">|</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span> <span class="co"># + x2 on beta</span></span>
-<span></span>
-<span><span class="co"># Information criteria comparison</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit0</span>, <span class="va">fit1</span>, <span class="va">fit2</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Likelihood ratio tests</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit0</span>, <span class="va">fit1</span>, <span class="va">fit2</span>, test <span class="op">=</span> <span class="st">"Chisq"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="diagnostic-plots">Diagnostic Plots<a class="anchor" aria-label="anchor" href="#diagnostic-plots"></a>
-</h3>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># All diagnostic plots (base R graphics)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_kw</span>, ask <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Select specific plots with customization</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_kw</span>,</span>
-<span>  which <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">6</span><span class="op">)</span>, <span class="co"># Cook's distance, Half-normal, Pred vs Obs</span></span>
-<span>  type <span class="op">=</span> <span class="st">"quantile"</span>, <span class="co"># Quantile residuals (recommended)</span></span>
-<span>  caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    <span class="st">"2"</span> <span class="op">=</span> <span class="st">"Influential Points"</span>,</span>
-<span>    <span class="st">"5"</span> <span class="op">=</span> <span class="st">"Distributional Check"</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  nsim <span class="op">=</span> <span class="fl">200</span>, <span class="co"># More accurate envelope</span></span>
-<span>  level <span class="op">=</span> <span class="fl">0.95</span></span>
-<span><span class="op">)</span> <span class="co"># 95% confidence</span></span>
-<span></span>
-<span><span class="co"># Modern ggplot2 version with grid arrangement</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_kw</span>,</span>
-<span>  use_ggplot <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  arrange_plots <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  theme_fn <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="va"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Extract diagnostic data for custom analysis</span></span>
-<span><span class="va">diag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_kw</span>, save_diagnostics <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">diag</span><span class="op">$</span><span class="va">data</span><span class="op">)</span> <span class="co"># Access Cook's distance, leverage, residuals, etc.</span></span></code></pre></div>
-<hr>
-</div>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit0</span>, <span class="va">fit1</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      df     AIC</span></span>
+<span><span class="co">#&gt; fit0  4 -83.537</span></span>
+<span><span class="co">#&gt; fit1  5 -90.010</span></span></code></pre></div>
+<p><code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> returns response (default) and quantile residuals, among other types, and <code>plot(fit1)</code> draws diagnostic plots, including a half-normal plot of the residuals with a simulated envelope.</p>
 </div>
 <div class="section level2">
-<h2 id="real-data-example">Real Data Example<a class="anchor" aria-label="anchor" href="#real-data-example"></a>
-</h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Food Expenditure Data (proportion spent on food)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"FoodExpenditure"</span><span class="op">)</span></span>
-<span><span class="va">food</span> <span class="op">&lt;-</span> <span class="va">FoodExpenditure</span></span>
-<span><span class="va">food</span><span class="op">$</span><span class="va">prop</span> <span class="op">&lt;-</span> <span class="va">food</span><span class="op">$</span><span class="va">food</span> <span class="op">/</span> <span class="va">food</span><span class="op">$</span><span class="va">income</span></span>
-<span></span>
-<span><span class="co"># Fit different distributional families</span></span>
-<span><span class="va">fit_beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">prop</span> <span class="op">~</span> <span class="va">income</span> <span class="op">+</span> <span class="va">persons</span>, data <span class="op">=</span> <span class="va">food</span>, family <span class="op">=</span> <span class="st">"beta"</span><span class="op">)</span></span>
-<span><span class="va">fit_kw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">prop</span> <span class="op">~</span> <span class="va">income</span> <span class="op">+</span> <span class="va">persons</span>, data <span class="op">=</span> <span class="va">food</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
-<span><span class="va">fit_ekw</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">prop</span> <span class="op">~</span> <span class="va">income</span> <span class="op">+</span> <span class="va">persons</span>, data <span class="op">=</span> <span class="va">food</span>, family <span class="op">=</span> <span class="st">"ekw"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Compare families</span></span>
-<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  Family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Beta"</span>, <span class="st">"Kumaraswamy"</span>, <span class="st">"Exp. Kumaraswamy"</span><span class="op">)</span>,</span>
-<span>  LogLik <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit_beta</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit_kw</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit_ekw</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  AIC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit_beta</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit_kw</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit_ekw</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  BIC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit_beta</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit_kw</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit_ekw</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Visualize best fit</span></span>
-<span><span class="va">best_fit</span> <span class="op">&lt;-</span> <span class="va">fit_kw</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">food</span><span class="op">$</span><span class="va">income</span>, <span class="va">food</span><span class="op">$</span><span class="va">prop</span>,</span>
-<span>  xlab <span class="op">=</span> <span class="st">"Income"</span>, ylab <span class="op">=</span> <span class="st">"Food Proportion"</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Food Expenditure Pattern"</span>, pch <span class="op">=</span> <span class="fl">16</span>, col <span class="op">=</span> <span class="st">"gray40"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">income_seq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">food</span><span class="op">$</span><span class="va">income</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">food</span><span class="op">$</span><span class="va">income</span><span class="op">)</span>, length <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
-<span><span class="va">pred_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>income <span class="op">=</span> <span class="va">income_seq</span>, persons <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">food</span><span class="op">$</span><span class="va">persons</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">income_seq</span>, <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">best_fit</span>, <span class="va">pred_df</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"red"</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="advanced-features">Advanced Features<a class="anchor" aria-label="anchor" href="#advanced-features"></a>
-</h2>
-<div class="section level3">
-<h3 id="custom-optimization-control">Custom Optimization Control<a class="anchor" aria-label="anchor" href="#custom-optimization-control"></a>
-</h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/evandeilton/gkwreg" class="external-link">gkwreg</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/evandeilton/gkwdist" class="external-link">gkwdist</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Simulate data</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
-<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">500</span></span>
-<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">x1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">x2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
-<span><span class="va">x3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># True parameters (log link)</span></span>
-<span><span class="va">alpha_true</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.8</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">x1</span><span class="op">)</span></span>
-<span><span class="va">beta_true</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1.2</span> <span class="op">-</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">x2</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Generate response from Kumaraswamy distribution</span></span>
-<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://evandeilton.github.io/gkwdist/reference/rkw.html" class="external-link">rkw</a></span><span class="op">(</span><span class="va">n</span>, alpha <span class="op">=</span> <span class="va">alpha_true</span>, beta <span class="op">=</span> <span class="va">beta_true</span><span class="op">)</span></span>
-<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">y</span>, <span class="fl">1</span> <span class="op">-</span> <span class="fl">1e-7</span><span class="op">)</span>, <span class="fl">1e-7</span><span class="op">)</span> <span class="co"># Ensure strict bounds</span></span>
-<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">y</span>, x <span class="op">=</span> <span class="va">x</span>, x1 <span class="op">=</span> <span class="va">x1</span>, x2 <span class="op">=</span> <span class="va">x2</span>, x3 <span class="op">=</span> <span class="va">x3</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Default control (used automatically)</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span>, data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Increase iterations for difficult problems</span></span>
-<span><span class="va">fit_robust</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span>,</span>
-<span>  control <span class="op">=</span> <span class="fu"><a href="reference/gkw_control.html">gkw_control</a></span><span class="op">(</span>maxit <span class="op">=</span> <span class="fl">1000</span>, trace <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Try alternative optimizer</span></span>
-<span><span class="va">fit_bfgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span>,</span>
-<span>  control <span class="op">=</span> <span class="fu"><a href="reference/gkw_control.html">gkw_control</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"BFGS"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Fast fitting without standard errors (exploratory analysis)</span></span>
-<span><span class="va">fit_fast</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span>,</span>
-<span>  control <span class="op">=</span> <span class="fu"><a href="reference/gkw_control.html">gkw_control</a></span><span class="op">(</span>hessian <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Custom starting values</span></span>
-<span><span class="va">fit_custom</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span> <span class="op">|</span> <span class="va">x3</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span>,</span>
-<span>  control <span class="op">=</span> <span class="fu"><a href="reference/gkw_control.html">gkw_control</a></span><span class="op">(</span></span>
-<span>    start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>      alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.2</span>, <span class="op">-</span><span class="fl">0.1</span><span class="op">)</span>, <span class="co"># Intercept + 2 slopes</span></span>
-<span>      beta  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">0.3</span><span class="op">)</span> <span class="co"># Intercept + 1 slope</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="link-functions-and-scaling">Link Functions and Scaling<a class="anchor" aria-label="anchor" href="#link-functions-and-scaling"></a>
-</h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Default: log link for all parameters</span></span>
-<span><span class="va">fit_default</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x</span> <span class="op">|</span> <span class="va">x</span>, data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Custom link functions per parameter</span></span>
-<span><span class="va">fit_links</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x</span> <span class="op">|</span> <span class="va">x</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span>,</span>
-<span>  link <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="st">"sqrt"</span>, beta <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Link scaling (control transformation intensity)</span></span>
-<span><span class="co"># Larger scale = gentler transformation, smaller = steeper</span></span>
-<span><span class="va">fit_scaled</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x</span> <span class="op">|</span> <span class="va">x</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">df</span>, family <span class="op">=</span> <span class="st">"kw"</span>,</span>
-<span>  link_scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">5</span>, beta <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="working-with-large-datasets">Working with Large Datasets<a class="anchor" aria-label="anchor" href="#working-with-large-datasets"></a>
-</h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Large dataset example</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">456</span><span class="op">)</span></span>
-<span><span class="va">n_large</span> <span class="op">&lt;-</span> <span class="fl">100000</span></span>
-<span><span class="va">x_large</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_large</span><span class="op">)</span></span>
-<span><span class="va">y_large</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://evandeilton.github.io/gkwdist/reference/rkw.html" class="external-link">rkw</a></span><span class="op">(</span><span class="va">n_large</span>, alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">x_large</span><span class="op">)</span>, beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fl">1.0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">df_large</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">y_large</span>, x <span class="op">=</span> <span class="va">x_large</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Fast fitting</span></span>
-<span><span class="va">fit_large</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">df_large</span>, family <span class="op">=</span> <span class="st">"kw"</span>,</span>
-<span>  control <span class="op">=</span> <span class="fu"><a href="reference/gkw_control.html">gkw_control</a></span><span class="op">(</span>hessian <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Diagnostic plots with sampling (much faster)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit_large</span>,</span>
-<span>  which <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, <span class="co"># Skip computationally intensive plot 5</span></span>
-<span>  sample_size <span class="op">=</span> <span class="fl">5000</span></span>
-<span><span class="op">)</span> <span class="co"># Use random sample of 5000 obs</span></span></code></pre></div>
-<hr>
-</div>
-</div>
-<div class="section level2">
-<h2 id="mathematical-background">Mathematical Background<a class="anchor" aria-label="anchor" href="#mathematical-background"></a>
-</h2>
-<div class="section level3">
-<h3 id="the-generalized-kumaraswamy-distribution">The Generalized Kumaraswamy Distribution<a class="anchor" aria-label="anchor" href="#the-generalized-kumaraswamy-distribution"></a>
-</h3>
-<p>The GKw distribution is a five-parameter family for variables on <span class="math inline">(0, 1)</span> with cumulative distribution function:</p>
-<p><span class="math display">F(x; \alpha, \beta, \gamma, \delta, \lambda) = I_{[1-(1-x^{\alpha})^{\beta}]^{\lambda}}(\gamma, \delta)</span></p>
-<p>where <span class="math inline">I_z(a,b)</span> is the regularized incomplete beta function. The probability density function is:</p>
-<p><span class="math display">f(x; \alpha, \beta, \gamma, \delta, \lambda) = \frac{\lambda \alpha \beta x^{\alpha-1}}{B(\gamma, \delta)} (1-x^{\alpha})^{\beta-1} \left[1-(1-x^{\alpha})^{\beta}\right]^{\gamma\lambda-1} \\{1-\left[1-(1-x^{\alpha})^{\beta}\right]^{\lambda}\\}^{\delta-1}</span></p>
-<p><strong>Parameter Roles</strong>:</p>
-<ul>
-<li>
-<strong><span class="math inline">\alpha, \beta</span></strong>: Control basic shape (inherited from Kumaraswamy)</li>
-<li>
-<strong><span class="math inline">\gamma, \delta</span></strong>: Govern tail behavior and concentration</li>
-<li>
-<strong><span class="math inline">\lambda</span></strong>: Additional flexibility for skewness and peaks</li>
-</ul>
-</div>
-<div class="section level3">
-<h3 id="regression-framework">Regression Framework<a class="anchor" aria-label="anchor" href="#regression-framework"></a>
-</h3>
-<p>For response <span class="math inline">y_i \in (0,1)</span> following a GKw family distribution, each parameter <span class="math inline">\theta_{ip} \in \{\alpha_i, \beta_i, \gamma_i, \delta_i, \lambda_i\}</span> depends on covariates via link functions:</p>
-<p><span class="math display">g_p(\theta_{ip}) = \eta_{ip} = \mathbf{x}_{ip}^\top \boldsymbol{\beta}_p</span></p>
-<p>Maximum likelihood estimation maximizes:</p>
-<p><span class="math display">\ell(\Theta; \mathbf{y}, \mathbf{X}) = \sum_{i=1}^{n} \log f(y_i; \theta_i(\Theta))</span></p>
-<p>TMB computes exact gradients <span class="math inline">\nabla \ell</span> and Hessian <span class="math inline">\mathbf{H}</span> via automatic differentiation, enabling fast and stable optimization.</p>
-<hr>
-</div>
-</div>
-<div class="section level2">
-<h2 id="computational-engine-tmb">Computational Engine: TMB<a class="anchor" aria-label="anchor" href="#computational-engine-tmb"></a>
-</h2>
-<p><strong>Template Model Builder (TMB)</strong> translates statistical models into optimized C++ code with automatic differentiation:</p>
-<p><strong>Under the Hood</strong>:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>R Formula <span class="ot">-&gt;</span> TMB C<span class="sc">++</span> Template <span class="ot">-&gt;</span> Automatic Differentiation <span class="ot">-&gt;</span> </span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>Compiled Object <span class="ot">-&gt;</span> Fast <span class="fu">Optimization</span> (nlminb<span class="sc">/</span>optim) <span class="ot">-&gt;</span> </span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>Standard <span class="fu">Errors</span> (Hessian inversion)</span></code></pre></div>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="comparison-with-other-packages">Comparison with Other Packages<a class="anchor" aria-label="anchor" href="#comparison-with-other-packages"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="20%">
-<col width="20%">
-<col width="20%">
-<col width="20%">
-<col width="20%">
-</colgroup>
-<thead><tr>
-<th align="left">Feature</th>
-<th align="left">gkwreg</th>
-<th align="left">betareg</th>
-<th align="left">gamlss</th>
-<th align="left">brms</th>
-</tr></thead>
-<tbody>
-<tr>
-<td align="left"><strong>Distribution Family</strong></td>
-<td align="left">GKw hierarchy (7)</td>
-<td align="left">Beta</td>
-<td align="left">100+</td>
-<td align="left">50+</td>
-</tr>
-<tr>
-<td align="left"><strong>Estimation</strong></td>
-<td align="left">MLE (TMB/AD)</td>
-<td align="left">MLE</td>
-<td align="left">GAMLSS</td>
-<td align="left">Bayesian MCMC</td>
-</tr>
-<tr>
-<td align="left"><strong>Parameter Modeling</strong></td>
-<td align="left">All parameters</td>
-<td align="left">Mean, precision</td>
-<td align="left">All parameters</td>
-<td align="left">All parameters</td>
-</tr>
-<tr>
-<td align="left"><strong>Speed (n=10k)</strong></td>
-<td align="left"><strong>Fast (~1s)</strong></td>
-<td align="left">Fast (~1s)</td>
-<td align="left">Moderate (~5s)</td>
-<td align="left">Slow (~5min)</td>
-</tr>
-<tr>
-<td align="left"><strong>Link Functions</strong></td>
-<td align="left">9 options + scaling</td>
-<td align="left">Fixed</td>
-<td align="left">Many</td>
-<td align="left">Many</td>
-</tr>
-<tr>
-<td align="left"><strong>Optimization</strong></td>
-<td align="left">
-<code><a href="reference/gkw_control.html">gkw_control()</a></code> (detailed)</td>
-<td align="left">Basic</td>
-<td align="left">Moderate</td>
-<td align="left">Extensive</td>
-</tr>
-<tr>
-<td align="left"><strong>Diagnostic Plots</strong></td>
-<td align="left">6 types, dual graphics</td>
-<td align="left">4 types</td>
-<td align="left">Extensive</td>
-<td align="left">Via bayesplot</td>
-</tr>
-<tr>
-<td align="left"><strong>Dependencies</strong></td>
-<td align="left">gkwdist, TMB, Formula</td>
-<td align="left">Minimal</td>
-<td align="left">Many</td>
-<td align="left">Stan, many</td>
-</tr>
-</tbody>
-</table>
-<p><strong>When to use gkwreg</strong>:</p>
-<ul>
-<li>Need flexible bounded distributions beyond Beta.</li>
-<li>Large datasets requiring fast computation.</li>
-<li>All parameters depend on covariates.</li>
-<li>Frequentist inference preferred.</li>
-</ul>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="documentation-and-support">Documentation and Support<a class="anchor" aria-label="anchor" href="#documentation-and-support"></a>
+<h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
 </h2>
 <ul>
 <li>
-<strong>Reference Manual</strong>: <code><a href="https://evandeilton.github.io/gkwreg/reference">help(package = "gkwreg")</a></code>
-</li>
+<a href="https://evandeilton.github.io/gkwreg/articles/gkwreg-vs-betareg.html">Beta Regression vs Kumaraswamy-Based Models for Bounded Data</a>, a simulation-based comparison, also available as <code><a href="articles/gkwreg-vs-betareg.html">vignette("gkwreg-vs-betareg", package = "gkwreg")</a></code>.</li>
 <li>
-<strong>Vignettes</strong>: <code>browseVignettes("gkwreg")</code>
-</li>
+<a href="https://evandeilton.github.io/gkwreg/reference/index.html">Function reference</a> on the package website.</li>
 <li>
-<strong>Function Help</strong>: <code><a href="reference/gkwreg.html">?gkwreg</a></code>, <code><a href="reference/predict.gkwreg.html">?predict.gkwreg</a></code>, <code><a href="reference/plot.gkwreg.html">?plot.gkwreg</a></code>, <code><a href="reference/gkw_control.html">?gkw_control</a></code>
-</li>
+<code><a href="reference/gkwreg.html">?gkwreg</a></code> for the model specification, families, and link functions; <code><a href="reference/gkw_control.html">?gkw_control</a></code> for optimizer settings and starting values.</li>
 <li>
-<strong>GitHub Issues</strong>: <a href="https://github.com/evandeilton/gkwreg/issues" class="external-link">Report bugs or request features</a>
-</li>
+<code><a href="reference/residuals.gkwreg.html">?residuals.gkwreg</a></code> and <code><a href="reference/plot.gkwreg.html">?plot.gkwreg</a></code> for residuals and diagnostics.</li>
+<li>
+<a href="https://CRAN.R-project.org/package=gkwdist" class="external-link">gkwdist</a>, the companion package with density, distribution, quantile, and random generation functions for the same families.</li>
 </ul>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="contributing">Contributing<a class="anchor" aria-label="anchor" href="#contributing"></a>
-</h2>
-<p>Contributions are welcome! Please see our <a href="https://github.com/evandeilton/gkwreg/blob/main/CONTRIBUTING.md" class="external-link">Contributing Guidelines</a> and <a href="https://github.com/evandeilton/gkwreg/blob/main/CODE_OF_CONDUCT.md" class="external-link">Code of Conduct</a>.</p>
-<div class="section level3">
-<h3 id="how-to-contribute">How to Contribute<a class="anchor" aria-label="anchor" href="#how-to-contribute"></a>
-</h3>
-<ul>
-<li>Report bugs or request features via <a href="https://github.com/evandeilton/gkwreg/issues" class="external-link">GitHub Issues</a>
-</li>
-<li>Submit pull requests for bug fixes or new features</li>
-<li>Improve documentation or add examples</li>
-<li>Share your use cases and feedback</li>
-</ul>
-</div>
-</div>
-<div class="section level2">
-<h2 id="community-guidelines">Community Guidelines<a class="anchor" aria-label="anchor" href="#community-guidelines"></a>
-</h2>
-<p>This project follows a <a href="https://github.com/evandeilton/gkwreg/blob/main/CODE_OF_CONDUCT.md" class="external-link">Code of Conduct</a>. Please read it before contributing.</p>
-<hr>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<p>If you use <strong>gkwreg</strong> in your research, please cite:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"gkwreg"</span><span class="op">)</span></span></code></pre></div>
+<p>If you use gkwreg in published work, please cite:</p>
+<blockquote>
+<p>Lopes, J. E., &amp; Bonat, W. H. (2026). gkwreg: An R Package for Generalized Kumaraswamy Regression Models for Bounded Data. <em>Journal of Open Source Software</em>, 11(117), 8991. <a href="https://doi.org/10.21105/joss.08991" class="external-link uri">https://doi.org/10.21105/joss.08991</a></p>
+</blockquote>
+<p>A BibTeX entry is available from <code>citation("gkwreg")</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
+<h2 id="getting-help-and-contributing">Getting help and contributing<a class="anchor" aria-label="anchor" href="#getting-help-and-contributing"></a>
 </h2>
-<p>This package is licensed under the <strong>MIT License</strong>. See the <a href="https://github.com/evandeilton/gkwreg/blob/main/LICENSE" class="external-link">LICENSE</a> file for details.</p>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="authors">Authors<a class="anchor" aria-label="anchor" href="#authors"></a>
-</h2>
-<p><strong>José Evandeilton Lopes</strong> (author, maintainer) — <a href="mailto:evandeilton@gmail.com" class="email">evandeilton@gmail.com</a> — <a href="https://github.com/evandeilton" class="external-link">GitHub</a> — <a href="https://orcid.org/0009-0007-5887-4084" class="external-link">ORCID</a></p>
-<p><strong>Wagner Hugo Bonat</strong> (author) — <a href="https://orcid.org/0000-0002-0349-7054" class="external-link">ORCID</a></p>
-<p>LEG — Laboratório de Estatística e Geoinformação, UFPR — Universidade Federal do Paraná, Brazil</p>
+<p>Report bugs and request features on the <a href="https://github.com/evandeilton/gkwreg/issues" class="external-link">issue tracker</a>. Contributions are welcome; see the <a href="https://github.com/evandeilton/gkwreg/blob/main/CONTRIBUTING.md" class="external-link">contributing guide</a> and the <a href="https://github.com/evandeilton/gkwreg/blob/main/CODE_OF_CONDUCT.md" class="external-link">code of conduct</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
@@ -748,7 +245,16 @@
 </ul>
 </div>
 
-
+<div class="dev-status">
+<h2 data-toc-skip>Dev status</h2>
+<ul class="list-unstyled">
+<li><a href="https://CRAN.R-project.org/package=gkwreg" class="external-link"><img src="https://www.r-pkg.org/badges/version/gkwreg" alt="CRAN status"></a></li>
+<li><a href="https://doi.org/10.21105/joss.08991" class="external-link"><img src="https://joss.theoj.org/papers/10.21105/joss.08991/status.svg" alt="DOI"></a></li>
+<li><a href="https://CRAN.R-project.org/package=gkwreg" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/gkwreg" alt="Downloads"></a></li>
+<li><a href="https://github.com/evandeilton/gkwreg/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/evandeilton/gkwreg/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a></li>
+</ul>
+</div>
 
   </aside>
 </div>

@@ -15,19 +15,19 @@ A data frame with 166 observations on 2 variables:
 
 - stress:
 
-  numeric. Stress score transformed to the open unit interval (0, 1).
-  Original scale ranged from 0 to 42 on the Depression Anxiety Stress
-  Scales (DASS).
+  numeric. Stress score transformed to the open unit interval (0, 1),
+  from 0.01 to 0.85. Original scale ranged from 0 to 42 on the
+  Depression Anxiety Stress Scales (DASS).
 
 - anxiety:
 
-  numeric. Anxiety score transformed to the open unit interval (0, 1).
-  Original scale ranged from 0 to 42 on the DASS.
+  numeric. Anxiety score transformed to the open unit interval (0, 1),
+  from 0.01 to 0.69. Original scale ranged from 0 to 42 on the DASS.
 
 ## Source
 
-Data from Smithson and Verkuilen (2006) supplements. Original data
-source not specified.
+Taken from the betareg package (Cribari-Neto and Zeileis, 2010). The
+original source is the supplements of Smithson and Verkuilen (2006).
 
 ## Details
 
@@ -43,6 +43,10 @@ stress levels. This makes it an ideal case for beta regression with
 variable dispersion.
 
 ## References
+
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R. *Journal
+of Statistical Software*, **34**(2), 1–24.
+[doi:10.18637/jss.v034.i02](https://doi.org/10.18637/jss.v034.i02)
 
 Smithson, M., and Verkuilen, J. (2006). A Better Lemon Squeezer?
 Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
@@ -77,8 +81,8 @@ summary(fit_kw)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.2943 -0.0394 -0.0152  0.0012  0.0231  0.2738 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.2942 -0.0394 -0.0152  0.0012  0.0232  0.2738 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
@@ -90,7 +94,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%     98%
+#>                     2.5 %  97.5 %
 #> alpha:(Intercept) -0.3447  0.0332
 #> alpha:stress      -0.1303  1.1936
 #> beta:(Intercept)   3.0793  4.2615
@@ -116,7 +120,7 @@ summary(fit_kw)
 #> BIC: -590.5 
 #> RMSE: 0.08686 
 #> Efron's R2: 0.5677 
-#> Mean Absolute Error: 0.05871 
+#> Mean Absolute Error: 0.0587 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 16 
@@ -162,7 +166,7 @@ summary(fit_kw_poly)
 #>     data = StressAnxiety, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
+#>     Min      1Q  Median    Mean      3Q     Max 
 #> -0.3104 -0.0498 -0.0116 -0.0028  0.0228  0.2447 
 #> 
 #> Coefficients:
@@ -177,7 +181,7 @@ summary(fit_kw_poly)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                              3%     98%
+#>                           2.5 %  97.5 %
 #> alpha:(Intercept)       -0.1107  0.1445
 #> alpha:poly(stress, 2)1   0.4400  4.4317
 #> alpha:poly(stress, 2)2   0.8139  4.9109
@@ -249,8 +253,8 @@ summary(fit_ekw)
 #>     stress, data = StressAnxiety, family = "ekw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.1974 -0.0324 -0.0052  0.0110  0.0310  0.2990 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.1975 -0.0324 -0.0052  0.0110  0.0310  0.2989 
 #> 
 #> Coefficients:
 #>                        Estimate Std. Error z value Pr(>|z|)    
@@ -266,7 +270,7 @@ summary(fit_ekw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                              3%     98%
+#>                           2.5 %  97.5 %
 #> alpha:(Intercept)       -2.9136 -0.9133
 #> alpha:poly(stress, 2)1   2.1000  8.8448
 #> alpha:poly(stress, 2)2   5.9591 10.6954
@@ -296,7 +300,7 @@ summary(fit_ekw)
 #> AIC: -659.9 
 #> BIC: -635 
 #> RMSE: 0.08709 
-#> Efron's R2: 0.5654 
+#> Efron's R2: 0.5655 
 #> Mean Absolute Error: 0.05688 
 #> 
 #> Convergence status: Successful 
@@ -317,7 +321,8 @@ fit_mc <- gkwreg(
   family = "mc",
   control = gkw_control(method = "BFGS", maxit = 1500)
 )
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -330,7 +335,7 @@ summary(fit_mc)
 #>     maxit = 1500))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
+#>     Min      1Q  Median    Mean      3Q     Max 
 #> -0.0499 -0.0499 -0.0297  0.0315  0.0701  0.6311 
 #> 
 #> Coefficients:
@@ -347,7 +352,7 @@ summary(fit_mc)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                             3%     98%
+#>                          2.5 %  97.5 %
 #> gamma:(Intercept)      -0.7576  0.2872
 #> gamma:poly(stress, 2)1     NaN     NaN
 #> gamma:poly(stress, 2)2 -1.3836  1.3816
@@ -367,7 +372,7 @@ summary(fit_mc)
 #> beta: 1
 #> gamma: 0.7904
 #> delta: 5.094
-#> lambda: 0.6891
+#> lambda: 0.6893
 #> 
 #> Model fit statistics:
 #> Number of observations: 166 
@@ -376,12 +381,11 @@ summary(fit_mc)
 #> Log-likelihood: 227.8 
 #> AIC: -439.5 
 #> BIC: -414.6 
-#> RMSE: 0.136 
-#> Efron's R2: -0.05914 
+#> RMSE: 0.1359 
+#> Efron's R2: -0.05888 
 #> Mean Absolute Error: 0.08386 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 6 
 #> 
 
 # Compare models

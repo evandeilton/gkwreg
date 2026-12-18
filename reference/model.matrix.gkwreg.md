@@ -39,7 +39,10 @@ Lopes, J. E.
 # \donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 head(model.matrix(fit))
 #>   (Intercept) batch1 batch2 batch3 batch4 batch5 batch6 batch7 batch8 batch9
 #> 1           1      1      0      0      0      0      0      0      0      0

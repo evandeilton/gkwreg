@@ -1,8 +1,8 @@
 # Weather Task with Priming and Precise and Imprecise Probabilities
 
-Data from a cognitive psychology experiment on probabilistic learning
-and probability judgments. Participants estimated probabilities for
-weather events under different priming and precision conditions.
+Data from a cognitive psychology experiment in which participants judged
+how likely Sunday is to be the hottest day of the week, under different
+priming and elicitation conditions.
 
 ## Usage
 
@@ -12,13 +12,7 @@ WeatherTask
 
 ## Format
 
-A data frame with 345 observations on 4 variables:
-
-- agreement:
-
-  numeric. Probability indicated by participants, or the average between
-  minimum and maximum estimates in the imprecise condition. Response
-  variable scaled to (0, 1).
+A data frame with 345 observations on 3 variables:
 
 - priming:
 
@@ -31,9 +25,16 @@ A data frame with 345 observations on 4 variables:
   Indicates whether participants gave point estimates or interval
   estimates.
 
+- agreement:
+
+  numeric. Probability indicated by participants, or the average between
+  minimum and maximum estimates in the imprecise condition (response
+  variable), from 0.011 to 0.949.
+
 ## Source
 
-Taken from Smithson et al. (2011) supplements.
+Taken from the betareg package (Cribari-Neto and Zeileis, 2010). The
+original source is the supplements of Smithson et al. (2011).
 
 ## Details
 
@@ -42,24 +43,21 @@ undergraduate students in psychology, none of whom had a strong
 background in probability or were familiar with imprecise probability
 theories.
 
-**Task description:** Participants were asked: "What is the probability
-that the temperature at Canberra airport on Sunday will be higher than
-'specified temperature'?"
+**Priming:** the question was either "What is the probability that the
+temperature at Canberra airport on Sunday will be higher than every
+other day next week?" (two-fold) or "What is the probability that the
+highest temperature of the week at Canberra airport will occur on
+Sunday?" (seven-fold).
 
-**Experimental manipulations:**
-
-- **Priming:** Two-fold (simple binary: above/below) vs. seven-fold
-  (multiple temperature categories)
-
-- **Eliciting:** Precise (single probability estimate) vs. imprecise
-  (lower and upper bounds)
-
-The study examines how partition priming (number of response categories)
-and elicitation format affect probability judgments. Classical findings
-suggest that more categories (seven-fold) lead to different probability
-assessments than binary categories (two-fold).
+**Eliciting:** participants assigned either a single probability
+estimate (precise) or a lower and an upper probability estimate
+(imprecise).
 
 ## References
+
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R. *Journal
+of Statistical Software*, **34**(2), 1–24.
+[doi:10.18637/jss.v034.i02](https://doi.org/10.18637/jss.v034.i02)
 
 Smithson, M., Merkle, E.C., and Verkuilen, J. (2011). Beta Regression
 Finite Mixture Models of Polarization and Priming. *Journal of
@@ -97,8 +95,8 @@ summary(fit_kw)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.2941 -0.1053 -0.0494 -0.0063  0.0899  0.7053 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.2939 -0.1052 -0.0493 -0.0061  0.0901  0.7055 
 #> 
 #> Coefficients:
 #>                          Estimate Std. Error z value Pr(>|z|)    
@@ -110,7 +108,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                               3%     98%
+#>                            2.5 %  97.5 %
 #> alpha:(Intercept)         0.2764  0.5143
 #> alpha:primingseven-fold  -0.2918 -0.0863
 #> alpha:elicitingimprecise  0.1122  0.3173
@@ -122,7 +120,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 1.524
-#> beta: 6.164
+#> beta: 6.17
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -135,7 +133,7 @@ summary(fit_kw)
 #> AIC: -395.2 
 #> BIC: -379.9 
 #> RMSE: 0.1541 
-#> Efron's R2: 0.08752 
+#> Efron's R2: 0.08759 
 #> Mean Absolute Error: 0.1253 
 #> 
 #> Convergence status: Successful 
@@ -166,8 +164,8 @@ summary(fit_kw_interact)
 #>     eliciting, data = WeatherTask, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.2930 -0.1159 -0.0320 -0.0052  0.0910  0.6891 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.2928 -0.1159 -0.0320 -0.0051  0.0912  0.6891 
 #> 
 #> Coefficients:
 #>                                            Estimate Std. Error z value Pr(>|z|)
@@ -190,7 +188,7 @@ summary(fit_kw_interact)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                                                 3%    98%
+#>                                              2.5 % 97.5 %
 #> alpha:(Intercept)                           0.0858 0.4382
 #> alpha:primingseven-fold                    -0.1063 0.3176
 #> alpha:elicitingimprecise                   -0.0228 0.4468
@@ -205,7 +203,7 @@ summary(fit_kw_interact)
 #> 
 #> Fitted parameter means:
 #> alpha: 1.566
-#> beta: 7.428
+#> beta: 7.432
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -218,7 +216,7 @@ summary(fit_kw_interact)
 #> AIC: -407.8 
 #> BIC: -380.9 
 #> RMSE: 0.1537 
-#> Efron's R2: 0.09164 
+#> Efron's R2: 0.09165 
 #> Mean Absolute Error: 0.124 
 #> 
 #> Convergence status: Successful 
@@ -254,6 +252,8 @@ fit_mc <- gkwreg(
   family = "mc",
   control = gkw_control(method = "BFGS", maxit = 1500)
 )
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -266,8 +266,8 @@ summary(fit_mc)
 #>     maxit = 1500))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.2027 -0.0727 -0.0416  0.0351  0.1084  0.7564 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.2030 -0.0730 -0.0416  0.0350  0.1084  0.7564 
 #> 
 #> Coefficients:
 #>                                             Estimate Std. Error z value
@@ -296,7 +296,7 @@ summary(fit_mc)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                                                 3%    98%
+#>                                              2.5 % 97.5 %
 #> gamma:(Intercept)                          -0.3450 0.5256
 #> gamma:primingseven-fold                    -0.7990 0.8711
 #> gamma:elicitingimprecise                   -0.9696 1.0780
@@ -328,11 +328,10 @@ summary(fit_mc)
 #> AIC: -331.8 
 #> BIC: -293.4 
 #> RMSE: 0.1669 
-#> Efron's R2: -0.07105 
-#> Mean Absolute Error: 0.1242 
+#> Efron's R2: -0.07118 
+#> Mean Absolute Error: 0.1243 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 7 
 #> 
 
 # Interpretation:

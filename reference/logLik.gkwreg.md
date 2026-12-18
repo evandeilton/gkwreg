@@ -67,7 +67,10 @@ data(GasolineYield)
 
 # Fit a Kumaraswamy regression model
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Extract log-likelihood
 ll <- logLik(fit)

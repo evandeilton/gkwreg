@@ -160,9 +160,8 @@ plot(
 
   Logical. Only relevant if `use_ggplot = TRUE` and multiple plots are
   requested (`length(which) > 1`). If `TRUE`, attempts to arrange the
-  generated `ggplot` objects into a grid layout using either the
-  `gridExtra` or `ggpubr` package (requires one of them to be
-  installed). If `FALSE` (default), plots are displayed individually in
+  generated `ggplot` objects into a grid layout using the `gridExtra`
+  package. If `FALSE` (default), plots are displayed individually in
   sequence. Ignored when using base R graphics.
 
 - nsim:
@@ -442,8 +441,7 @@ For large datasets (n \> 10,000):
 
 - Grid arrangement support via `arrange_plots`
 
-- Requires `ggplot2` package (and optionally `gridExtra` or `ggpubr` for
-  arrangements)
+- Requires `ggplot2` package (and `gridExtra` for arrangements)
 
 - No interactive `ask` prompting (ggplot limitation)
 
@@ -616,7 +614,7 @@ plot(model,
 
 # EXAMPLE 6: Arranged Multi-Panel ggplot2 Display
 
-# Requires gridExtra or ggpubr package
+# Requires the gridExtra package
 plot(model,
   which = 1:4,
   use_ggplot = TRUE,
@@ -778,12 +776,12 @@ str(diag_data)
 # Access diagnostic measures
 head(diag_data$data) # Residuals, Cook's distance, leverage, etc.
 #>   index     y_obs    fitted      resid abs_resid    cook_dist    leverage
-#> 1     1 0.1850315 0.3293218 -0.4500848 0.4500848 3.660713e-04 0.007162107
-#> 2     2 0.2724554 0.3517257 -0.1964963 0.1964963 6.513023e-05 0.006691892
-#> 3     3 0.7706749 0.4715884  1.3630348 1.3630348 1.076532e-02 0.022271859
-#> 4     4 0.1350742 0.5059801 -1.8211089 1.8211089 3.331286e-03 0.004006455
-#> 5     5 0.8325809 0.4979620  1.6974135 1.6974135 9.205032e-03 0.012525889
-#> 6     6 0.4941673 0.3895391  0.5363847 0.5363847 8.755918e-04 0.011945865
+#> 1     1 0.1850315 0.3292029 -0.4500848 0.4500848 3.660713e-04 0.007162107
+#> 2     2 0.2724554 0.3516704 -0.1964963 0.1964963 6.513023e-05 0.006691892
+#> 3     3 0.7706749 0.4716085  1.3630348 1.3630348 1.076532e-02 0.022271859
+#> 4     4 0.1350742 0.5059433 -1.8211089 1.8211089 3.331286e-03 0.004006455
+#> 5     5 0.8325809 0.4978491  1.6974135 1.6974135 9.205032e-03 0.012525889
+#> 6     6 0.4941673 0.3893943  0.5363847 0.5363847 8.755918e-04 0.011945865
 #>     linpred
 #> 1 0.1652265
 #> 2 0.2621458

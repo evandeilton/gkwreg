@@ -2,50 +2,65 @@
 
 ## gkwreg (development version)
 
-- For `family = "gkw"`, `fit$parameter_vectors` now holds the fitted
-  per-observation parameters. They previously repeated the sample mean
-  of each parameter, which affected
+- `family = "gkw"` maximizes the log-likelihood itself, so
+  [`logLik()`](https://rdrr.io/r/stats/logLik.html),
+  [`AIC()`](https://rdrr.io/r/stats/AIC.html),
+  [`BIC()`](https://rdrr.io/r/stats/AIC.html), the estimates and their
+  standard errors change for this family.
+- [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
+  warns when the optimizer does not converge or the Hessian is not
+  positive definite; `se` and `vcov` are `NA` when they cannot be
+  computed.
+- `convergence` is `FALSE` when the log-likelihood is not finite.
+- Fitted values, residuals and stored parameter vectors are evaluated at
+  the estimates; in-sample results change slightly.
+- `family = "bkw"` fits store `lambda = 1`, so in-sample
   [`predict()`](https://rdrr.io/r/stats/predict.html) and
-  [`residuals()`](https://rdrr.io/r/stats/residuals.html) for that
+  [`residuals()`](https://rdrr.io/r/stats/residuals.html) work for this
   family.
+- A partial `link` or `link_scale` list keeps the defaults for unnamed
+  parameters; `fit$link` and `fit$link_scale` list every modeled
+  parameter.
+- [`print()`](https://rdrr.io/r/base/print.html) flags only fits that
+  did not converge and labels response residuals and optimizer
+  iterations.
+- [`summary()`](https://rdrr.io/r/base/summary.html) names interval
+  columns as [`confint()`](https://rdrr.io/r/stats/confint.html) does
+  (`2.5 %`, `97.5 %`) and the residual summary `Min`, `1Q`, `Median`,
+  `Mean`, `3Q`, `Max`.
+- `fit$iterations` holds optimizer iterations; `fit$evaluations` holds
+  the function and gradient evaluation counts.
+- For `family = "gkw"`, `fit$parameter_vectors` holds the fitted
+  per-observation parameters, and
+  [`predict()`](https://rdrr.io/r/stats/predict.html) and
+  [`residuals()`](https://rdrr.io/r/stats/residuals.html) use them.
+- Removed the `%>%` re-export and the `response()` generic. Use
+  `model.response(model.frame(fit))` or `fit$y` to get the response.
+- Dropped **magrittr** and **ggpubr** from `Imports` and moved
+  **numDeriv** to `Suggests`.
+  `plot(..., use_ggplot = TRUE, arrange_plots = TRUE)` arranges panels
+  with **gridExtra**.
+- Dataset help pages state the dimensions, variable types, factor levels
+  and ranges of the data. This changes the pages of `sdac`, `retinal`,
+  `WeatherTask` and `LossAversion` in particular. The nine datasets
+  shared with **betareg** name that package as their source.
+- Removed the help pages of internal helpers.
 
 ## gkwreg 2.1.18
 
 CRAN release: 2026-08-24
 
-Resubmission addressing the CRAN pre-test feedback on 2.1.17: the
-vignette took about 11 minutes to rebuild, which is more than CRAN can
-afford to run regularly.
-
-### Vignette build time
-
-- The Monte Carlo study is now precomputed. The study itself is
-  unchanged – still 3 scenarios x 200 replications x 4 models – but the
-  summaries are stored in `inst/extdata/vignette-simulations.rds` and
-  read by the vignette instead of being recomputed on every build. The
-  generating script is `data-raw/vignette-simulations.R`.
-- The illustrative model fits stay live, so the vignette still exercises
-  the package; they use a single family, which cuts the run-time TMB
-  compilation from three models to one.
-- Dropped `cache = TRUE` from the vignette: with the study precomputed
-  it buys nothing, and it was what produced the stray cache directory
-  removed in 2.1.17.
-
-Local vignette build time drops from about 3m30s to 35s.
-
-### Fixed
-
-- Corrected a measurement artefact in the simulation study. Timings were
-  taken around each fitting call, so the one-off TMB compilation (~30s
-  per family) fell inside the first replicate and was then averaged over
-  all 200, inflating every reported `gkwreg` timing by roughly 0.15s.
-  Scenario 1 consequently reported Kumaraswamy as slower than `betareg`
-  while the text claimed it was faster. The models are now compiled
-  before the timed loops.
-- Figures quoted in the vignette prose (speed-ups, convergence rates,
-  AIC) are now computed inline from the result tables rather than
-  written out by hand, so the narrative cannot drift away from the
-  results it describes.
+- The vignette reads the Monte Carlo study (3 scenarios x 200
+  replications x 4 models) from precomputed summaries in
+  `inst/extdata/vignette-simulations.rds`, which shortens the vignette
+  build. The generating script is `data-raw/vignette-simulations.R`.
+- The illustrative fits in the vignette use a single family and run at
+  build time.
+- Timings in the simulation study exclude the one-time TMB compilation
+  of each family. Scenario 1 reports the Kumaraswamy fit as faster than
+  `betareg`.
+- Numbers quoted in the vignette text (speed-ups, convergence rates,
+  AIC) are computed from the result tables.
 
 ------------------------------------------------------------------------
 
@@ -86,7 +101,7 @@ never released on CRAN; 2.1.17 is the CRAN update that follows 2.1.14.
   literal `<U+XXXX>` escape sequences, affecting the `LossAversion`,
   `ReadingSkills`, `gkwreg`, `anova.gkwreg` and `residuals.gkwreg` help
   pages, the README and the vignette.
-- Normalised `DESCRIPTION`, `LICENSE`, `NAMESPACE` and all package
+- Normalized `DESCRIPTION`, `LICENSE`, `NAMESPACE` and all package
   sources to LF line endings.
 - Restored `LICENSE` to the two-line DCF stub that
   `License: MIT + file LICENSE` requires. It had been replaced by the
@@ -101,7 +116,7 @@ never released on CRAN; 2.1.17 is the CRAN update that follows 2.1.14.
 - The knitr cache directory of the vignette is no longer under version
   control and no longer reaches the source tarball; the vignette is
   always rebuilt from scratch.
-- Tightened `.Rbuildignore` and `.gitignore` so that build artefacts,
+- Tightened `.Rbuildignore` and `.gitignore` so that build artifacts,
   session files and cache directories cannot leak into the tarball.
 
 ### Documentation
@@ -121,10 +136,10 @@ CRAN release: 2026-01-09
 
 - **clang-san runtime error (integer overflow).** Fixed a
   `static_cast<int>` overflow in the cache-key generation used by the
-  TMB models. A `safe_int_cast()` helper now prevents undefined
-  behaviour when distribution parameters reach extreme values during
-  optimisation. Affects `gkwreg.cpp`, `bkwreg.cpp`, `kkwreg.cpp`,
-  `ekwreg.cpp`, `mcreg.cpp` and `kwreg.cpp`.
+  TMB models. A `safe_int_cast()` helper now prevents undefined behavior
+  when distribution parameters reach extreme values during optimization.
+  Affects `gkwreg.cpp`, `bkwreg.cpp`, `kkwreg.cpp`, `ekwreg.cpp`,
+  `mcreg.cpp` and `kwreg.cpp`.
 
 ------------------------------------------------------------------------
 

@@ -13,31 +13,30 @@ sdac
 
 ## Format
 
-A data frame with 60 observations on 5 variables:
-
-- rcd:
-
-  numeric. Recovery rate of CD34+ cells (proportion in (0, 1)). Response
-  variable measuring the proportion of CD34+ cells recovered after PBSC
-  transplant.
+A data frame with 239 observations on 5 variables:
 
 - age:
 
-  numeric. Patient age in years (range: 18-71 years).
-
-- ageadj:
-
-  numeric. Age-adjusted covariate. Centered and scaled version of age
-  for improved numerical stability in regression models.
-
-- chemo:
-
-  factor. Type of chemotherapy protocol used for stem cell mobilization.
-  Levels include: `1-day`, `3-day`, `G-CSF only`, and `other`.
+  integer. Patient age in years, from 18 to 71.
 
 - gender:
 
-  factor. Patient gender. Most patients in the study are male.
+  factor with levels `F` (71 patients) and `M` (168 patients).
+
+- rcd:
+
+  numeric. Recovery rate of CD34+ cells (response variable), from 0.40
+  to 0.99.
+
+- ageadj:
+
+  numeric. Adjusted age, equal to `pmax(age - 40, 0)`: 0 for patients
+  aged 40 or younger and `age - 40` otherwise.
+
+- chemo:
+
+  numeric. Chemotherapy indicator coded 0 (130 patients) or 1 (109
+  patients).
 
 ## Source
 
@@ -56,17 +55,6 @@ various hematological malignancies including multiple myeloma,
 non-Hodgkin's lymphoma, acute leukemia, and some solid tumors. The
 recovery rate of CD34+ cells is a crucial predictor of engraftment
 success and patient outcomes.
-
-**Chemotherapy protocols:**
-
-- **1-day protocol:** Single-day high-dose chemotherapy for mobilization
-
-- **3-day protocol:** Multi-day chemotherapy regimen
-
-- **G-CSF only:** Granulocyte colony-stimulating factor without
-  chemotherapy
-
-- **Other:** Alternative or combined protocols
 
 The proportion of recovered CD34+ cells naturally falls in the interval
 (0, 1), making it ideal for proportional data regression modeling. Age
@@ -116,8 +104,8 @@ summary(fit_kw)
 #> gkwreg(formula = rcd ~ ageadj + chemo | age, data = sdac, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.3947 -0.0679  0.0046 -0.0053  0.0733  0.2092 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.3892 -0.0632  0.0092 -0.0006  0.0788  0.2122 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
@@ -130,7 +118,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%    98%
+#>                     2.5 % 97.5 %
 #> alpha:(Intercept)  1.3080 1.8348
 #> alpha:ageadj       0.0058 0.0324
 #> alpha:chemo        0.0092 0.4053
@@ -143,7 +131,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 6.967
-#> beta: 2.412
+#> beta: 2.542
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -155,9 +143,9 @@ summary(fit_kw)
 #> Log-likelihood: 195.7 
 #> AIC: -381.5 
 #> BIC: -364.1 
-#> RMSE: 0.1113 
-#> Efron's R2: 0.04391 
-#> Mean Absolute Error: 0.08571 
+#> RMSE: 0.1112 
+#> Efron's R2: 0.04559 
+#> Mean Absolute Error: 0.08613 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 19 
@@ -189,8 +177,8 @@ summary(fit_kw_gender)
 #>     data = sdac, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.3938 -0.0616  0.0086 -0.0007  0.0773  0.2216 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.3937 -0.0615  0.0086 -0.0006  0.0773  0.2216 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
@@ -205,7 +193,7 @@ summary(fit_kw_gender)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%    98%
+#>                     2.5 % 97.5 %
 #> alpha:(Intercept)  1.1892 1.8461
 #> alpha:ageadj       0.0059 0.0325
 #> alpha:chemo        0.0070 0.4027
@@ -220,7 +208,7 @@ summary(fit_kw_gender)
 #> 
 #> Fitted parameter means:
 #> alpha: 6.989
-#> beta: 2.549
+#> beta: 2.551
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -233,7 +221,7 @@ summary(fit_kw_gender)
 #> AIC: -378.2 
 #> BIC: -353.9 
 #> RMSE: 0.111 
-#> Efron's R2: 0.04818 
+#> Efron's R2: 0.04819 
 #> Mean Absolute Error: 0.08604 
 #> 
 #> Convergence status: Successful 
@@ -267,7 +255,10 @@ fit_ekw <- gkwreg(
   data = sdac,
   family = "ekw"
 )
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_ekw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -279,7 +270,7 @@ summary(fit_ekw)
 #>     chemo, data = sdac, family = "ekw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
+#>     Min      1Q  Median    Mean      3Q     Max 
 #> -0.3885  0.0115  0.1504  0.3669  0.7999  0.9899 
 #> 
 #> Coefficients:
@@ -297,7 +288,7 @@ summary(fit_ekw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                          3%      98%
+#>                       2.5 %   97.5 %
 #> alpha:(Intercept)   -0.8221   2.9387
 #> alpha:ageadj            NaN      NaN
 #> alpha:chemo        -34.0844 -30.4405
@@ -318,7 +309,7 @@ summary(fit_ekw)
 #> beta: 2.01
 #> gamma: 1
 #> delta: 0
-#> lambda: 2.463e+24
+#> lambda: 2.466e+24
 #> 
 #> Model fit statistics:
 #> Number of observations: 239 
@@ -373,8 +364,8 @@ summary(fit_kw_interact)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.3898 -0.0624  0.0073 -0.0021  0.0729  0.2113 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.3898 -0.0624  0.0102 -0.0004  0.0745  0.2113 
 #> 
 #> Coefficients:
 #>                     Estimate Std. Error z value Pr(>|z|)    
@@ -390,7 +381,7 @@ summary(fit_kw_interact)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                         3%    98%
+#>                      2.5 % 97.5 %
 #> alpha:(Intercept)   1.2277 2.0905
 #> alpha:ageadj       -0.0081 0.0360
 #> alpha:chemo        -0.3638 0.6418
@@ -406,7 +397,7 @@ summary(fit_kw_interact)
 #> 
 #> Fitted parameter means:
 #> alpha: 6.971
-#> beta: 2.524
+#> beta: 2.576
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -419,8 +410,8 @@ summary(fit_kw_interact)
 #> AIC: -377.4 
 #> BIC: -349.6 
 #> RMSE: 0.111 
-#> Efron's R2: 0.04886 
-#> Mean Absolute Error: 0.08551 
+#> Efron's R2: 0.04895 
+#> Mean Absolute Error: 0.08559 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 46 

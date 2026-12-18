@@ -134,6 +134,7 @@ gkwreg(
 
   - **Named list**: Parameter-specific links for fine control. Example:
     `link = list(alpha = "log", beta = "log", delta = "logit")`
+    Parameters not named in the list keep their default link.
 
   **Default links** (used if `link = NULL`):
 
@@ -194,7 +195,8 @@ gkwreg(
   - **Single numeric**: Same scale for all parameters.
 
   - **Named list**: Parameter-specific scales for fine-tuning. Example:
-    `link_scale = list(alpha = 10, beta = 10, delta = 1)`
+    `link_scale = list(alpha = 10, beta = 10, delta = 1)` Parameters not
+    named in the list keep their default scale.
 
   **Default scales** (used if `link_scale = NULL`):
 
@@ -336,11 +338,13 @@ Methods section).
 
 - `link`:
 
-  Named list: link functions for each parameter
+  Named list: link function of every modeled parameter of the family, in
+  the order of `param_names`
 
 - `link_scale`:
 
-  Named list: link scale values for each parameter
+  Named list: link scale of every modeled parameter of the family, in
+  the same order
 
 - `param_names`:
 
@@ -364,20 +368,22 @@ Methods section).
 
 - `fitted_parameters`:
 
-  Named list: mean values for each distribution parameter (\\\alpha,
-  \beta, \gamma, \delta, \lambda\\) averaged across all observations
+  Named list: mean over the observations of each distribution parameter
+  (\\\alpha, \beta, \gamma, \delta, \lambda\\)
 
 - `parameter_vectors`:
 
-  Named list: observation-specific parameter values. Contains vectors
-  `alphaVec`, `betaVec`, `gammaVec`, `deltaVec`, `lambdaVec`, each of
-  length `nobs`
+  Named list: observation-specific parameter values at the estimates.
+  Contains vectors `alphaVec`, `betaVec`, `gammaVec`, `deltaVec`,
+  `lambdaVec`, each of length `nobs`. Parameters fixed by the family
+  hold their fixed value (e.g., `lambdaVec` is 1 for `"bkw"`)
 
 **Fitted Values and Residuals:**
 
 - `fitted.values`:
 
-  Numeric vector: fitted mean values \\E\[Y\|X\]\\ for each observation
+  Numeric vector: fitted mean values \\E\[Y\|X\]\\ for each observation,
+  at the estimates
 
 - `residuals`:
 
@@ -395,6 +401,10 @@ Methods section).
 
   Numeric vector: standard errors of coefficients. Only present if
   `control$hessian = TRUE`. `NULL` otherwise.
+
+If the standard errors cannot be computed, `se` and `vcov` are filled
+with `NA` and a warning is issued. A warning is also issued when the
+Hessian is not positive definite or a standard error is not finite.
 
 **Model Fit Statistics:**
 
@@ -446,7 +456,9 @@ Methods section).
 
 - `convergence`:
 
-  Logical: `TRUE` if optimizer converged successfully, `FALSE` otherwise
+  Logical: `TRUE` if the optimizer reported convergence and the
+  log-likelihood is finite, `FALSE` otherwise. A fit with
+  `convergence = FALSE` is returned with a warning
 
 - `message`:
 
@@ -454,7 +466,13 @@ Methods section).
 
 - `iterations`:
 
-  Integer: number of iterations used by optimizer
+  Integer: number of optimizer iterations for `method = "nlminb"`; `NA`
+  for the `optim` methods, which do not count iterations
+
+- `evaluations`:
+
+  Named integer vector: number of objective function and gradient
+  evaluations (`function`, `gradient`)
 
 - `method`:
 
@@ -893,8 +911,8 @@ summary(fit_basic)
 #> gkwreg(formula = yield ~ 1, data = GasolineYield, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.1688 -0.0803 -0.0188 -0.0002  0.0737  0.2602 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.1687 -0.0802 -0.0187 -0.0001  0.0738  0.2603 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
@@ -904,7 +922,7 @@ summary(fit_basic)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                       3%    98%
+#>                    2.5 % 97.5 %
 #> alpha:(Intercept) 0.3328 0.9356
 #> beta:(Intercept)  1.9486 3.6416
 #> 
@@ -914,7 +932,7 @@ summary(fit_basic)
 #> 
 #> Fitted parameter means:
 #> alpha: 1.886
-#> beta: 16.35
+#> beta: 16.36
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -927,8 +945,8 @@ summary(fit_basic)
 #> AIC: -53.02 
 #> BIC: -50.09 
 #> RMSE: 0.1055 
-#> Efron's R2: -4.747e-06 
-#> Mean Absolute Error: 0.09088 
+#> Efron's R2: -1.524e-06 
+#> Mean Absolute Error: 0.09087 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 11 
@@ -937,7 +955,10 @@ summary(fit_basic)
 # Example 1.2: Model with predictors (uses all defaults)
 # Default: family = "gkw", method = "nlminb", hessian = TRUE
 fit_default <- gkwreg(yield ~ batch + temp, data = GasolineYield)
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_default)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -948,46 +969,46 @@ summary(fit_default)
 #> gkwreg(formula = yield ~ batch + temp, data = GasolineYield)
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.0235 -0.0071 -0.0017 -0.0002  0.0072  0.0285 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.0235 -0.0103 -0.0040 -0.0014  0.0059  0.0285 
 #> 
 #> Coefficients:
-#>                     Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  -1.419940   0.662550  -2.143   0.0321 *  
-#> alpha:batch1        0.918496   0.032367  28.378  < 2e-16 ***
-#> alpha:batch2        0.676324   0.034626  19.532  < 2e-16 ***
-#> alpha:batch3        0.781486   0.034587  22.595  < 2e-16 ***
-#> alpha:batch4        0.557258   0.032506  17.143  < 2e-16 ***
-#> alpha:batch5        0.562415   0.034498  16.303  < 2e-16 ***
-#> alpha:batch6        0.539376   0.034691  15.548  < 2e-16 ***
-#> alpha:batch7        0.308694   0.032496   9.499  < 2e-16 ***
-#> alpha:batch8        0.254507   0.034578   7.360 1.83e-13 ***
-#> alpha:batch9        0.198132   0.038561   5.138 2.77e-07 ***
-#> alpha:temp          0.005403        NaN     NaN      NaN    
-#> beta:(Intercept)    5.511259   2.738431   2.013   0.0442 *  
-#> gamma:(Intercept)   2.561101   2.294003   1.116   0.2642    
-#> delta:(Intercept)  -2.153077   2.522562  -0.854   0.3934    
-#> lambda:(Intercept)  2.190300   2.323155   0.943   0.3458    
+#>                      Estimate Std. Error   z value Pr(>|z|)    
+#> alpha:(Intercept)  -3.382e+00        NaN       NaN      NaN    
+#> alpha:batch1        9.199e-01  3.188e-02    28.851  < 2e-16 ***
+#> alpha:batch2        6.779e-01  3.412e-02    19.869  < 2e-16 ***
+#> alpha:batch3        7.823e-01  3.410e-02    22.946  < 2e-16 ***
+#> alpha:batch4        5.590e-01  3.191e-02    17.516  < 2e-16 ***
+#> alpha:batch5        5.630e-01  3.406e-02    16.527  < 2e-16 ***
+#> alpha:batch6        5.412e-01  3.409e-02    15.874  < 2e-16 ***
+#> alpha:batch7        3.105e-01  3.192e-02     9.725  < 2e-16 ***
+#> alpha:batch8        2.545e-01  3.407e-02     7.470 8.01e-14 ***
+#> alpha:batch9        1.989e-01  3.806e-02     5.227 1.73e-07 ***
+#> alpha:temp          5.404e-03  3.299e-07 16383.648  < 2e-16 ***
+#> beta:(Intercept)    2.599e+00        NaN       NaN      NaN    
+#> gamma:(Intercept)   2.211e+01        NaN       NaN      NaN    
+#> delta:(Intercept)  -5.875e-02  4.757e-01    -0.124   0.9017    
+#> lambda:(Intercept) -9.251e+00  5.597e+00    -1.653   0.0984 .  
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                         3%     98%
-#> alpha:(Intercept)  -2.7185 -0.1214
-#> alpha:batch1        0.8551  0.9819
-#> alpha:batch2        0.6085  0.7442
-#> alpha:batch3        0.7137  0.8493
-#> alpha:batch4        0.4935  0.6210
-#> alpha:batch5        0.4948  0.6300
-#> alpha:batch6        0.4714  0.6074
-#> alpha:batch7        0.2450  0.3724
-#> alpha:batch8        0.1867  0.3223
-#> alpha:batch9        0.1226  0.2737
-#> alpha:temp             NaN     NaN
-#> beta:(Intercept)    0.1440 10.8785
-#> gamma:(Intercept)  -1.9351  7.0573
-#> delta:(Intercept)  -7.0972  2.7911
-#> lambda:(Intercept) -2.3630  6.7436
+#>                       2.5 % 97.5 %
+#> alpha:(Intercept)       NaN    NaN
+#> alpha:batch1         0.8574 0.9824
+#> alpha:batch2         0.6111 0.7448
+#> alpha:batch3         0.7155 0.8492
+#> alpha:batch4         0.4964 0.6215
+#> alpha:batch5         0.4962 0.6297
+#> alpha:batch6         0.4744 0.6080
+#> alpha:batch7         0.2479 0.3730
+#> alpha:batch8         0.1877 0.3212
+#> alpha:batch9         0.1243 0.2735
+#> alpha:temp           0.0054 0.0054
+#> beta:(Intercept)        NaN    NaN
+#> gamma:(Intercept)       NaN    NaN
+#> delta:(Intercept)   -0.9911 0.8736
+#> lambda:(Intercept) -20.2205 1.7193
 #> 
 #> Link functions:
 #> alpha: log
@@ -997,31 +1018,34 @@ summary(fit_default)
 #> lambda: log
 #> 
 #> Fitted parameter means:
-#> alpha: 2.552
-#> beta: 247.5
-#> gamma: 12.95
-#> delta: 1.04
-#> lambda: 8.929
+#> alpha: 0.3595
+#> beta: 13.45
+#> gamma: 4.008e+09
+#> delta: 4.853
+#> lambda: 9.605e-05
 #> 
 #> Model fit statistics:
 #> Number of observations: 32 
 #> Number of parameters: 15 
 #> Residual degrees of freedom: 17 
-#> Log-likelihood: 95.61 
-#> AIC: -161.2 
-#> BIC: -139.2 
-#> RMSE: 0.0139 
-#> Efron's R2: 0.9826 
-#> Mean Absolute Error: 0.01113 
+#> Log-likelihood: 96.48 
+#> AIC: -163 
+#> BIC: -141 
+#> RMSE: 0.01436 
+#> Efron's R2: 0.9815 
+#> Mean Absolute Error: 0.01179 
 #> 
-#> Convergence status: Successful 
-#> Iterations: 140 
+#> Convergence status: Failed 
+#> Iterations: 151 
 #> 
 
 # Example 1.3: Kumaraswamy model (two-parameter family)
 # Default link functions: log for both alpha and beta
 fit_kw <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_kw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -1033,8 +1057,8 @@ summary(fit_kw)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.0298 -0.0088  0.0035 -0.0009  0.0081  0.0169 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.0300 -0.0092  0.0034 -0.0011  0.0079  0.0167 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
@@ -1054,7 +1078,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%     98%
+#>                     2.5 %  97.5 %
 #> alpha:(Intercept)  0.6136  0.7262
 #> alpha:batch1       0.7858  0.8904
 #> alpha:batch2       0.5353  0.6471
@@ -1074,7 +1098,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 18.47
-#> beta: 3.527e+12
+#> beta: 3.53e+12
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -1086,9 +1110,9 @@ summary(fit_kw)
 #> Log-likelihood: 96.97 
 #> AIC: -169.9 
 #> BIC: -152.4 
-#> RMSE: 0.01278 
+#> RMSE: 0.0128 
 #> Efron's R2: 0.9853 
-#> Mean Absolute Error: 0.01049 
+#> Mean Absolute Error: 0.01048 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 72 
@@ -1134,8 +1158,8 @@ summary(fit_bfgs)
 #>     family = "kw", control = gkw_control(method = "BFGS"))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.4270 -0.3404 -0.2601 -0.2400 -0.1571  0.0346 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.4268 -0.3402 -0.2599 -0.2397 -0.1569  0.0349 
 #> 
 #> Coefficients:
 #>                     Estimate Std. Error z value Pr(>|z|)
@@ -1153,7 +1177,7 @@ summary(fit_bfgs)
 #> beta:(Intercept)   2.530e-06  5.131e-01   0.000    1.000
 #> 
 #> Confidence intervals (95%):
-#>                        3%    98%
+#>                     2.5 % 97.5 %
 #> alpha:(Intercept) -2.4382 2.4382
 #> alpha:batch1      -1.5593 1.5593
 #> alpha:batch2      -1.4916 1.4916
@@ -1173,7 +1197,7 @@ summary(fit_bfgs)
 #> 
 #> Fitted parameter means:
 #> alpha: 0.775
-#> beta: 0.999
+#> beta: 1
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -1185,12 +1209,11 @@ summary(fit_bfgs)
 #> Log-likelihood: 4.18 
 #> AIC: 15.64 
 #> BIC: 33.23 
-#> RMSE: 0.2662 
-#> Efron's R2: -5.362 
-#> Mean Absolute Error: 0.2422 
+#> RMSE: 0.266 
+#> Efron's R2: -5.351 
+#> Mean Absolute Error: 0.2419 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 12 
 #> 
 
 # Example 2.2: Increase iterations and enable verbose output
@@ -1355,6 +1378,8 @@ fit_verbose <- gkwreg(
 #> outer mgc:  15.64212 
 #>  71:    -96.969419: 0.669891 0.838120 0.591222 0.710176 0.466629 0.520248 0.449796 0.224739 0.203245 0.141747 0.00528196  28.8924
 #>  72:    -96.969419: 0.669891 0.838120 0.591222 0.710176 0.466629 0.520248 0.449796 0.224739 0.203245 0.141747 0.00528196  28.8924
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 #> Computing standard errors...
 #> outer mgc:  15.64212 
 #> outer mgc:  8566.585 
@@ -1382,7 +1407,8 @@ fit_verbose <- gkwreg(
 #> outer mgc:  287.6913 
 #> outer mgc:  318.6724 
 #> outer mgc:  1 
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Example 2.3: Fast fitting without standard errors
 # Useful for model exploration or large datasets
@@ -1392,6 +1418,8 @@ fit_fast <- gkwreg(
   family = "kw",
   control = gkw_control(hessian = FALSE)
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 # Note: Cannot compute confint() without hessian
 coef(fit_fast) # Point estimates still available
 #> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 
@@ -1411,7 +1439,10 @@ fit_tight <- gkwreg(
     maxit = 2000 # More iterations allowed
   )
 )
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # SECTION 3: Advanced Formula Specifications
 
@@ -1422,6 +1453,8 @@ fit_diff <- gkwreg(
   data = GasolineYield,
   family = "kw"
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 summary(fit_diff)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -1433,8 +1466,8 @@ summary(fit_diff)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.0990 -0.0204  0.0005 -0.0106  0.0118  0.0215 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.0784 -0.0194  0.0032 -0.0038  0.0166  0.0283 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
@@ -1454,7 +1487,7 @@ summary(fit_diff)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%     98%
+#>                     2.5 %  97.5 %
 #> alpha:(Intercept)  1.6388  2.1229
 #> alpha:batch1       0.7512  0.9746
 #> alpha:batch2       0.4947  0.7216
@@ -1474,7 +1507,7 @@ summary(fit_diff)
 #> 
 #> Fitted parameter means:
 #> alpha: 10.73
-#> beta: 1.441e+12
+#> beta: 1.779e+12
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -1486,9 +1519,9 @@ summary(fit_diff)
 #> Log-likelihood: 80.5 
 #> AIC: -137 
 #> BIC: -119.4 
-#> RMSE: 0.03443 
-#> Efron's R2: 0.8935 
-#> Mean Absolute Error: 0.02268 
+#> RMSE: 0.02967 
+#> Efron's R2: 0.9209 
+#> Mean Absolute Error: 0.02225 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 48 
@@ -1501,7 +1534,10 @@ fit_partial <- gkwreg(
   data = GasolineYield,
   family = "kw"
 )
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Example 3.3: Complex model with interactions
 fit_interact <- gkwreg(
@@ -1509,6 +1545,10 @@ fit_interact <- gkwreg(
   data = GasolineYield,
   family = "kw"
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # SECTION 4: Working with Different Families
 
@@ -1517,10 +1557,23 @@ families <- c("beta", "kw", "ekw", "bkw", "gkw")
 fits <- lapply(families, function(fam) {
   gkwreg(yield ~ batch + temp, data = GasolineYield, family = fam)
 })
-#> Warning: NaNs produced
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 #> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 names(fits) <- families
 
 # Compare via information criteria
@@ -1537,15 +1590,24 @@ print(comparison)
 #> kw       kw 96.96942 -169.93884 -152.35001   12
 #> ekw     ekw 97.31813 -168.63626 -149.58169   13
 #> bkw     bkw 96.39339 -164.78677 -144.26647   14
-#> gkw     gkw 95.60590 -161.21180 -139.22576   15
+#> gkw     gkw 96.48150 -162.96301 -140.97697   15
 
 # Example 4.2: Formal nested model testing
 fit_kw <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 fit_ekw <- gkwreg(yield ~ batch + temp, GasolineYield, family = "ekw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 fit_gkw <- gkwreg(yield ~ batch + temp, GasolineYield, family = "gkw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 anova(fit_kw, fit_ekw, fit_gkw)
 #> Warning: negative deviance change detected; models may not be nested
 #> Analysis of Deviance Table
@@ -1557,7 +1619,7 @@ anova(fit_kw, fit_ekw, fit_gkw)
 #>         Resid. Df Resid. Dev Df Deviance Pr(>Chi)  
 #> fit_kw   20.00000 -193.93884                       
 #> fit_ekw  19.00000 -194.63626  1  0.69742  0.40365  
-#> fit_gkw  17.00000 -191.21180  2 -3.42446           
+#> fit_gkw  17.00000 -192.96301  2 -1.67325           
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -1570,6 +1632,8 @@ fit_links <- gkwreg(
   family = "kw",
   link = list(alpha = "sqrt", beta = "log")
 )
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Example 5.2: Custom link scales
 # Smaller scale = steeper response curve
@@ -1579,7 +1643,10 @@ fit_scale <- gkwreg(
   family = "kw",
   link_scale = list(alpha = 5, beta = 15)
 )
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Example 5.3: Uniform link for all parameters
 fit_uniform <- gkwreg(
@@ -1588,13 +1655,19 @@ fit_uniform <- gkwreg(
   family = "kw",
   link = "log" # Single string applied to all
 )
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # SECTION 6: Prediction and Inference
 
 # Fit model for prediction examples
 fit <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Example 6.1: Confidence intervals at different levels
 confint(fit, level = 0.95) # 95% CI
@@ -1646,7 +1719,10 @@ confint(fit, level = 0.99) # 99% CI
 # SECTION 7: Diagnostic Plots and Model Checking
 
 fit <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Example 7.1: All diagnostic plots (default)
 par(mfrow = c(3, 2))
@@ -1683,12 +1759,12 @@ diagnostics <- plot(fit, save_diagnostics = TRUE)
 #> Simulating envelope ( 100 iterations): .......... Done!
 head(diagnostics$data) # Residuals, Cook's distance, etc.
 #>   index y_obs     fitted    resid abs_resid  cook_dist  leverage  linpred
-#> 1     1 0.122 0.11054085 1.889619  1.889619 0.08062570 0.3763283 2.590812
-#> 2     2 0.223 0.21983673 1.889619  1.889619 0.08301904 0.3813206 2.960550
-#> 3     3 0.347 0.35129809 1.889619  1.889619 0.08443101 0.3842021 3.330287
-#> 4     4 0.457 0.46539436 1.889619  1.889619 0.08606928 0.3874881 3.657769
-#> 5     5 0.080 0.07249446 1.889619  1.889619 0.08026648 0.3755669 2.412580
-#> 6     6 0.131 0.14193726 1.889619  1.889619 0.08500820 0.3853667 2.703088
+#> 1     1 0.122 0.11065145 1.889619  1.889619 0.08062570 0.3763283 2.590812
+#> 2     2 0.223 0.22005668 1.889619  1.889619 0.08301904 0.3813206 2.960550
+#> 3     3 0.347 0.35164957 1.889619  1.889619 0.08443101 0.3842021 3.330287
+#> 4     4 0.457 0.46585999 1.889619  1.889619 0.08606928 0.3874881 3.657769
+#> 5     5 0.080 0.07256699 1.889619  1.889619 0.08026648 0.3755669 2.412580
+#> 6     6 0.131 0.14207927 1.889619  1.889619 0.08500820 0.3853667 2.703088
 
 # SECTION 8: Real Data Example - Food Expenditure
 
@@ -1713,8 +1789,8 @@ summary(fit_food)
 #> gkwreg(formula = prop ~ persons | income, data = food_data, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.1668 -0.0417  0.0098 -0.0047  0.0396  0.1527 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.1627 -0.0383  0.0120 -0.0012  0.0425  0.1547 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
@@ -1726,7 +1802,7 @@ summary(fit_food)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                       3%    98%
+#>                    2.5 % 97.5 %
 #> alpha:(Intercept) 0.9903 1.5472
 #> alpha:persons     0.0350 0.1092
 #> beta:(Intercept)  1.9611 4.4651
@@ -1738,7 +1814,7 @@ summary(fit_food)
 #> 
 #> Fitted parameter means:
 #> alpha: 4.638
-#> beta: 244.4
+#> beta: 262.3
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -1750,9 +1826,9 @@ summary(fit_food)
 #> Log-likelihood: 46.34 
 #> AIC: -84.69 
 #> BIC: -78.14 
-#> RMSE: 0.07442 
-#> Efron's R2: 0.4465 
-#> Mean Absolute Error: 0.05784 
+#> RMSE: 0.07417 
+#> Efron's R2: 0.4503 
+#> Mean Absolute Error: 0.05814 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 18 
@@ -1853,7 +1929,10 @@ fit_gkw <- gkwreg(
   family = "gkw",
   control = gkw_control(method = "L-BFGS-B", maxit = 2000)
 )
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: Optimization failed (code  1 ).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_gkw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -1865,36 +1944,36 @@ summary(fit_gkw)
 #>     control = gkw_control(method = "L-BFGS-B", maxit = 2000))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.4616 -0.1655 -0.0598 -0.0455  0.0649  0.6199 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.4607 -0.1659 -0.0618 -0.0469  0.0643  0.6132 
 #> 
 #> Coefficients:
-#>                    Estimate Std. Error z value Pr(>|z|)   
-#> alpha:(Intercept)    0.6175     1.0021   0.616  0.53781   
-#> alpha:x              0.7115        NaN     NaN      NaN   
-#> beta:(Intercept)    -0.2255     0.2637  -0.855  0.39248   
-#> beta:x              -0.4510        NaN     NaN      NaN   
-#> gamma:(Intercept)    1.4546     0.5438   2.675  0.00747 **
-#> gamma:x              1.2513     0.9838   1.272  0.20339   
-#> delta:(Intercept)   -0.4887        NaN     NaN      NaN   
-#> delta:x              0.7685        NaN     NaN      NaN   
-#> lambda:(Intercept)  -0.9363     0.6316  -1.482  0.13822   
-#> lambda:x            -0.9094     0.9113  -0.998  0.31829   
+#>                    Estimate Std. Error z value Pr(>|z|)    
+#> alpha:(Intercept)    0.9740        NaN     NaN      NaN    
+#> alpha:x              0.7641        NaN     NaN      NaN    
+#> beta:(Intercept)    -0.4646        NaN     NaN      NaN    
+#> beta:x              -0.4060        NaN     NaN      NaN    
+#> gamma:(Intercept)    1.1827     0.2503   4.725 2.30e-06 ***
+#> gamma:x              1.1392        NaN     NaN      NaN    
+#> delta:(Intercept)   -0.1884        NaN     NaN      NaN    
+#> delta:x              0.5905        NaN     NaN      NaN    
+#> lambda:(Intercept)  -1.0505     0.1368  -7.678 1.61e-14 ***
+#> lambda:x            -0.8262        NaN     NaN      NaN    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                         3%    98%
-#> alpha:(Intercept)  -1.3467 2.5816
-#> alpha:x                NaN    NaN
-#> beta:(Intercept)   -0.7424 0.2914
-#> beta:x                 NaN    NaN
-#> gamma:(Intercept)   0.3888 2.5205
-#> gamma:x            -0.6769 3.1796
-#> delta:(Intercept)      NaN    NaN
-#> delta:x                NaN    NaN
-#> lambda:(Intercept) -2.1741 0.3016
-#> lambda:x           -2.6955 0.8766
+#>                      2.5 %  97.5 %
+#> alpha:(Intercept)      NaN     NaN
+#> alpha:x                NaN     NaN
+#> beta:(Intercept)       NaN     NaN
+#> beta:x                 NaN     NaN
+#> gamma:(Intercept)   0.6921  1.6733
+#> gamma:x                NaN     NaN
+#> delta:(Intercept)      NaN     NaN
+#> delta:x                NaN     NaN
+#> lambda:(Intercept) -1.3186 -0.7824
+#> lambda:x               NaN     NaN
 #> 
 #> Link functions:
 #> alpha: log
@@ -1904,25 +1983,24 @@ summary(fit_gkw)
 #> lambda: log
 #> 
 #> Fitted parameter means:
-#> alpha: 1.997
-#> beta: 0.8286
-#> gamma: 5.395
-#> delta: 3.836
-#> lambda: 0.4513
+#> alpha: 2.886
+#> beta: 0.6481
+#> gamma: 3.953
+#> delta: 4.529
+#> lambda: 0.3932
 #> 
 #> Model fit statistics:
 #> Number of observations: 2000 
 #> Number of parameters: 10 
 #> Residual degrees of freedom: 1990 
-#> Log-likelihood: 860.6 
-#> AIC: -1701 
-#> BIC: -1645 
-#> RMSE: 0.175 
-#> Efron's R2: 0.2991 
-#> Mean Absolute Error: 0.1429 
+#> Log-likelihood: 860.8 
+#> AIC: -1702 
+#> BIC: -1646 
+#> RMSE: 0.1751 
+#> Efron's R2: 0.2986 
+#> Mean Absolute Error: 0.1432 
 #> 
 #> Convergence status: Failed 
-#> Iterations: 115 
 #> 
 
 # SECTION 10: Handling Convergence Issues
@@ -1938,8 +2016,14 @@ fits_methods <- lapply(methods, function(m) {
     error = function(e) NULL
   )
 })
-#> Warning: NaNs produced
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
+#> Warning: Optimizer did not converge: Optimization failed (code  1 ).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 names(fits_methods) <- methods
 
 # Check which converged
@@ -1978,10 +2062,12 @@ fit_minimal <- gkwreg(
   y = FALSE, # Don't store response
   control = gkw_control(hessian = FALSE) # Skip Hessian
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 
 # Much smaller object
 object.size(fit_minimal)
-#> 745256 bytes
+#> 745696 bytes
 
 # Trade-off: Limited post-fitting capabilities
 # Can still use: coef(), logLik(), AIC(), BIC()
@@ -2003,6 +2089,10 @@ fast_fits <- lapply(formulas, function(f) {
     model = FALSE, x = FALSE, y = FALSE
   )
 })
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 
 # Compare models via AIC
 sapply(fast_fits, AIC)
@@ -2011,7 +2101,10 @@ sapply(fast_fits, AIC)
 # Refit best model with full inference
 best_formula <- formulas[[which.min(sapply(fast_fits, AIC))]]
 fit_final <- gkwreg(best_formula, GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_final)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -2022,8 +2115,8 @@ summary(fit_final)
 #> gkwreg(formula = best_formula, data = GasolineYield, family = "kw")
 #> 
 #> Residuals:
-#>    Min Q1.25% Median   Mean Q3.75%    Max 
-#> 0.0211 0.1096 0.1711 0.1896 0.2636 0.4501 
+#>      Min       1Q   Median     Mean       3Q      Max 
+#> -20.6920 -20.6035 -20.5420 -20.5234 -20.4495 -20.2630 
 #> 
 #> Coefficients:
 #>                     Estimate Std. Error z value Pr(>|z|)
@@ -2050,28 +2143,28 @@ summary(fit_final)
 #> beta:(Intercept)  35.0310990        NaN     NaN      NaN
 #> 
 #> Confidence intervals (95%):
-#>                    3% 98%
-#> alpha:(Intercept) NaN NaN
-#> alpha:batch1      NaN NaN
-#> alpha:batch2      NaN NaN
-#> alpha:batch3      NaN NaN
-#> alpha:batch4      NaN NaN
-#> alpha:batch5      NaN NaN
-#> alpha:batch6      NaN NaN
-#> alpha:batch7      NaN NaN
-#> alpha:batch8      NaN NaN
-#> alpha:batch9      NaN NaN
-#> alpha:temp        NaN NaN
-#> alpha:batch1:temp NaN NaN
-#> alpha:batch2:temp NaN NaN
-#> alpha:batch3:temp NaN NaN
-#> alpha:batch4:temp NaN NaN
-#> alpha:batch5:temp NaN NaN
-#> alpha:batch6:temp NaN NaN
-#> alpha:batch7:temp NaN NaN
-#> alpha:batch8:temp NaN NaN
-#> alpha:batch9:temp NaN NaN
-#> beta:(Intercept)  NaN NaN
+#>                   2.5 % 97.5 %
+#> alpha:(Intercept)   NaN    NaN
+#> alpha:batch1        NaN    NaN
+#> alpha:batch2        NaN    NaN
+#> alpha:batch3        NaN    NaN
+#> alpha:batch4        NaN    NaN
+#> alpha:batch5        NaN    NaN
+#> alpha:batch6        NaN    NaN
+#> alpha:batch7        NaN    NaN
+#> alpha:batch8        NaN    NaN
+#> alpha:batch9        NaN    NaN
+#> alpha:temp          NaN    NaN
+#> alpha:batch1:temp   NaN    NaN
+#> alpha:batch2:temp   NaN    NaN
+#> alpha:batch3:temp   NaN    NaN
+#> alpha:batch4:temp   NaN    NaN
+#> alpha:batch5:temp   NaN    NaN
+#> alpha:batch6:temp   NaN    NaN
+#> alpha:batch7:temp   NaN    NaN
+#> alpha:batch8:temp   NaN    NaN
+#> alpha:batch9:temp   NaN    NaN
+#> beta:(Intercept)    NaN    NaN
 #> 
 #> Link functions:
 #> alpha: log
@@ -2079,7 +2172,7 @@ summary(fit_final)
 #> 
 #> Fitted parameter means:
 #> alpha: 22.21
-#> beta: 1.634e+15
+#> beta: 1.636e+15
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -2091,9 +2184,9 @@ summary(fit_final)
 #> Log-likelihood: 111.3 
 #> AIC: -180.7 
 #> BIC: -149.9 
-#> RMSE: 0.217 
-#> Efron's R2: -3.229 
-#> Mean Absolute Error: 0.1896 
+#> RMSE: 20.52 
+#> Efron's R2: -37818 
+#> Mean Absolute Error: 20.52 
 #> 
 #> Convergence status: Failed 
 #> Iterations: 284 
@@ -2105,7 +2198,10 @@ summary(fit_final)
 fit1 <- gkwreg(yield ~ 1, GasolineYield, family = "kw")
 fit2 <- gkwreg(yield ~ batch, GasolineYield, family = "kw")
 fit3 <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Likelihood ratio tests
 anova(fit1, fit2, fit3)
@@ -2160,10 +2256,26 @@ cv_rmse <- sapply(1:5, function(fold) {
 
   sqrt(mean((test$yield - pred_test)^2))
 })
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 cat("Cross-validated RMSE:", mean(cv_rmse), "\n")
 #> Cross-validated RMSE: 0.09026605 

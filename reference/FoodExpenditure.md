@@ -1,9 +1,8 @@
 # Proportion of Household Income Spent on Food
 
-Cross-section data on annual food expenditure and annual income for a
-random sample of households in a large U.S. city. The dataset models the
-proportion of income spent on food as a function of total income and
-household size.
+Data on food expenditure and income for a random sample of 38 households
+in a large U.S. city. The quantity of interest is the proportion of
+income spent on food as a function of income and household size.
 
 ## Usage
 
@@ -17,19 +16,20 @@ A data frame with 38 observations on 3 variables:
 
 - food:
 
-  numeric. Annual food expenditure in U.S. dollars.
+  numeric. Household expenditure on food.
 
 - income:
 
-  numeric. Annual household income in U.S. dollars.
+  numeric. Household income.
 
 - persons:
 
-  numeric. Number of persons in the household.
+  integer. Number of persons living in the household (1 to 7).
 
 ## Source
 
-Taken from Griffiths et al. (1993, Table 15.4).
+Taken from the betareg package (Cribari-Neto and Zeileis, 2010). The
+original source is Griffiths et al. (1993, Table 15.4).
 
 ## Details
 
@@ -39,8 +39,8 @@ used to model Engel curves, which describe how household expenditure on
 a particular good or service varies with household income.
 
 The response variable of interest is typically `food/income`, the
-proportion of income spent on food, which follows beta distribution
-properties as it is bounded between 0 and 1.
+proportion of income spent on food, which lies in (0, 1); it ranges from
+0.108 to 0.561 in these data.
 
 ## References
 
@@ -86,8 +86,8 @@ summary(fit_kw)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.1636 -0.0376  0.0095 -0.0022  0.0480  0.1458 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.1635 -0.0375  0.0096 -0.0022  0.0481  0.1459 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
@@ -99,7 +99,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%     98%
+#>                     2.5 %  97.5 %
 #> alpha:(Intercept)  1.2758  1.9697
 #> alpha:income      -0.0103 -0.0039
 #> alpha:persons      0.0460  0.1213
@@ -111,7 +111,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 4.598
-#> beta: 174.3
+#> beta: 174.5
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -125,7 +125,7 @@ summary(fit_kw)
 #> BIC: -76.99 
 #> RMSE: 0.07455 
 #> Efron's R2: 0.4446 
-#> Mean Absolute Error: 0.05842 
+#> Mean Absolute Error: 0.05843 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 17 
@@ -155,8 +155,8 @@ summary(fit_kw_hetero)
 #>     data = FoodExpenditure, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.1736 -0.0356  0.0125  0.0002  0.0382  0.1546 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.1729 -0.0353  0.0127  0.0004  0.0385  0.1551 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
@@ -170,7 +170,7 @@ summary(fit_kw_hetero)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%     98%
+#>                     2.5 %  97.5 %
 #> alpha:(Intercept)  1.2516  2.5308
 #> alpha:income      -0.0074  0.0102
 #> alpha:persons     -0.1795 -0.0006
@@ -184,7 +184,7 @@ summary(fit_kw_hetero)
 #> 
 #> Fitted parameter means:
 #> alpha: 5.28
-#> beta: 2782
+#> beta: 2787
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -197,7 +197,7 @@ summary(fit_kw_hetero)
 #> AIC: -91.36 
 #> BIC: -81.54 
 #> RMSE: 0.06989 
-#> Efron's R2: 0.5118 
+#> Efron's R2: 0.5119 
 #> Mean Absolute Error: 0.05405 
 #> 
 #> Convergence status: Successful 
@@ -241,8 +241,8 @@ summary(fit_ekw)
 #>     data = FoodExpenditure, family = "ekw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.1932 -0.0295  0.0234  0.0037  0.0396  0.1747 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.2028 -0.0352  0.0215 -0.0001  0.0333  0.1730 
 #> 
 #> Coefficients:
 #>                     Estimate Std. Error z value Pr(>|z|)    
@@ -257,7 +257,7 @@ summary(fit_ekw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                         3%     98%
+#>                      2.5 %  97.5 %
 #> alpha:(Intercept)   1.3051  3.0724
 #> alpha:income       -0.0076 -0.0001
 #> alpha:persons      -0.2096 -0.0089
@@ -276,7 +276,7 @@ summary(fit_ekw)
 #> beta: 1260
 #> gamma: 1
 #> delta: 0
-#> lambda: 1.018
+#> lambda: 1.074
 #> 
 #> Model fit statistics:
 #> Number of observations: 38 
@@ -285,9 +285,9 @@ summary(fit_ekw)
 #> Log-likelihood: 50.31 
 #> AIC: -86.63 
 #> BIC: -75.17 
-#> RMSE: 0.07347 
-#> Efron's R2: 0.4605 
-#> Mean Absolute Error: 0.05648 
+#> RMSE: 0.07386 
+#> Efron's R2: 0.4548 
+#> Mean Absolute Error: 0.0561 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 63 

@@ -97,7 +97,10 @@ data(GasolineYield)
 m1_0 <- gkwreg(yield ~ 1, data = GasolineYield, family = "kw")
 m1_1 <- update(m1_0, . ~ . + temp)
 m1_2 <- update(m1_1, . ~ . + batch)
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 m1_3 <- update(m1_2, . ~ . - temp)
 
 anova(m1_0, m1_1, m1_2)
@@ -136,9 +139,17 @@ m2_1 <- update(m2_0, . ~ . + temp | .)
 
 # Add batch to beta
 m2_2 <- update(m2_1, . ~ . | . + batch)
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Add batch to alpha too
 m2_3 <- update(m2_2, . ~ . + batch | .)
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 anova(m2_0, m2_1, m2_2, m2_3)
 #> Analysis of Deviance Table
@@ -169,14 +180,18 @@ m3_0 <- gkwreg(yield ~ 1,
   family = "gkw",
   control = gkw_control(method = "BFGS", maxit = 2000)
 )
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 m3_1 <- update(m3_0, . ~ . + temp | . | .)
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 m3_2 <- update(m3_1, . ~ . | . + batch | .)
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 m3_3 <- update(m3_2, . ~ . | . | . + temp)
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 anova(m3_0, m3_1, m3_2, m3_3)
 #> Warning: negative deviance change detected; models may not be nested
@@ -189,10 +204,10 @@ anova(m3_0, m3_1, m3_2, m3_3)
 #> Model 4: yield ~ temp | batch | temp
 #> 
 #>      Resid. Df Resid. Dev Df Deviance Pr(>Chi)  
-#> m3_0  27.00000  -48.83211                       
-#> m3_1  26.00000  -52.22113  1  3.38901 0.065632 .
-#> m3_2  17.00000  -52.22112  9  0.00000           
-#> m3_3  16.00000  -42.82798  1 -9.39315           
+#> m3_0  27.00000  -48.98863                       
+#> m3_1  26.00000  -52.38707  1  3.39844 0.065258 .
+#> m3_2  17.00000  -52.38706  9  0.00000           
+#> m3_3  16.00000  -43.00466  1 -9.38240           
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -251,7 +266,8 @@ BIC(fit0, fit1, fit2, fit3, fit4)
 
 # Change family
 fit_gkw <- update(fit2, family = "gkw")
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Change link function
 fit_logit <- update(fit2, link = list(alpha = "logit"))

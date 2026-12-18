@@ -12,36 +12,34 @@ retinal
 
 ## Format
 
-A data frame with 40 observations on 7 variables:
-
-- ID:
-
-  integer. Patient identification number for longitudinal tracking.
+A data frame with 181 observations on 6 variables:
 
 - Gas:
 
-  numeric. Proportion of intraocular gas remaining (0-1 scale). Response
-  variable measuring the fraction of perfluoropropane gas still present
-  in the vitreous cavity.
+  numeric. Proportion of intraocular gas remaining (response variable),
+  from 0.001 to 0.999.
 
 - Time:
 
-  numeric. Time point of measurement (days or weeks post-surgery).
+  integer. Time of measurement after surgery, from 1 to 78.
 
 - LogT:
 
-  numeric. Logarithm of time, log(Time). Used to linearize the
-  exponential decay pattern.
+  numeric. Logarithm of time, `log(Time)`.
 
 - LogT2:
 
-  numeric. Squared logarithm of time, (log(Time))^2. Captures nonlinear
-  decay patterns.
+  numeric. Squared logarithm of time, `log(Time)^2`.
 
 - Level:
 
-  factor. Initial gas concentration level at the time of injection.
-  Different starting concentrations affect decay kinetics.
+  numeric. Gas concentration level coded -1, 0 or 1; constant within
+  patient.
+
+- ID:
+
+  factor with levels `1` to `31`. Patient identifier; each patient has
+  between 3 and 15 measurements.
 
 ## Source
 
@@ -138,8 +136,8 @@ summary(fit_kw)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.5665 -0.2076  0.0087 -0.0436  0.0971  0.4073 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.5665 -0.2076  0.0087 -0.0436  0.0973  0.4070 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
@@ -153,7 +151,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%     98%
+#>                     2.5 %  97.5 %
 #> alpha:(Intercept)  1.2552  2.1276
 #> alpha:LogT        -0.7470  0.2351
 #> alpha:LogT2       -0.2390 -0.0014
@@ -167,7 +165,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 2.672
-#> beta: 0.6776
+#> beta: 0.6777
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -180,7 +178,7 @@ summary(fit_kw)
 #> AIC: -195.4 
 #> BIC: -176.2 
 #> RMSE: 0.2194 
-#> Efron's R2: 0.4994 
+#> Efron's R2: 0.4995 
 #> Mean Absolute Error: 0.177 
 #> 
 #> Convergence status: Successful 
@@ -212,8 +210,8 @@ summary(fit_kw_hetero)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.5261 -0.1223  0.0192 -0.0081  0.1092  0.5323 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.5255 -0.1218  0.0192 -0.0077  0.1092  0.5330 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
@@ -228,7 +226,7 @@ summary(fit_kw_hetero)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                        3%     98%
+#>                     2.5 %  97.5 %
 #> alpha:(Intercept)  0.2268  1.5873
 #> alpha:LogT        -0.1826  0.9903
 #> alpha:LogT2       -0.3124 -0.0775
@@ -243,7 +241,7 @@ summary(fit_kw_hetero)
 #> 
 #> Fitted parameter means:
 #> alpha: 2.25
-#> beta: 1.06
+#> beta: 1.063
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -256,8 +254,8 @@ summary(fit_kw_hetero)
 #> AIC: -236.8 
 #> BIC: -214.4 
 #> RMSE: 0.2059 
-#> Efron's R2: 0.5592 
-#> Mean Absolute Error: 0.1566 
+#> Efron's R2: 0.5593 
+#> Mean Absolute Error: 0.1565 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 29 
@@ -301,8 +299,8 @@ summary(fit_ekw)
 #>     Level, data = retinal, family = "ekw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.4958 -0.0799  0.0651  0.0446  0.1693  0.5107 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.4960 -0.0801  0.0650  0.0446  0.1693  0.5109 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
@@ -319,7 +317,7 @@ summary(fit_ekw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                         3%     98%
+#>                      2.5 %  97.5 %
 #> alpha:(Intercept)  -0.8273  3.5615
 #> alpha:LogT         -0.3698  0.9208
 #> alpha:LogT2        -0.2823 -0.0486
@@ -351,7 +349,7 @@ summary(fit_ekw)
 #> BIC: -211.5 
 #> RMSE: 0.209 
 #> Efron's R2: 0.5458 
-#> Mean Absolute Error: 0.1644 
+#> Mean Absolute Error: 0.1643 
 #> 
 #> Convergence status: Successful 
 #> Iterations: 37 
@@ -376,7 +374,8 @@ fit_mc <- gkwreg(
     reltol = 1e-8
   )
 )
-#> Warning: NaNs produced
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -389,8 +388,8 @@ summary(fit_mc)
 #>     maxit = 1500, reltol = 1e-08))
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.5652 -0.1159  0.0034 -0.0098  0.1214  0.5185 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.5652 -0.1160  0.0032 -0.0099  0.1212  0.5185 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
@@ -407,7 +406,7 @@ summary(fit_mc)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                         3%     98%
+#>                      2.5 %  97.5 %
 #> gamma:(Intercept)  -2.6381  4.6227
 #> gamma:LogT          0.6442  1.5783
 #> gamma:LogT2        -0.5578 -0.3360
@@ -428,7 +427,7 @@ summary(fit_mc)
 #> beta: 1
 #> gamma: 2.848
 #> delta: 0.0269
-#> lambda: 1.317
+#> lambda: 1.318
 #> 
 #> Model fit statistics:
 #> Number of observations: 181 
@@ -438,11 +437,10 @@ summary(fit_mc)
 #> AIC: -115 
 #> BIC: -86.18 
 #> RMSE: 0.2145 
-#> Efron's R2: 0.5216 
+#> Efron's R2: 0.5217 
 #> Mean Absolute Error: 0.1631 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 26 
 #> 
 
 # Model comparison

@@ -78,7 +78,10 @@ data(GasolineYield)
 fit1 <- gkwreg(yield ~ batch, data = GasolineYield, family = "kw")
 #> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
 fit2 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 fit3 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
 
 # Calculate AIC for single model

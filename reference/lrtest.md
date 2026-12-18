@@ -71,7 +71,10 @@ data(GasolineYield)
 # Fit nested models
 fit_restricted <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
 fit_full <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: NaNs produced
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Likelihood ratio test
 lrtest(fit_restricted, fit_full)

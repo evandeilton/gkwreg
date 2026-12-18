@@ -1,4 +1,4 @@
-# Partition-Primed Probability Judgement Task for Car Dealership
+# Partition-Primed Probability Judgment Task for Car Dealership
 
 Data from a cognitive experiment examining how partition priming affects
 probability judgments in a car dealership context. Participants judged
@@ -14,23 +14,24 @@ CarTask
 
 A data frame with 155 observations on 3 variables:
 
-- probability:
-
-  numeric. Estimated probability (response variable).
-
 - task:
 
   factor with levels `Car` and `Salesperson` indicating the
   condition/question type.
 
+- probability:
+
+  numeric. Estimated probability (response variable), from 0.1 to 0.999.
+
 - NFCCscale:
 
-  numeric. Combined score from the Need for Closure (NFC) and Need for
-  Certainty (NCC) scales, which are strongly correlated.
+  numeric. Combined score from the Need for Closure and Need for
+  Certainty scales, which are strongly correlated; from 1.75 to 4.57.
 
 ## Source
 
-Taken from Smithson et al. (2011) supplements.
+Taken from the betareg package (Cribari-Neto and Zeileis, 2010). The
+original source is the supplements of Smithson et al. (2011).
 
 ## Details
 
@@ -57,6 +58,10 @@ differences in tolerance for ambiguity. Higher scores indicate greater
 need for definitive answers and discomfort with uncertainty.
 
 ## References
+
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R. *Journal
+of Statistical Software*, **34**(2), 1–24.
+[doi:10.18637/jss.v034.i02](https://doi.org/10.18637/jss.v034.i02)
 
 Smithson, M., Merkle, E.C., and Verkuilen, J. (2011). Beta Regression
 Finite Mixture Models of Polarization and Priming. *Journal of
@@ -94,8 +99,8 @@ summary(fit_kw)
 #> gkwreg(formula = probability ~ task, data = CarTask, family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.3274 -0.1604 -0.0233 -0.0182  0.0726  0.6057 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.3273 -0.1602 -0.0231 -0.0180  0.0727  0.6059 
 #> 
 #> Coefficients:
 #>                       Estimate Std. Error z value Pr(>|z|)    
@@ -106,7 +111,7 @@ summary(fit_kw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                            3%    98%
+#>                         2.5 % 97.5 %
 #> alpha:(Intercept)      0.4159 0.7751
 #> alpha:taskSalesperson -0.3090 0.0887
 #> beta:(Intercept)       0.8579 1.3353
@@ -117,7 +122,7 @@ summary(fit_kw)
 #> 
 #> Fitted parameter means:
 #> alpha: 1.72
-#> beta: 2.991
+#> beta: 2.994
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -130,7 +135,7 @@ summary(fit_kw)
 #> AIC: -63.52 
 #> BIC: -54.39 
 #> RMSE: 0.1812 
-#> Efron's R2: -0.002858 
+#> Efron's R2: -0.002651 
 #> Mean Absolute Error: 0.1485 
 #> 
 #> Convergence status: Successful 
@@ -160,8 +165,8 @@ summary(fit_kw_nfcc)
 #>     family = "kw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.3059 -0.1553 -0.0094 -0.0183  0.0915  0.5954 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.3057 -0.1551 -0.0092 -0.0182  0.0917  0.5957 
 #> 
 #> Coefficients:
 #>                                 Estimate Std. Error z value Pr(>|z|)    
@@ -175,7 +180,7 @@ summary(fit_kw_nfcc)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                                      3%     98%
+#>                                   2.5 %  97.5 %
 #> alpha:(Intercept)               -0.8202  0.8414
 #> alpha:taskSalesperson           -0.9489  1.8015
 #> alpha:NFCCscale                 -0.0142  0.4687
@@ -189,7 +194,7 @@ summary(fit_kw_nfcc)
 #> 
 #> Fitted parameter means:
 #> alpha: 1.815
-#> beta: 3.373
+#> beta: 3.374
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -202,7 +207,7 @@ summary(fit_kw_nfcc)
 #> AIC: -65.96 
 #> BIC: -47.7 
 #> RMSE: 0.1795 
-#> Efron's R2: 0.01639 
+#> Efron's R2: 0.01656 
 #> Mean Absolute Error: 0.1467 
 #> 
 #> Convergence status: Successful 
@@ -225,6 +230,8 @@ fit_ekw <- gkwreg(
   family = "ekw"
 )
 #> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 summary(fit_ekw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -236,8 +243,8 @@ summary(fit_ekw)
 #>     data = CarTask, family = "ekw")
 #> 
 #> Residuals:
-#>     Min  Q1.25%  Median    Mean  Q3.75%     Max 
-#> -0.2679 -0.1040  0.0321  0.0382  0.1321  0.6589 
+#>     Min      1Q  Median    Mean      3Q     Max 
+#> -0.2679 -0.1041  0.0321  0.0382  0.1321  0.6588 
 #> 
 #> Coefficients:
 #>                                 Estimate Std. Error z value Pr(>|z|)    
@@ -253,7 +260,7 @@ summary(fit_ekw)
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                                        3%      98%
+#>                                     2.5 %   97.5 %
 #> alpha:(Intercept)                -79.9847  63.8671
 #> alpha:taskSalesperson            -77.6718  66.3254
 #> alpha:NFCCscale                    0.0301   0.4086
@@ -273,7 +280,7 @@ summary(fit_ekw)
 #> beta: 2.231
 #> gamma: 1
 #> delta: 0
-#> lambda: 1.792e+12
+#> lambda: 1.793e+12
 #> 
 #> Model fit statistics:
 #> Number of observations: 155 
@@ -283,7 +290,7 @@ summary(fit_ekw)
 #> AIC: -95.26 
 #> BIC: -70.91 
 #> RMSE: 0.1843 
-#> Efron's R2: -0.0374 
+#> Efron's R2: -0.03725 
 #> Mean Absolute Error: 0.1508 
 #> 
 #> Convergence status: Failed 

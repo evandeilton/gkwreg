@@ -205,11 +205,11 @@ residual_summary <- data.frame(
 )
 print(residual_summary)
 #>        Type          Mean         SD          Min       Max
-#> 1  Response  0.0001978698 0.07082919 -0.173565885 0.1546289
-#> 2   Pearson -0.0026573287 2.43576007 -6.277680324 5.7524340
-#> 3  Deviance  0.2017937920 1.71709988 -2.169734396 2.1909681
-#> 4  Quantile -0.0052189130 1.02816180 -2.448661750 2.5380310
-#> 5 Cox-Snell  0.9964306145 0.97984715  0.007195225 5.1896594
+#> 1  Response  0.0004320435 0.07082576 -0.172925084 0.1550842
+#> 2   Pearson  0.0040832447 2.43813345 -6.276658448 5.7638797
+#> 3  Deviance  0.1999039971 1.71760279 -2.169941165 2.1910282
+#> 4  Quantile -0.0019971517 1.02922242 -2.447225695 2.5434831
+#> 5 Cox-Snell  1.0000019237 0.98328535  0.007224064 5.2052517
 
 # Example 2: Diagnostic plots for model assessment
 data(GasolineYield)
@@ -219,6 +219,10 @@ fit_ekw <- gkwreg(
   data = GasolineYield,
   family = "ekw"
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Set up plotting grid
 par(mfrow = c(2, 3))
@@ -388,7 +392,7 @@ cat(
   "Kumaraswamy:  W =", round(shapiro_kw$statistic, 4),
   ", p-value =", round(shapiro_kw$p.value, 4), "\n"
 )
-#> Kumaraswamy:  W = 0.9638 , p-value = 3e-04 
+#> Kumaraswamy:  W = 0.9637 , p-value = 3e-04 
 cat(
   "Beta:         W =", round(shapiro_beta$statistic, 4),
   ", p-value =", round(shapiro_beta$p.value, 4), "\n"
@@ -451,11 +455,11 @@ if (length(outlier_idx) > 0) {
 #> 
 #> Potential outliers detected at indices: 21 23 39 44 54 
 #>   Index Confidence      Verdict Conflict Quantile_Residual Deviance_Residual
-#> 1    21      0.995   two-option      yes             2.609             0.588
-#> 2    23      0.995   two-option      yes             2.609             0.588
-#> 3    39      0.005 three-option      yes            -3.052        141421.356
-#> 4    44      0.005 three-option      yes            -3.052        141421.356
-#> 5    54      0.995   two-option       no             2.641             0.288
+#> 1    21      0.995   two-option      yes             2.608             0.591
+#> 2    23      0.995   two-option      yes             2.608             0.591
+#> 3    39      0.005 three-option      yes            -3.054        141421.356
+#> 4    44      0.005 three-option      yes            -3.054        141421.356
+#> 5    54      0.995   two-option       no             2.640             0.293
 
 # }
 ```
