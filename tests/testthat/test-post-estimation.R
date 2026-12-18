@@ -166,8 +166,12 @@ test_that("inverse links equal the template for every link and family", {
   slopes <- list(c(0.3, 1), c(-2, 40), c(5, -60), c(1e-7, 1e-6))
 
   for (fam in c("kw", "beta", "ekw", "mc", "kkw", "bkw", "gkw")) {
+    # Only the template of the family is needed, so one iteration suffices
     fit <- suppressWarnings(
-      gkwreg(y ~ x, data = sim, family = fam, control = gkw_control(hessian = FALSE))
+      gkwreg(y ~ x,
+        data = sim, family = fam,
+        control = gkw_control(maxit = 1, hessian = FALSE)
+      )
     )
     env <- fit$tmb_object$env
     first <- fit$param_names[1L]
