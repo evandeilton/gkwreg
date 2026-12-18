@@ -7,17 +7,19 @@
 \format{
 A data frame with 104 observations on 3 variables:
 \describe{
+\item{verdict}{factor with levels \code{two-option} and \code{three-option},
+indicating whether a two-option verdict (guilty vs. acquittal) or a
+three-option verdict (with the Scottish 'not proven' alternative) was
+requested. Sum contrast coding is employed.}
+\item{conflict}{factor with levels \code{no} and \code{yes}. Is there conflicting
+testimonial evidence? Sum contrast coding is employed.}
 \item{confidence}{numeric. Juror confidence in their verdict, scaled to the
-open unit interval (0, 1). Original scale was 0-100.}
-\item{verdict}{factor indicating whether a two-option verdict (guilty vs.
-acquittal) or three-option verdict (with Scottish 'not proven' alternative)
-was requested. Sum contrast coding is employed.}
-\item{conflict}{factor. Is there conflicting testimonial evidence? Values
-are \code{no} or \code{yes}. Sum contrast coding is employed.}
+open unit interval (0, 1), from 0.005 to 0.995. Original scale was 0-100.}
 }
 }
 \source{
-Data collected by Deady (2004), analyzed by Smithson and Verkuilen (2006).
+Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+data were collected by Deady (2004) and analyzed by Smithson and Verkuilen (2006).
 }
 \usage{
 MockJurors
@@ -124,6 +126,10 @@ AIC(fit_ekw, fit_mc)
 }
 }
 \references{
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+\emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+\doi{10.18637/jss.v034.i02}
+
 Deady, S. (2004). \emph{The Psychological Third Verdict: 'Not Proven' or
 'Not Willing to Make a Decision'?} Unpublished honors thesis, The Australian
 National University, Canberra.

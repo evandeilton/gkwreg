@@ -7,18 +7,19 @@
 \format{
 A data frame with 44 observations on 4 variables:
 \describe{
-\item{accuracy}{numeric. Reading accuracy score scaled to the open unit
-interval (0, 1). Perfect scores of 1 were replaced with 0.99.}
-\item{accuracy1}{numeric. Unrestricted reading accuracy score in (0, 1),
-including boundary observations.}
-\item{dyslexia}{factor. Is the child dyslexic? Levels: \code{no} (control group)
-and \code{yes} (dyslexic group). Sum contrast coding is employed.}
-\item{iq}{numeric. Non-verbal intelligence quotient transformed to z-scores
-(mean = 0, SD = 1).}
+\item{accuracy}{numeric. Reading accuracy score with the maximum restricted
+to 0.99 rather than 1, from 0.459 to 0.99.}
+\item{dyslexia}{factor with levels \code{no} (control group) and \code{yes} (dyslexic
+group). Is the child dyslexic? Sum contrast coding is employed.}
+\item{iq}{numeric. Non-verbal intelligence quotient transformed to
+z-scores.}
+\item{accuracy1}{numeric. Unrestricted reading accuracy score with a
+maximum of 1 (13 observations equal 1).}
 }
 }
 \source{
-Data collected by Pammer and Kevan (2004).
+Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+data were collected by Pammer and Kevan (2004).
 }
 \usage{
 ReadingSkills
@@ -135,9 +136,10 @@ Shaken, Stirred, Mixed, and Partitioned. \emph{Journal of Statistical Software},
 \strong{48}(11), 1--25.
 \doi{10.18637/jss.v048.i11}
 
-Kosmidis, I., and Zeileis, A. (2024). Extended-Support Beta Regression for
-(0, 1) Responses. \emph{arXiv:2409.07233}.
-\doi{10.48550/arXiv.2409.07233}
+Kosmidis, I., and Zeileis, A. (2026). Extended-Support Beta Regression for
+[0, 1] Responses. \emph{Journal of the Royal Statistical Society C},
+\strong{75}(1), 139--157.
+\doi{10.1093/jrsssc/qlaf039}
 
 Pammer, K., and Kevan, A. (2004). \emph{The Contribution of Visual Sensitivity,
 Phonological Processing and Nonverbal IQ to Children's Reading}. Unpublished

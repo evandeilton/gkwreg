@@ -6,7 +6,7 @@
 #' @format A data frame with 32 observations on 6 variables:
 #' \describe{
 #'   \item{yield}{numeric. Proportion of crude oil converted to gasoline after
-#'     distillation and fractionation (response variable).}
+#'     distillation and fractionation (response variable), from 0.028 to 0.457.}
 #'   \item{gravity}{numeric. Crude oil gravity in degrees API (American Petroleum
 #'     Institute scale).}
 #'   \item{pressure}{numeric. Vapor pressure of crude oil in pounds per square
@@ -15,8 +15,8 @@
 #'     crude oil has vaporized.}
 #'   \item{temp}{numeric. Temperature in degrees Fahrenheit at which all gasoline
 #'     has vaporized (end point).}
-#'   \item{batch}{factor. Batch indicator distinguishing the 10 different crude
-#'     oils used in the experiment.}
+#'   \item{batch}{factor with levels `1` to `10`. Batch indicator distinguishing
+#'     the 10 different crude oils used in the experiment.}
 #' }
 #'
 #' @details
@@ -34,7 +34,8 @@
 #' of `temp10`.
 #'
 #' @source
-#' Taken from Prater (1956).
+#' Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+#' original source is Prater (1956).
 #'
 #' @references
 #' Atkinson, A.C. (1985). \emph{Plots, Transformations and Regression: An
@@ -117,15 +118,15 @@
 
 #' Proportion of Household Income Spent on Food
 #'
-#' Cross-section data on annual food expenditure and annual income for a random
-#' sample of households in a large U.S. city. The dataset models the proportion
-#' of income spent on food as a function of total income and household size.
+#' Data on food expenditure and income for a random sample of 38 households in
+#' a large U.S. city. The quantity of interest is the proportion of income spent
+#' on food as a function of income and household size.
 #'
 #' @format A data frame with 38 observations on 3 variables:
 #' \describe{
-#'   \item{food}{numeric. Annual food expenditure in U.S. dollars.}
-#'   \item{income}{numeric. Annual household income in U.S. dollars.}
-#'   \item{persons}{numeric. Number of persons in the household.}
+#'   \item{food}{numeric. Household expenditure on food.}
+#'   \item{income}{numeric. Household income.}
+#'   \item{persons}{integer. Number of persons living in the household (1 to 7).}
 #' }
 #'
 #' @details
@@ -135,11 +136,12 @@
 #' service varies with household income.
 #'
 #' The response variable of interest is typically `food/income`, the proportion
-#' of income spent on food, which follows beta distribution properties as it is
-#' bounded between 0 and 1.
+#' of income spent on food, which lies in (0, 1); it ranges from 0.108 to 0.561
+#' in these data.
 #'
 #' @source
-#' Taken from Griffiths et al. (1993, Table 15.4).
+#' Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+#' original source is Griffiths et al. (1993, Table 15.4).
 #'
 #' @references
 #' Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
@@ -240,20 +242,17 @@
 #'   \item{task}{factor with levels `Boeing stock` and `Sunday weather`.
 #'     Indicates which task the participant performed.}
 #'   \item{location}{numeric. Average of the lower estimate for the event not to
-#'     occur and the upper estimate for the event to occur (proportion).}
-#'   \item{difference}{numeric. Difference between upper and lower probability
-#'     estimates, measuring imprecision or uncertainty.}
+#'     occur and the upper estimate for the event to occur, from 0.02 to 0.93.}
+#'   \item{difference}{numeric. Difference between the lower and upper estimates
+#'     for the event to occur, from 0 to 1 (both boundary values occur).}
 #' }
 #'
 #' @details
 #' All participants in the study were either first- or second-year undergraduate
-#' students in psychology at Australian universities, none of whom had a strong
-#' background in probability theory or were familiar with imprecise probability
-#' theories.
+#' students in psychology, none of whom had a strong background in probability
+#' or were familiar with imprecise probability theories.
 #'
-#' For the Sunday weather task, participants were asked to estimate the probability
-#' that the temperature at Canberra airport on Sunday would be higher than a
-#' specified value.
+#' The Sunday weather task is described in \code{\link{WeatherTask}}.
 #'
 #' For the Boeing stock task, participants were asked to estimate the probability
 #' that Boeing's stock would rise more than those in a list of 30 companies.
@@ -262,9 +261,14 @@
 #' the event to occur and not to occur.
 #'
 #' @source
-#' Taken from Smithson et al. (2011) supplements.
+#' Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+#' original source is the supplements of Smithson et al. (2011).
 #'
 #' @references
+#' Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+#' \emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+#' \doi{10.18637/jss.v034.i02}
+#'
 #' Smithson, M., Merkle, E.C., and Verkuilen, J. (2011). Beta Regression Finite
 #' Mixture Models of Polarization and Priming. \emph{Journal of Educational and
 #' Behavioral Statistics}, \strong{36}(6), 804--831.
@@ -333,20 +337,24 @@
 #' (No) Myopic Loss Aversion in Adolescents
 #'
 #' Data from a behavioral economics experiment assessing the extent of myopic loss
-#' aversion among adolescents aged 11 to 19 years. The experiment tests whether
+#' aversion among adolescents (mostly aged 11 to 19). The experiment tests whether
 #' short-term investment horizons lead to more conservative investment behavior.
 #'
 #' @format A data frame with 570 observations on 7 variables:
 #' \describe{
 #'   \item{invest}{numeric. Average proportion of tokens invested across all 9
-#'     rounds of the experiment (response variable).}
-#'   \item{gender}{factor. Gender of the player (or team of players).}
-#'   \item{male}{factor. Was (at least one of) the player(s) male (in the team)?}
-#'   \item{age}{numeric. Age of the player (or average age in case of team).}
-#'   \item{grade}{factor. School grade of the player(s).}
-#'   \item{arrangement}{factor. Investment horizon treatment with levels `short`
-#'     (1 round), `medium` (3 rounds), and `long` (9 rounds).}
-#'   \item{treatment}{factor. Type of treatment: long vs. short.}
+#'     rounds of the experiment (response variable), from 0 to 1. Both boundary
+#'     values occur (8 zeros and 30 ones).}
+#'   \item{gender}{factor with levels `female`, `female/male` and `male`. Gender
+#'     of the player (or team of players).}
+#'   \item{male}{factor with levels `no` and `yes`. Was (at least one of) the
+#'     player(s) male (in the team)?}
+#'   \item{age}{numeric. Age in years (averaged for teams), from 11.1 to 21.1.}
+#'   \item{treatment}{factor with levels `long` and `short`. Type of treatment.}
+#'   \item{grade}{factor with levels `6-8` and `10-12`. School grades of the
+#'     player(s).}
+#'   \item{arrangement}{factor with levels `single` and `team`. Is the player a
+#'     single player or a team of two?}
 #' }
 #'
 #' @details
@@ -356,29 +364,36 @@
 #' aversion, which proposes that investors with shorter evaluation periods are more
 #' loss-averse and thus invest less in risky assets.
 #'
-#' Classical theory predicts that players with short investment horizons (myopic
-#' view) should invest less due to loss aversion. However, Sutter et al. (2015)
-#' found no evidence of myopic loss aversion in adolescents, contrary to findings
-#' in adult populations.
+#' In each of 9 rounds the students could invest X tokens (0 to 100) in a
+#' lottery that paid 100 + 2.5 X tokens with probability 1/3 and 100 - X tokens
+#' with probability 2/3. Investments could be modified in every round (treatment
+#' `short`) or only in rounds 1, 4 and 7 (treatment `long`). Decisions were made
+#' alone or in teams of two. Here the investments are averaged across the 9
+#' rounds for each player or team.
 #'
-#' The investment game structure: In each round, players could invest tokens in a
-#' risky asset with 50% chance of doubling or losing the investment. The treatment
-#' varied the feedback frequency (short = every round, medium = every 3 rounds,
-#' long = only at the end).
+#' The literature on adults suggests lower investments in the short treatment
+#' (myopia) and higher investments for teams, for male players and with
+#' increasing age. See Glätzle-Rützler et al. (2015) for the original analysis.
 #'
 #' @source
-#' Data collected by Matthias Sutter and Daniela Glätzle-Rützler, Universität
+#' Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+#' data were collected by Matthias Sutter and Daniela Glätzle-Rützler, Universität
 #' Innsbruck.
 #'
 #' @references
-#' Sutter, M., Kocher, M.G., Glätzle-Rützler, D., and Trautmann, S.T. (2015).
+#' Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+#' \emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+#' \doi{10.18637/jss.v034.i02}
+#'
+#' Glätzle-Rützler, D., Sutter, M., and Zeileis, A. (2015).
 #' No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 #' \emph{Journal of Economic Behavior & Organization}, \strong{111}, 169--176.
 #' \doi{10.1016/j.jebo.2014.12.021}
 #'
-#' Kosmidis, I., and Zeileis, A. (2024). Extended-Support Beta Regression for
-#' (0, 1) Responses. \emph{arXiv:2409.07233}.
-#' \doi{10.48550/arXiv.2409.07233}
+#' Kosmidis, I., and Zeileis, A. (2026). Extended-Support Beta Regression for
+#' \[0, 1\] Responses. \emph{Journal of the Royal Statistical Society C},
+#' \strong{75}(1), 139--157.
+#' \doi{10.1093/jrsssc/qlaf039}
 #'
 #' @examples
 #' \donttest{
@@ -460,13 +475,14 @@
 #'
 #' @format A data frame with 104 observations on 3 variables:
 #' \describe{
+#'   \item{verdict}{factor with levels `two-option` and `three-option`,
+#'     indicating whether a two-option verdict (guilty vs. acquittal) or a
+#'     three-option verdict (with the Scottish 'not proven' alternative) was
+#'     requested. Sum contrast coding is employed.}
+#'   \item{conflict}{factor with levels `no` and `yes`. Is there conflicting
+#'     testimonial evidence? Sum contrast coding is employed.}
 #'   \item{confidence}{numeric. Juror confidence in their verdict, scaled to the
-#'     open unit interval (0, 1). Original scale was 0-100.}
-#'   \item{verdict}{factor indicating whether a two-option verdict (guilty vs.
-#'     acquittal) or three-option verdict (with Scottish 'not proven' alternative)
-#'     was requested. Sum contrast coding is employed.}
-#'   \item{conflict}{factor. Is there conflicting testimonial evidence? Values
-#'     are `no` or `yes`. Sum contrast coding is employed.}
+#'     open unit interval (0, 1), from 0.005 to 0.995. Original scale was 0-100.}
 #' }
 #'
 #' @details
@@ -486,9 +502,14 @@
 #' `MockJurors` dataset.
 #'
 #' @source
-#' Data collected by Deady (2004), analyzed by Smithson and Verkuilen (2006).
+#' Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+#' data were collected by Deady (2004) and analyzed by Smithson and Verkuilen (2006).
 #'
 #' @references
+#' Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+#' \emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+#' \doi{10.18637/jss.v034.i02}
+#'
 #' Deady, S. (2004). \emph{The Psychological Third Verdict: 'Not Proven' or
 #' 'Not Willing to Make a Decision'?} Unpublished honors thesis, The Australian
 #' National University, Canberra.
@@ -587,14 +608,14 @@
 #'
 #' @format A data frame with 44 observations on 4 variables:
 #' \describe{
-#'   \item{accuracy}{numeric. Reading accuracy score scaled to the open unit
-#'     interval (0, 1). Perfect scores of 1 were replaced with 0.99.}
-#'   \item{accuracy1}{numeric. Unrestricted reading accuracy score in (0, 1),
-#'     including boundary observations.}
-#'   \item{dyslexia}{factor. Is the child dyslexic? Levels: `no` (control group)
-#'     and `yes` (dyslexic group). Sum contrast coding is employed.}
-#'   \item{iq}{numeric. Non-verbal intelligence quotient transformed to z-scores
-#'     (mean = 0, SD = 1).}
+#'   \item{accuracy}{numeric. Reading accuracy score with the maximum restricted
+#'     to 0.99 rather than 1, from 0.459 to 0.99.}
+#'   \item{dyslexia}{factor with levels `no` (control group) and `yes` (dyslexic
+#'     group). Is the child dyslexic? Sum contrast coding is employed.}
+#'   \item{iq}{numeric. Non-verbal intelligence quotient transformed to
+#'     z-scores.}
+#'   \item{accuracy1}{numeric. Unrestricted reading accuracy score with a
+#'     maximum of 1 (13 observations equal 1).}
 #' }
 #'
 #' @details
@@ -620,7 +641,8 @@
 #' group), making beta regression more appropriate than standard linear regression.
 #'
 #' @source
-#' Data collected by Pammer and Kevan (2004).
+#' Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+#' data were collected by Pammer and Kevan (2004).
 #'
 #' @references
 #' Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
@@ -632,9 +654,10 @@
 #' \strong{48}(11), 1--25.
 #' \doi{10.18637/jss.v048.i11}
 #'
-#' Kosmidis, I., and Zeileis, A. (2024). Extended-Support Beta Regression for
-#' (0, 1) Responses. \emph{arXiv:2409.07233}.
-#' \doi{10.48550/arXiv.2409.07233}
+#' Kosmidis, I., and Zeileis, A. (2026). Extended-Support Beta Regression for
+#' \[0, 1\] Responses. \emph{Journal of the Royal Statistical Society C},
+#' \strong{75}(1), 139--157.
+#' \doi{10.1093/jrsssc/qlaf039}
 #'
 #' Pammer, K., and Kevan, A. (2004). \emph{The Contribution of Visual Sensitivity,
 #' Phonological Processing and Nonverbal IQ to Children's Reading}. Unpublished
@@ -727,10 +750,10 @@
 #' @format A data frame with 166 observations on 2 variables:
 #' \describe{
 #'   \item{stress}{numeric. Stress score transformed to the open unit interval
-#'     (0, 1). Original scale ranged from 0 to 42 on the Depression Anxiety
-#'     Stress Scales (DASS).}
+#'     (0, 1), from 0.01 to 0.85. Original scale ranged from 0 to 42 on the
+#'     Depression Anxiety Stress Scales (DASS).}
 #'   \item{anxiety}{numeric. Anxiety score transformed to the open unit interval
-#'     (0, 1). Original scale ranged from 0 to 42 on the DASS.}
+#'     (0, 1), from 0.01 to 0.69. Original scale ranged from 0 to 42 on the DASS.}
 #' }
 #'
 #' @details
@@ -745,10 +768,14 @@
 #' makes it an ideal case for beta regression with variable dispersion.
 #'
 #' @source
-#' Data from Smithson and Verkuilen (2006) supplements. Original data source not
-#' specified.
+#' Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+#' original source is the supplements of Smithson and Verkuilen (2006).
 #'
 #' @references
+#' Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+#' \emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+#' \doi{10.18637/jss.v034.i02}
+#'
 #' Smithson, M., and Verkuilen, J. (2006). A Better Lemon Squeezer?
 #' Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
 #' \emph{Psychological Methods}, \strong{11}(1), 54--71.
@@ -859,20 +886,20 @@
 
 #' Weather Task with Priming and Precise and Imprecise Probabilities
 #'
-#' Data from a cognitive psychology experiment on probabilistic learning and
-#' probability judgments. Participants estimated probabilities for weather events
-#' under different priming and precision conditions.
+#' Data from a cognitive psychology experiment in which participants judged how
+#' likely Sunday is to be the hottest day of the week, under different priming
+#' and elicitation conditions.
 #'
-#' @format A data frame with 345 observations on 4 variables:
+#' @format A data frame with 345 observations on 3 variables:
 #' \describe{
-#'   \item{agreement}{numeric. Probability indicated by participants, or the
-#'     average between minimum and maximum estimates in the imprecise condition.
-#'     Response variable scaled to (0, 1).}
 #'   \item{priming}{factor with levels `two-fold` (case prime) and `seven-fold`
 #'     (class prime). Indicates the partition priming condition.}
 #'   \item{eliciting}{factor with levels `precise` and `imprecise` (lower and
 #'     upper limit). Indicates whether participants gave point estimates or
 #'     interval estimates.}
+#'   \item{agreement}{numeric. Probability indicated by participants, or the
+#'     average between minimum and maximum estimates in the imprecise condition
+#'     (response variable), from 0.011 to 0.949.}
 #' }
 #'
 #' @details
@@ -880,25 +907,24 @@
 #' students in psychology, none of whom had a strong background in probability or
 #' were familiar with imprecise probability theories.
 #'
-#' **Task description:** Participants were asked: "What is the probability that the
-#' temperature at Canberra airport on Sunday will be higher than 'specified
-#' temperature'?"
+#' **Priming:** the question was either "What is the probability that the
+#' temperature at Canberra airport on Sunday will be higher than every other day
+#' next week?" (two-fold) or "What is the probability that the highest
+#' temperature of the week at Canberra airport will occur on Sunday?"
+#' (seven-fold).
 #'
-#' **Experimental manipulations:**
-#' - **Priming:** Two-fold (simple binary: above/below) vs. seven-fold (multiple
-#'   temperature categories)
-#' - **Eliciting:** Precise (single probability estimate) vs. imprecise (lower and
-#'   upper bounds)
-#'
-#' The study examines how partition priming (number of response categories) and
-#' elicitation format affect probability judgments. Classical findings suggest that
-#' more categories (seven-fold) lead to different probability assessments than
-#' binary categories (two-fold).
+#' **Eliciting:** participants assigned either a single probability estimate
+#' (precise) or a lower and an upper probability estimate (imprecise).
 #'
 #' @source
-#' Taken from Smithson et al. (2011) supplements.
+#' Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+#' original source is the supplements of Smithson et al. (2011).
 #'
 #' @references
+#' Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+#' \emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+#' \doi{10.18637/jss.v034.i02}
+#'
 #' Smithson, M., Merkle, E.C., and Verkuilen, J. (2011). Beta Regression Finite
 #' Mixture Models of Polarization and Priming. \emph{Journal of Educational and
 #' Behavioral Statistics}, \strong{36}(6), 804--831.
@@ -967,7 +993,7 @@
 "WeatherTask"
 
 
-#' Partition-Primed Probability Judgement Task for Car Dealership
+#' Partition-Primed Probability Judgment Task for Car Dealership
 #'
 #' Data from a cognitive experiment examining how partition priming affects
 #' probability judgments in a car dealership context. Participants judged
@@ -975,11 +1001,12 @@
 #'
 #' @format A data frame with 155 observations on 3 variables:
 #' \describe{
-#'   \item{probability}{numeric. Estimated probability (response variable).}
 #'   \item{task}{factor with levels `Car` and `Salesperson` indicating the
 #'     condition/question type.}
-#'   \item{NFCCscale}{numeric. Combined score from the Need for Closure (NFC) and
-#'     Need for Certainty (NCC) scales, which are strongly correlated.}
+#'   \item{probability}{numeric. Estimated probability (response variable), from
+#'     0.1 to 0.999.}
+#'   \item{NFCCscale}{numeric. Combined score from the Need for Closure and Need
+#'     for Certainty scales, which are strongly correlated; from 1.75 to 4.57.}
 #' }
 #'
 #' @details
@@ -1003,9 +1030,14 @@
 #' answers and discomfort with uncertainty.
 #'
 #' @source
-#' Taken from Smithson et al. (2011) supplements.
+#' Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+#' original source is the supplements of Smithson et al. (2011).
 #'
 #' @references
+#' Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+#' \emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+#' \doi{10.18637/jss.v034.i02}
+#'
 #' Smithson, M., Merkle, E.C., and Verkuilen, J. (2011). Beta Regression Finite
 #' Mixture Models of Polarization and Priming. \emph{Journal of Educational and
 #' Behavioral Statistics}, \strong{36}(6), 804--831.
@@ -1098,17 +1130,16 @@
 #' examines recovery rates of CD34+ cells after peripheral blood stem cell (PBSC)
 #' transplants.
 #'
-#' @format A data frame with 60 observations on 5 variables:
+#' @format A data frame with 239 observations on 5 variables:
 #' \describe{
-#'   \item{rcd}{numeric. Recovery rate of CD34+ cells (proportion in (0, 1)).
-#'     Response variable measuring the proportion of CD34+ cells recovered after
-#'     PBSC transplant.}
-#'   \item{age}{numeric. Patient age in years (range: 18-71 years).}
-#'   \item{ageadj}{numeric. Age-adjusted covariate. Centered and scaled version
-#'     of age for improved numerical stability in regression models.}
-#'   \item{chemo}{factor. Type of chemotherapy protocol used for stem cell
-#'     mobilization. Levels include: `1-day`, `3-day`, `G-CSF only`, and `other`.}
-#'   \item{gender}{factor. Patient gender. Most patients in the study are male.}
+#'   \item{age}{integer. Patient age in years, from 18 to 71.}
+#'   \item{gender}{factor with levels `F` (71 patients) and `M` (168 patients).}
+#'   \item{rcd}{numeric. Recovery rate of CD34+ cells (response variable), from
+#'     0.40 to 0.99.}
+#'   \item{ageadj}{numeric. Adjusted age, equal to `pmax(age - 40, 0)`: 0 for
+#'     patients aged 40 or younger and `age - 40` otherwise.}
+#'   \item{chemo}{numeric. Chemotherapy indicator coded 0 (130 patients) or 1
+#'     (109 patients).}
 #' }
 #'
 #' @details
@@ -1121,12 +1152,6 @@
 #' hematological malignancies including multiple myeloma, non-Hodgkin's lymphoma,
 #' acute leukemia, and some solid tumors. The recovery rate of CD34+ cells is a
 #' crucial predictor of engraftment success and patient outcomes.
-#'
-#' **Chemotherapy protocols:**
-#' - **1-day protocol:** Single-day high-dose chemotherapy for mobilization
-#' - **3-day protocol:** Multi-day chemotherapy regimen
-#' - **G-CSF only:** Granulocyte colony-stimulating factor without chemotherapy
-#' - **Other:** Alternative or combined protocols
 #'
 #' The proportion of recovered CD34+ cells naturally falls in the interval (0, 1),
 #' making it ideal for proportional data regression modeling. Age effects are
@@ -1232,19 +1257,17 @@
 #' in complex retinal surgeries. The dataset tracks the proportion of gas remaining
 #' over time following vitrectomy procedures.
 #'
-#' @format A data frame with 40 observations on 7 variables:
+#' @format A data frame with 181 observations on 6 variables:
 #' \describe{
-#'   \item{ID}{integer. Patient identification number for longitudinal tracking.}
-#'   \item{Gas}{numeric. Proportion of intraocular gas remaining (0-1 scale).
-#'     Response variable measuring the fraction of perfluoropropane gas still
-#'     present in the vitreous cavity.}
-#'   \item{Time}{numeric. Time point of measurement (days or weeks post-surgery).}
-#'   \item{LogT}{numeric. Logarithm of time, log(Time). Used to linearize the
-#'     exponential decay pattern.}
-#'   \item{LogT2}{numeric. Squared logarithm of time, (log(Time))^2. Captures
-#'     nonlinear decay patterns.}
-#'   \item{Level}{factor. Initial gas concentration level at the time of injection.
-#'     Different starting concentrations affect decay kinetics.}
+#'   \item{Gas}{numeric. Proportion of intraocular gas remaining (response
+#'     variable), from 0.001 to 0.999.}
+#'   \item{Time}{integer. Time of measurement after surgery, from 1 to 78.}
+#'   \item{LogT}{numeric. Logarithm of time, `log(Time)`.}
+#'   \item{LogT2}{numeric. Squared logarithm of time, `log(Time)^2`.}
+#'   \item{Level}{numeric. Gas concentration level coded -1, 0 or 1; constant
+#'     within patient.}
+#'   \item{ID}{factor with levels `1` to `31`. Patient identifier; each patient
+#'     has between 3 and 15 measurements.}
 #' }
 #'
 #' @details

@@ -8,7 +8,7 @@
 A data frame with 32 observations on 6 variables:
 \describe{
 \item{yield}{numeric. Proportion of crude oil converted to gasoline after
-distillation and fractionation (response variable).}
+distillation and fractionation (response variable), from 0.028 to 0.457.}
 \item{gravity}{numeric. Crude oil gravity in degrees API (American Petroleum
 Institute scale).}
 \item{pressure}{numeric. Vapor pressure of crude oil in pounds per square
@@ -17,12 +17,13 @@ inch (psi).}
 crude oil has vaporized.}
 \item{temp}{numeric. Temperature in degrees Fahrenheit at which all gasoline
 has vaporized (end point).}
-\item{batch}{factor. Batch indicator distinguishing the 10 different crude
-oils used in the experiment.}
+\item{batch}{factor with levels \code{1} to \code{10}. Batch indicator distinguishing
+the 10 different crude oils used in the experiment.}
 }
 }
 \source{
-Taken from Prater (1956).
+Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+original source is Prater (1956).
 }
 \usage{
 GasolineYield

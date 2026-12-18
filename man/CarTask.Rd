@@ -3,19 +3,21 @@
 \docType{data}
 \name{CarTask}
 \alias{CarTask}
-\title{Partition-Primed Probability Judgement Task for Car Dealership}
+\title{Partition-Primed Probability Judgment Task for Car Dealership}
 \format{
 A data frame with 155 observations on 3 variables:
 \describe{
-\item{probability}{numeric. Estimated probability (response variable).}
 \item{task}{factor with levels \code{Car} and \code{Salesperson} indicating the
 condition/question type.}
-\item{NFCCscale}{numeric. Combined score from the Need for Closure (NFC) and
-Need for Certainty (NCC) scales, which are strongly correlated.}
+\item{probability}{numeric. Estimated probability (response variable), from
+0.1 to 0.999.}
+\item{NFCCscale}{numeric. Combined score from the Need for Closure and Need
+for Certainty scales, which are strongly correlated; from 1.75 to 4.57.}
 }
 }
 \source{
-Taken from Smithson et al. (2011) supplements.
+Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
+original source is the supplements of Smithson et al. (2011).
 }
 \usage{
 CarTask
@@ -122,6 +124,10 @@ text(1.5, 0.27, "Uniform (1/4)", col = "gray")
 }
 }
 \references{
+Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
+\emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
+\doi{10.18637/jss.v034.i02}
+
 Smithson, M., Merkle, E.C., and Verkuilen, J. (2011). Beta Regression Finite
 Mixture Models of Polarization and Priming. \emph{Journal of Educational and
 Behavioral Statistics}, \strong{36}(6), 804--831.
