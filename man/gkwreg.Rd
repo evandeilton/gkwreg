@@ -10,42 +10,34 @@ gkwreg(
   family = c("gkw", "bkw", "kkw", "ekw", "mc", "kw", "beta"),
   link = NULL,
   link_scale = NULL,
-  subset = NULL,
-  weights = NULL,
-  offset = NULL,
-  na.action = getOption("na.action"),
+  subset,
+  na.action,
   contrasts = NULL,
   control = gkw_control(),
   model = TRUE,
   x = FALSE,
-  y = TRUE,
-  ...
+  y = TRUE
 )
 }
 \arguments{
 \item{formula}{An object of class \code{\link[Formula]{Formula}} (or one that
-can be coerced to that class). The formula uses extended syntax to specify
-potentially different linear predictors for each distribution parameter:
+can be coerced to that class) with one response and up to one right-hand
+side part per modeled parameter, separated by \code{|}:
 
-\code{y ~ model_alpha | model_beta | model_gamma | model_delta | model_lambda}
+\code{y ~ part_1 | part_2 | ...}
 
-where:
-\itemize{
-\item \code{y} is the response variable (must be in the open interval (0, 1))
-\item \code{model_alpha} specifies predictors for the \eqn{\alpha} parameter
-\item \code{model_beta} specifies predictors for the \eqn{\beta} parameter
-\item \code{model_gamma} specifies predictors for the \eqn{\gamma} parameter
-\item \code{model_delta} specifies predictors for the \eqn{\delta} parameter
-\item \code{model_lambda} specifies predictors for the \eqn{\lambda} parameter
-}
+Part \eqn{i} is the linear predictor of the \eqn{i}-th modeled parameter of
+\code{family}, in the order listed under \code{family} (for example
+\eqn{\alpha, \beta} for \code{"kw"} and \eqn{\gamma, \delta} for
+\code{"beta"}). Omitted trailing parts are intercept-only, so
+\code{y ~ x} models only the first parameter with \code{x}. More parts
+than modeled parameters are an error. \code{offset()} terms are not
+supported and are an error. The response must lie in the open interval
+(0, 1) and may be an expression such as \code{I(a / b)}. See Details.}
 
-If a part is omitted or specified as \code{~ 1}, an intercept-only model is
-used for that parameter. Parts corresponding to fixed parameters (determined
-by \code{family}) are automatically ignored. See Details and Examples for
-proper usage.}
-
-\item{data}{A data frame containing the variables specified in \code{formula}.
-Standard R subsetting and missing value handling apply.}
+\item{data}{An optional data frame with the variables of \code{formula}.
+Variables not found in \code{data} are taken from the environment of
+\code{formula}.}
 
 \item{family}{A character string specifying the distribution family from the
 Generalized Kumaraswamy hierarchy. Must be one of:
@@ -111,76 +103,39 @@ Useful for rate-type parameters.}
 \item{\code{"inverse-square"}}{Inverse squared link. Maps \eqn{x \to 1/x^2}.}
 }}
 
-\item{link_scale}{Numeric scale factor(s) controlling the transformation intensity
-of link functions. Can be:
-\itemize{
-\item \strong{Single numeric}: Same scale for all parameters.
-\item \strong{Named list}: Parameter-specific scales for fine-tuning.
-Example: \code{link_scale = list(alpha = 10, beta = 10, delta = 1)}
-Parameters not named in the list keep their default scale.
-}
+\item{link_scale}{Scale of the bounded links (\code{"logit"},
+\code{"probit"}, \code{"cloglog"}, \code{"cauchy"}): the upper bound of
+the parameter, which then lies in (0, \code{link_scale}); the default is
+10. The other links do not use it (default 1). Either a single positive
+number for all modeled parameters or a named list such as
+\code{link_scale = list(delta = 20)}; parameters not named keep their
+default.}
 
-\strong{Default scales} (used if \code{link_scale = NULL}):
-\itemize{
-\item 10 for \eqn{\alpha, \beta, \gamma, \lambda}
-\item 1 for \eqn{\delta}
-}
+\item{subset}{An optional expression, evaluated in \code{data}, that selects
+the observations used in the fit (e.g., \code{subset = x1 > 0}).}
 
-Larger values produce more gradual transformations; smaller values produce
-more extreme transformations. For probability-type links (logit, probit),
-smaller scales (e.g., 0.5-2) create steeper response curves, while larger
-scales (e.g., 5-20) create gentler curves. Adjust if convergence issues arise
-or if you need different response sensitivities.}
-
-\item{subset}{Optional vector specifying a subset of observations to be used
-in fitting. Can be a logical vector, integer indices, or expression evaluating
-to one of these. Standard R subsetting rules apply.}
-
-\item{weights}{Optional numeric vector of prior weights (e.g., frequency weights)
-for observations. Should be non-negative. Currently experimental; use with
-caution and validate results.}
-
-\item{offset}{Optional numeric vector or matrix specifying an \emph{a priori} known
-component to be included in the linear predictor(s). If a vector, it is applied
-to the first parameter's predictor. If a matrix, columns correspond to parameters
-in order (\eqn{\alpha, \beta, \gamma, \delta, \lambda}). Offsets are added to
-the linear predictor \emph{before} applying the link function.}
-
-\item{na.action}{A function specifying how to handle missing values (\code{NA}s).
-Options include:
-\describe{
-\item{\code{na.fail}}{Stop with error if \code{NA}s present (default via
-\code{getOption("na.action")})}
-\item{\code{\link[stats]{na.omit}}}{Remove observations with \code{NA}s}
-\item{\code{\link[stats]{na.exclude}}}{Like \code{na.omit} but preserves
-original length in residuals/fitted values}
-}
-See \code{\link[stats]{na.action}} for details.}
+\item{na.action}{A function that handles missing values in the variables of
+any formula part; the default is \code{getOption("na.action")}, usually
+\code{\link[stats]{na.omit}}, which drops every row with a missing value.
+\code{\link[stats]{na.fail}} stops with an error.
+\code{\link[stats]{na.exclude}} drops the same rows as \code{na.omit};
+fitted values and residuals are not padded with \code{NA}.}
 
 \item{contrasts}{Optional list specifying contrasts for factor variables in the
 model. Format: named list where names are factor variable names and values are
 contrast specifications. See \code{\link[stats]{contrasts}} and the
 \code{contrasts.arg} argument of \code{\link[stats]{model.matrix}}.}
 
-\item{control}{A list of control parameters from \code{\link{gkw_control}}
-specifying technical details of the fitting process. This includes:
-\itemize{
-\item Optimization algorithm (\code{method})
-\item Starting values (\code{start})
-\item Fixed parameters (\code{fixed})
-\item Convergence tolerances (\code{maxit}, \code{reltol}, \code{abstol})
-\item Hessian computation (\code{hessian})
-\item Verbosity (\code{silent}, \code{trace})
-}
+\item{control}{An object from \code{\link{gkw_control}} with the optimizer
+(\code{method}), the starting values (\code{start}), the iteration limit
+and tolerance (\code{maxit}, \code{reltol}), the Hessian computation
+(\code{hessian}) and the verbosity (\code{silent}, \code{trace}).
+Default \code{gkw_control()}.}
 
-Default is \code{gkw_control()} which uses sensible defaults for most problems.
-See \code{\link{gkw_control}} for complete documentation of all options.
-\strong{Most users never need to modify control parameters.}}
-
-\item{model}{Logical. If \code{TRUE} (default), the model frame (data frame
-containing all variables used in fitting) is returned as component \code{model}
-of the result. Useful for prediction and diagnostics. Set to \code{FALSE} to
-reduce object size.}
+\item{model}{Logical. If \code{TRUE} (default), the model frame (the response
+and the variables of all formula parts, for the observations used in the
+fit) is returned as component \code{model} of the result. Set to
+\code{FALSE} to reduce object size.}
 
 \item{x}{Logical. If \code{TRUE}, the list of model matrices (one for each
 modeled parameter) is returned as component \code{x}. Default \code{FALSE}.
@@ -190,13 +145,6 @@ calculations.}
 \item{y}{Logical. If \code{TRUE} (default), the response vector (after processing
 by \code{na.action} and \code{subset}) is returned as component \code{y}.
 Useful for residual calculations and diagnostics.}
-
-\item{...}{Additional arguments. Currently used only for backward compatibility
-with deprecated arguments from earlier versions. Using deprecated arguments
-triggers informative warnings with migration guidance. Examples of deprecated
-arguments: \code{plot}, \code{conf.level}, \code{method}, \code{start},
-\code{fixed}, \code{hessian}, \code{silent}, \code{optimizer.control}.
-These should now be passed via the \code{control} argument.}
 }
 \value{
 An object of class \code{"gkwreg"}, which is a list containing the following
@@ -205,7 +153,7 @@ components. Standard S3 methods are available for this class (see Methods sectio
 \strong{Model Specification:}
 \describe{
 \item{\code{call}}{The matched function call}
-\item{\code{formula}}{The \code{Formula} object used}
+\item{\code{formula}}{The \code{formula} argument as passed in the call}
 \item{\code{family}}{Character string: distribution family used}
 \item{\code{link}}{Named list: link function of every modeled parameter
 of the family, in the order of \code{param_names}}
@@ -213,7 +161,12 @@ of the family, in the order of \code{param_names}}
 of the family, in the same order}
 \item{\code{param_names}}{Character vector: names of parameters for this family}
 \item{\code{fixed_params}}{Named list: parameters fixed by family definition}
-\item{\code{control}}{The \code{gkw_control} object used for fitting}
+\item{\code{terms}}{Named list of terms objects: \code{full}, the terms of
+the model frame, and one per modeled parameter for its formula part}
+\item{\code{levels}}{Named list with, per modeled parameter, the levels of
+the factors in its formula part}
+\item{\code{contrasts}}{Named list with, per modeled parameter, the
+contrasts used for the factors in its formula part}
 }
 
 \strong{Parameter Estimates:}
@@ -279,8 +232,8 @@ convergence and the log-likelihood is finite, \code{FALSE} otherwise.
 A fit with \code{convergence = FALSE} is returned with a warning}
 \item{\code{message}}{Character: convergence message from optimizer}
 \item{\code{iterations}}{Integer: number of optimizer iterations for
-\code{method = "nlminb"}; \code{NA} for the \code{optim} methods, which
-do not count iterations}
+\code{method = "nlminb"}; \code{NA} for \code{method = "BFGS"},
+because \code{optim} does not count iterations}
 \item{\code{evaluations}}{Named integer vector: number of objective
 function and gradient evaluations (\code{function}, \code{gradient})}
 \item{\code{method}}{Character: optimization method used
@@ -289,7 +242,8 @@ function and gradient evaluations (\code{function}, \code{gradient})}
 
 \strong{Optional Components} (returned if requested via \code{model}, \code{x}, \code{y}):
 \describe{
-\item{\code{model}}{Data frame: the model frame (if \code{model = TRUE})}
+\item{\code{model}}{Data frame: the model frame of all formula parts
+(if \code{model = TRUE})}
 \item{\code{x}}{Named list: model matrices for each parameter
 (if \code{x = TRUE})}
 \item{\code{y}}{Numeric vector: the response variable (if \code{y = TRUE})}
@@ -364,37 +318,32 @@ or hold-out validation to assess predictive performance.
 
 \subsection{Formula Specification}{
 
-The extended formula syntax allows different predictors for each parameter:
+Each formula part is the linear predictor of one modeled parameter:
 
-\strong{Basic Examples:}
 \preformatted{
-  # Same predictors for both parameters (two-parameter family)
-  y ~ x1 + x2
-  # Equivalent to: y ~ x1 + x2 | x1 + x2
+  # family = "kw" models alpha and beta
+  y ~ x1 + x2            # alpha ~ x1 + x2, beta ~ 1
+  y ~ x1 + x2 | x3 + x4  # alpha ~ x1 + x2, beta ~ x3 + x4
+  y ~ 1 | x3             # alpha ~ 1,       beta ~ x3
 
-  # Different predictors per parameter
-  y ~ x1 + x2 | x3 + x4
-  # alpha depends on x1, x2
-  # beta depends on x3, x4
+  # family = "beta" models gamma and delta
+  y ~ x1 | x2            # gamma ~ x1, delta ~ x2
 
-  # Intercept-only for some parameters
-  y ~ x1 | 1
-  # alpha depends on x1
-  # beta has only intercept
-
-  # Complex specification (five-parameter family)
+  # family = "gkw" models alpha, beta, gamma, delta and lambda
   y ~ x1 | x2 | x3 | x4 | x5
-  # alpha ~ x1, beta ~ x2, gamma ~ x3, delta ~ x4, lambda ~ x5
 }
 
-\strong{Important Notes:}
 \itemize{
-\item Formula parts correspond to parameters in order:
-\eqn{\alpha}, \eqn{\beta}, \eqn{\gamma}, \eqn{\delta}, \eqn{\lambda}
-\item Unused parts (due to family constraints) are automatically ignored
-\item Use \code{.} to include all predictors: \code{y ~ . | .}
-\item Standard R formula features work: interactions (\code{x1:x2}),
-polynomials (\code{poly(x, 2)}), transformations (\code{log(x)}), etc.
+\item The parts follow the modeled parameters of the family, not the fixed
+ones: for \code{"mc"} they are \eqn{\gamma}, \eqn{\delta}, \eqn{\lambda}.
+\item One model frame is built from all parts, so \code{subset} and
+\code{na.action} select the same observations for every parameter.
+\item \code{.} in a part stands for all variables in \code{data} other
+than the response: \code{y ~ . | .}
+\item Factors, interactions (\code{x1:x2}), and transformations
+(\code{poly(x, 2)}, \code{log(x)}) work as in \code{\link[stats]{lm}}.
+\item The design matrix of every part must have full column rank; a
+constant or collinear column is an error that names the parameter.
 }
 }
 
@@ -414,49 +363,34 @@ can lead to invalid parameter values during optimization
 }
 
 \strong{Link Scales:}
-The \code{link_scale} parameter controls transformation intensity. Think of it
-as a "sensitivity" parameter:
-\itemize{
-\item \strong{Larger values} (e.g., 20): Gentler response to predictor changes
-\item \strong{Smaller values} (e.g., 2): Steeper response to predictor changes
-\item \strong{Default (10)}: Balanced, works well for most cases
-}
-
-Adjust only if:
-\itemize{
-\item Convergence difficulties arise
-\item You need very steep or very gentle response curves
-\item Predictors have unusual scales (very large or very small)
-}
+Under a bounded link (logit, probit, cloglog, cauchy) the parameter is
+\code{link_scale} times the inverse link of the linear predictor, so it
+lies in (0, \code{link_scale}). The default is 10; the other links do not
+use the scale.
 }
 
 \subsection{Optimization and Convergence}{
 
-The default optimizer (\code{method = "nlminb"}) works well for most problems.
-If convergence issues occur:
+The negative log-likelihood is minimized with \code{\link[stats]{nlminb}}
+(default) or with the BFGS method of \code{\link[stats]{optim}}, both using
+the gradient computed by automatic differentiation; see
+\code{\link{gkw_control}}. If convergence issues occur:
 
 \strong{1. Check Data:}
 \itemize{
-\item Ensure response is strictly in (0, 1)
 \item Check for extreme outliers or influential points
-\item Verify predictors aren't perfectly collinear
+\item Check for nearly collinear predictors
 \item Consider rescaling predictors to similar ranges
 }
 
-\strong{2. Try Alternative Optimizers:}
+\strong{2. Try the Other Optimizer:}
 \preformatted{
-  # BFGS often more robust for difficult problems
   fit <- gkwreg(y ~ x, data,
                 control = gkw_control(method = "BFGS"))
-
-  # Nelder-Mead for non-smooth objectives
-  fit <- gkwreg(y ~ x, data,
-                control = gkw_control(method = "Nelder-Mead"))
 }
 
-\strong{3. Adjust Tolerances:}
+\strong{3. Adjust the Iteration Limit and Tolerance:}
 \preformatted{
-  # Increase iterations and loosen tolerance
   fit <- gkwreg(y ~ x, data,
                 control = gkw_control(maxit = 1000, reltol = 1e-6))
 }
@@ -873,14 +807,14 @@ fit_gkw <- gkwreg(
   y ~ x | x | x | x | x,
   data = sim_data2,
   family = "gkw",
-  control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+  control = gkw_control(method = "BFGS", maxit = 2000)
 )
 summary(fit_gkw)
 
 # SECTION 10: Handling Convergence Issues
 
-# Example 10.1: Try different optimizers
-methods <- c("nlminb", "BFGS", "Nelder-Mead", "CG")
+# Example 10.1: Try both optimizers
+methods <- c("nlminb", "BFGS")
 fits_methods <- lapply(methods, function(m) {
   tryCatch(
     gkwreg(yield ~ batch + temp, GasolineYield,

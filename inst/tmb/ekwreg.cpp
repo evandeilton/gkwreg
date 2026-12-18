@@ -21,7 +21,7 @@
 #include <unordered_map>
 
 // ========================
-// Numeric constants - IDENTICAL TO ORIGINAL
+// Numeric constants
 // ========================
 template <class Type>
 struct Constants {
@@ -59,7 +59,7 @@ inline int safe_int_cast(double value) {
 // ========================
 template <class Type>
 inline Type safeLog(const Type &x) {
-  // Identical to original but with one extra guard
+  // Guarded evaluation
   double x_d = asDouble(x);
   if (x_d <= 0.0) return -Constants<Type>::inf_repl;
   if (x_d < Constants<Type>::eps_log) {
@@ -70,7 +70,6 @@ inline Type safeLog(const Type &x) {
 
 template <class Type>
 inline Type safeExp(const Type &x) {
-  // Identical to original
   double x_d = asDouble(x);
   if (x_d >  30.0) return exp(Type(30.0));
   if (x_d < -30.0) return exp(Type(-30.0));
@@ -104,7 +103,7 @@ inline Type safePow(const Type &base, const Type &exponent) {
 }
 
 // ========================
-// Link functions - IDENTICAL TO ORIGINAL
+// Link functions
 // ========================
 template <class Type>
 inline Type apply_positive_link(const Type &eta, const int link_type, 
@@ -148,11 +147,11 @@ inline Type apply_positive_link(const Type &eta, const int link_type,
 }
 
 // ========================
-// EKw log-PDF - USES safePow but otherwise IDENTICAL
+// EKw log-PDF, with safePow for the power terms
 // ========================
 template <class Type>
 inline Type log_pdf_ekw(const Type &y, const Type &alpha, const Type &beta, const Type &lambda) {
-  // IDENTICAL validation to original
+  // Validation
   double y_d = asDouble(y);
   if (y_d <= 1e-12 || y_d >= 0.999999) return -Constants<Type>::inf_repl;
   
@@ -163,7 +162,7 @@ inline Type log_pdf_ekw(const Type &y, const Type &alpha, const Type &beta, cons
     return -Constants<Type>::inf_repl;
   }
   
-  // IDENTICAL computation to original
+  // Computation
   Type log_alpha = log(alpha);
   Type log_beta = log(beta);
   Type log_lambda = log(lambda);
@@ -212,7 +211,7 @@ inline Type cdf_ekw(const Type &y, const Type &alpha, const Type &beta, const Ty
 }
 
 // ========================
-// Cache structures - IDENTICAL
+// Cache structures
 // ========================
 struct VectorIntHash {
   std::size_t operator()(const std::vector<int> &key) const {
@@ -242,8 +241,7 @@ inline std::vector<int> make_cache_key(const Type &alpha, const Type &beta, cons
 }
 
 // ========================
-// Mean calculation - IDENTICAL TO ORIGINAL
-// This is critical for fitted values matching!
+// Mean calculation
 // ========================
 template <class Type>
 inline Type calc_mean_ekw(const Type &alpha, const Type &beta, const Type &lambda) {
@@ -284,7 +282,7 @@ inline Type calc_mean_ekw(const Type &alpha, const Type &beta, const Type &lambd
     
     Type logpdf_val = log_pdf_ekw(y_i, alpha, beta, lambda);
     
-    // IDENTICAL threshold to original
+    // Threshold
     if (asDouble(logpdf_val) > -30.0) {
       Type pdf_val = exp(logpdf_val);
       mean += y_i * w_i * pdf_val;
@@ -292,12 +290,12 @@ inline Type calc_mean_ekw(const Type &alpha, const Type &beta, const Type &lambd
     }
   }
   
-  // IDENTICAL normalization to original
+  // Normalization
   if (asDouble(total_weight) > 1e-10) {
     mean /= total_weight;
   }
   
-  // IDENTICAL clamping to original
+  // Clamping
   double mean_d = asDouble(mean);
   if (mean_d < 0.0001) mean = Type(0.0001);
   if (mean_d > 0.9999) mean = Type(0.9999);
@@ -306,7 +304,7 @@ inline Type calc_mean_ekw(const Type &alpha, const Type &beta, const Type &lambd
 }
 
 // ========================
-// objective_function - IDENTICAL TO ORIGINAL
+// objective_function
 // ========================
 template<class Type>
 Type objective_function<Type>::operator() () {
@@ -337,10 +335,10 @@ Type objective_function<Type>::operator() () {
   if (n <= 0) return Constants<Type>::inf_repl;
   
   if ((X1.rows() != n) || (X2.rows() != n) || (X3.rows() != n)) {
-    return Constants<Type>::inf_repl;
+    Rf_error("Design matrices must have one row per observation");
   }
   if ((X1.cols() != beta1.size()) || (X2.cols() != beta2.size()) || (X3.cols() != beta3.size())) {
-    return Constants<Type>::inf_repl;
+    Rf_error("Design matrices and coefficient vectors do not conform");
   }
   
   vector<Type> eta1 = X1 * beta1;

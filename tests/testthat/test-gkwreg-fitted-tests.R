@@ -307,43 +307,6 @@ test_that("Fitted values mean is close to observed mean", {
   expect_equal(mean_fitted, mean_observed, tolerance = 0.1)
 })
 
-test_that("Fitted values with offset work correctly", {
-  # Test fitted values when model includes offset
-  setup <- setup_fitted_data()
-
-  offset_vec <- rnorm(nrow(setup$data), mean = 0, sd = 0.1)
-
-  fit_offset <- gkwreg(y ~ x1,
-    data = setup$data, family = "kw",
-    offset = offset_vec
-  )
-
-  fitted_vals <- fitted(fit_offset)
-
-  expect_length(fitted_vals, nrow(setup$data))
-  expect_true(all(fitted_vals > 0 & fitted_vals < 1))
-  expect_true(all(is.finite(fitted_vals)))
-})
-
-test_that("Fitted values with weights are properly calculated", {
-  # Test fitted values with case weights
-  setup <- setup_fitted_data()
-
-  weights <- runif(nrow(setup$data), 0.5, 1.5)
-
-  fit_weighted <- gkwreg(y ~ x1 | x2,
-    data = setup$data,
-    family = "kw", weights = weights
-  )
-
-  fitted_vals <- fitted(fit_weighted)
-
-  expect_length(fitted_vals, nrow(setup$data))
-  expect_true(all(fitted_vals > 0 & fitted_vals < 1))
-  expect_true(all(is.finite(fitted_vals)))
-})
-
-
 test_that("Fitted values for intercept-only model are constant", {
   # Test that intercept-only model produces constant fitted values
   setup <- setup_fitted_data()

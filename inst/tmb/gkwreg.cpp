@@ -1,6 +1,6 @@
 // File: gkwreg.cpp
 // =====================================================================
-//  SOTA IMPLEMENTATION: Generalized Kumaraswamy (GKw) Regression Model
+//  Generalized Kumaraswamy (GKw) Regression Model
 //
 //  Mathematical Foundation:
 //  ------------------------
@@ -11,8 +11,8 @@
 //
 //  Domain: x ∈ (0,1), all parameters > 0
 //
-//  SOTA Features:
-//  --------------
+//  Features:
+//  ---------
 //  ✓ Complete log-scale cascade computing (numerical stability)
 //  ✓ OpenMP parallelization for n > 5000 (double mode only)
 //  ✓ Predictive validation (early rejection of invalid regions)
@@ -20,10 +20,6 @@
 //  ✓ Adaptive quadrature (15 or 30 points based on variance)
 //  ✓ Zero CondExp overhead
 //  ✓ Compile-time branching via isDouble<Type>::value
-//
-//  Compatibility: 100% drop-in replacement for gkwreg_optimized.cpp
-//  Author: SOTA analysis framework
-//  Version: 1.0.2-SOTA
 // =====================================================================
 
 #include <TMB.hpp>
@@ -88,7 +84,7 @@ inline Type safe_exp(const Type &x) {
   return exp(x);
 }
 
-// log(1 + x) with enhanced precision for small x
+// log(1 + x), accurate for small x
 // NOTE: Cannot use std::log1p with AD types; use template-safe code.
 template <class Type>
 inline Type stable_log1p(const Type &x) {
@@ -136,7 +132,7 @@ inline int safe_int_cast(double value) {
 }
 
 // =====================================================================
-// SECTION 3: LINK FUNCTIONS (Unchanged for compatibility)
+// SECTION 3: LINK FUNCTIONS
 // =====================================================================
 template <class Type>
 inline Type apply_positive_link(const Type &eta,
@@ -516,7 +512,7 @@ Type objective_function<Type>::operator() () {
   DATA_INTEGER(calcFitted);
   DATA_INTEGER(userChunkSize);
 
-  (void)userChunkSize; // unused but kept for compatibility
+  (void)userChunkSize; // passed from R; not used
 
   // -------------------------------------------------------------------
   // PARAMETERS
@@ -537,13 +533,13 @@ Type objective_function<Type>::operator() () {
 
   if ((X1.rows() != n) || (X2.rows() != n) || (X3.rows() != n) ||
       (X4.rows() != n) || (X5.rows() != n)) {
-    return NumericLimits<Type>::inf_replacement();
+    Rf_error("Design matrices must have one row per observation");
   }
 
   if ((X1.cols() != beta1.size()) || (X2.cols() != beta2.size()) ||
       (X3.cols() != beta3.size()) || (X4.cols() != beta4.size()) ||
       (X5.cols() != beta5.size())) {
-    return NumericLimits<Type>::inf_replacement();
+    Rf_error("Design matrices and coefficient vectors do not conform");
   }
 
   // -------------------------------------------------------------------

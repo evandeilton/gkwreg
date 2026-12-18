@@ -447,7 +447,7 @@ predict.gkwreg <- function(object, newdata = NULL,
     if (!is.null(object$family)) {
       family <- object$family
     } else {
-      # Default to gkw for backward compatibility
+      # Default to gkw when the object stores no family
       family <- "gkw"
       warning("No family specified in the model. Using 'gkw' as default.")
     }

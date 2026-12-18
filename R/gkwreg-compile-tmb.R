@@ -106,7 +106,7 @@
 #'
 #' @description
 #' Loads a TMB DLL and registers it with TMB's symbol table.
-#' CRITICAL: Never calls dyn.unload() to avoid finalization errors.
+#' Never calls dyn.unload(), which avoids finalization errors.
 #'
 #' @param dll_path Full path to DLL file
 #' @param dll_name Base name of DLL

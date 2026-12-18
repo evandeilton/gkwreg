@@ -49,7 +49,7 @@ template <class Type>
 const Type Constants<Type>::half     = Type(0.5);
 
 // ========================
-// OPTIMIZED: Inline everything possible
+// Inline helpers
 // ========================
 template <class Type>
 inline Type safeLog(const Type &x) {
@@ -102,7 +102,7 @@ inline Type fast_cloglog_link(const Type &eta) {
 }
 
 // ========================
-// CRITICAL OPTIMIZATION: Single unified link function
+// Single link function for all parameters
 // No switch statement overhead
 // ========================
 template <class Type>
@@ -148,7 +148,7 @@ inline Type apply_positive_link(const Type &eta, const int &link_type, const Typ
 }
 
 // ========================
-// OPTIMIZED: Inline log-beta computation
+// Inline log-beta computation
 // Using identity for integer delta when possible
 // ========================
 template <class Type>
@@ -159,7 +159,7 @@ inline Type compute_log_beta(const Type &gamma, const Type &delta) {
 }
 
 // ========================
-// CRITICAL: Simplified Beta log-PDF
+// Beta log-PDF
 // Everything inline, minimal function calls
 // ========================
 template <class Type>
@@ -219,12 +219,19 @@ Type objective_function<Type>::operator() () {
   int n = y.size();
   int p1 = beta1.size();
   int p2 = beta2.size();
+
+  if ((X1.rows() != n) || (X2.rows() != n)) {
+    Rf_error("Design matrices must have one row per observation");
+  }
+  if ((X1.cols() != p1) || (X2.cols() != p2)) {
+    Rf_error("Design matrices and coefficient vectors do not conform");
+  }
   
   // == Linear predictors - use matrix multiplication ==
   vector<Type> eta1 = X1 * beta1;
   vector<Type> eta2 = X2 * beta2;
   
-  // == TMB BEST PRACTICE: Pre-initialize all vectors ==
+  // == Pre-initialize all vectors ==
   vector<Type> gammaVec(n);
   vector<Type> deltaVec(n);
   gammaVec.setZero();

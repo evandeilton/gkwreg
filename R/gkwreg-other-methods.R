@@ -177,8 +177,9 @@ update.gkwreg <- function(object, formula., ..., data. = NULL, evaluate = TRUE) 
     call$data <- substitute(data.)
   }
 
-  # Update additional arguments
-  extras <- list(...)
+  # Additional arguments enter the call unevaluated, so that expressions
+  # such as subset = x1 > 0 are evaluated in the data when the model is refit
+  extras <- match.call(expand.dots = FALSE)$...
   if (length(extras) > 0L) {
     existing <- !is.na(match(names(extras), names(call)))
 
@@ -423,13 +424,15 @@ formula.gkwreg <- function(x, ...) {
 #' @title Extract Terms from GKw Regression Model
 #'
 #' @description
-#' Extracts the terms object from a fitted Generalized Kumaraswamy regression
-#' model.
+#' Extracts the terms of the model frame of a fitted Generalized Kumaraswamy
+#' regression model. They cover the response and the variables of all formula
+#' parts.
 #'
 #' @param x An object of class \code{"gkwreg"}.
 #' @param ... Currently not used.
 #'
-#' @return A terms object.
+#' @return A terms object. The terms of the formula part of one parameter are
+#'   stored in the fit as \code{x$terms[[parameter]]}.
 #'
 #' @author Lopes, J. E.
 #'
@@ -438,7 +441,7 @@ formula.gkwreg <- function(x, ...) {
 #' @examples
 #' \donttest{
 #' data(GasolineYield)
-#' fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+#' fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 #' terms(fit)
 #' }
 #'
@@ -450,17 +453,7 @@ terms.gkwreg <- function(x, ...) {
     stop("'x' must be of class 'gkwreg'", call. = FALSE)
   }
 
-  # Try to get from model component
-  if (!is.null(x$model)) {
-    tt <- attr(x$model, "terms")
-    if (!is.null(tt)) {
-      return(tt)
-    }
-  }
-
-  # Otherwise construct from formula
-  formula_obj <- formula(x)
-  terms(formula_obj)
+  x$terms$full
 }
 
 
@@ -473,7 +466,9 @@ terms.gkwreg <- function(x, ...) {
 #' @param formula An object of class \code{"gkwreg"}.
 #' @param ... Currently not used.
 #'
-#' @return A data frame containing the variables used in fitting the model.
+#' @return A data frame with the response and the variables of all formula
+#'   parts, for the observations used in the fit. An error if the model was
+#'   fitted with \code{model = FALSE}.
 #'
 #' @author Lopes, J. E.
 #'
@@ -482,7 +477,7 @@ terms.gkwreg <- function(x, ...) {
 #' @examples
 #' \donttest{
 #' data(GasolineYield)
-#' fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+#' fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 #' head(model.frame(fit))
 #' }
 #'
@@ -505,13 +500,17 @@ model.frame.gkwreg <- function(formula, ...) {
 #' @title Extract Model Matrix from GKw Regression Model
 #'
 #' @description
-#' Extracts the model matrix (design matrix) from a fitted Generalized Kumaraswamy
-#' regression model object.
+#' Extracts the design matrix of one modeled parameter from a fitted
+#' Generalized Kumaraswamy regression model object.
 #'
 #' @param object An object of class \code{"gkwreg"}.
+#' @param part The modeled parameter whose design matrix is returned: a name
+#'   (e.g. \code{"beta"}) or an index into \code{object$param_names}. Default
+#'   is the first modeled parameter of the family.
 #' @param ... Currently not used.
 #'
-#' @return A design matrix.
+#' @return The design matrix of the chosen parameter, with one row per
+#'   observation used in the fit.
 #'
 #' @author Lopes, J. E.
 #'
@@ -520,21 +519,39 @@ model.frame.gkwreg <- function(formula, ...) {
 #' @examples
 #' \donttest{
 #' data(GasolineYield)
-#' fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+#' fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 #' head(model.matrix(fit))
+#' head(model.matrix(fit, part = "beta"))
 #' }
 #'
 #' @importFrom stats model.matrix model.frame
 #' @method model.matrix gkwreg
 #' @export
-model.matrix.gkwreg <- function(object, ...) {
+model.matrix.gkwreg <- function(object, part = 1L, ...) {
   if (!inherits(object, "gkwreg")) {
     stop("'object' must be of class 'gkwreg'", call. = FALSE)
   }
 
-  mf <- model.frame(object)
-  tt <- terms(object)
-  model.matrix(tt, mf)
+  # Resolve a parameter name or index to a modeled parameter
+  parts <- object$param_names
+  idx <- if (is.character(part)) match(part, parts) else part
+  if (length(idx) != 1L || !is.numeric(idx) || is.na(idx) ||
+    !idx %in% seq_along(parts)) {
+    stop("'part' must be one of ", paste0("\"", parts, "\"", collapse = ", "),
+      " or an index from 1 to ", length(parts),
+      call. = FALSE
+    )
+  }
+  param <- parts[idx]
+
+  # Stored matrix (x = TRUE) or rebuilt from the model frame
+  if (!is.null(object$x)) {
+    return(object$x[[param]])
+  }
+
+  model.matrix(object$terms[[param]], model.frame(object),
+    contrasts.arg = object$contrasts[[param]]
+  )
 }
 
 

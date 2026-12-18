@@ -25,7 +25,9 @@ oracle_linkinv <- function(eta, link, scale) {
   value <- switch(link,
     log = exp(eta),
     logit = scale / (1 + exp(-eta)),
-    stop("oracle supports the log and logit links only, not '", link, "'")
+    probit = scale * stats::pnorm(eta),
+    cloglog = -scale * expm1(-exp(eta)),
+    stop("oracle does not support the '", link, "' link")
   )
   pmax(value, 1e-10)
 }
@@ -53,10 +55,27 @@ oracle_loglik <- function(fit, par = coef(fit), design = oracle_design(fit)) {
   ))
 }
 
-# Gradient of the negative log-likelihood at the estimate (zero at an optimum).
-oracle_grad <- function(fit) {
+# Numerical gradient of the negative log-likelihood at `par` (zero at an
+# optimum).
+oracle_grad <- function(fit, par = unname(coef(fit))) {
   design <- oracle_design(fit)
-  numDeriv::grad(function(b) -oracle_loglik(fit, b, design), unname(coef(fit)))
+  numDeriv::grad(function(b) -oracle_loglik(fit, b, design), par)
+}
+
+# Coefficient vector that does not depend on the optimizer: 0.1 for every
+# coefficient. With |x| <= 1 the log-link parameters lie in [1, 1.23] and a
+# logit-link delta (scale 10) in [5, 5.5], moderate values in every family.
+oracle_par <- function(fit) {
+  rep(0.1, length(coef(fit)))
+}
+
+# The fit with its coefficients replaced by `par`: stored per-observation
+# quantities are dropped or recomputed, so that every method evaluates at `par`.
+oracle_at <- function(fit, par, data) {
+  fit$coefficients[] <- par
+  fit$parameter_vectors <- NULL
+  fit$fitted.values <- predict(fit, newdata = data)
+  fit
 }
 
 # Covariance matrix as the inverse numerical Hessian of the negative
@@ -70,4 +89,70 @@ oracle_vcov <- function(fit) {
 # Standard errors from the oracle covariance matrix.
 oracle_se <- function(fit) {
   sqrt(diag(oracle_vcov(fit)))
+}
+
+# Simulate n responses from `family` with alpha/gamma and beta/delta (the first
+# two modeled parameters) depending on x through log-linear predictors.
+oracle_sim <- function(family, n = 400, seed = 2026) {
+  set.seed(seed)
+  x <- runif(n, -1, 1)
+  a <- exp(0.6 + 0.3 * x)
+  b <- exp(0.9 - 0.4 * x)
+  y <- switch(family,
+    kw = gkwdist::rkw(n, alpha = a, beta = b),
+    beta = gkwdist::rbeta_(n, gamma = a, delta = b),
+    ekw = gkwdist::rekw(n, alpha = a, beta = b, lambda = 1.5),
+    mc = gkwdist::rmc(n, gamma = a, delta = b, lambda = 1.5),
+    kkw = gkwdist::rkkw(n, alpha = a, beta = b, delta = 1, lambda = 3),
+    bkw = gkwdist::rbkw(n, alpha = a, beta = b, gamma = 1.5, delta = 1.5),
+    gkw = gkwdist::rgkw(n, alpha = a, beta = b, gamma = 1.5, delta = 3, lambda = 2)
+  )
+  data.frame(y = y, x = x)
+}
+
+# Row-wise integral over (0, 1) of g(y) times the gkwdist density at the
+# oracle parameters, by adaptive quadrature.
+oracle_expect <- function(fit, g, params = oracle_params(fit)) {
+  vapply(seq_len(nrow(params)), function(i) {
+    p <- params[i, ]
+    stats::integrate(
+      function(y) {
+        g(y, i) * gkwdist::dgkw(y, p[["alpha"]], p[["beta"]], p[["gamma"]],
+          p[["delta"]], p[["lambda"]]
+        )
+      },
+      lower = 0, upper = 1, rel.tol = 1e-12, subdivisions = 500L
+    )$value
+  }, numeric(1))
+}
+
+# Mean of the response: integral of y f(y).
+oracle_mean <- function(fit) {
+  oracle_expect(fit, function(y, i) y)
+}
+
+# Variance of the response: integral of (y - mean)^2 f(y).
+oracle_var <- function(fit) {
+  mu <- oracle_mean(fit)
+  oracle_expect(fit, function(y, i) (y - mu[i])^2)
+}
+
+# d, p or q function of the family itself (dkw, pbeta_, qmc, ...) at the
+# columns of `params` that the family uses.
+oracle_dist <- function(prefix, family, x, params, ...) {
+  arg_names <- switch(family,
+    kw = c("alpha", "beta"),
+    beta = c("gamma", "delta"),
+    ekw = c("alpha", "beta", "lambda"),
+    mc = c("gamma", "delta", "lambda"),
+    kkw = c("alpha", "beta", "delta", "lambda"),
+    bkw = c("alpha", "beta", "gamma", "delta"),
+    gkw = c("alpha", "beta", "gamma", "delta", "lambda")
+  )
+  fun <- getExportedValue(
+    "gkwdist", paste0(prefix, if (family == "beta") "beta_" else family)
+  )
+  args <- lapply(arg_names, function(a) params[, a])
+  names(args) <- arg_names
+  do.call(fun, c(list(x), args, list(...)))
 }

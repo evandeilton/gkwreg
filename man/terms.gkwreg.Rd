@@ -12,16 +12,18 @@
 \item{...}{Currently not used.}
 }
 \value{
-A terms object.
+A terms object. The terms of the formula part of one parameter are
+stored in the fit as \code{x$terms[[parameter]]}.
 }
 \description{
-Extracts the terms object from a fitted Generalized Kumaraswamy regression
-model.
+Extracts the terms of the model frame of a fitted Generalized Kumaraswamy
+regression model. They cover the response and the variables of all formula
+parts.
 }
 \examples{
 \donttest{
 data(GasolineYield)
-fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 terms(fit)
 }
 
