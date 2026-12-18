@@ -86,19 +86,19 @@ summary(fit_kw)
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept) -0.15576    0.09639  -1.616    0.106    
-#> alpha:stress       0.53167    0.33774   1.574    0.115    
-#> beta:(Intercept)   3.67043    0.30158  12.171  < 2e-16 ***
-#> beta:stress       -3.96207    0.81439  -4.865 1.14e-06 ***
+#> alpha:(Intercept) -0.15577    0.09639  -1.616    0.106    
+#> alpha:stress       0.53170    0.33774   1.574    0.115    
+#> beta:(Intercept)   3.67041    0.30158  12.171  < 2e-16 ***
+#> beta:stress       -3.96202    0.81439  -4.865 1.14e-06 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                     2.5 %  97.5 %
-#> alpha:(Intercept) -0.3447  0.0332
-#> alpha:stress      -0.1303  1.1936
+#> alpha:(Intercept) -0.3447  0.0331
+#> alpha:stress      -0.1303  1.1937
 #> beta:(Intercept)   3.0793  4.2615
-#> beta:stress       -5.5582 -2.3659
+#> beta:stress       -5.5582 -2.3658
 #> 
 #> Link functions:
 #> alpha: log
@@ -123,7 +123,7 @@ summary(fit_kw)
 #> Mean Absolute Error: 0.0587 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 16 
+#> Iterations: 15 
 #> 
 
 # Interpretation:
@@ -171,23 +171,23 @@ summary(fit_kw_poly)
 #> 
 #> Coefficients:
 #>                        Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)       0.01689    0.06512   0.259 0.795292    
-#> alpha:poly(stress, 2)1  2.43589    1.01831   2.392 0.016752 *  
-#> alpha:poly(stress, 2)2  2.86240    1.04517   2.739 0.006168 ** 
-#> beta:(Intercept)        2.72015    0.17477  15.565  < 2e-16 ***
-#> beta:poly(stress, 2)1  -9.58460    2.55838  -3.746 0.000179 ***
-#> beta:poly(stress, 2)2   7.09996    2.66543   2.664 0.007728 ** 
+#> alpha:(Intercept)       0.01688    0.06512   0.259 0.795421    
+#> alpha:poly(stress, 2)1  2.43561    1.01838   2.392 0.016773 *  
+#> alpha:poly(stress, 2)2  2.86214    1.04521   2.738 0.006175 ** 
+#> beta:(Intercept)        2.72013    0.17477  15.564  < 2e-16 ***
+#> beta:poly(stress, 2)1  -9.58525    2.55839  -3.747 0.000179 ***
+#> beta:poly(stress, 2)2   7.09934    2.66534   2.664 0.007731 ** 
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                           2.5 %  97.5 %
 #> alpha:(Intercept)       -0.1107  0.1445
-#> alpha:poly(stress, 2)1   0.4400  4.4317
-#> alpha:poly(stress, 2)2   0.8139  4.9109
+#> alpha:poly(stress, 2)1   0.4396  4.4316
+#> alpha:poly(stress, 2)2   0.8136  4.9107
 #> beta:(Intercept)         2.3776  3.0627
-#> beta:poly(stress, 2)1  -14.5989 -4.5703
-#> beta:poly(stress, 2)2    1.8758 12.3241
+#> beta:poly(stress, 2)1  -14.5996 -4.5709
+#> beta:poly(stress, 2)2    1.8754 12.3233
 #> 
 #> Link functions:
 #> alpha: log
@@ -212,7 +212,7 @@ summary(fit_kw_poly)
 #> Mean Absolute Error: 0.06071 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 20 
+#> Iterations: 22 
 #> 
 
 # Interpretation:
@@ -258,27 +258,27 @@ summary(fit_ekw)
 #> 
 #> Coefficients:
 #>                        Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)       -1.9135     0.5103  -3.750 0.000177 ***
-#> alpha:poly(stress, 2)1   5.4724     1.7206   3.180 0.001470 ** 
-#> alpha:poly(stress, 2)2   8.3272     1.2083   6.892 5.51e-12 ***
-#> beta:(Intercept)         1.6775     0.1531  10.954  < 2e-16 ***
-#> beta:poly(stress, 2)1   -5.0750     0.9539  -5.320 1.04e-07 ***
-#> beta:poly(stress, 2)2    5.2634     1.5502   3.395 0.000685 ***
-#> lambda:(Intercept)       7.7664     2.1310   3.644 0.000268 ***
-#> lambda:stress          -10.2013     2.7870  -3.660 0.000252 ***
+#> alpha:(Intercept)       -1.9131     0.5099  -3.752 0.000175 ***
+#> alpha:poly(stress, 2)1   5.4715     1.7202   3.181 0.001469 ** 
+#> alpha:poly(stress, 2)2   8.3270     1.2080   6.893 5.44e-12 ***
+#> beta:(Intercept)         1.6776     0.1531  10.959  < 2e-16 ***
+#> beta:poly(stress, 2)1   -5.0757     0.9541  -5.320 1.04e-07 ***
+#> beta:poly(stress, 2)2    5.2648     1.5497   3.397 0.000680 ***
+#> lambda:(Intercept)       7.7645     2.1292   3.647 0.000266 ***
+#> lambda:stress          -10.1991     2.7853  -3.662 0.000250 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                           2.5 %  97.5 %
-#> alpha:(Intercept)       -2.9136 -0.9133
-#> alpha:poly(stress, 2)1   2.1000  8.8448
-#> alpha:poly(stress, 2)2   5.9591 10.6954
-#> beta:(Intercept)         1.3774  1.9777
-#> beta:poly(stress, 2)1   -6.9447 -3.2053
-#> beta:poly(stress, 2)2    2.2251  8.3016
-#> lambda:(Intercept)       3.5897 11.9430
-#> lambda:stress          -15.6637 -4.7389
+#> alpha:(Intercept)       -2.9124 -0.9138
+#> alpha:poly(stress, 2)1   2.1000  8.8431
+#> alpha:poly(stress, 2)2   5.9595 10.6946
+#> beta:(Intercept)         1.3776  1.9777
+#> beta:poly(stress, 2)1   -6.9457 -3.2058
+#> beta:poly(stress, 2)2    2.2276  8.3021
+#> lambda:(Intercept)       3.5912 11.9377
+#> lambda:stress          -15.6582 -4.7400
 #> 
 #> Link functions:
 #> alpha: log
@@ -287,10 +287,10 @@ summary(fit_ekw)
 #> 
 #> Fitted parameter means:
 #> alpha: 0.3187
-#> beta: 6.38
+#> beta: 6.381
 #> gamma: 1
 #> delta: 0
-#> lambda: 510.3
+#> lambda: 509.4
 #> 
 #> Model fit statistics:
 #> Number of observations: 166 
@@ -304,7 +304,7 @@ summary(fit_ekw)
 #> Mean Absolute Error: 0.05688 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 37 
+#> Iterations: 44 
 #> 
 
 # Interpretation:
@@ -321,8 +321,6 @@ fit_mc <- gkwreg(
   family = "mc",
   control = gkw_control(method = "BFGS", maxit = 1500)
 )
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -336,31 +334,31 @@ summary(fit_mc)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0499 -0.0499 -0.0297  0.0315  0.0701  0.6311 
+#> -0.2474 -0.0371 -0.0164  0.0037  0.0242  0.2799 
 #> 
 #> Coefficients:
-#>                          Estimate Std. Error z value Pr(>|z|)    
-#> gamma:(Intercept)      -0.2351921  0.2665143  -0.882    0.378    
-#> gamma:poly(stress, 2)1  0.0190891        NaN     NaN      NaN    
-#> gamma:poly(stress, 2)2 -0.0009618  0.7054250  -0.001    0.999    
-#> delta:(Intercept)       0.0375628  0.1891093   0.199    0.843    
-#> delta:poly(stress, 2)1 -0.0066401  1.6486664  -0.004    0.997    
-#> delta:poly(stress, 2)2 -0.0032370        NaN     NaN      NaN    
-#> lambda:(Intercept)     -0.3680521  0.0287293 -12.811   <2e-16 ***
-#> lambda:stress          -0.0152252        NaN     NaN      NaN    
+#>                        Estimate Std. Error z value Pr(>|z|)   
+#> gamma:(Intercept)         1.617      1.138   1.421  0.15543   
+#> gamma:poly(stress, 2)1  -15.162      5.470  -2.772  0.00558 **
+#> gamma:poly(stress, 2)2    1.540      1.432   1.075  0.28237   
+#> delta:(Intercept)         1.554      1.012   1.536  0.12448   
+#> delta:poly(stress, 2)1   -5.627      7.865  -0.716  0.47429   
+#> delta:poly(stress, 2)2   17.229     11.928   1.444  0.14864   
+#> lambda:(Intercept)       -2.624      1.346  -1.950  0.05120 . 
+#> lambda:stress             5.540      1.814   3.054  0.00226 **
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                          2.5 %  97.5 %
-#> gamma:(Intercept)      -0.7576  0.2872
-#> gamma:poly(stress, 2)1     NaN     NaN
-#> gamma:poly(stress, 2)2 -1.3836  1.3816
-#> delta:(Intercept)      -0.3331  0.4082
-#> delta:poly(stress, 2)1 -3.2380  3.2247
-#> delta:poly(stress, 2)2     NaN     NaN
-#> lambda:(Intercept)     -0.4244 -0.3117
-#> lambda:stress              NaN     NaN
+#>                           2.5 %  97.5 %
+#> gamma:(Intercept)       -0.6137  3.8467
+#> gamma:poly(stress, 2)1 -25.8831 -4.4402
+#> gamma:poly(stress, 2)2  -1.2677  4.3475
+#> delta:(Intercept)       -0.4286  3.5367
+#> delta:poly(stress, 2)1 -21.0415  9.7871
+#> delta:poly(stress, 2)2  -6.1503 40.6079
+#> lambda:(Intercept)      -5.2612  0.0137
+#> lambda:stress            1.9841  9.0962
 #> 
 #> Link functions:
 #> gamma: log
@@ -370,20 +368,20 @@ summary(fit_mc)
 #> Fitted parameter means:
 #> alpha: 1
 #> beta: 1
-#> gamma: 0.7904
-#> delta: 5.094
-#> lambda: 0.6893
+#> gamma: 8.735
+#> delta: 7.539
+#> lambda: 0.6805
 #> 
 #> Model fit statistics:
 #> Number of observations: 166 
 #> Number of parameters: 8 
 #> Residual degrees of freedom: 158 
-#> Log-likelihood: 227.8 
-#> AIC: -439.5 
-#> BIC: -414.6 
-#> RMSE: 0.1359 
-#> Efron's R2: -0.05888 
-#> Mean Absolute Error: 0.08386 
+#> Log-likelihood: 311.3 
+#> AIC: -606.5 
+#> BIC: -581.6 
+#> RMSE: 0.08867 
+#> Efron's R2: 0.5495 
+#> Mean Absolute Error: 0.06108 
 #> 
 #> Convergence status: Successful 
 #> 
@@ -394,7 +392,7 @@ AIC(fit_kw, fit_kw_poly, fit_ekw, fit_mc)
 #> fit_kw       4 -602.9484
 #> fit_kw_poly  6 -607.8838
 #> fit_ekw      8 -659.8696
-#> fit_mc       8 -439.5397
+#> fit_mc       8 -606.5096
 
 # Visualization: Stress-Anxiety relationship
 plot(anxiety ~ stress,

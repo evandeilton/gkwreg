@@ -203,11 +203,11 @@ print(summary_kw)
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  0.73589    0.10135   7.261 3.85e-13 ***
+#> alpha:(Intercept)  0.73590    0.10135   7.261 3.85e-13 ***
 #> alpha:x1           0.25878    0.08860   2.921  0.00349 ** 
-#> alpha:x2          -0.12441    0.08825  -1.410  0.15863    
-#> beta:(Intercept)   1.45325    0.17992   8.077 6.64e-16 ***
-#> beta:x1           -0.52161    0.17460  -2.987  0.00281 ** 
+#> alpha:x2          -0.12441    0.08825  -1.410  0.15862    
+#> beta:(Intercept)   1.45325    0.17992   8.077 6.63e-16 ***
+#> beta:x1           -0.52160    0.17460  -2.987  0.00281 ** 
 #> beta:x2            0.03766    0.18694   0.201  0.84034    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
@@ -244,18 +244,18 @@ print(summary_kw)
 #> Mean Absolute Error: 0.1364 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 27 
+#> Iterations: 26 
 #> 
 
 # Extract coefficient table directly from the summary object
 coef_table <- coef(summary_kw) # Equivalent to summary_kw$coefficients
 print(coef_table)
-#>                      Estimate Std. Error    z value     Pr(>|z|)
-#> alpha:(Intercept)  0.73589120 0.10135318  7.2606619 3.852007e-13
-#> alpha:x1           0.25877630 0.08860253  2.9206422 3.493107e-03
-#> alpha:x2          -0.12440703 0.08825176 -1.4096833 1.586332e-01
-#> beta:(Intercept)   1.45324717 0.17992343  8.0770311 6.636262e-16
-#> beta:x1           -0.52161306 0.17460352 -2.9874143 2.813482e-03
-#> beta:x2            0.03766118 0.18693698  0.2014646 8.403353e-01
+#>                     Estimate Std. Error   z value     Pr(>|z|)
+#> alpha:(Intercept)  0.7358953 0.10135272  7.260736 3.849902e-13
+#> alpha:x1           0.2587809 0.08860245  2.920697 3.492489e-03
+#> alpha:x2          -0.1244100 0.08825162 -1.409719 1.586227e-01
+#> beta:(Intercept)   1.4532506 0.17992324  8.077059 6.634742e-16
+#> beta:x1           -0.5216030 0.17460355 -2.987356 2.814018e-03
+#> beta:x2            0.0376605 0.18693695  0.201461 8.403381e-01
 # }
 ```

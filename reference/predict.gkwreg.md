@@ -321,7 +321,7 @@ pred_mean <- predict(kw_model, newdata = test_data, type = "response")
 # Calculate prediction error
 mse <- mean((test_data$y - pred_mean)^2)
 cat("Mean Squared Error:", mse, "\n")
-#> Mean Squared Error: 0.02982227 
+#> Mean Squared Error: 0.02982243 
 
 # ====================================================================
 # Example 2: Different prediction types
@@ -422,11 +422,11 @@ mse_gkw <- mean((test_data$y - pred_gkw)^2)
 cat("MSE by family:\n")
 #> MSE by family:
 cat("Kumaraswamy:", mse_kw, "\n")
-#> Kumaraswamy: 0.02982227 
+#> Kumaraswamy: 0.02982243 
 cat("Beta:", mse_beta, "\n")
-#> Beta: 0.06684878 
+#> Beta: 0.06685108 
 cat("GKw:", mse_gkw, "\n")
-#> GKw: 0.02901245 
+#> GKw: 0.02901241 
 
 # Compare predictions from different families visually
 plot(test_data$y, pred_kw,

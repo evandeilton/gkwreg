@@ -204,12 +204,12 @@ residual_summary <- data.frame(
   )
 )
 print(residual_summary)
-#>        Type          Mean         SD          Min       Max
-#> 1  Response  0.0004320435 0.07082576 -0.172925084 0.1550842
-#> 2   Pearson  0.0040832447 2.43813345 -6.276658448 5.7638797
-#> 3  Deviance  0.1999039971 1.71760279 -2.169941165 2.1910282
-#> 4  Quantile -0.0019971517 1.02922242 -2.447225695 2.5434831
-#> 5 Cox-Snell  1.0000019237 0.98328535  0.007224064 5.2052517
+#>        Type         Mean         SD          Min       Max
+#> 1  Response  0.000431746 0.07082556 -0.172922576 0.1550826
+#> 2   Pearson  0.004064446 2.43815939 -6.276759954 5.7639146
+#> 3  Deviance  0.199908639 1.71760447 -2.169942623 2.1910307
+#> 4  Quantile -0.002002813 1.02922808 -2.447244413 2.5434996
+#> 5 Cox-Snell  1.000000168 0.98329125  0.007223687 5.2052991
 
 # Example 2: Diagnostic plots for model assessment
 data(GasolineYield)
@@ -407,6 +407,8 @@ fit_mc <- gkwreg(
   data = MockJurors,
   family = "mc"
 )
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 res_dev <- residuals(fit_mc, type = "deviance")
 res_quant <- residuals(fit_mc, type = "quantile")

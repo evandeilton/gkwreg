@@ -141,7 +141,7 @@ across competing model specifications. Available options match those in
 
 <dt id="arg-caption">caption<a class="anchor" aria-label="anchor" href="#arg-caption"></a></dt>
 <dd><p>Titles for the diagnostic plots. Can be specified in three ways:</p><ul><li><p><code>NULL</code> (default): Uses standard default captions for all plots.</p></li>
-<li><p><strong>Character vector</strong> (backward compatibility): A vector of 6
+<li><p><strong>Character vector</strong>: A vector of 6
 strings corresponding to plots 1-6. Must provide all 6 titles even if
 only customizing some.</p></li>
 <li><p><strong>Named list</strong> (recommended): A list with plot numbers as
@@ -346,7 +346,7 @@ form, or inappropriate distributional family.</p></li>
 <p>The new <strong>named list interface</strong> for <code>caption</code> allows elegant partial
 customization:</p>
 <div class="sourceCode"><pre><code><span></span>
-<span><span class="co"># OLD WAY (still supported): Must repeat all 6 titles</span></span>
+<span><span class="co"># Character vector: all 6 titles are given</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">model</span>, caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Residuals vs. Observation Indices"</span>,</span>
 <span>  <span class="st">"Cook's Distance Plot"</span>,</span>
@@ -368,7 +368,7 @@ customization:</p>
 <span>  <span class="st">"5"</span> <span class="op">=</span> <span class="st">"Distributional Assessment"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 
-<p>The vector interface remains fully supported for backward compatibility.</p>
+<p>A character vector with all six titles is also accepted.</p>
 </div>
 
 <div class="section">
@@ -520,9 +520,9 @@ Oxford University Press.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Simulating envelope ( 100 iterations): .......... Done!</span>
 <span class="r-plt img"><img src="plot.gkwreg-6.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># EXAMPLE 4: Backward Compatible Caption (Vector Interface)</span></span></span>
+<span class="r-in"><span><span class="co"># EXAMPLE 4: Caption as a Character Vector</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># OLD WAY - still fully supported</span></span></span>
+<span class="r-in"><span><span class="co"># All six titles in one vector</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">model</span>,</span></span>
 <span class="r-in"><span>  which <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span>,</span></span>
@@ -697,9 +697,9 @@ Oxford University Press.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ index    : int [1:50000] 1 2 3 4 5 6 7 8 9 10 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ y_obs    : num [1:50000] 0.185 0.272 0.771 0.135 0.833 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ fitted   : num [1:50000] 0.329 0.352 0.472 0.506 0.498 ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ resid    : num [1:50000] -0.45 -0.196 1.363 -1.821 1.697 ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ abs_resid: num [1:50000] 0.45 0.196 1.363 1.821 1.697 ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ cook_dist: num [1:50000] 3.66e-04 6.51e-05 1.08e-02 3.33e-03 9.21e-03 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ resid    : num [1:50000] -0.491 -0.218 1.377 -1.83 1.612 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ abs_resid: num [1:50000] 0.491 0.218 1.377 1.83 1.612 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ cook_dist: num [1:50000] 4.40e-04 8.08e-05 1.11e-02 3.40e-03 8.38e-03 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ leverage : num [1:50000] 0.00716 0.00669 0.02227 0.00401 0.01253 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ linpred  : num [1:50000] 0.165 0.262 0.681 0.776 0.725 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ model_info :List of 8</span>
@@ -723,31 +723,31 @@ Oxford University Press.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ half_normal:'data.frame':	50000 obs. of  5 variables:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ index      : int [1:50000] 1 2 3 4 5 6 7 8 9 10 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ theoretical: num [1:50000] 1.25e-05 3.76e-05 6.27e-05 8.77e-05 1.13e-04 ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ observed   : num [1:50000] 3.04e-05 3.62e-05 7.93e-05 9.25e-05 1.07e-04 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ observed   : num [1:50000] 1.12e-06 1.47e-05 1.67e-05 1.99e-05 7.28e-05 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ lower      : num [1:50000] 7.54e-07 8.56e-06 1.97e-05 3.05e-05 4.20e-05 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ upper      : num [1:50000] 6.62e-05 1.18e-04 1.43e-04 1.70e-04 2.02e-04 ...</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Access diagnostic measures</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">diag_data</span><span class="op">$</span><span class="va">data</span><span class="op">)</span> <span class="co"># Residuals, Cook's distance, leverage, etc.</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   index     y_obs    fitted      resid abs_resid    cook_dist    leverage</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 0.1850315 0.3292029 -0.4500848 0.4500848 3.660713e-04 0.007162107</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2 0.2724554 0.3516704 -0.1964963 0.1964963 6.513023e-05 0.006691892</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3 0.7706749 0.4716085  1.3630348 1.3630348 1.076532e-02 0.022271859</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4 0.1350742 0.5059433 -1.8211089 1.8211089 3.331286e-03 0.004006455</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     5 0.8325809 0.4978491  1.6974135 1.6974135 9.205032e-03 0.012525889</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     6 0.4941673 0.3893943  0.5363847 0.5363847 8.755918e-04 0.011945865</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 0.1850315 0.3292023 -0.4911648 0.4911648 4.401227e-04 0.007162107</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2 0.2724554 0.3516700 -0.2177840 0.2177840 8.077335e-05 0.006691892</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3 0.7706749 0.4716090  1.3770466 1.3770466 1.109310e-02 0.022271859</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4 0.1350742 0.5059439 -1.8297746 1.8297746 3.395296e-03 0.004006455</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     5 0.8325809 0.4978496  1.6119683 1.6119683 8.381184e-03 0.012525889</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     6 0.4941673 0.3893941  0.4653073 0.4653073 6.652289e-04 0.011945865</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     linpred</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.1652265</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.2621458</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.6807510</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.7762421</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.7251742</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.3594552</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.1652308</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.2621506</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.6807581</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.7762497</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.7251815</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.3594605</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Identify influential observations</span></span></span>
 <span class="r-in"><span><span class="va">influential</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">diag_data</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">cook_dist</span> <span class="op">&gt;</span> <span class="va">diag_data</span><span class="op">$</span><span class="va">model_info</span><span class="op">$</span><span class="va">cook_threshold</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Influential observations:"</span>, <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">influential</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Influential observations: 1 3 4 5 6 7 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Influential observations: 1 2 3 4 5 6 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># High leverage points</span></span></span>
 <span class="r-in"><span><span class="va">high_lev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">diag_data</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">leverage</span> <span class="op">&gt;</span> <span class="va">diag_data</span><span class="op">$</span><span class="va">model_info</span><span class="op">$</span><span class="va">leverage_threshold</span><span class="op">)</span></span></span>

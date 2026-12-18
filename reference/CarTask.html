@@ -170,7 +170,7 @@ Imprecise Probabilities. <em>Journal of Statistical Theory and Practice</em>,
 <span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.1485 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Successful </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 14 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 18 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Interpretation:</span></span></span>
@@ -202,7 +202,7 @@ Imprecise Probabilities. <em>Journal of Statistical Theory and Practice</em>,
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                 Estimate Std. Error z value Pr(&gt;|z|)    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                 0.0106     0.4239   0.025   0.9801    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson             0.4263     0.7016   0.608   0.5434    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson             0.4263     0.7016   0.608   0.5435    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha:NFCCscale                   0.2272     0.1232   1.845   0.0651 .  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson:NFCCscale  -0.2456     0.2011  -1.221   0.2220    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                  1.4714     0.1864   7.892 2.97e-15 ***</span>
@@ -242,7 +242,7 @@ Imprecise Probabilities. <em>Journal of Statistical Theory and Practice</em>,
 <span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.1467 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Successful </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 21 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 19 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Interpretation:</span></span></span>
@@ -263,6 +263,8 @@ Imprecise Probabilities. <em>Journal of Statistical Theory and Practice</em>,
 <span class="r-msg co"><span class="r-pr">#&gt;</span> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: false convergence (8).</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Hessian is not positive definite or some standard errors are not finite.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Standard errors and tests based on them are unreliable.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_ekw</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generalized Kumaraswamy Regression Model Summary</span>
@@ -275,31 +277,31 @@ Imprecise Probabilities. <em>Journal of Statistical Theory and Practice</em>,
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residuals:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Min      1Q  Median    Mean      3Q     Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.2679 -0.1041  0.0321  0.0382  0.1321  0.6588 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.2677 -0.1043  0.0323  0.0379  0.1323  0.6580 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                 Estimate Std. Error z value Pr(&gt;|z|)    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)               -8.05880   36.69755  -0.220   0.8262    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson           -5.67320   36.73465  -0.154   0.8773    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:NFCCscale                  0.21932    0.09656   2.271   0.0231 *  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson:NFCCscale -0.31493    0.15593  -2.020   0.0434 *  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                 0.86425    0.10030   8.617   &lt;2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:taskSalesperson            -0.12891    0.14160  -0.910   0.3626    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)              17.16540   86.25090   0.199   0.8422    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:taskSalesperson          11.74932   86.29877   0.136   0.8917    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                 Estimate Std. Error z value Pr(&gt;|z|)  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)               -8.24237        NaN     NaN      NaN  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson           -6.01042        NaN     NaN      NaN  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:NFCCscale                  0.21950    0.09682   2.267   0.0234 *</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson:NFCCscale -0.31412    0.17471  -1.798   0.0722 .</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                 0.86276        NaN     NaN      NaN  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:taskSalesperson            -0.13796    0.10093  -1.367   0.1717  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)              17.57113        NaN     NaN      NaN  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:taskSalesperson          12.11201        NaN     NaN      NaN  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence intervals (95%):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                     2.5 %   97.5 %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                -79.9847  63.8671</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson            -77.6718  66.3254</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:NFCCscale                    0.0301   0.4086</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson:NFCCscale   -0.6205  -0.0093</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                   0.6677   1.0608</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:taskSalesperson              -0.4064   0.1486</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)              -151.8833 186.2141</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:taskSalesperson          -157.3932 180.8918</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                   2.5 % 97.5 %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                   NaN    NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson               NaN    NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:NFCCscale                  0.0297 0.4093</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:taskSalesperson:NFCCscale -0.6565 0.0283</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                    NaN    NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:taskSalesperson            -0.3358 0.0599</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)                  NaN    NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:taskSalesperson              NaN    NaN</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha: log</span>
@@ -307,25 +309,25 @@ Imprecise Probabilities. <em>Journal of Statistical Theory and Practice</em>,
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fitted parameter means:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 0.0003335</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 2.231</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 0.0002777</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 2.218</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> delta: 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 1.793e+12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 3.867e+12</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Model fit statistics:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of observations: 155 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of parameters: 8 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residual degrees of freedom: 147 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 55.63 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -95.26 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -70.91 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 55.62 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -95.24 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -70.89 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.1843 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: -0.03725 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: -0.03669 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.1508 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Failed </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 67 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 65 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Interpretation:</span></span></span>

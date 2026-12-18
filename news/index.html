@@ -39,6 +39,25 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="gkwreg-development-version">gkwreg (development version)<a class="anchor" aria-label="anchor" href="#gkwreg-development-version"></a></h2>
 <ul><li>
+<code><a href="../reference/gkw_control.html">gkw_control()</a></code> supports <code>method = "nlminb"</code> and <code>"BFGS"</code>; other methods are removed.</li>
+<li>
+<code><a href="../reference/gkw_control.html">gkw_control()</a></code> has the arguments <code>method</code>, <code>start</code>, <code>hessian</code>, <code>maxit</code>, <code>reltol</code>, <code>trace</code> and <code>silent</code>. <code>maxit</code> and <code>reltol</code> apply to both optimizers; any other argument is an error.</li>
+<li>The default <code>reltol</code> is <code>1e-10</code>; estimates change in the last digits.</li>
+<li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> has no <code>weights</code> and <code>offset</code> arguments and no <code>...</code>; unknown arguments are an error. Optimizer settings go in <code>control = gkw_control()</code>.</li>
+<li>Fits do not store <code>fit$control</code>.</li>
+<li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> builds one model frame for all formula parts: <code>subset</code> is evaluated in <code>data</code>, and a missing value in a variable of any part drops the row for every parameter (or stops under <code>na.fail</code>).</li>
+<li>Long formula parts, transformed responses such as <code>I(a / b)</code> and <code>.</code> in any part are supported; <code>data</code> may be omitted.</li>
+<li>A response outside (0, 1) and a rank-deficient design matrix (constant or collinear columns) are errors; the latter names the parameter.</li>
+<li>A formula with more parts than the family has modeled parameters, and an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> term in the formula, are errors.</li>
+<li>Starting values in <code>gkw_control(start = )</code> that name a parameter the family does not model, or have the wrong length, are errors.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code> accepts expressions evaluated in the data, such as <code>subset = x1 &gt; 0</code>.</li>
+<li>Fits store <code>terms</code>, <code>levels</code> and <code>contrasts</code> for every modeled parameter.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/model.frame.html" class="external-link">model.frame()</a></code> and <code><a href="https://rdrr.io/r/stats/terms.html" class="external-link">terms()</a></code> cover the variables of all formula parts, and <code>model.matrix(fit, part = )</code> returns the design matrix of any modeled parameter.</li>
+<li>
 <code>family = "gkw"</code> maximizes the log-likelihood itself, so <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, the estimates and their standard errors change for this family.</li>
 <li>
 <code><a href="../reference/gkwreg.html">gkwreg()</a></code> warns when the optimizer does not converge or the Hessian is not positive definite; <code>se</code> and <code>vcov</code> are <code>NA</code> when they cannot be computed.</li>

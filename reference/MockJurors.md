@@ -103,13 +103,13 @@ summary(fit_kw)
 #> 
 #> Coefficients:
 #>                       Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)      0.70572    0.13722   5.143 2.71e-07 ***
-#> alpha:verdict         -0.31540    0.15835  -1.992  0.04640 *  
-#> alpha:conflict         0.21806    0.15492   1.408  0.15925    
-#> beta:(Intercept)      -0.14787    0.12674  -1.167  0.24332    
-#> beta:verdict          -0.35402    0.13337  -2.654  0.00794 ** 
-#> beta:conflict          0.10940    0.13351   0.819  0.41258    
-#> beta:verdict:conflict -0.12932    0.09992  -1.294  0.19558    
+#> alpha:(Intercept)      0.70572    0.13722   5.143  2.7e-07 ***
+#> alpha:verdict         -0.31539    0.15835  -1.992  0.04640 *  
+#> alpha:conflict         0.21806    0.15492   1.408  0.15926    
+#> beta:(Intercept)      -0.14784    0.12674  -1.167  0.24339    
+#> beta:verdict          -0.35401    0.13337  -2.654  0.00794 ** 
+#> beta:conflict          0.10938    0.13351   0.819  0.41263    
+#> beta:verdict:conflict -0.12933    0.09992  -1.294  0.19556    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
@@ -118,7 +118,7 @@ summary(fit_kw)
 #> alpha:(Intercept)      0.4368  0.9747
 #> alpha:verdict         -0.6258 -0.0050
 #> alpha:conflict        -0.0856  0.5217
-#> beta:(Intercept)      -0.3963  0.1005
+#> beta:(Intercept)      -0.3962  0.1006
 #> beta:verdict          -0.6154 -0.0926
 #> beta:conflict         -0.1523  0.3711
 #> beta:verdict:conflict -0.3252  0.0665
@@ -146,7 +146,7 @@ summary(fit_kw)
 #> Mean Absolute Error: 0.1658 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 18 
+#> Iterations: 23 
 #> 
 
 # Interpretation:
@@ -179,14 +179,14 @@ summary(fit_kw_interact)
 #> 
 #> Coefficients:
 #>                        Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)       0.78602    0.13396   5.867 4.43e-09 ***
+#> alpha:(Intercept)       0.78603    0.13396   5.868 4.42e-09 ***
 #> alpha:verdict          -0.31171    0.13396  -2.327  0.01997 *  
-#> alpha:conflict          0.30523    0.13396   2.278  0.02270 *  
+#> alpha:conflict          0.30524    0.13396   2.279  0.02269 *  
 #> alpha:verdict:conflict  0.41032    0.13396   3.063  0.00219 ** 
-#> beta:(Intercept)       -0.09854    0.12599  -0.782  0.43415    
+#> beta:(Intercept)       -0.09853    0.12599  -0.782  0.43417    
 #> beta:verdict           -0.34600    0.12599  -2.746  0.00603 ** 
-#> beta:conflict           0.11003    0.12599   0.873  0.38250    
-#> beta:verdict:conflict   0.10701    0.12599   0.849  0.39569    
+#> beta:conflict           0.11004    0.12599   0.873  0.38246    
+#> beta:verdict:conflict   0.10701    0.12599   0.849  0.39570    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
@@ -220,11 +220,11 @@ summary(fit_kw_interact)
 #> AIC: -64.24 
 #> BIC: -43.09 
 #> RMSE: 0.2078 
-#> Efron's R2: 0.03589 
+#> Efron's R2: 0.0359 
 #> Mean Absolute Error: 0.1631 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 18 
+#> Iterations: 24 
 #> 
 
 # Interpretation:
@@ -259,8 +259,6 @@ fit_mc <- gkwreg(
     reltol = 1e-8
   )
 )
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -274,37 +272,35 @@ summary(fit_mc)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.4397 -0.0470  0.0522  0.1064  0.2502  0.7034 
+#> -0.4734 -0.0676  0.0907  0.0711  0.2294  0.5166 
 #> 
 #> Coefficients:
-#>                        Estimate Std. Error z value Pr(>|z|)    
-#> gamma:(Intercept)        3.2186     5.7452   0.560   0.5753    
-#> gamma:verdict            2.0199     5.5102   0.367   0.7139    
-#> gamma:conflict          -0.7418     0.6489  -1.143   0.2530    
-#> gamma:verdict:conflict   0.9145     0.1266   7.224 5.04e-13 ***
-#> delta:(Intercept)       -3.6223     0.3943  -9.186  < 2e-16 ***
-#> delta:verdict           -0.8930     0.3948  -2.262   0.0237 *  
-#> delta:conflict           0.2426     0.3944   0.615   0.5386    
-#> delta:verdict:conflict   0.7301     0.3960   1.843   0.0653 .  
-#> lambda:(Intercept)      -2.2131     5.7326  -0.386   0.6995    
-#> lambda:verdict          -2.3000     5.5063  -0.418   0.6762    
-#> lambda:conflict          1.0677     0.6352   1.681   0.0928 .  
-#> ---
-#> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+#>                        Estimate Std. Error z value Pr(>|z|)
+#> gamma:(Intercept)        8.0964   514.8171   0.016    0.987
+#> gamma:verdict            3.0480   460.9871   0.007    0.995
+#> gamma:conflict           0.3834   411.7253   0.001    0.999
+#> gamma:verdict:conflict   0.3374     0.2112   1.597    0.110
+#> delta:(Intercept)       -9.9484   148.8653  -0.067    0.947
+#> delta:verdict           -6.4371   148.8648  -0.043    0.966
+#> delta:conflict           0.2842   153.2970   0.002    0.999
+#> delta:verdict:conflict   0.3744   153.2966   0.002    0.998
+#> lambda:(Intercept)      -7.0993   514.7275  -0.014    0.989
+#> lambda:verdict          -3.2521   460.9325  -0.007    0.994
+#> lambda:conflict         -0.1755   411.5574   0.000    1.000
 #> 
 #> Confidence intervals (95%):
-#>                           2.5 %  97.5 %
-#> gamma:(Intercept)       -8.0418 14.4790
-#> gamma:verdict           -8.7798 12.8196
-#> gamma:conflict          -2.0136  0.5300
-#> gamma:verdict:conflict   0.6664  1.1627
-#> delta:(Intercept)       -4.3952 -2.8494
-#> delta:verdict           -1.6667 -0.1193
-#> delta:conflict          -0.5305  1.0156
-#> delta:verdict:conflict  -0.0461  1.5063
-#> lambda:(Intercept)     -13.4488  9.0225
-#> lambda:verdict         -13.0922  8.4921
-#> lambda:conflict         -0.1773  2.3127
+#>                             2.5 %    97.5 %
+#> gamma:(Intercept)      -1000.9267 1017.1194
+#> gamma:verdict           -900.4700  906.5660
+#> gamma:conflict          -806.5834  807.3501
+#> gamma:verdict:conflict    -0.0766    0.7513
+#> delta:(Intercept)       -301.7191  281.8223
+#> delta:verdict           -298.2067  285.3325
+#> delta:conflict          -300.1725  300.7408
+#> delta:verdict:conflict  -300.0815  300.8303
+#> lambda:(Intercept)     -1015.9466 1001.7480
+#> lambda:verdict          -906.6632  900.1590
+#> lambda:conflict         -806.8131  806.4621
 #> 
 #> Link functions:
 #> gamma: log
@@ -314,20 +310,20 @@ summary(fit_mc)
 #> Fitted parameter means:
 #> alpha: 1
 #> beta: 1
-#> gamma: 100.7
-#> delta: 0.4194
-#> lambda: 0.8962
+#> gamma: 45086
+#> delta: 0.1455
+#> lambda: 0.01085
 #> 
 #> Model fit statistics:
 #> Number of observations: 104 
 #> Number of parameters: 11 
 #> Residual degrees of freedom: 93 
-#> Log-likelihood: 19.98 
-#> AIC: -17.96 
-#> BIC: 11.13 
-#> RMSE: 0.2857 
-#> Efron's R2: -0.8225 
-#> Mean Absolute Error: 0.2204 
+#> Log-likelihood: 35.43 
+#> AIC: -48.87 
+#> BIC: -19.78 
+#> RMSE: 0.2277 
+#> Efron's R2: -0.1578 
+#> Mean Absolute Error: 0.1816 
 #> 
 #> Convergence status: Successful 
 #> 
@@ -348,8 +344,6 @@ fit_ekw <- gkwreg(
     maxit = 1500
   )
 )
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 summary(fit_ekw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -363,31 +357,33 @@ summary(fit_ekw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.7250 -0.2068 -0.0578 -0.0722  0.0742  0.2650 
+#> -0.5487 -0.0956  0.0453  0.0230  0.1704  0.4413 
 #> 
 #> Coefficients:
-#>                        Estimate Std. Error z value Pr(>|z|)
-#> alpha:(Intercept)       0.45685        NaN     NaN      NaN
-#> alpha:verdict          -0.05041    0.12348  -0.408    0.683
-#> alpha:conflict          0.09766        NaN     NaN      NaN
-#> alpha:verdict:conflict  0.13324    0.10132   1.315    0.189
-#> beta:(Intercept)       -0.64393        NaN     NaN      NaN
-#> beta:verdict           -0.17246    0.12703  -1.358    0.175
-#> beta:conflict          -0.07422        NaN     NaN      NaN
-#> lambda:(Intercept)      0.45685        NaN     NaN      NaN
-#> lambda:conflict         0.09766        NaN     NaN      NaN
+#>                        Estimate Std. Error z value Pr(>|z|)   
+#> alpha:(Intercept)        0.9472     0.9284   1.020  0.30764   
+#> alpha:verdict           -0.3585     0.2235  -1.604  0.10873   
+#> alpha:conflict           2.4351     0.9284   2.623  0.00872 **
+#> alpha:verdict:conflict   0.6209     0.2233   2.780  0.00544 **
+#> beta:(Intercept)        -0.3802     0.2118  -1.795  0.07267 . 
+#> beta:verdict            -0.3287     0.1332  -2.467  0.01361 * 
+#> beta:conflict           -0.3220     0.2119  -1.520  0.12858   
+#> lambda:(Intercept)      -0.1440     0.9229  -0.156  0.87605   
+#> lambda:conflict         -2.1822     0.9228  -2.365  0.01804 * 
+#> ---
+#> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                          2.5 % 97.5 %
-#> alpha:(Intercept)          NaN    NaN
-#> alpha:verdict          -0.2924 0.1916
-#> alpha:conflict             NaN    NaN
-#> alpha:verdict:conflict -0.0654 0.3318
-#> beta:(Intercept)           NaN    NaN
-#> beta:verdict           -0.4214 0.0765
-#> beta:conflict              NaN    NaN
-#> lambda:(Intercept)         NaN    NaN
-#> lambda:conflict            NaN    NaN
+#>                          2.5 %  97.5 %
+#> alpha:(Intercept)      -0.8725  2.7668
+#> alpha:verdict          -0.7966  0.0796
+#> alpha:conflict          0.6154  4.2548
+#> alpha:verdict:conflict  0.1832  1.0587
+#> beta:(Intercept)       -0.7955  0.0350
+#> beta:verdict           -0.5899 -0.0676
+#> beta:conflict          -0.7373  0.0933
+#> lambda:(Intercept)     -1.9528  1.6649
+#> lambda:conflict        -3.9908 -0.3735
 #> 
 #> Link functions:
 #> alpha: log
@@ -395,30 +391,30 @@ summary(fit_ekw)
 #> lambda: log
 #> 
 #> Fitted parameter means:
-#> alpha: 1.608
-#> beta: 0.5339
+#> alpha: 15.77
+#> beta: 0.7556
 #> gamma: 1
 #> delta: 0
-#> lambda: 1.59
+#> lambda: 3.814
 #> 
 #> Model fit statistics:
 #> Number of observations: 104 
 #> Number of parameters: 9 
 #> Residual degrees of freedom: 95 
-#> Log-likelihood: 9.75 
-#> AIC: -1.499 
-#> BIC: 22.3 
-#> RMSE: 0.2214 
-#> Efron's R2: -0.09376 
-#> Mean Absolute Error: 0.1677 
+#> Log-likelihood: 41.02 
+#> AIC: -64.03 
+#> BIC: -40.24 
+#> RMSE: 0.2147 
+#> Efron's R2: -0.02916 
+#> Mean Absolute Error: 0.1698 
 #> 
 #> Convergence status: Successful 
 #> 
 
 # Compare 3-parameter models
 AIC(fit_ekw, fit_mc)
-#>         df        AIC
-#> fit_ekw  9  -1.499307
-#> fit_mc  11 -17.957086
+#>         df       AIC
+#> fit_ekw  9 -64.03457
+#> fit_mc  11 -48.86695
 # }
 ```

@@ -71,25 +71,25 @@ print(fit)
 #> 
 #> Response Residuals: 
 #>       Min        1Q    Median        3Q       Max 
-#> -0.029980 -0.009194  0.003392  0.007891  0.016676 
+#> -0.030575 -0.007526  0.003631  0.009396  0.015936 
 #> 
 #> Coefficients:
 #> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 
-#>          0.669891          0.838120          0.591222          0.710176 
+#>          0.668826          0.838096          0.591265          0.710351 
 #>      alpha:batch4      alpha:batch5      alpha:batch6      alpha:batch7 
-#>          0.466629          0.520248          0.449796          0.224739 
+#>          0.466707          0.520260          0.449854          0.224756 
 #>      alpha:batch8      alpha:batch9        alpha:temp  beta:(Intercept) 
-#>          0.203245          0.141747          0.005282         28.892380 
+#>          0.203268          0.141651          0.005282         28.863959 
 #> 
 #> Link functions:  alpha = log, beta = log
 #> 
 #> Number of observations: 32;  Residual degrees of freedom: 20
 #> Residual Deviance: -193.9    AIC: -169.9
-#> Log-Lik: 96.97,  BIC: -152.4 
-#> R-squared: 0.9853,  RMSE: 0.0128 
+#> Log-Lik: 96.97,  BIC: -152.3 
+#> R-squared: 0.9852,  RMSE: 0.01282 
 #> 
 #> Warning: Algorithm did not converge
-#> Number of optimizer iterations: 72
+#> Number of optimizer iterations: 69
 #> Message: false convergence (8)
 #> 
 
@@ -101,25 +101,25 @@ print(fit, digits = 5)
 #> 
 #> Response Residuals: 
 #>        Min         1Q     Median         3Q        Max 
-#> -0.0299795 -0.0091944  0.0033916  0.0078912  0.0166762 
+#> -0.0305745 -0.0075257  0.0036307  0.0093963  0.0159358 
 #> 
 #> Coefficients:
 #> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 
-#>          0.669891          0.838120          0.591222          0.710176 
+#>         0.6688259         0.8380958         0.5912652         0.7103507 
 #>      alpha:batch4      alpha:batch5      alpha:batch6      alpha:batch7 
-#>          0.466629          0.520248          0.449796          0.224739 
+#>         0.4667067         0.5202601         0.4498544         0.2247557 
 #>      alpha:batch8      alpha:batch9        alpha:temp  beta:(Intercept) 
-#>          0.203245          0.141747          0.005282         28.892380 
+#>         0.2032676         0.1416512         0.0052821        28.8639594 
 #> 
 #> Link functions:  alpha = log, beta = log
 #> 
 #> Number of observations: 32;  Residual degrees of freedom: 20
 #> Residual Deviance: -193.94   AIC: -169.94
 #> Log-Lik: 96.969,  BIC: -152.35 
-#> R-squared: 0.9853,  RMSE: 0.012795 
+#> R-squared: 0.98524,  RMSE: 0.012823 
 #> 
 #> Warning: Algorithm did not converge
-#> Number of optimizer iterations: 72
+#> Number of optimizer iterations: 69
 #> Message: false convergence (8)
 #> 
 # }

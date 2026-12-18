@@ -144,8 +144,10 @@ No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">LossAversion</span>,</span></span>
 <span class="r-in"><span>  family <span class="op">=</span> <span class="st">"kw"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: false convergence (8).</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: singular convergence (7).</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Hessian is not positive definite or some standard errors are not finite.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Standard errors and tests based on them are unreliable.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_kw</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generalized Kumaraswamy Regression Model Summary</span>
@@ -158,37 +160,39 @@ No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residuals:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Min      1Q  Median    Mean      3Q     Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.5000 -0.2000  0.0000  0.0038  0.2000  0.5000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.3546 -0.0021  0.2044  0.1976  0.3777  0.8133 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                         Estimate Std. Error z value Pr(&gt;|z|)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)     -2.841e-10  4.735e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam  2.126e-10  1.836e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age             -4.949e-09  3.771e-02       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes          1.889e-11  1.210e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12      -4.135e-10  1.732e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)       4.573e-10  9.653e-02       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam  -3.177e-11  1.694e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes          -1.490e-11  1.394e-01       0        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                       Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)     -0.04158    0.11084  -0.375 0.707559    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam  0.43015    0.31063   1.385 0.166118    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age             -0.02971        NaN     NaN      NaN    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes         -0.06075        NaN     NaN      NaN    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12      -0.32173    0.09587  -3.356 0.000791 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)       0.40149        NaN     NaN      NaN    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam   0.08115    0.22068   0.368 0.713084    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes          -0.28847        NaN     NaN      NaN    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence intervals (95%):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                         2.5 % 97.5 %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)     -0.9281 0.9281</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam -0.3598 0.3598</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age             -0.0739 0.0739</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes         -0.2372 0.2372</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12      -0.3396 0.3396</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)      -0.1892 0.1892</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam  -0.3320 0.3320</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes          -0.2733 0.2733</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                         2.5 %  97.5 %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)     -0.2588  0.1757</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam -0.1787  1.0390</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age                 NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes             NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12      -0.5096 -0.1338</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)          NaN     NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam  -0.3514  0.5137</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes              NaN     NaN</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> beta: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fitted parameter means:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 0.6441</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 1.363</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> delta: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 1</span>
@@ -200,12 +204,12 @@ No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: -3e+11 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC: 6e+11 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BIC: 6e+11 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.2679 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: -0.0001995 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.2218 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.3284 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: -0.5028 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.2649 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Failed </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 7 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Interpretation:</span></span></span>
@@ -222,7 +226,7 @@ No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">LossAversion</span>,</span></span>
 <span class="r-in"><span>  family <span class="op">=</span> <span class="st">"kw"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: false convergence (8).</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: singular convergence (7).</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_kw_interact</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -236,43 +240,45 @@ No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residuals:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Min      1Q  Median    Mean      3Q     Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.5000 -0.2000  0.0000  0.0038  0.2000  0.5000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.5035 -0.1819  0.0399  0.0328  0.2172  0.6175 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                    Estimate Std. Error z value Pr(&gt;|z|)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                -1.698e-10  6.753e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12                 -2.471e-10  1.120e+00       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam             1.270e-10  2.113e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age                        -2.958e-09  5.342e-02       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes                     1.129e-11  1.224e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:arrangementteam  3.069e-11  2.261e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:age             -4.007e-09  7.630e-02       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                  2.733e-10  1.126e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam             -1.898e-11  1.720e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes                     -8.903e-12  1.398e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:grade10-12                   1.314e-10  1.440e-01       0        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                  Estimate Std. Error z value Pr(&gt;|z|)   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                -0.16166    0.57378  -0.282   0.7781   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12                 -0.08322    1.15406  -0.072   0.9425   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam             0.30735    0.15293   2.010   0.0445 * </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age                         0.02766    0.04509   0.613   0.5396   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes                    -0.07590    0.12709  -0.597   0.5504   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:arrangementteam  0.15905    0.19461   0.817   0.4138   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:age             -0.03077    0.07597  -0.405   0.6854   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                  0.30897    0.10614   2.911   0.0036 **</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam              0.18390    0.15711   1.171   0.2418   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes                     -0.22718    0.14082  -1.613   0.1067   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:grade10-12                  -0.14843    0.13519  -1.098   0.2722   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence intervals (95%):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                    2.5 % 97.5 %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                -1.3237 1.3237</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12                 -2.1959 2.1959</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam            -0.4142 0.4142</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age                        -0.1047 0.1047</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes                    -0.2398 0.2398</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:arrangementteam -0.4431 0.4431</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:age             -0.1495 0.1495</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                 -0.2208 0.2208</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam             -0.3371 0.3371</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes                     -0.2740 0.2740</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:grade10-12                  -0.2823 0.2823</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                -1.2862 0.9629</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12                 -2.3451 2.1787</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam             0.0076 0.6071</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age                        -0.0607 0.1160</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes                    -0.3250 0.1732</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:arrangementteam -0.2224 0.5405</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:age             -0.1797 0.1181</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                  0.1009 0.5170</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam             -0.1240 0.4918</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes                     -0.5032 0.0488</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:grade10-12                  -0.4134 0.1165</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> beta: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fitted parameter means:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 1.123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 1.243</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> delta: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 1</span>
@@ -284,12 +290,12 @@ No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: -3e+11 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC: 6e+11 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BIC: 6e+11 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.2679 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: -0.0001995 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.2218 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.263 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.03601 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.2182 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Failed </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 18 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Interpretation:</span></span></span>
@@ -305,7 +311,7 @@ No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">LossAversion</span>,</span></span>
 <span class="r-in"><span>  family <span class="op">=</span> <span class="st">"kw"</span> <span class="co"># Note: for true [0,1] support, use extended-support models</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: false convergence (8).</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: singular convergence (7).</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_xbx</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -319,43 +325,45 @@ No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residuals:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Min      1Q  Median    Mean      3Q     Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.5000 -0.2000  0.0000  0.0038  0.2000  0.5000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.5035 -0.1819  0.0399  0.0328  0.2172  0.6175 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                    Estimate Std. Error z value Pr(&gt;|z|)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                -1.698e-10  6.753e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12                 -2.471e-10  1.120e+00       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam             1.270e-10  2.113e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age                        -2.958e-09  5.342e-02       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes                     1.129e-11  1.224e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:arrangementteam  3.069e-11  2.261e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:age             -4.007e-09  7.630e-02       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                  2.733e-10  1.126e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam             -1.898e-11  1.720e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes                     -8.903e-12  1.398e-01       0        1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:grade10-12                   1.314e-10  1.440e-01       0        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                  Estimate Std. Error z value Pr(&gt;|z|)   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                -0.16166    0.57378  -0.282   0.7781   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12                 -0.08322    1.15406  -0.072   0.9425   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam             0.30735    0.15293   2.010   0.0445 * </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age                         0.02766    0.04509   0.613   0.5396   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes                    -0.07590    0.12709  -0.597   0.5504   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:arrangementteam  0.15905    0.19461   0.817   0.4138   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:age             -0.03077    0.07597  -0.405   0.6854   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                  0.30897    0.10614   2.911   0.0036 **</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam              0.18390    0.15711   1.171   0.2418   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes                     -0.22718    0.14082  -1.613   0.1067   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:grade10-12                  -0.14843    0.13519  -1.098   0.2722   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence intervals (95%):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                    2.5 % 97.5 %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                -1.3237 1.3237</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12                 -2.1959 2.1959</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam            -0.4142 0.4142</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age                        -0.1047 0.1047</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes                    -0.2398 0.2398</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:arrangementteam -0.4431 0.4431</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:age             -0.1495 0.1495</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                 -0.2208 0.2208</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam             -0.3371 0.3371</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes                     -0.2740 0.2740</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:grade10-12                  -0.2823 0.2823</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)                -1.2862 0.9629</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12                 -2.3451 2.1787</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:arrangementteam             0.0076 0.6071</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:age                        -0.0607 0.1160</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:maleyes                    -0.3250 0.1732</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:arrangementteam -0.2224 0.5405</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:grade10-12:age             -0.1797 0.1181</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)                  0.1009 0.5170</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:arrangementteam             -0.1240 0.4918</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:maleyes                     -0.5032 0.0488</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:grade10-12                  -0.4134 0.1165</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> beta: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fitted parameter means:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 1.123</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 1.243</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> delta: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 1</span>
@@ -367,12 +375,12 @@ No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: -3e+11 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC: 6e+11 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BIC: 6e+11 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.2679 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: -0.0001995 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.2218 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.263 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.03601 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.2182 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Failed </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 18 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Interpretation:</span></span></span>
@@ -388,7 +396,7 @@ No Myopic Loss Aversion in Adolescents? – An Experimental Note.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> fit_kw          562.00000      6e+11                       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> fit_kw_interact 559.00000      6e+11  3  0.00000        1  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> fit_kw_interact 559.00000      6e+11  3  5.12305  0.16301  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
 <span class="r-in"><span></span></span>

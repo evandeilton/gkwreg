@@ -48,7 +48,7 @@ fit1 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 #>   Standard errors and tests based on them are unreliable.
 formula(fit1)
 #> yield ~ batch + temp
-#> <environment: 0x557d94575940>
+#> <environment: 0x555d8ac1cf80>
 
 # Two-part formula
 fit2 <- gkwreg(yield ~ temp | batch, data = GasolineYield, family = "kw")
@@ -58,7 +58,7 @@ fit2 <- gkwreg(yield ~ temp | batch, data = GasolineYield, family = "kw")
 #>   Standard errors and tests based on them are unreliable.
 formula(fit2)
 #> yield ~ temp | batch
-#> <environment: 0x557d94575940>
+#> <environment: 0x555d8ac1cf80>
 
 # Five-part formula
 fit3 <- gkwreg(yield ~ temp | batch | temp | 1 | 1,
@@ -71,6 +71,6 @@ fit3 <- gkwreg(yield ~ temp | batch | temp | 1 | 1,
 #>   Standard errors and tests based on them are unreliable.
 formula(fit3)
 #> yield ~ temp | batch | temp | 1 | 1
-#> <environment: 0x557d94575940>
+#> <environment: 0x555d8ac1cf80>
 # }
 ```

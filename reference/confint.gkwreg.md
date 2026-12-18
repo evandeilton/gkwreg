@@ -75,46 +75,46 @@ fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 confint(fit)
 #> Warning: some standard errors are NA or infinite; intervals may be unreliable
 #>                         2.5 %     97.5 %
-#> alpha:(Intercept)  0.61360892  0.7261721
-#> alpha:batch1       0.78583358  0.8904055
-#> alpha:batch2       0.53532330  0.6471204
-#> alpha:batch3       0.65443679  0.7659146
-#> alpha:batch4       0.41441364  0.5188438
-#> alpha:batch5       0.46463674  0.5758602
-#> alpha:batch6       0.39394438  0.5056469
-#> alpha:batch7       0.17260900  0.2768690
-#> alpha:batch8       0.14783914  0.2586511
-#> alpha:batch9       0.07933947  0.2041538
+#> alpha:(Intercept)  0.61240033  0.7252515
+#> alpha:batch1       0.78578095  0.8904107
+#> alpha:batch2       0.53530619  0.6472242
+#> alpha:batch3       0.65450457  0.7661969
+#> alpha:batch4       0.41442498  0.5189884
+#> alpha:batch5       0.46459421  0.5759259
+#> alpha:batch6       0.39393700  0.5057719
+#> alpha:batch7       0.17258036  0.2769311
+#> alpha:batch8       0.14781987  0.2587154
+#> alpha:batch9       0.07924133  0.2040610
 #> alpha:temp                NaN        NaN
-#> beta:(Intercept)  28.04744330 29.7373164
+#> beta:(Intercept)  28.01774474 29.7101740
 
 # 90 percent confidence intervals
 confint(fit, level = 0.90)
 #> Warning: some standard errors are NA or infinite; intervals may be unreliable
 #>                           5 %       95 %
-#> alpha:(Intercept)  0.62265751  0.7171235
-#> alpha:batch1       0.79423978  0.8819993
-#> alpha:batch2       0.54431031  0.6381334
-#> alpha:batch3       0.66339813  0.7569532
-#> alpha:batch4       0.42280844  0.5104490
-#> alpha:batch5       0.47357764  0.5669193
-#> alpha:batch6       0.40292379  0.4966675
-#> alpha:batch7       0.18099013  0.2684879
-#> alpha:batch8       0.15674695  0.2497433
-#> alpha:batch9       0.08937289  0.1941204
+#> alpha:(Intercept)  0.62147208  0.7161798
+#> alpha:batch1       0.79419179  0.8819998
+#> alpha:batch2       0.54430292  0.6382275
+#> alpha:batch3       0.66348315  0.7572183
+#> alpha:batch4       0.42283050  0.5105829
+#> alpha:batch5       0.47354381  0.5669763
+#> alpha:batch6       0.40292705  0.4967818
+#> alpha:batch7       0.18096878  0.2685427
+#> alpha:batch8       0.15673440  0.2498009
+#> alpha:batch9       0.08927518  0.1940271
 #> alpha:temp                NaN        NaN
-#> beta:(Intercept)  28.18328674 29.6014730
+#> beta:(Intercept)  28.15379367 29.5741251
 
 # Specific parameters
 confint(fit, parm = "alpha:(Intercept)")
 #> Warning: some standard errors are NA or infinite; intervals may be unreliable
 #>                       2.5 %    97.5 %
-#> alpha:(Intercept) 0.6136089 0.7261721
+#> alpha:(Intercept) 0.6124003 0.7252515
 confint(fit, parm = 1:3)
 #> Warning: some standard errors are NA or infinite; intervals may be unreliable
 #>                       2.5 %    97.5 %
-#> alpha:(Intercept) 0.6136089 0.7261721
-#> alpha:batch1      0.7858336 0.8904055
-#> alpha:batch2      0.5353233 0.6471204
+#> alpha:(Intercept) 0.6124003 0.7252515
+#> alpha:batch1      0.7857809 0.8904107
+#> alpha:batch2      0.5353062 0.6472242
 # }
 ```

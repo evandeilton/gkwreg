@@ -111,7 +111,7 @@ fit_kw <- gkwreg(
     dyslexia + iq,
   data = ReadingSkills,
   family = "kw",
-  control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+  control = gkw_control(method = "BFGS", maxit = 2000)
 )
 summary(fit_kw)
 #> 
@@ -121,42 +121,41 @@ summary(fit_kw)
 #> 
 #> Call:
 #> gkwreg(formula = accuracy ~ dyslexia * iq | dyslexia + iq, data = ReadingSkills, 
-#>     family = "kw", control = gkw_control(method = "L-BFGS-B", 
-#>         maxit = 2000))
+#>     family = "kw", control = gkw_control(method = "BFGS", maxit = 2000))
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.2641 -0.0305  0.0092  0.0159  0.0600  0.2984 
+#> -0.2641 -0.0305  0.0092  0.0159  0.0600  0.2983 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)   1.7158     0.2387   7.187 6.61e-13 ***
-#> alpha:dyslexia      0.8632     0.2522   3.422 0.000621 ***
-#> alpha:iq            1.2727     0.2244   5.671 1.42e-08 ***
-#> alpha:dyslexia:iq  -1.1788     0.1920  -6.139 8.29e-10 ***
-#> beta:(Intercept)    2.8774     0.5252   5.479 4.29e-08 ***
-#> beta:dyslexia       3.5541     0.5621   6.323 2.56e-10 ***
-#> beta:iq             1.0895     0.3788   2.876 0.004029 ** 
+#> alpha:(Intercept)   1.7158     0.2387   7.188 6.58e-13 ***
+#> alpha:dyslexia      0.8633     0.2522   3.423 0.000619 ***
+#> alpha:iq            1.2728     0.2243   5.674 1.40e-08 ***
+#> alpha:dyslexia:iq  -1.1789     0.1920  -6.142 8.17e-10 ***
+#> beta:(Intercept)    2.8779     0.5252   5.479 4.27e-08 ***
+#> beta:dyslexia       3.5546     0.5621   6.324 2.55e-10 ***
+#> beta:iq             1.0898     0.3788   2.877 0.004015 ** 
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                     2.5 %  97.5 %
 #> alpha:(Intercept)  1.2479  2.1837
-#> alpha:dyslexia     0.3689  1.3576
-#> alpha:iq           0.8329  1.7125
-#> alpha:dyslexia:iq -1.5551 -0.8024
-#> beta:(Intercept)   1.8480  3.9068
-#> beta:dyslexia      2.4525  4.6558
-#> beta:iq            0.3470  1.8320
+#> alpha:dyslexia     0.3690  1.3577
+#> alpha:iq           0.8331  1.7125
+#> alpha:dyslexia:iq -1.5551 -0.8027
+#> beta:(Intercept)   1.8485  3.9073
+#> beta:dyslexia      2.4529  4.6562
+#> beta:iq            0.3474  1.8322
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 26.55
-#> beta: 204.9
+#> alpha: 26.56
+#> beta: 205.1
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -187,7 +186,7 @@ fit_kw_simple <- gkwreg(
     dyslexia + iq,
   data = ReadingSkills,
   family = "kw",
-  control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+  control = gkw_control(method = "BFGS", maxit = 2000)
 )
 
 # Test if interaction is significant
@@ -212,10 +211,8 @@ fit_ekw <- gkwreg(
     dyslexia, # lambda: ceiling effect by group
   data = ReadingSkills,
   family = "ekw",
-  control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+  control = gkw_control(method = "BFGS", maxit = 2000)
 )
-#> Warning: Optimizer did not converge: Optimization failed (code  1 ).
-#>   Estimates and inference may be unreliable.
 summary(fit_ekw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -224,38 +221,38 @@ summary(fit_ekw)
 #> 
 #> Call:
 #> gkwreg(formula = accuracy ~ dyslexia * iq | dyslexia + iq | dyslexia, 
-#>     data = ReadingSkills, family = "ekw", control = gkw_control(method = "L-BFGS-B", 
+#>     data = ReadingSkills, family = "ekw", control = gkw_control(method = "BFGS", 
 #>         maxit = 2000))
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.2446 -0.0244  0.0119  0.0153  0.0687  0.2101 
+#> -0.2474 -0.0263  0.0087  0.0170  0.0653  0.2270 
 #> 
 #> Coefficients:
-#>                    Estimate Std. Error z value Pr(>|z|)  
-#> alpha:(Intercept)   -1.9409     4.4325  -0.438   0.6615  
-#> alpha:dyslexia       5.3149     4.5648   1.164   0.2443  
-#> alpha:iq             2.3161     1.0204   2.270   0.0232 *
-#> alpha:dyslexia:iq   -2.3834     1.0450  -2.281   0.0226 *
-#> beta:(Intercept)     6.0474     9.9031   0.611   0.5414  
-#> beta:dyslexia        6.3543     9.8926   0.642   0.5207  
-#> beta:iq              0.5125     0.2839   1.806   0.0710 .
-#> lambda:(Intercept)   2.6511     3.7781   0.702   0.4829  
-#> lambda:dyslexia     -3.9209     3.9591  -0.990   0.3220  
+#>                    Estimate Std. Error z value Pr(>|z|)    
+#> alpha:(Intercept)   -0.7285     2.4985  -0.292  0.77062    
+#> alpha:dyslexia       4.3913     2.5007   1.756  0.07908 .  
+#> alpha:iq             2.0542     0.6519   3.151  0.00163 ** 
+#> alpha:dyslexia:iq   -2.1329     0.6645  -3.210  0.00133 ** 
+#> beta:(Intercept)     7.9539     0.9580   8.303  < 2e-16 ***
+#> beta:dyslexia        8.3034     0.9553   8.692  < 2e-16 ***
+#> beta:iq              0.5899     0.2528   2.334  0.01961 *  
+#> lambda:(Intercept)   1.5853     2.0824   0.761  0.44649    
+#> lambda:dyslexia     -3.2011     2.0992  -1.525  0.12729    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                       2.5 %  97.5 %
-#> alpha:(Intercept)  -10.6284  6.7466
-#> alpha:dyslexia      -3.6319 14.2617
-#> alpha:iq             0.3162  4.3161
-#> alpha:dyslexia:iq   -4.4314 -0.3353
-#> beta:(Intercept)   -13.3623 25.4571
-#> beta:dyslexia      -13.0348 25.7434
-#> beta:iq             -0.0438  1.0689
-#> lambda:(Intercept)  -4.7539 10.0561
-#> lambda:dyslexia    -11.6807  3.8388
+#>                      2.5 %  97.5 %
+#> alpha:(Intercept)  -5.6255  4.1685
+#> alpha:dyslexia     -0.5099  9.2925
+#> alpha:iq            0.7765  3.3318
+#> alpha:dyslexia:iq  -3.4352 -0.8306
+#> beta:(Intercept)    6.0762  9.8315
+#> beta:dyslexia       6.4310 10.1758
+#> beta:iq             0.0945  1.0853
+#> lambda:(Intercept) -2.4961  5.6666
+#> lambda:dyslexia    -7.3156  0.9133
 #> 
 #> Link functions:
 #> alpha: log
@@ -263,24 +260,24 @@ summary(fit_ekw)
 #> lambda: log
 #> 
 #> Fitted parameter means:
-#> alpha: 13.46
-#> beta: 82487
+#> alpha: 18.7
+#> beta: 3823235
 #> gamma: 1
 #> delta: 0
-#> lambda: 406.3
+#> lambda: 68.19
 #> 
 #> Model fit statistics:
 #> Number of observations: 44 
 #> Number of parameters: 9 
 #> Residual degrees of freedom: 35 
-#> Log-likelihood: 70.62 
-#> AIC: -123.2 
-#> BIC: -107.2 
-#> RMSE: 0.0966 
-#> Efron's R2: 0.702 
-#> Mean Absolute Error: 0.0724 
+#> Log-likelihood: 70.7 
+#> AIC: -123.4 
+#> BIC: -107.3 
+#> RMSE: 0.09952 
+#> Efron's R2: 0.6837 
+#> Mean Absolute Error: 0.0735 
 #> 
-#> Convergence status: Failed 
+#> Convergence status: Successful 
 #> 
 
 # Interpretation:
@@ -296,7 +293,7 @@ anova(fit_kw, fit_ekw)
 #> 
 #>         Resid. Df Resid. Dev Df Deviance Pr(>Chi)  
 #> fit_kw   37.00000 -136.89181                       
-#> fit_ekw  35.00000 -141.23381  2  4.34200  0.11406  
+#> fit_ekw  35.00000 -141.39546  2  4.50364  0.10521  
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -308,7 +305,7 @@ fit_mc <- gkwreg(
     dyslexia * iq, # lambda: interaction affects tails
   data = ReadingSkills,
   family = "mc",
-  control = gkw_control(method = "L-BFGS-B", maxit = 2000)
+  control = gkw_control(method = "BFGS", maxit = 2000)
 )
 #> Warning: Hessian is not positive definite or some standard errors are not finite.
 #>   Standard errors and tests based on them are unreliable.
@@ -320,40 +317,40 @@ summary(fit_mc)
 #> 
 #> Call:
 #> gkwreg(formula = accuracy ~ dyslexia * iq | dyslexia + iq | dyslexia * 
-#>     iq, data = ReadingSkills, family = "mc", control = gkw_control(method = "L-BFGS-B", 
+#>     iq, data = ReadingSkills, family = "mc", control = gkw_control(method = "BFGS", 
 #>     maxit = 2000))
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.1373  0.0291  0.7058  0.5179  0.9899  0.9899 
+#> -0.2751 -0.0238  0.0131  0.0184  0.0683  0.3754 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)
-#> gamma:(Intercept)    7.2742        NaN     NaN      NaN
-#> gamma:dyslexia       8.3999        NaN     NaN      NaN
-#> gamma:iq             0.8202        NaN     NaN      NaN
-#> gamma:dyslexia:iq   -2.7407        NaN     NaN      NaN
-#> delta:(Intercept)  -21.2803        NaN     NaN      NaN
-#> delta:dyslexia      58.4564        NaN     NaN      NaN
-#> delta:iq            -1.2059        NaN     NaN      NaN
-#> lambda:(Intercept)  -4.8519        NaN     NaN      NaN
-#> lambda:dyslexia     -7.7721        NaN     NaN      NaN
-#> lambda:iq           -0.2717        NaN     NaN      NaN
-#> lambda:dyslexia:iq   2.1484        NaN     NaN      NaN
+#> gamma:(Intercept)    4.4196        NaN     NaN      NaN
+#> gamma:dyslexia       4.5031        NaN     NaN      NaN
+#> gamma:iq             0.7856        NaN     NaN      NaN
+#> gamma:dyslexia:iq   -0.7875        NaN     NaN      NaN
+#> delta:(Intercept)   -1.2935   262.0690  -0.005    0.996
+#> delta:dyslexia      14.8748   252.2458   0.059    0.953
+#> delta:iq            -0.2410   126.6271  -0.002    0.998
+#> lambda:(Intercept)  -1.9977        NaN     NaN      NaN
+#> lambda:dyslexia     -3.8756        NaN     NaN      NaN
+#> lambda:iq           -0.2371        NaN     NaN      NaN
+#> lambda:dyslexia:iq   0.1952        NaN     NaN      NaN
 #> 
 #> Confidence intervals (95%):
-#>                    2.5 % 97.5 %
-#> gamma:(Intercept)    NaN    NaN
-#> gamma:dyslexia       NaN    NaN
-#> gamma:iq             NaN    NaN
-#> gamma:dyslexia:iq    NaN    NaN
-#> delta:(Intercept)    NaN    NaN
-#> delta:dyslexia       NaN    NaN
-#> delta:iq             NaN    NaN
-#> lambda:(Intercept)   NaN    NaN
-#> lambda:dyslexia      NaN    NaN
-#> lambda:iq            NaN    NaN
-#> lambda:dyslexia:iq   NaN    NaN
+#>                        2.5 %   97.5 %
+#> gamma:(Intercept)        NaN      NaN
+#> gamma:dyslexia           NaN      NaN
+#> gamma:iq                 NaN      NaN
+#> gamma:dyslexia:iq        NaN      NaN
+#> delta:(Intercept)  -514.9392 512.3523
+#> delta:dyslexia     -479.5179 509.2675
+#> delta:iq           -248.4256 247.9435
+#> lambda:(Intercept)       NaN      NaN
+#> lambda:dyslexia          NaN      NaN
+#> lambda:iq                NaN      NaN
+#> lambda:dyslexia:iq       NaN      NaN
 #> 
 #> Link functions:
 #> gamma: log
@@ -363,9 +360,9 @@ summary(fit_mc)
 #> Fitted parameter means:
 #> alpha: 1
 #> beta: 1
-#> gamma: 23301179
+#> gamma: 3245
 #> delta: 4.318
-#> lambda: 14.29
+#> lambda: 3.183
 #> 
 #> Model fit statistics:
 #> Number of observations: 44 
@@ -374,9 +371,9 @@ summary(fit_mc)
 #> Log-likelihood: 60.78 
 #> AIC: -99.55 
 #> BIC: -79.93 
-#> RMSE: 0.6855 
-#> Efron's R2: -14.01 
-#> Mean Absolute Error: 0.5331 
+#> RMSE: 0.1134 
+#> Efron's R2: 0.5894 
+#> Mean Absolute Error: 0.07884 
 #> 
 #> Convergence status: Successful 
 #> 
@@ -384,7 +381,7 @@ summary(fit_mc)
 # Compare 3-parameter models
 AIC(fit_ekw, fit_mc)
 #>         df        AIC
-#> fit_ekw  9 -123.23381
-#> fit_mc  11  -99.55159
+#> fit_ekw  9 -123.39546
+#> fit_mc  11  -99.55152
 # }
 ```

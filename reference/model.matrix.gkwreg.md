@@ -1,13 +1,13 @@
 # Extract Model Matrix from GKw Regression Model
 
-Extracts the model matrix (design matrix) from a fitted Generalized
-Kumaraswamy regression model object.
+Extracts the design matrix of one modeled parameter from a fitted
+Generalized Kumaraswamy regression model object.
 
 ## Usage
 
 ``` r
 # S3 method for class 'gkwreg'
-model.matrix(object, ...)
+model.matrix(object, part = 1L, ...)
 ```
 
 ## Arguments
@@ -16,13 +16,20 @@ model.matrix(object, ...)
 
   An object of class `"gkwreg"`.
 
+- part:
+
+  The modeled parameter whose design matrix is returned: a name (e.g.
+  `"beta"`) or an index into `object$param_names`. Default is the first
+  modeled parameter of the family.
+
 - ...:
 
   Currently not used.
 
 ## Value
 
-A design matrix.
+The design matrix of the chosen parameter, with one row per observation
+used in the fit.
 
 ## See also
 
@@ -38,11 +45,9 @@ Lopes, J. E.
 ``` r
 # \donttest{
 data(GasolineYield)
-fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 #> Warning: Optimizer did not converge: false convergence (8).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 head(model.matrix(fit))
 #>   (Intercept) batch1 batch2 batch3 batch4 batch5 batch6 batch7 batch8 batch9
 #> 1           1      1      0      0      0      0      0      0      0      0
@@ -51,12 +56,13 @@ head(model.matrix(fit))
 #> 4           1      1      0      0      0      0      0      0      0      0
 #> 5           1      0      1      0      0      0      0      0      0      0
 #> 6           1      0      1      0      0      0      0      0      0      0
-#>   temp
-#> 1  205
-#> 2  275
-#> 3  345
-#> 4  407
-#> 5  218
-#> 6  273
+head(model.matrix(fit, part = "beta"))
+#>   (Intercept) temp
+#> 1           1  205
+#> 2           1  275
+#> 3           1  345
+#> 4           1  407
+#> 5           1  218
+#> 6           1  273
 # }
 ```

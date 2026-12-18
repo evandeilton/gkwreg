@@ -116,49 +116,49 @@ summary(fit_kw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.1059 -0.0041  0.0071  0.0172  0.0173  0.2510 
+#> -0.1701 -0.0087  0.0058  0.0053  0.0102  0.2546 
 #> 
 #> Coefficients:
-#>                    Estimate Std. Error   z value Pr(>|z|)    
-#> alpha:(Intercept) 2.517e-01  2.900e-02 8.679e+00  < 2e-16 ***
-#> alpha:batch1      8.280e-01  2.912e-02 2.843e+01  < 2e-16 ***
-#> alpha:batch2      5.846e-01  3.125e-02 1.870e+01  < 2e-16 ***
-#> alpha:batch3      7.122e-01  2.893e-02 2.462e+01  < 2e-16 ***
-#> alpha:batch4      4.648e-01  2.606e-02 1.783e+01  < 2e-16 ***
-#> alpha:batch5      5.234e-01  2.626e-02 1.993e+01  < 2e-16 ***
-#> alpha:batch6      4.497e-01  2.722e-02 1.652e+01  < 2e-16 ***
-#> alpha:batch7      2.251e-01  2.497e-02 9.017e+00  < 2e-16 ***
-#> alpha:batch8      2.028e-01  2.556e-02 7.932e+00 2.15e-15 ***
-#> alpha:batch9      1.426e-01  2.991e-02 4.768e+00 1.86e-06 ***
-#> alpha:temp        6.565e-03  2.584e-09 2.541e+06  < 2e-16 ***
-#> beta:(Intercept)  1.687e+01  1.449e+00 1.164e+01  < 2e-16 ***
-#> beta:temp         3.709e-02  2.917e-03 1.271e+01  < 2e-16 ***
+#>                    Estimate Std. Error z value Pr(>|z|)    
+#> alpha:(Intercept)  0.289626   0.029079   9.960  < 2e-16 ***
+#> alpha:batch1       0.826939   0.029282  28.241  < 2e-16 ***
+#> alpha:batch2       0.582631   0.031266  18.635  < 2e-16 ***
+#> alpha:batch3       0.710490   0.029125  24.395  < 2e-16 ***
+#> alpha:batch4       0.463181   0.026278  17.626  < 2e-16 ***
+#> alpha:batch5       0.520866   0.026341  19.774  < 2e-16 ***
+#> alpha:batch6       0.447345   0.027324  16.372  < 2e-16 ***
+#> alpha:batch7       0.223504   0.025108   8.902  < 2e-16 ***
+#> alpha:batch8       0.201423   0.026259   7.671 1.71e-14 ***
+#> alpha:batch9       0.139537   0.029765   4.688 2.76e-06 ***
+#> alpha:temp         0.006478        NaN     NaN      NaN    
+#> beta:(Intercept)  17.783893   1.437320  12.373  < 2e-16 ***
+#> beta:temp          0.034918   0.002937  11.888  < 2e-16 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                     2.5 %  97.5 %
-#> alpha:(Intercept)  0.1949  0.3086
-#> alpha:batch1       0.7709  0.8850
-#> alpha:batch2       0.5233  0.6458
-#> alpha:batch3       0.6555  0.7689
-#> alpha:batch4       0.4137  0.5158
-#> alpha:batch5       0.4719  0.5748
-#> alpha:batch6       0.3963  0.5030
-#> alpha:batch7       0.1762  0.2741
-#> alpha:batch8       0.1527  0.2529
-#> alpha:batch9       0.0840  0.2012
-#> alpha:temp         0.0066  0.0066
-#> beta:(Intercept)  14.0346 19.7151
-#> beta:temp          0.0314  0.0428
+#> alpha:(Intercept)  0.2326  0.3466
+#> alpha:batch1       0.7695  0.8843
+#> alpha:batch2       0.5214  0.6439
+#> alpha:batch3       0.6534  0.7676
+#> alpha:batch4       0.4117  0.5147
+#> alpha:batch5       0.4692  0.5725
+#> alpha:batch6       0.3938  0.5009
+#> alpha:batch7       0.1743  0.2727
+#> alpha:batch8       0.1500  0.2529
+#> alpha:batch9       0.0812  0.1979
+#> alpha:temp            NaN     NaN
+#> beta:(Intercept)  14.9668 20.6010
+#> beta:temp          0.0292  0.0407
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 19.06
-#> beta: 3.6e+13
+#> alpha: 19.16
+#> beta: 3.634e+13
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -167,15 +167,15 @@ summary(fit_kw)
 #> Number of observations: 32 
 #> Number of parameters: 13 
 #> Residual degrees of freedom: 19 
-#> Log-likelihood: 96.75 
-#> AIC: -167.5 
-#> BIC: -148.4 
-#> RMSE: 0.05865 
-#> Efron's R2: 0.6912 
-#> Mean Absolute Error: 0.03149 
+#> Log-likelihood: 96.79 
+#> AIC: -167.6 
+#> BIC: -148.5 
+#> RMSE: 0.06399 
+#> Efron's R2: 0.6323 
+#> Mean Absolute Error: 0.03356 
 #> 
 #> Convergence status: Failed 
-#> Iterations: 76 
+#> Iterations: 84 
 #> 
 
 # Interpretation:
@@ -190,6 +190,8 @@ fit_kw_full <- gkwreg(
   data = GasolineYield,
   family = "kw"
 )
+#> Warning: Optimizer did not converge: false convergence (8).
+#>   Estimates and inference may be unreliable.
 #> Warning: Hessian is not positive definite or some standard errors are not finite.
 #>   Standard errors and tests based on them are unreliable.
 summary(fit_kw_full)
@@ -208,13 +210,13 @@ summary(fit_kw_full)
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  0.457548   0.166036   2.756  0.00586 ** 
-#> alpha:gravity      0.001539   0.003912   0.393  0.69400    
-#> alpha:pressure     0.024644   0.012936   1.905  0.05676 .  
+#> alpha:(Intercept)  0.457566   0.166034   2.756  0.00585 ** 
+#> alpha:gravity      0.001540   0.003912   0.394  0.69381    
+#> alpha:pressure     0.024646   0.012935   1.905  0.05673 .  
 #> alpha:temp10      -0.001364        NaN     NaN      NaN    
 #> alpha:temp         0.005833        NaN     NaN      NaN    
-#> beta:(Intercept)  -1.766739   3.731457  -0.473  0.63588    
-#> beta:temp10        0.059930   0.013139   4.561 5.08e-06 ***
+#> beta:(Intercept)  -1.764033   3.730994  -0.473  0.63635    
+#> beta:temp10        0.059915   0.013137   4.561 5.10e-06 ***
 #> beta:temp          0.008332   0.001735   4.802 1.57e-06 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
@@ -226,7 +228,7 @@ summary(fit_kw_full)
 #> alpha:pressure    -0.0007 0.0500
 #> alpha:temp10          NaN    NaN
 #> alpha:temp            NaN    NaN
-#> beta:(Intercept)  -9.0803 5.5468
+#> beta:(Intercept)  -9.0766 5.5486
 #> beta:temp10        0.0342 0.0857
 #> beta:temp          0.0049 0.0117
 #> 
@@ -235,8 +237,8 @@ summary(fit_kw_full)
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 9.935
-#> beta: 88056451
+#> alpha: 9.934
+#> beta: 87905088
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -252,8 +254,8 @@ summary(fit_kw_full)
 #> Efron's R2: 0.9642 
 #> Mean Absolute Error: 0.0152 
 #> 
-#> Convergence status: Successful 
-#> Iterations: 70 
+#> Convergence status: Failed 
+#> Iterations: 72 
 #> 
 
 # Interpretation:
@@ -285,33 +287,33 @@ summary(fit_ekw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0360 -0.0143 -0.0047  0.0017  0.0049  0.2229 
+#> -0.0274 -0.0110 -0.0015  0.0059  0.0084  0.2229 
 #> 
 #> Coefficients:
 #>                     Estimate Std. Error z value Pr(>|z|)
-#> alpha:(Intercept)  -0.318429        NaN     NaN      NaN
-#> alpha:batch1        0.533730        NaN     NaN      NaN
-#> alpha:batch2        0.525889        NaN     NaN      NaN
-#> alpha:batch3        0.690016        NaN     NaN      NaN
-#> alpha:batch4        0.350257        NaN     NaN      NaN
-#> alpha:batch5        0.543610        NaN     NaN      NaN
-#> alpha:batch6        0.311936        NaN     NaN      NaN
-#> alpha:batch7        0.193041        NaN     NaN      NaN
-#> alpha:batch8        0.229574        NaN     NaN      NaN
-#> alpha:batch9        0.161059        NaN     NaN      NaN
-#> alpha:temp          0.006078        NaN     NaN      NaN
-#> beta:(Intercept)   10.512482        NaN     NaN      NaN
-#> beta:temp           0.011623        NaN     NaN      NaN
-#> lambda:(Intercept)  0.356490        NaN     NaN      NaN
-#> lambda:batch1      48.038859        NaN     NaN      NaN
-#> lambda:batch2       2.279667        NaN     NaN      NaN
-#> lambda:batch3       0.561476        NaN     NaN      NaN
-#> lambda:batch4       7.008866        NaN     NaN      NaN
-#> lambda:batch5      -0.081997        NaN     NaN      NaN
-#> lambda:batch6       8.826415        NaN     NaN      NaN
-#> lambda:batch7       1.644509        NaN     NaN      NaN
-#> lambda:batch8       0.014281        NaN     NaN      NaN
-#> lambda:batch9      -0.021619        NaN     NaN      NaN
+#> alpha:(Intercept)  -0.244020        NaN     NaN      NaN
+#> alpha:batch1        0.548519        NaN     NaN      NaN
+#> alpha:batch2        0.497610        NaN     NaN      NaN
+#> alpha:batch3        0.678336        NaN     NaN      NaN
+#> alpha:batch4        0.326126        NaN     NaN      NaN
+#> alpha:batch5        0.505008        NaN     NaN      NaN
+#> alpha:batch6        0.318588        NaN     NaN      NaN
+#> alpha:batch7        0.168312        NaN     NaN      NaN
+#> alpha:batch8        0.193601        NaN     NaN      NaN
+#> alpha:batch9        0.099338        NaN     NaN      NaN
+#> alpha:temp          0.006053        NaN     NaN      NaN
+#> beta:(Intercept)   10.787426        NaN     NaN      NaN
+#> beta:temp           0.012879        NaN     NaN      NaN
+#> lambda:(Intercept) -0.267109        NaN     NaN      NaN
+#> lambda:batch1      35.923662        NaN     NaN      NaN
+#> lambda:batch2       2.957974        NaN     NaN      NaN
+#> lambda:batch3       1.027891        NaN     NaN      NaN
+#> lambda:batch4       7.134283        NaN     NaN      NaN
+#> lambda:batch5       0.521798        NaN     NaN      NaN
+#> lambda:batch6       6.642727        NaN     NaN      NaN
+#> lambda:batch7       2.044108        NaN     NaN      NaN
+#> lambda:batch8       0.649515        NaN     NaN      NaN
+#> lambda:batch9       1.355796        NaN     NaN      NaN
 #> 
 #> Confidence intervals (95%):
 #>                    2.5 % 97.5 %
@@ -345,25 +347,25 @@ summary(fit_ekw)
 #> lambda: log
 #> 
 #> Fitted parameter means:
-#> alpha: 8.419
-#> beta: 2313893
+#> alpha: 8.824
+#> beta: 4901957
 #> gamma: 1
 #> delta: 0
-#> lambda: 1.302e+20
+#> lambda: 3.823e+14
 #> 
 #> Model fit statistics:
 #> Number of observations: 32 
 #> Number of parameters: 23 
 #> Residual degrees of freedom: 9 
-#> Log-likelihood: 125.5 
-#> AIC: -205 
-#> BIC: -171.3 
-#> RMSE: 0.04243 
-#> Efron's R2: 0.8384 
-#> Mean Absolute Error: 0.01919 
+#> Log-likelihood: 114.2 
+#> AIC: -182.4 
+#> BIC: -148.7 
+#> RMSE: 0.04197 
+#> Efron's R2: 0.8418 
+#> Mean Absolute Error: 0.01837 
 #> 
 #> Convergence status: Failed 
-#> Iterations: 105 
+#> Iterations: 96 
 #> 
 
 # Interpretation:
@@ -377,9 +379,9 @@ anova(fit_kw, fit_ekw)
 #> Model 1: yield ~ batch + temp | temp
 #> Model 2: yield ~ batch + temp | temp | batch
 #> 
-#>         Resid. Df Resid. Dev Df Deviance Pr(>Chi)    
-#> fit_kw   19.00000 -193.49997                         
-#> fit_ekw   9.00000 -250.98137 10 57.48139  < 1e-04 ***
+#>         Resid. Df Resid. Dev Df Deviance   Pr(>Chi)    
+#> fit_kw   19.00000 -193.58291                           
+#> fit_ekw   9.00000 -228.38056 10 34.79765 0.00013519 ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 

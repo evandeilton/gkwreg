@@ -103,9 +103,8 @@ plot(
 
   - `NULL` (default): Uses standard default captions for all plots.
 
-  - **Character vector** (backward compatibility): A vector of 6 strings
-    corresponding to plots 1-6. Must provide all 6 titles even if only
-    customizing some.
+  - **Character vector**: A vector of 6 strings corresponding to plots
+    1-6. Must provide all 6 titles even if only customizing some.
 
   - **Named list** (recommended): A list with plot numbers as names
     (e.g., `list("3" = "My Custom Title")`). Only specified plots are
@@ -360,7 +359,7 @@ The new **named list interface** for `caption` allows elegant partial
 customization:
 
 
-    # OLD WAY (still supported): Must repeat all 6 titles
+    # Character vector: all 6 titles are given
     plot(model, caption = c(
       "Residuals vs. Observation Indices",
       "Cook's Distance Plot",
@@ -382,7 +381,7 @@ customization:
       "5" = "Distributional Assessment"
     ))
 
-The vector interface remains fully supported for backward compatibility.
+A character vector with all six titles is also accepted.
 
 ### NULL Defaults and Intelligent Behavior
 
@@ -566,9 +565,9 @@ plot(model, sub.caption = "")
 #> Simulating envelope ( 100 iterations): .......... Done!
 
 
-# EXAMPLE 4: Backward Compatible Caption (Vector Interface)
+# EXAMPLE 4: Caption as a Character Vector
 
-# OLD WAY - still fully supported
+# All six titles in one vector
 par(mfrow = c(3, 2))
 plot(model,
   which = 1:6,
@@ -743,9 +742,9 @@ str(diag_data)
 #>   ..$ index    : int [1:50000] 1 2 3 4 5 6 7 8 9 10 ...
 #>   ..$ y_obs    : num [1:50000] 0.185 0.272 0.771 0.135 0.833 ...
 #>   ..$ fitted   : num [1:50000] 0.329 0.352 0.472 0.506 0.498 ...
-#>   ..$ resid    : num [1:50000] -0.45 -0.196 1.363 -1.821 1.697 ...
-#>   ..$ abs_resid: num [1:50000] 0.45 0.196 1.363 1.821 1.697 ...
-#>   ..$ cook_dist: num [1:50000] 3.66e-04 6.51e-05 1.08e-02 3.33e-03 9.21e-03 ...
+#>   ..$ resid    : num [1:50000] -0.491 -0.218 1.377 -1.83 1.612 ...
+#>   ..$ abs_resid: num [1:50000] 0.491 0.218 1.377 1.83 1.612 ...
+#>   ..$ cook_dist: num [1:50000] 4.40e-04 8.08e-05 1.11e-02 3.40e-03 8.38e-03 ...
 #>   ..$ leverage : num [1:50000] 0.00716 0.00669 0.02227 0.00401 0.01253 ...
 #>   ..$ linpred  : num [1:50000] 0.165 0.262 0.681 0.776 0.725 ...
 #>  $ model_info :List of 8
@@ -769,31 +768,31 @@ str(diag_data)
 #>  $ half_normal:'data.frame': 50000 obs. of  5 variables:
 #>   ..$ index      : int [1:50000] 1 2 3 4 5 6 7 8 9 10 ...
 #>   ..$ theoretical: num [1:50000] 1.25e-05 3.76e-05 6.27e-05 8.77e-05 1.13e-04 ...
-#>   ..$ observed   : num [1:50000] 3.04e-05 3.62e-05 7.93e-05 9.25e-05 1.07e-04 ...
+#>   ..$ observed   : num [1:50000] 1.12e-06 1.47e-05 1.67e-05 1.99e-05 7.28e-05 ...
 #>   ..$ lower      : num [1:50000] 7.54e-07 8.56e-06 1.97e-05 3.05e-05 4.20e-05 ...
 #>   ..$ upper      : num [1:50000] 6.62e-05 1.18e-04 1.43e-04 1.70e-04 2.02e-04 ...
 
 # Access diagnostic measures
 head(diag_data$data) # Residuals, Cook's distance, leverage, etc.
 #>   index     y_obs    fitted      resid abs_resid    cook_dist    leverage
-#> 1     1 0.1850315 0.3292029 -0.4500848 0.4500848 3.660713e-04 0.007162107
-#> 2     2 0.2724554 0.3516704 -0.1964963 0.1964963 6.513023e-05 0.006691892
-#> 3     3 0.7706749 0.4716085  1.3630348 1.3630348 1.076532e-02 0.022271859
-#> 4     4 0.1350742 0.5059433 -1.8211089 1.8211089 3.331286e-03 0.004006455
-#> 5     5 0.8325809 0.4978491  1.6974135 1.6974135 9.205032e-03 0.012525889
-#> 6     6 0.4941673 0.3893943  0.5363847 0.5363847 8.755918e-04 0.011945865
+#> 1     1 0.1850315 0.3292023 -0.4911648 0.4911648 4.401227e-04 0.007162107
+#> 2     2 0.2724554 0.3516700 -0.2177840 0.2177840 8.077335e-05 0.006691892
+#> 3     3 0.7706749 0.4716090  1.3770466 1.3770466 1.109310e-02 0.022271859
+#> 4     4 0.1350742 0.5059439 -1.8297746 1.8297746 3.395296e-03 0.004006455
+#> 5     5 0.8325809 0.4978496  1.6119683 1.6119683 8.381184e-03 0.012525889
+#> 6     6 0.4941673 0.3893941  0.4653073 0.4653073 6.652289e-04 0.011945865
 #>     linpred
-#> 1 0.1652265
-#> 2 0.2621458
-#> 3 0.6807510
-#> 4 0.7762421
-#> 5 0.7251742
-#> 6 0.3594552
+#> 1 0.1652308
+#> 2 0.2621506
+#> 3 0.6807581
+#> 4 0.7762497
+#> 5 0.7251815
+#> 6 0.3594605
 
 # Identify influential observations
 influential <- which(diag_data$data$cook_dist > diag_data$model_info$cook_threshold)
 cat("Influential observations:", head(influential), "\n")
-#> Influential observations: 1 3 4 5 6 7 
+#> Influential observations: 1 2 3 4 5 6 
 
 # High leverage points
 high_lev <- which(diag_data$data$leverage > diag_data$model_info$leverage_threshold)

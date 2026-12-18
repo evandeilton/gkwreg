@@ -113,20 +113,20 @@ anova(m1_0, m1_1, m1_2)
 #>      Resid. Df Resid. Dev Df  Deviance Pr(>Chi)    
 #> m1_0  30.00000  -57.02258                          
 #> m1_1  29.00000  -80.90259  1  23.88001  < 1e-04 ***
-#> m1_2  20.00000 -193.93871  9 113.03612  < 1e-04 ***
+#> m1_2  20.00000 -193.93851  9 113.03592  < 1e-04 ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 AIC(m1_0, m1_1, m1_2, m1_3)
 #>      df        AIC
 #> m1_0  2  -53.02258
 #> m1_1  3  -74.90259
-#> m1_2 12 -169.93871
+#> m1_2 12 -169.93851
 #> m1_3 11  -42.93436
 BIC(m1_0, m1_1, m1_2, m1_3)
 #>      df        BIC
 #> m1_0  2  -50.09111
 #> m1_1  3  -70.50538
-#> m1_2 12 -152.34988
+#> m1_2 12 -152.34968
 #> m1_3 11  -26.81126
 
 # EXAMPLE 2: Two-part formulas (alpha | beta)
@@ -162,16 +162,16 @@ anova(m2_0, m2_1, m2_2, m2_3)
 #>      Resid. Df Resid. Dev Df  Deviance Pr(>Chi)    
 #> m2_0  30.00000  -57.02258                          
 #> m2_1  29.00000  -80.90259  1  23.88001  < 1e-04 ***
-#> m2_2  20.00000 -183.64817  9 102.74558  < 1e-04 ***
-#> m2_3  11.00000 -197.14689  9  13.49871  0.14131    
+#> m2_2  20.00000 -183.62228  9 102.71969  < 1e-04 ***
+#> m2_3  11.00000 -196.75603  9  13.13375  0.15665    
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 AIC(m2_0, m2_1, m2_2, m2_3)
 #>      df        AIC
 #> m2_0  2  -53.02258
 #> m2_1  3  -74.90259
-#> m2_2 12 -159.64817
-#> m2_3 21 -155.14689
+#> m2_2 12 -159.62228
+#> m2_3 21 -154.75603
 
 # EXAMPLE 3: Three-part formulas (alpha | beta | gamma)
 
@@ -194,8 +194,6 @@ m3_3 <- update(m3_2, . ~ . | . | . + temp)
 #>   Standard errors and tests based on them are unreliable.
 
 anova(m3_0, m3_1, m3_2, m3_3)
-#> Warning: negative deviance change detected; models may not be nested
-#> Warning: negative deviance change detected; models may not be nested
 #> Analysis of Deviance Table
 #> 
 #> Model 1: yield ~ 1
@@ -203,11 +201,11 @@ anova(m3_0, m3_1, m3_2, m3_3)
 #> Model 3: yield ~ temp | batch
 #> Model 4: yield ~ temp | batch | temp
 #> 
-#>      Resid. Df Resid. Dev Df Deviance Pr(>Chi)  
-#> m3_0  27.00000  -48.98863                       
-#> m3_1  26.00000  -52.38707  1  3.39844 0.065258 .
-#> m3_2  17.00000  -52.38706  9  0.00000           
-#> m3_3  16.00000  -43.00466  1 -9.38240           
+#>      Resid. Df Resid. Dev Df  Deviance Pr(>Chi)    
+#> m3_0  27.00000  -57.64326                          
+#> m3_1  26.00000  -81.47900  1  23.83574  < 1e-04 ***
+#> m3_2  17.00000 -190.33416  9 108.85516  < 1e-04 ***
+#> m3_3  16.00000 -192.03768  1   1.70352  0.19183    
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -223,14 +221,19 @@ fit0 <- gkwreg(yield ~ 1,
 # Add main effects to alpha
 fit1 <- update(fit0, . ~ . + temp)
 fit2 <- update(fit1, . ~ . + batch)
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Model beta parameter
 fit3 <- update(fit2, . ~ . | temp)
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 fit4 <- update(fit3, . ~ . | . + batch)
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # Full comparison
 anova(fit0, fit1, fit2, fit3, fit4)
-#> Warning: negative deviance change detected; models may not be nested
 #> Analysis of Deviance Table
 #> 
 #> Model 1: yield ~ 1
@@ -239,28 +242,28 @@ anova(fit0, fit1, fit2, fit3, fit4)
 #> Model 4: yield ~ temp + batch | temp
 #> Model 5: yield ~ temp + batch | temp + batch
 #> 
-#>      Resid. Df Resid. Dev Df Deviance  Pr(>Chi)   
-#> fit0  30.00000  -16.60035                         
-#> fit1  29.00000   -8.36052  1 -8.23983             
-#> fit2  20.00000   -8.36052  9    1e-05         1   
-#> fit3  19.00000  -18.17449  1  9.81397 0.0017319 **
-#> fit4  10.00000  -18.17450  9    1e-05         1   
+#>      Resid. Df Resid. Dev Df  Deviance Pr(>Chi)    
+#> fit0  30.00000  -57.02258                          
+#> fit1  29.00000  -80.90259  1  23.88001  < 1e-04 ***
+#> fit2  20.00000 -193.92732  9 113.02473  < 1e-04 ***
+#> fit3  19.00000 -623.64197  1 429.71465  < 1e-04 ***
+#> fit4  10.00000 -662.51238  9  38.87041  < 1e-04 ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 AIC(fit0, fit1, fit2, fit3, fit4)
 #>      df        AIC
-#> fit0  2 -12.600346
-#> fit1  3  -2.360515
-#> fit2 12  15.639476
-#> fit3 13   7.825509
-#> fit4 22  25.825501
+#> fit0  2  -53.02258
+#> fit1  3  -74.90259
+#> fit2 12 -169.92732
+#> fit3 13 -597.64197
+#> fit4 22 -618.51238
 BIC(fit0, fit1, fit2, fit3, fit4)
-#>      df       BIC
-#> fit0  2 -9.668874
-#> fit1  3  2.036692
-#> fit2 12 33.228307
-#> fit3 13 26.880076
-#> fit4 22 58.071691
+#>      df        BIC
+#> fit0  2  -50.09111
+#> fit1  3  -70.50538
+#> fit2 12 -152.33849
+#> fit3 13 -578.58740
+#> fit4 22 -586.26619
 
 # EXAMPLE 5: Changing other parameters
 
@@ -271,6 +274,8 @@ fit_gkw <- update(fit2, family = "gkw")
 
 # Change link function
 fit_logit <- update(fit2, link = list(alpha = "logit"))
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 # View call without fitting
 update(fit2, . ~ . | . + temp, evaluate = FALSE)

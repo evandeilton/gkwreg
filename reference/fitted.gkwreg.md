@@ -145,12 +145,12 @@ comparison <- data.frame(
 )
 head(comparison)
 #>          EKW         KW       Beta Diff_EKW_KW Diff_EKW_Beta
-#> 1 0.12229921 0.12229921 0.12229921           0             0
+#> 1 0.12231092 0.12231092 0.12231092           0             0
 #> 2 0.00010000 0.00010000 0.00010000           0             0
-#> 3 0.35297121 0.35297121 0.35297121           0             0
+#> 3 0.35297163 0.35297163 0.35297163           0             0
 #> 4 0.46181798 0.46181798 0.46181798           0             0
-#> 5 0.06801077 0.06801077 0.06801077           0             0
-#> 6 0.13405857 0.13405857 0.13405857           0             0
+#> 5 0.06744773 0.06744773 0.06744773           0             0
+#> 6 0.12821623 0.12821623 0.12821623           0             0
 
 # Visualize differences
 par(mfrow = c(1, 2))
@@ -178,8 +178,10 @@ fit_mc <- gkwreg(
   data = ReadingSkills,
   family = "mc"
 )
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: Optimizer did not converge: singular convergence (7).
 #>   Estimates and inference may be unreliable.
+#> Warning: Hessian is not positive definite or some standard errors are not finite.
+#>   Standard errors and tests based on them are unreliable.
 
 fitted_vals <- fitted(fit_mc)
 
@@ -232,6 +234,6 @@ length(fitted_large)
 #> [1] 5000
 summary(fitted_large)
 #>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-#> 0.003877 0.207077 0.322788 0.330193 0.440420 0.848616 
+#> 0.003876 0.207067 0.322782 0.330186 0.440412 0.848617 
 # }
 ```

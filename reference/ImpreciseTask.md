@@ -98,17 +98,17 @@ summary(fit_kw)
 #> 
 #> Coefficients:
 #>                                     Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)                    1.25134    0.11593  10.794   <2e-16 ***
-#> alpha:taskSunday weather            -0.09543    0.11108  -0.859   0.3903    
-#> alpha:difference                     0.28623    0.21709   1.318   0.1874    
-#> alpha:taskSunday weather:difference  0.43791    0.25964   1.687   0.0917 .  
-#> beta:(Intercept)                     2.74022    0.15340  17.864   <2e-16 ***
+#> alpha:(Intercept)                    1.25137    0.11593  10.794   <2e-16 ***
+#> alpha:taskSunday weather            -0.09542    0.11108  -0.859   0.3903    
+#> alpha:difference                     0.28621    0.21709   1.318   0.1874    
+#> alpha:taskSunday weather:difference  0.43789    0.25964   1.687   0.0917 .  
+#> beta:(Intercept)                     2.74024    0.15339  17.865   <2e-16 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                                       2.5 % 97.5 %
-#> alpha:(Intercept)                    1.0241 1.4786
+#> alpha:(Intercept)                    1.0242 1.4786
 #> alpha:taskSunday weather            -0.3131 0.1223
 #> alpha:difference                    -0.1393 0.7117
 #> alpha:taskSunday weather:difference -0.0710 0.9468
@@ -137,7 +137,7 @@ summary(fit_kw)
 #> Mean Absolute Error: 0.09811 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 21 
+#> Iterations: 25 
 #> 
 
 # Interpretation:
@@ -171,8 +171,8 @@ summary(fit_kw_hetero)
 #>                                     Estimate Std. Error z value Pr(>|z|)    
 #> alpha:(Intercept)                     1.7403     0.1329  13.092  < 2e-16 ***
 #> alpha:taskSunday weather             -0.4913     0.1365  -3.598 0.000320 ***
-#> alpha:difference                     -0.1068     0.2145  -0.498 0.618539    
-#> alpha:taskSunday weather:difference   0.3001     0.2410   1.245 0.213134    
+#> alpha:difference                     -0.1068     0.2145  -0.498 0.618558    
+#> alpha:taskSunday weather:difference   0.3001     0.2410   1.245 0.213145    
 #> beta:(Intercept)                      4.4688     0.4707   9.493  < 2e-16 ***
 #> beta:taskSunday weather              -1.4832     0.4354  -3.407 0.000658 ***
 #> beta:difference                      -1.3788     0.5970  -2.309 0.020925 *  
@@ -186,7 +186,7 @@ summary(fit_kw_hetero)
 #> alpha:difference                    -0.5272  0.3136
 #> alpha:taskSunday weather:difference -0.1723  0.7725
 #> beta:(Intercept)                     3.5462  5.3914
-#> beta:taskSunday weather             -2.3366 -0.6298
+#> beta:taskSunday weather             -2.3366 -0.6299
 #> beta:difference                     -2.5489 -0.2086
 #> 
 #> Link functions:
@@ -212,7 +212,7 @@ summary(fit_kw_hetero)
 #> Mean Absolute Error: 0.09725 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 26 
+#> Iterations: 32 
 #> 
 
 # Interpretation:
@@ -233,8 +233,6 @@ fit_mc <- gkwreg(
   )
 )
 #> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -248,33 +246,35 @@ summary(fit_mc)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.2634  0.1058  0.2144  0.1667  0.2255  0.6376 
+#> -0.3456 -0.0504  0.0672  0.0289  0.1231  0.3172 
 #> 
 #> Coefficients:
-#>                                     Estimate Std. Error z value Pr(>|z|)
-#> gamma:(Intercept)                    0.12000        NaN     NaN      NaN
-#> gamma:taskSunday weather             0.08321    0.37727   0.221    0.825
-#> gamma:difference                     0.03513        NaN     NaN      NaN
-#> gamma:taskSunday weather:difference  0.01876        NaN     NaN      NaN
-#> delta:(Intercept)                   -0.08309        NaN     NaN      NaN
-#> delta:taskSunday weather            -0.05747    0.58059  -0.099    0.921
-#> delta:difference                    -0.02637        NaN     NaN      NaN
-#> delta:taskSunday weather:difference -0.01482    1.06142  -0.014    0.989
-#> lambda:(Intercept)                   0.25123        NaN     NaN      NaN
-#> lambda:taskSunday weather            0.17376        NaN     NaN      NaN
+#>                                     Estimate Std. Error z value Pr(>|z|)  
+#> gamma:(Intercept)                     1.3125     1.1811   1.111   0.2665  
+#> gamma:taskSunday weather             -1.4529     1.2055  -1.205   0.2281  
+#> gamma:difference                      0.8282     0.3678   2.252   0.0243 *
+#> gamma:taskSunday weather:difference  -0.1056     0.5230  -0.202   0.8400  
+#> delta:(Intercept)                    -1.7630     5.4984  -0.321   0.7485  
+#> delta:taskSunday weather              7.1363     6.0854   1.173   0.2409  
+#> delta:difference                     46.9677   116.7224   0.402   0.6874  
+#> delta:taskSunday weather:difference -54.2550   116.7752  -0.465   0.6422  
+#> lambda:(Intercept)                    0.3466     0.7147   0.485   0.6276  
+#> lambda:taskSunday weather             0.8074     0.7242   1.115   0.2649  
+#> ---
+#> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                                       2.5 % 97.5 %
-#> gamma:(Intercept)                       NaN    NaN
-#> gamma:taskSunday weather            -0.6562 0.8226
-#> gamma:difference                        NaN    NaN
-#> gamma:taskSunday weather:difference     NaN    NaN
-#> delta:(Intercept)                       NaN    NaN
-#> delta:taskSunday weather            -1.1954 1.0805
-#> delta:difference                        NaN    NaN
-#> delta:taskSunday weather:difference -2.0952 2.0655
-#> lambda:(Intercept)                      NaN    NaN
-#> lambda:taskSunday weather               NaN    NaN
+#>                                         2.5 %   97.5 %
+#> gamma:(Intercept)                     -1.0025   3.6275
+#> gamma:taskSunday weather              -3.8157   0.9098
+#> gamma:difference                       0.1074   1.5491
+#> gamma:taskSunday weather:difference   -1.1307   0.9195
+#> delta:(Intercept)                    -12.5396   9.0136
+#> delta:taskSunday weather              -4.7908  19.0634
+#> delta:difference                    -181.8041 275.7394
+#> delta:taskSunday weather:difference -283.1302 174.6202
+#> lambda:(Intercept)                    -1.0541   1.7474
+#> lambda:taskSunday weather             -0.6119   2.2267
 #> 
 #> Link functions:
 #> gamma: log
@@ -284,20 +284,20 @@ summary(fit_mc)
 #> Fitted parameter means:
 #> alpha: 1
 #> beta: 1
-#> gamma: 1.212
-#> delta: 4.668
-#> lambda: 1.458
+#> gamma: 2.307
+#> delta: 9.505
+#> lambda: 2.656
 #> 
 #> Model fit statistics:
 #> Number of observations: 242 
 #> Number of parameters: 10 
 #> Residual degrees of freedom: 232 
-#> Log-likelihood: 20.49 
-#> AIC: -20.97 
-#> BIC: 13.92 
-#> RMSE: 0.2122 
-#> Efron's R2: -1.82 
-#> Mean Absolute Error: 0.1884 
+#> Log-likelihood: 168.8 
+#> AIC: -317.6 
+#> BIC: -282.7 
+#> RMSE: 0.124 
+#> Efron's R2: 0.03728 
+#> Mean Absolute Error: 0.1053 
 #> 
 #> Convergence status: Successful 
 #> 

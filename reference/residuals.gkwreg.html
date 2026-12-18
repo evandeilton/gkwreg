@@ -224,12 +224,12 @@ Chapman and Hall/CRC.</p>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">residual_summary</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        Type          Mean         SD          Min       Max</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  Response  0.0004320435 0.07082576 -0.172925084 0.1550842</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Pearson  0.0040832447 2.43813345 -6.276658448 5.7638797</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  Deviance  0.1999039971 1.71760279 -2.169941165 2.1910282</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  Quantile -0.0019971517 1.02922242 -2.447225695 2.5434831</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Cox-Snell  1.0000019237 0.98328535  0.007224064 5.2052517</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        Type         Mean         SD          Min       Max</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  Response  0.000431746 0.07082556 -0.172922576 0.1550826</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   Pearson  0.004064446 2.43815939 -6.276759954 5.7639146</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  Deviance  0.199908639 1.71760447 -2.169942623 2.1910307</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  Quantile -0.002002813 1.02922808 -2.447244413 2.5434996</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Cox-Snell  1.000000168 0.98329125  0.007223687 5.2052991</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Example 2: Diagnostic plots for model assessment</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">GasolineYield</span><span class="op">)</span></span></span>
@@ -427,6 +427,8 @@ Chapman and Hall/CRC.</p>
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">MockJurors</span>,</span></span>
 <span class="r-in"><span>  family <span class="op">=</span> <span class="st">"mc"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Hessian is not positive definite or some standard errors are not finite.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Standard errors and tests based on them are unreliable.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">res_dev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit_mc</span>, type <span class="op">=</span> <span class="st">"deviance"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res_quant</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">fit_mc</span>, type <span class="op">=</span> <span class="st">"quantile"</span><span class="op">)</span></span></span>

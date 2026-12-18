@@ -22,7 +22,9 @@ model.frame(formula, ...)
 
 ## Value
 
-A data frame containing the variables used in fitting the model.
+A data frame with the response and the variables of all formula parts,
+for the observations used in the fit. An error if the model was fitted
+with `model = FALSE`.
 
 ## See also
 
@@ -38,11 +40,9 @@ Lopes, J. E.
 ``` r
 # \donttest{
 data(GasolineYield)
-fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 #> Warning: Optimizer did not converge: false convergence (8).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 head(model.frame(fit))
 #>   yield batch temp
 #> 1 0.122     1  205

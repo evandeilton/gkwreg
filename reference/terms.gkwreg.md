@@ -1,7 +1,8 @@
 # Extract Terms from GKw Regression Model
 
-Extracts the terms object from a fitted Generalized Kumaraswamy
-regression model.
+Extracts the terms of the model frame of a fitted Generalized
+Kumaraswamy regression model. They cover the response and the variables
+of all formula parts.
 
 ## Usage
 
@@ -22,7 +23,8 @@ terms(x, ...)
 
 ## Value
 
-A terms object.
+A terms object. The terms of the formula part of one parameter are
+stored in the fit as `x$terms[[parameter]]`.
 
 ## See also
 
@@ -38,11 +40,9 @@ Lopes, J. E.
 ``` r
 # \donttest{
 data(GasolineYield)
-fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 #> Warning: Optimizer did not converge: false convergence (8).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 terms(fit)
 #> yield ~ batch + temp
 #> attr(,"variables")
@@ -61,7 +61,7 @@ terms(fit)
 #> attr(,"response")
 #> [1] 1
 #> attr(,".Environment")
-#> <environment: 0x557d993ff1a0>
+#> <environment: 0x555d86b65cf0>
 #> attr(,"predvars")
 #> list(yield, batch, temp)
 #> attr(,"dataClasses")

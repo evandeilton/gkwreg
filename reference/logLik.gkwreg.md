@@ -75,11 +75,11 @@ fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 # Extract log-likelihood
 ll <- logLik(fit)
 print(ll)
-#> 'log Lik.' 96.96942 (df=12)
+#> 'log Lik.' 96.96885 (df=12)
 
 # Access attributes
 cat("Log-likelihood:", as.numeric(ll), "\n")
-#> Log-likelihood: 96.96942 
+#> Log-likelihood: 96.96885 
 cat("Parameters:", attr(ll, "df"), "\n")
 #> Parameters: 12 
 cat("Observations:", attr(ll, "nobs"), "\n")

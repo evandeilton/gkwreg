@@ -142,11 +142,11 @@ summary(fit_kw)
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
 #> alpha:(Intercept)  1.69138    0.22256   7.600 2.97e-14 ***
-#> alpha:LogT        -0.25598    0.25054  -1.022  0.30693    
+#> alpha:LogT        -0.25597    0.25054  -1.022  0.30694    
 #> alpha:LogT2       -0.12019    0.06061  -1.983  0.04737 *  
 #> alpha:Level        0.51892    0.15828   3.279  0.00104 ** 
 #> beta:(Intercept)  -0.40918    0.09481  -4.316 1.59e-05 ***
-#> beta:Level         0.08475    0.13199   0.642  0.52084    
+#> beta:Level         0.08475    0.13199   0.642  0.52083    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
@@ -182,7 +182,7 @@ summary(fit_kw)
 #> Mean Absolute Error: 0.177 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 21 
+#> Iterations: 25 
 #> 
 
 # Interpretation:
@@ -215,8 +215,8 @@ summary(fit_kw_hetero)
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  0.90707    0.34706   2.614  0.00896 ** 
-#> alpha:LogT         0.40385    0.29920   1.350  0.17710    
+#> alpha:(Intercept)  0.90708    0.34706   2.614  0.00896 ** 
+#> alpha:LogT         0.40384    0.29920   1.350  0.17711    
 #> alpha:LogT2       -0.19493    0.05992  -3.253  0.00114 ** 
 #> alpha:Level        0.41066    0.13956   2.943  0.00326 ** 
 #> beta:(Intercept)  -1.25839    0.18008  -6.988 2.79e-12 ***
@@ -227,7 +227,7 @@ summary(fit_kw_hetero)
 #> 
 #> Confidence intervals (95%):
 #>                     2.5 %  97.5 %
-#> alpha:(Intercept)  0.2268  1.5873
+#> alpha:(Intercept)  0.2269  1.5873
 #> alpha:LogT        -0.1826  0.9903
 #> alpha:LogT2       -0.3124 -0.0775
 #> alpha:Level        0.1371  0.6842
@@ -304,29 +304,29 @@ summary(fit_ekw)
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)   1.36711    1.11962   1.221  0.22207    
-#> alpha:LogT          0.27552    0.32922   0.837  0.40267    
-#> alpha:LogT2        -0.16545    0.05963  -2.775  0.00553 ** 
-#> alpha:Level        -0.38899    0.39384  -0.988  0.32330    
-#> beta:(Intercept)   -1.36470    0.34796  -3.922 8.78e-05 ***
-#> beta:Level          0.25158    0.19003   1.324  0.18555    
+#> alpha:(Intercept)   1.36717    1.11959   1.221  0.22203    
+#> alpha:LogT          0.27551    0.32921   0.837  0.40267    
+#> alpha:LogT2        -0.16545    0.05963  -2.775  0.00552 ** 
+#> alpha:Level        -0.38902    0.39384  -0.988  0.32328    
+#> beta:(Intercept)   -1.36471    0.34797  -3.922 8.78e-05 ***
+#> beta:Level          0.25159    0.19004   1.324  0.18555    
 #> beta:LogT           0.54369    0.12922   4.207 2.58e-05 ***
-#> lambda:(Intercept) -0.32755    0.76219  -0.430  0.66738    
-#> lambda:Level        0.92335    0.39316   2.349  0.01885 *  
+#> lambda:(Intercept) -0.32759    0.76218  -0.430  0.66734    
+#> lambda:Level        0.92337    0.39316   2.349  0.01884 *  
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                      2.5 %  97.5 %
-#> alpha:(Intercept)  -0.8273  3.5615
-#> alpha:LogT         -0.3698  0.9208
+#> alpha:(Intercept)  -0.8272  3.5615
+#> alpha:LogT         -0.3697  0.9208
 #> alpha:LogT2        -0.2823 -0.0486
 #> alpha:Level        -1.1609  0.3829
 #> beta:(Intercept)   -2.0467 -0.6827
-#> beta:Level         -0.1209  0.6240
+#> beta:Level         -0.1209  0.6241
 #> beta:LogT           0.2904  0.7970
 #> lambda:(Intercept) -1.8214  1.1663
-#> lambda:Level        0.1528  1.6939
+#> lambda:Level        0.1528  1.6940
 #> 
 #> Link functions:
 #> alpha: log
@@ -352,7 +352,7 @@ summary(fit_ekw)
 #> Mean Absolute Error: 0.1643 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 37 
+#> Iterations: 40 
 #> 
 
 # Interpretation:
@@ -374,8 +374,6 @@ fit_mc <- gkwreg(
     reltol = 1e-8
   )
 )
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -389,33 +387,33 @@ summary(fit_mc)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.5652 -0.1160  0.0032 -0.0099  0.1212  0.5185 
+#> -0.5014 -0.0605  0.0393  0.0402  0.1463  0.5843 
 #> 
 #> Coefficients:
-#>                    Estimate Std. Error z value Pr(>|z|)    
-#> gamma:(Intercept)   0.99232    1.85227   0.536    0.592    
-#> gamma:LogT          1.11127    0.23830   4.663 3.11e-06 ***
-#> gamma:LogT2        -0.44693    0.05657  -7.900 2.79e-15 ***
-#> gamma:Level         0.28447    1.38833   0.205    0.838    
-#> delta:(Intercept)  -6.27067    0.70158  -8.938  < 2e-16 ***
-#> delta:LogT          0.17905        NaN     NaN      NaN    
-#> delta:Level        -0.38972        NaN     NaN      NaN    
-#> lambda:(Intercept)  0.29057    1.83059   0.159    0.874    
-#> lambda:Level       -0.07583    1.42998  -0.053    0.958    
+#>                     Estimate Std. Error z value Pr(>|z|)    
+#> gamma:(Intercept)    5.48864    7.35064   0.747 0.455251    
+#> gamma:LogT          -0.70081    0.23127  -3.030 0.002443 ** 
+#> gamma:LogT2          0.05442    0.06731   0.809 0.418733    
+#> gamma:Level         -1.94946    7.03022  -0.277 0.781552    
+#> delta:(Intercept)  -14.91314    4.11273  -3.626 0.000288 ***
+#> delta:LogT           3.45756    0.92538   3.736 0.000187 ***
+#> delta:Level          1.99698    1.37267   1.455 0.145721    
+#> lambda:(Intercept)  -3.42532    7.32739  -0.467 0.640165    
+#> lambda:Level         2.65449    7.05144   0.376 0.706585    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                      2.5 %  97.5 %
-#> gamma:(Intercept)  -2.6381  4.6227
-#> gamma:LogT          0.6442  1.5783
-#> gamma:LogT2        -0.5578 -0.3360
-#> gamma:Level        -2.4366  3.0055
-#> delta:(Intercept)  -7.6458 -4.8956
-#> delta:LogT             NaN     NaN
-#> delta:Level            NaN     NaN
-#> lambda:(Intercept) -3.2973  3.8785
-#> lambda:Level       -2.8785  2.7269
+#>                       2.5 %  97.5 %
+#> gamma:(Intercept)   -8.9184 19.8956
+#> gamma:LogT          -1.1541 -0.2475
+#> gamma:LogT2         -0.0775  0.1863
+#> gamma:Level        -15.7284 11.8295
+#> delta:(Intercept)  -22.9739 -6.8523
+#> delta:LogT           1.6438  5.2713
+#> delta:Level         -0.6934  4.6874
+#> lambda:(Intercept) -17.7867 10.9361
+#> lambda:Level       -11.1661 16.4750
 #> 
 #> Link functions:
 #> gamma: log
@@ -425,20 +423,20 @@ summary(fit_mc)
 #> Fitted parameter means:
 #> alpha: 1
 #> beta: 1
-#> gamma: 2.848
-#> delta: 0.0269
-#> lambda: 1.318
+#> gamma: 181.5
+#> delta: 0.7051
+#> lambda: 0.2003
 #> 
 #> Model fit statistics:
 #> Number of observations: 181 
 #> Number of parameters: 9 
 #> Residual degrees of freedom: 172 
-#> Log-likelihood: 66.48 
-#> AIC: -115 
-#> BIC: -86.18 
-#> RMSE: 0.2145 
-#> Efron's R2: 0.5217 
-#> Mean Absolute Error: 0.1631 
+#> Log-likelihood: 111.7 
+#> AIC: -205.3 
+#> BIC: -176.5 
+#> RMSE: 0.2083 
+#> Efron's R2: 0.5489 
+#> Mean Absolute Error: 0.1578 
 #> 
 #> Convergence status: Successful 
 #> 
@@ -449,6 +447,6 @@ AIC(fit_kw, fit_kw_hetero, fit_ekw, fit_mc)
 #> fit_kw         6 -195.3603
 #> fit_kw_hetero  7 -236.7587
 #> fit_ekw        9 -240.3186
-#> fit_mc         9 -114.9668
+#> fit_mc         9 -205.3252
 # }
 ```
