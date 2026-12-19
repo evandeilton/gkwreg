@@ -1,6 +1,6 @@
 Package: gkwreg
 Title: Generalized Kumaraswamy Regression Models for Bounded Data
-Version: 2.1.18.9000
+Version: 3.0.0
 Authors@R: c(person(given = "José Evandeilton",
                     family = "Lopes",
                     role = c("aut", "cre"),
@@ -10,16 +10,15 @@ Authors@R: c(person(given = "José Evandeilton",
                     family = "Bonat",
                     role = "aut",
                     comment = c(ORCID = "0000-0002-0349-7054")))
-Description: Implements regression models for bounded continuous data in the
-    open interval (0,1) using the five-parameter Generalized 'Kumaraswamy'
-    distribution. Supports modeling all distribution parameters (alpha, beta,
-    gamma, delta, lambda) as functions of predictors through various link
-    functions. Provides efficient maximum likelihood estimation via Template
-    Model Builder ('TMB'), offering comprehensive diagnostics, model comparison
-    tools, and simulation methods. Particularly useful for analyzing
-    proportions, rates, indices, and other bounded response data with complex
-    distributional features not adequately captured by simpler models. Methods
-    are described in Lopes and Bonat (2026) <doi:10.21105/joss.08991>.
+Description: Regression models for continuous responses in the open interval
+    (0, 1) based on the five-parameter Generalized 'Kumaraswamy' distribution
+    and six of its sub-families, including the 'Kumaraswamy' and beta
+    distributions. Each distribution parameter can depend on covariates
+    through its own linear predictor and link function. Models are fitted by
+    maximum likelihood with Template Model Builder ('TMB'). Methods for fitted
+    models cover inference, prediction, residuals, diagnostic plots and
+    likelihood ratio tests. Methods are described in Lopes and Bonat (2026)
+    <doi:10.21105/joss.08991>.
 License: MIT + file LICENSE
 URL: https://github.com/evandeilton/gkwreg,
     https://evandeilton.github.io/gkwreg/
