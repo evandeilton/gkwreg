@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">gkwreg</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.18.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,88 +40,73 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="gkwreg-development-version">gkwreg (development version)<a class="anchor" aria-label="anchor" href="#gkwreg-development-version"></a></h2>
-<ul><li>The model is compiled when the package is installed: fitting needs no C++ compiler and the first fit of a session starts immediately. One likelihood serves the seven families.</li>
-<li>The default link of <code>delta</code> is <code>"log"</code>, so <code>delta</code> is unbounded; estimates change for the families that model <code>delta</code> (<code>beta</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code>, <code>gkw</code>).</li>
-<li>The links are <code>"log"</code>, <code>"logit"</code>, <code>"probit"</code>, <code>"cauchy"</code> and <code>"cloglog"</code>; <code>"identity"</code>, <code>"sqrt"</code>, <code>"inverse"</code> and <code>"inverse-square"</code> are removed. <code>link_scale</code> is the upper bound of a parameter with a bounded link and is an error for a parameter with the log link.</li>
-<li>Responses are used as given: there is no truncation near 0 and 1, and the log-likelihood is accurate for responses next to 0 and 1 and for small and large parameters.</li>
+<h2 class="pkg-version" data-toc-text="3.0.0" id="gkwreg-300">gkwreg 3.0.0<a class="anchor" aria-label="anchor" href="#gkwreg-300"></a></h2>
+<p>This release changes defaults, removes arguments and changes some results. Code written for 2.x may need the edits listed under “Breaking changes”.</p>
+<div class="section level3">
+<h3 id="estimation-3-0-0">Estimation<a class="anchor" aria-label="anchor" href="#estimation-3-0-0"></a></h3>
+<ul><li>The model is compiled when the package is installed. Fitting needs no C++ compiler and starts immediately.</li>
+<li>One likelihood serves the seven families. It is accurate for responses next to 0 and 1, which are used as given, without truncation.</li>
 <li>
-<code>gkw</code>, <code>kkw</code> and <code>bkw</code> fits start from several points, among them the fits of their nested families, and keep the best solution. With default starts, an intercept in every formula part and links that can represent the values a nested family fixes, the log-likelihood of <code>gkw</code> is not below those of <code>kkw</code> and <code>bkw</code>.</li>
+<code>family = "gkw"</code> is fitted by maximum likelihood, without a penalty.</li>
 <li>
-<code><a href="../reference/gkwreg.html">gkwreg()</a></code> warns when a fitted parameter is at the boundary of the parameter space (below 1e-6, above 1e6, or 1e30 for <code>beta</code>, or at the scale of a bounded link); the fit stores <code>boundary</code>.</li>
+<code>gkw</code>, <code>kkw</code> and <code>bkw</code> fits start from several points, including the fits of their nested families, and keep the best one.</li>
+<li>Standard errors use the Hessian from automatic differentiation; <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> is exactly symmetric.</li>
 <li>
-<code><a href="../reference/gkwreg.html">gkwreg()</a></code> warns when the standard error of a linear predictor is 20 or more, which marks a weakly identified parameter; the fit stores <code>weak</code>.</li>
-<li>
-<code>predict(newdata = )</code> gives no warning for a factor that carries a contrasts attribute.</li>
-<li>
-<code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> is exactly symmetric.</li>
-<li>Standard errors use the Hessian computed by automatic differentiation.</li>
-<li>
-<code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> compute means, variances, parameters, densities, probabilities and quantiles from the fitted parameters and <strong>gkwdist</strong>; in-sample results and results for the same rows given as <code>newdata</code> agree. Fitted means change for <code>ekw</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code> and <code>gkw</code>.</li>
-<li>
-<code>predict(newdata = )</code> uses the terms, factor levels and contrasts of the fit, and missing values follow <code>na.action</code>. <code>type = "link"</code> returns the linear predictors of the modeled parameters.</li>
-<li>
-<code>predict(type = "variance")</code> and Pearson residuals use the variance of the fitted distribution.</li>
-<li>Quantile and Cox-Snell residuals are computed on the log scale in both tails, without truncation.</li>
-<li>
-<code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> has the types <code>"response"</code>, <code>"quantile"</code>, <code>"cox-snell"</code> and <code>"pearson"</code>. The types <code>"deviance"</code>, <code>"modified.deviance"</code>, <code>"score"</code> and <code>"partial"</code> and the arguments <code>covariate_idx</code> and <code>parameter</code> are removed.</li>
-<li>
-<code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> have no <code>family</code> argument, and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> has no <code>type = "deviance"</code>.</li>
-<li>
-<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws four panels: residuals against the index, residuals against the linear predictor, a half-normal plot with a simulated envelope and observed against fitted values. <code>type</code> accepts every type of <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>.</li>
-<li>The leverage and Cook’s distance panels and the argument <code>sample_size</code> of <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> are removed.</li>
-<li>
-<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> has a <code>seed</code> argument for the envelope and leaves the state of the random number generator unchanged; it prints nothing.</li>
-<li>
-<code>plot(use_ggplot = TRUE)</code> returns the list of plots. <strong>ggplot2</strong> and <strong>gridExtra</strong> are optional (<code>Suggests</code>).</li>
-<li>The package does not import <strong>Rcpp</strong> or link to <strong>RcppArmadillo</strong>.</li>
-<li>
-<code><a href="../reference/gkw_control.html">gkw_control()</a></code> supports <code>method = "nlminb"</code> and <code>"BFGS"</code>; other methods are removed.</li>
-<li>
-<code><a href="../reference/gkw_control.html">gkw_control()</a></code> has the arguments <code>method</code>, <code>start</code>, <code>hessian</code>, <code>maxit</code>, <code>reltol</code>, <code>trace</code> and <code>silent</code>. <code>maxit</code> and <code>reltol</code> apply to both optimizers; any other argument is an error.</li>
-<li>The default <code>reltol</code> is <code>1e-10</code>; estimates change in the last digits.</li>
-<li>
-<code><a href="../reference/gkwreg.html">gkwreg()</a></code> has no <code>weights</code> and <code>offset</code> arguments and no <code>...</code>; unknown arguments are an error. Optimizer settings go in <code>control = gkw_control()</code>.</li>
-<li>Fits do not store <code>fit$control</code>.</li>
-<li>
-<code><a href="../reference/gkwreg.html">gkwreg()</a></code> builds one model frame for all formula parts: <code>subset</code> is evaluated in <code>data</code>, and a missing value in a variable of any part drops the row for every parameter (or stops under <code>na.fail</code>).</li>
-<li>Long formula parts, transformed responses such as <code>I(a / b)</code> and <code>.</code> in any part are supported; <code>data</code> may be omitted.</li>
-<li>A response outside (0, 1) and a rank-deficient design matrix (constant or collinear columns) are errors; the latter names the parameter.</li>
-<li>A formula with more parts than the family has modeled parameters, and an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> term in the formula, are errors.</li>
-<li>Starting values in <code>gkw_control(start = )</code> that name a parameter the family does not model, or have the wrong length, are errors.</li>
-<li>
-<code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code> accepts expressions evaluated in the data, such as <code>subset = x1 &gt; 0</code>.</li>
-<li>Fits store <code>terms</code>, <code>levels</code> and <code>contrasts</code> for every modeled parameter.</li>
-<li>
-<code><a href="https://rdrr.io/r/stats/model.frame.html" class="external-link">model.frame()</a></code> and <code><a href="https://rdrr.io/r/stats/terms.html" class="external-link">terms()</a></code> cover the variables of all formula parts, and <code>model.matrix(fit, part = )</code> returns the design matrix of any modeled parameter.</li>
-<li>
-<code>family = "gkw"</code> maximizes the log-likelihood itself, so <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, the estimates and their standard errors change for this family.</li>
-<li>
-<code><a href="../reference/gkwreg.html">gkwreg()</a></code> warns when the optimizer does not converge or the Hessian is not positive definite; <code>se</code> and <code>vcov</code> are <code>NA</code> when they cannot be computed or the Hessian is not positive definite.</li>
-<li>
-<code>convergence</code> is <code>FALSE</code> when the log-likelihood is not finite.</li>
-<li>Fitted values, residuals and stored parameter vectors are evaluated at the estimates; in-sample results change slightly.</li>
-<li>
-<code>family = "bkw"</code> fits store <code>lambda = 1</code>, so in-sample <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> work for this family.</li>
-<li>A partial <code>link</code> or <code>link_scale</code> list keeps the defaults for unnamed parameters; <code>fit$link</code> and <code>fit$link_scale</code> list every modeled parameter.</li>
-<li>
-<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> flags only fits that did not converge and labels response residuals and optimizer iterations.</li>
-<li>
-<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> names interval columns as <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> does (<code>2.5 %</code>, <code>97.5 %</code>) and the residual summary <code>Min</code>, <code>1Q</code>, <code>Median</code>, <code>Mean</code>, <code>3Q</code>, <code>Max</code>.</li>
-<li>
-<code>fit$iterations</code> holds optimizer iterations; <code>fit$evaluations</code> holds the function and gradient evaluation counts.</li>
-<li>For <code>family = "gkw"</code>, <code>fit$parameter_vectors</code> holds the fitted per-observation parameters, and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> use them.</li>
-<li>Removed the <code>%&gt;%</code> re-export and the <code>response()</code> generic. Use <code>model.response(model.frame(fit))</code> or <code>fit$y</code> to get the response.</li>
-<li>Dropped <strong>magrittr</strong> and <strong>ggpubr</strong> from <code>Imports</code> and moved <strong>numDeriv</strong> to <code>Suggests</code>. <code>plot(..., use_ggplot = TRUE, arrange_plots = TRUE)</code> arranges panels with <strong>gridExtra</strong>.</li>
-<li>Dataset help pages state the dimensions, variable types, factor levels and ranges of the data. This changes the pages of <code>sdac</code>, <code>retinal</code>, <code>WeatherTask</code> and <code>LossAversion</code> in particular. The nine datasets shared with <strong>betareg</strong> name that package as their source.</li>
-<li>Removed the help pages of internal helpers.</li>
-<li>
-<code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> and <code><a href="../reference/lrtest.html">lrtest()</a></code> stop when the models differ in the number of observations or in the response values. They warn and give no p-value for models that are not nested (family, links or linear predictors), for models with the same number of coefficients, and when the log-likelihood decreases as coefficients are added.</li>
-<li>Estimates outside the parameter space (a parameter that overflows or is not positive) give <code>NA</code> fitted values, predictions and residuals with a warning; <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> leaves such observations out and stops when no residual is finite.</li>
-<li>The heading of an <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> table shows the family next to each formula.</li>
-<li>Help pages are shorter reference pages that follow the code, and their examples run quickly on the bundled data.</li>
-<li>New vignette <code><a href="../articles/gkwreg.html">vignette("gkwreg")</a></code> introduces the model, fitting, model comparison, prediction and diagnostics. The simulation study comparing <strong>gkwreg</strong> and <strong>betareg</strong> is an article on the package website.</li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> builds one model frame for all formula parts, so <code>subset</code>, <code>na.action</code>, transformed responses such as <code>I(a / b)</code> and <code>.</code> work as in other modeling functions.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="fit-status-3-0-0">Fit status<a class="anchor" aria-label="anchor" href="#fit-status-3-0-0"></a></h3>
+<ul><li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> warns when the optimizer does not converge, when the Hessian is not positive definite (<code>se</code> and <code>vcov</code> are then <code>NA</code>), when a fitted parameter is at the boundary of the parameter space (<code>fit$boundary</code>) and when a parameter is weakly identified (<code>fit$weak</code>).</li>
+<li>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> flags only fits that did not converge.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="predictions-residuals-and-plots-3-0-0">Predictions, residuals and plots<a class="anchor" aria-label="anchor" href="#predictions-residuals-and-plots-3-0-0"></a></h3>
+<ul><li>
+<code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> compute means, variances, parameters, densities, probabilities and quantiles from the fitted parameters with <strong>gkwdist</strong>. Results for the fitting data and for the same rows as <code>newdata</code> agree.</li>
+<li>
+<code>predict(newdata = )</code> uses the terms, factor levels and contrasts of the fit; missing values follow <code>na.action</code>.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> has the types <code>"response"</code>, <code>"quantile"</code>, <code>"cox-snell"</code> and <code>"pearson"</code>. Quantile and Cox-Snell residuals are not truncated in the tails; Pearson residuals use the variance of the fitted distribution.</li>
+<li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws four panels: residuals against the index, residuals against the linear predictor, a half-normal plot with a simulated envelope, and observed against fitted values. A <code>seed</code> argument makes the envelope reproducible, and the state of the random number generator is unchanged.</li>
+<li>Estimates outside the parameter space give <code>NA</code> fitted values, predictions and residuals with a warning.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix()</a></code> has a <code>part</code> argument to select the design matrix of a parameter.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="model-comparison-3-0-0">Model comparison<a class="anchor" aria-label="anchor" href="#model-comparison-3-0-0"></a></h3>
+<ul><li>
+<code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> and <code><a href="../reference/lrtest.html">lrtest()</a></code> stop when models differ in the response. They warn and give no p-value for models that are not nested or have the same number of coefficients.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="breaking-changes-3-0-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-3-0-0"></a></h3>
+<ul><li>The default link of <code>delta</code> is <code>"log"</code>. Results change for <code>beta</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code> and <code>gkw</code> when <code>delta</code> has covariates; <code>link = list(delta = "logit")</code> gives the earlier model.</li>
+<li>The links are <code>"log"</code>, <code>"logit"</code>, <code>"probit"</code>, <code>"cauchy"</code> and <code>"cloglog"</code>. <code>"identity"</code>, <code>"sqrt"</code>, <code>"inverse"</code> and <code>"inverse-square"</code> are removed. <code>link_scale</code> applies to bounded links only.</li>
+<li>Fitted means change for <code>ekw</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code> and <code>gkw</code>, and estimates, <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code> and <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code> change for <code>gkw</code>.</li>
+<li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> has no <code>weights</code>, <code>offset</code> or <code>...</code> arguments; an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> term is an error.</li>
+<li>
+<code><a href="../reference/gkw_control.html">gkw_control()</a></code> has the arguments <code>method</code> (<code>"nlminb"</code> or <code>"BFGS"</code>), <code>start</code>, <code>hessian</code>, <code>maxit</code>, <code>reltol</code> (default <code>1e-10</code>), <code>trace</code> and <code>silent</code>.</li>
+<li>Errors replace silent results for a response outside (0, 1), a rank-deficient design, more formula parts than the family models, and invalid starting values.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code>, <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> have no <code>family</code> argument.</li>
+<li>Removed from <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>: the types <code>"deviance"</code>, <code>"modified.deviance"</code>, <code>"score"</code> and <code>"partial"</code>, and the arguments <code>covariate_idx</code> and <code>parameter</code>.</li>
+<li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> panels are numbered 1 to 4: the half-normal plot is <code>which = 3</code> and observed against fitted is <code>which = 4</code>. Removed: the leverage and Cook’s distance panels, <code>type = "deviance"</code> and <code>sample_size</code>.</li>
+<li>The fit has no <code>alpha</code>, …, <code>lambda</code>, <code>alphaVec</code>, …, <code>lambdaVec</code> or <code>control</code> components; use <code>fit$fitted_parameters</code> and <code>fit$parameter_vectors</code>.</li>
+<li>Removed the <code>%&gt;%</code> re-export and the <code>response()</code> generic; use <code>fit$y</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-and-dependencies-3-0-0">Documentation and dependencies<a class="anchor" aria-label="anchor" href="#documentation-and-dependencies-3-0-0"></a></h3>
+<ul><li>Help pages are short reference pages with fast examples.</li>
+<li>New vignette <code><a href="../articles/gkwreg.html">vignette("gkwreg")</a></code>. The simulation study comparing <strong>gkwreg</strong> and <strong>betareg</strong> is an article on the package website.</li>
+<li>Dataset pages state the dimensions and variables of the data and name their sources.</li>
+<li>
+<strong>Rcpp</strong>, <strong>RcppArmadillo</strong>, <strong>magrittr</strong> and <strong>ggpubr</strong> are not used. <strong>ggplot2</strong>, <strong>gridExtra</strong> and <strong>numDeriv</strong> are optional (<code>Suggests</code>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.1.18" id="gkwreg-2118">gkwreg 2.1.18<a class="anchor" aria-label="anchor" href="#gkwreg-2118"></a></h2><p class="text-muted">CRAN release: 2026-08-24</p>
 <ul><li>The vignette reads the Monte Carlo study (3 scenarios x 200 replications x 4 models) from precomputed summaries in <code>inst/extdata/vignette-simulations.rds</code>, which shortens the vignette build. The generating script is <code>data-raw/vignette-simulations.R</code>.</li>

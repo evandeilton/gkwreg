@@ -1,5 +1,9 @@
 # gkwreg and betareg: a simulation comparison
 
+> **Note.** The stored results were computed with gkwreg 2.1.18.9000;
+> this page was built with gkwreg 3.0.0. Run
+> `data-raw/vignette-simulations.R` to recompute them.
+
 This article compares the regression models of gkwreg with beta
 regression as implemented in
 [betareg](https://CRAN.R-project.org/package=betareg), on simulated data

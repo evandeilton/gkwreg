@@ -1,172 +1,118 @@
 # Changelog
 
-## gkwreg (development version)
+## gkwreg 3.0.0
 
-- The model is compiled when the package is installed: fitting needs no
-  C++ compiler and the first fit of a session starts immediately. One
-  likelihood serves the seven families.
-- The default link of `delta` is `"log"`, so `delta` is unbounded;
-  estimates change for the families that model `delta` (`beta`, `mc`,
-  `kkw`, `bkw`, `gkw`).
-- The links are `"log"`, `"logit"`, `"probit"`, `"cauchy"` and
-  `"cloglog"`; `"identity"`, `"sqrt"`, `"inverse"` and
-  `"inverse-square"` are removed. `link_scale` is the upper bound of a
-  parameter with a bounded link and is an error for a parameter with the
-  log link.
-- Responses are used as given: there is no truncation near 0 and 1, and
-  the log-likelihood is accurate for responses next to 0 and 1 and for
-  small and large parameters.
-- `gkw`, `kkw` and `bkw` fits start from several points, among them the
-  fits of their nested families, and keep the best solution. With
-  default starts, an intercept in every formula part and links that can
-  represent the values a nested family fixes, the log-likelihood of
-  `gkw` is not below those of `kkw` and `bkw`.
+This release changes defaults, removes arguments and changes some
+results. Code written for 2.x may need the edits listed under “Breaking
+changes”.
+
+### Estimation
+
+- The model is compiled when the package is installed. Fitting needs no
+  C++ compiler and starts immediately.
+- One likelihood serves the seven families. It is accurate for responses
+  next to 0 and 1, which are used as given, without truncation.
+- `family = "gkw"` is fitted by maximum likelihood, without a penalty.
+- `gkw`, `kkw` and `bkw` fits start from several points, including the
+  fits of their nested families, and keep the best one.
+- Standard errors use the Hessian from automatic differentiation;
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html) is exactly symmetric.
 - [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
-  warns when a fitted parameter is at the boundary of the parameter
-  space (below 1e-6, above 1e6, or 1e30 for `beta`, or at the scale of a
-  bounded link); the fit stores `boundary`.
+  builds one model frame for all formula parts, so `subset`,
+  `na.action`, transformed responses such as `I(a / b)` and `.` work as
+  in other modeling functions.
+
+### Fit status
+
 - [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
-  warns when the standard error of a linear predictor is 20 or more,
-  which marks a weakly identified parameter; the fit stores `weak`.
-- `predict(newdata = )` gives no warning for a factor that carries a
-  contrasts attribute.
-- [`vcov()`](https://rdrr.io/r/stats/vcov.html) is exactly symmetric.
-- Standard errors use the Hessian computed by automatic differentiation.
+  warns when the optimizer does not converge, when the Hessian is not
+  positive definite (`se` and `vcov` are then `NA`), when a fitted
+  parameter is at the boundary of the parameter space (`fit$boundary`)
+  and when a parameter is weakly identified (`fit$weak`).
+- [`print()`](https://rdrr.io/r/base/print.html) flags only fits that
+  did not converge.
+
+### Predictions, residuals and plots
+
 - [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
   [`predict()`](https://rdrr.io/r/stats/predict.html) compute means,
   variances, parameters, densities, probabilities and quantiles from the
-  fitted parameters and **gkwdist**; in-sample results and results for
-  the same rows given as `newdata` agree. Fitted means change for `ekw`,
-  `mc`, `kkw`, `bkw` and `gkw`.
+  fitted parameters with **gkwdist**. Results for the fitting data and
+  for the same rows as `newdata` agree.
 - `predict(newdata = )` uses the terms, factor levels and contrasts of
-  the fit, and missing values follow `na.action`. `type = "link"`
-  returns the linear predictors of the modeled parameters.
-- `predict(type = "variance")` and Pearson residuals use the variance of
-  the fitted distribution.
-- Quantile and Cox-Snell residuals are computed on the log scale in both
-  tails, without truncation.
+  the fit; missing values follow `na.action`.
 - [`residuals()`](https://rdrr.io/r/stats/residuals.html) has the types
-  `"response"`, `"quantile"`, `"cox-snell"` and `"pearson"`. The types
-  `"deviance"`, `"modified.deviance"`, `"score"` and `"partial"` and the
-  arguments `covariate_idx` and `parameter` are removed.
+  `"response"`, `"quantile"`, `"cox-snell"` and `"pearson"`. Quantile
+  and Cox-Snell residuals are not truncated in the tails; Pearson
+  residuals use the variance of the fitted distribution.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws four
+  panels: residuals against the index, residuals against the linear
+  predictor, a half-normal plot with a simulated envelope, and observed
+  against fitted values. A `seed` argument makes the envelope
+  reproducible, and the state of the random number generator is
+  unchanged.
+- Estimates outside the parameter space give `NA` fitted values,
+  predictions and residuals with a warning.
+- [`model.matrix()`](https://rdrr.io/r/stats/model.matrix.html) has a
+  `part` argument to select the design matrix of a parameter.
+
+### Model comparison
+
+- [`anova()`](https://rdrr.io/r/stats/anova.html) and
+  [`lrtest()`](https://evandeilton.github.io/gkwreg/reference/lrtest.md)
+  stop when models differ in the response. They warn and give no p-value
+  for models that are not nested or have the same number of
+  coefficients.
+
+### Breaking changes
+
+- The default link of `delta` is `"log"`. Results change for `beta`,
+  `mc`, `kkw`, `bkw` and `gkw` when `delta` has covariates;
+  `link = list(delta = "logit")` gives the earlier model.
+- The links are `"log"`, `"logit"`, `"probit"`, `"cauchy"` and
+  `"cloglog"`. `"identity"`, `"sqrt"`, `"inverse"` and
+  `"inverse-square"` are removed. `link_scale` applies to bounded links
+  only.
+- Fitted means change for `ekw`, `mc`, `kkw`, `bkw` and `gkw`, and
+  estimates, [`logLik()`](https://rdrr.io/r/stats/logLik.html) and
+  [`AIC()`](https://rdrr.io/r/stats/AIC.html) change for `gkw`.
+- [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
+  has no `weights`, `offset` or `...` arguments; an
+  [`offset()`](https://rdrr.io/r/stats/offset.html) term is an error.
+- [`gkw_control()`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md)
+  has the arguments `method` (`"nlminb"` or `"BFGS"`), `start`,
+  `hessian`, `maxit`, `reltol` (default `1e-10`), `trace` and `silent`.
+- Errors replace silent results for a response outside (0, 1), a
+  rank-deficient design, more formula parts than the family models, and
+  invalid starting values.
 - [`fitted()`](https://rdrr.io/r/stats/fitted.values.html),
   [`predict()`](https://rdrr.io/r/stats/predict.html),
   [`residuals()`](https://rdrr.io/r/stats/residuals.html) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) have no
-  `family` argument, and
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) has no
-  `type = "deviance"`.
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws four
-  panels: residuals against the index, residuals against the linear
-  predictor, a half-normal plot with a simulated envelope and observed
-  against fitted values. `type` accepts every type of
-  [`residuals()`](https://rdrr.io/r/stats/residuals.html).
-- The leverage and Cook’s distance panels and the argument `sample_size`
-  of [`plot()`](https://rdrr.io/r/graphics/plot.default.html) are
-  removed.
-- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) has a `seed`
-  argument for the envelope and leaves the state of the random number
-  generator unchanged; it prints nothing.
-- `plot(use_ggplot = TRUE)` returns the list of plots. **ggplot2** and
-  **gridExtra** are optional (`Suggests`).
-- The package does not import **Rcpp** or link to **RcppArmadillo**.
-- [`gkw_control()`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md)
-  supports `method = "nlminb"` and `"BFGS"`; other methods are removed.
-- [`gkw_control()`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md)
-  has the arguments `method`, `start`, `hessian`, `maxit`, `reltol`,
-  `trace` and `silent`. `maxit` and `reltol` apply to both optimizers;
-  any other argument is an error.
-- The default `reltol` is `1e-10`; estimates change in the last digits.
-- [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
-  has no `weights` and `offset` arguments and no `...`; unknown
-  arguments are an error. Optimizer settings go in
-  `control = gkw_control()`.
-- Fits do not store `fit$control`.
-- [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
-  builds one model frame for all formula parts: `subset` is evaluated in
-  `data`, and a missing value in a variable of any part drops the row
-  for every parameter (or stops under `na.fail`).
-- Long formula parts, transformed responses such as `I(a / b)` and `.`
-  in any part are supported; `data` may be omitted.
-- A response outside (0, 1) and a rank-deficient design matrix (constant
-  or collinear columns) are errors; the latter names the parameter.
-- A formula with more parts than the family has modeled parameters, and
-  an [`offset()`](https://rdrr.io/r/stats/offset.html) term in the
-  formula, are errors.
-- Starting values in `gkw_control(start = )` that name a parameter the
-  family does not model, or have the wrong length, are errors.
-- [`update()`](https://rdrr.io/r/stats/update.html) accepts expressions
-  evaluated in the data, such as `subset = x1 > 0`.
-- Fits store `terms`, `levels` and `contrasts` for every modeled
-  parameter.
-- [`model.frame()`](https://rdrr.io/r/stats/model.frame.html) and
-  [`terms()`](https://rdrr.io/r/stats/terms.html) cover the variables of
-  all formula parts, and `model.matrix(fit, part = )` returns the design
-  matrix of any modeled parameter.
-- `family = "gkw"` maximizes the log-likelihood itself, so
-  [`logLik()`](https://rdrr.io/r/stats/logLik.html),
-  [`AIC()`](https://rdrr.io/r/stats/AIC.html),
-  [`BIC()`](https://rdrr.io/r/stats/AIC.html), the estimates and their
-  standard errors change for this family.
-- [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
-  warns when the optimizer does not converge or the Hessian is not
-  positive definite; `se` and `vcov` are `NA` when they cannot be
-  computed or the Hessian is not positive definite.
-- `convergence` is `FALSE` when the log-likelihood is not finite.
-- Fitted values, residuals and stored parameter vectors are evaluated at
-  the estimates; in-sample results change slightly.
-- `family = "bkw"` fits store `lambda = 1`, so in-sample
-  [`predict()`](https://rdrr.io/r/stats/predict.html) and
-  [`residuals()`](https://rdrr.io/r/stats/residuals.html) work for this
-  family.
-- A partial `link` or `link_scale` list keeps the defaults for unnamed
-  parameters; `fit$link` and `fit$link_scale` list every modeled
-  parameter.
-- [`print()`](https://rdrr.io/r/base/print.html) flags only fits that
-  did not converge and labels response residuals and optimizer
-  iterations.
-- [`summary()`](https://rdrr.io/r/base/summary.html) names interval
-  columns as [`confint()`](https://rdrr.io/r/stats/confint.html) does
-  (`2.5 %`, `97.5 %`) and the residual summary `Min`, `1Q`, `Median`,
-  `Mean`, `3Q`, `Max`.
-- `fit$iterations` holds optimizer iterations; `fit$evaluations` holds
-  the function and gradient evaluation counts.
-- For `family = "gkw"`, `fit$parameter_vectors` holds the fitted
-  per-observation parameters, and
-  [`predict()`](https://rdrr.io/r/stats/predict.html) and
-  [`residuals()`](https://rdrr.io/r/stats/residuals.html) use them.
-- Removed the `%>%` re-export and the `response()` generic. Use
-  `model.response(model.frame(fit))` or `fit$y` to get the response.
-- Dropped **magrittr** and **ggpubr** from `Imports` and moved
-  **numDeriv** to `Suggests`.
-  `plot(..., use_ggplot = TRUE, arrange_plots = TRUE)` arranges panels
-  with **gridExtra**.
-- Dataset help pages state the dimensions, variable types, factor levels
-  and ranges of the data. This changes the pages of `sdac`, `retinal`,
-  `WeatherTask` and `LossAversion` in particular. The nine datasets
-  shared with **betareg** name that package as their source.
-- Removed the help pages of internal helpers.
-- [`anova()`](https://rdrr.io/r/stats/anova.html) and
-  [`lrtest()`](https://evandeilton.github.io/gkwreg/reference/lrtest.md)
-  stop when the models differ in the number of observations or in the
-  response values. They warn and give no p-value for models that are not
-  nested (family, links or linear predictors), for models with the same
-  number of coefficients, and when the log-likelihood decreases as
-  coefficients are added.
-- Estimates outside the parameter space (a parameter that overflows or
-  is not positive) give `NA` fitted values, predictions and residuals
-  with a warning;
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) leaves such
-  observations out and stops when no residual is finite.
-- The heading of an [`anova()`](https://rdrr.io/r/stats/anova.html)
-  table shows the family next to each formula.
-- Help pages are shorter reference pages that follow the code, and their
-  examples run quickly on the bundled data.
+  `family` argument.
+- Removed from [`residuals()`](https://rdrr.io/r/stats/residuals.html):
+  the types `"deviance"`, `"modified.deviance"`, `"score"` and
+  `"partial"`, and the arguments `covariate_idx` and `parameter`.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) panels are
+  numbered 1 to 4: the half-normal plot is `which = 3` and observed
+  against fitted is `which = 4`. Removed: the leverage and Cook’s
+  distance panels, `type = "deviance"` and `sample_size`.
+- The fit has no `alpha`, …, `lambda`, `alphaVec`, …, `lambdaVec` or
+  `control` components; use `fit$fitted_parameters` and
+  `fit$parameter_vectors`.
+- Removed the `%>%` re-export and the `response()` generic; use `fit$y`.
+
+### Documentation and dependencies
+
+- Help pages are short reference pages with fast examples.
 - New vignette
-  [`vignette("gkwreg")`](https://evandeilton.github.io/gkwreg/articles/gkwreg.md)
-  introduces the model, fitting, model comparison, prediction and
-  diagnostics. The simulation study comparing **gkwreg** and **betareg**
-  is an article on the package website.
+  [`vignette("gkwreg")`](https://evandeilton.github.io/gkwreg/articles/gkwreg.md).
+  The simulation study comparing **gkwreg** and **betareg** is an
+  article on the package website.
+- Dataset pages state the dimensions and variables of the data and name
+  their sources.
+- **Rcpp**, **RcppArmadillo**, **magrittr** and **ggpubr** are not used.
+  **ggplot2**, **gridExtra** and **numDeriv** are optional (`Suggests`).
 
 ## gkwreg 2.1.18
 
