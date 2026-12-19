@@ -1,248 +1,171 @@
 #' Get Parameter Information for a GKw Family Distribution
 #'
 #' @param family The GKw family distribution name.
-#' @return A list with parameter information.
+#' @return A list with \code{names}, the modeled parameters in formula-part
+#'   order, and \code{fixed}, the values of the parameters the family fixes.
 #' @noRd
 .get_family_param_info <- function(family) {
-  # Define parameter information and TMB parameter positions for each family
   family_params <- list(
     gkw = list(
       names = c("alpha", "beta", "gamma", "delta", "lambda"),
-      n = 5,
-      fixed = list(),
-      positions = list(alpha = 1, beta = 2, gamma = 3, delta = 4, lambda = 5)
+      fixed = list()
     ),
     bkw = list(
       names = c("alpha", "beta", "gamma", "delta"),
-      n = 4,
-      fixed = list(lambda = 1),
-      positions = list(alpha = 1, beta = 2, gamma = 3, delta = 4)
+      fixed = list(lambda = 1)
     ),
     kkw = list(
       names = c("alpha", "beta", "delta", "lambda"),
-      n = 4,
-      fixed = list(gamma = 1),
-      positions = list(alpha = 1, beta = 2, delta = 3, lambda = 4)
+      fixed = list(gamma = 1)
     ),
     ekw = list(
       names = c("alpha", "beta", "lambda"),
-      n = 3,
-      fixed = list(gamma = 1, delta = 0),
-      positions = list(alpha = 1, beta = 2, lambda = 3)
+      fixed = list(gamma = 1, delta = 0)
     ),
     mc = list(
       names = c("gamma", "delta", "lambda"),
-      n = 3,
-      fixed = list(alpha = 1, beta = 1),
-      positions = list(gamma = 1, delta = 2, lambda = 3)
+      fixed = list(alpha = 1, beta = 1)
     ),
     kw = list(
       names = c("alpha", "beta"),
-      n = 2,
-      fixed = list(gamma = 1, delta = 0, lambda = 1),
-      positions = list(alpha = 1, beta = 2)
+      fixed = list(gamma = 1, delta = 0, lambda = 1)
     ),
     beta = list(
       names = c("gamma", "delta"),
-      n = 2,
-      fixed = list(alpha = 1, beta = 1, lambda = 1),
-      positions = list(gamma = 1, delta = 2)
+      fixed = list(alpha = 1, beta = 1, lambda = 1)
     )
   )
 
-  # Return parameter information for the specified family
-  return(family_params[[family]])
+  family_params[[family]]
 }
+
+
+# Supported links and their codes in src/gkwreg.cpp. The log link maps onto
+# (0, Inf); the bounded links map onto (0, link_scale).
+.gkw_links <- c(log = 1L, logit = 2L, probit = 3L, cauchy = 4L, cloglog = 5L)
+.gkw_bounded_links <- c("logit", "probit", "cauchy", "cloglog")
 
 
 #' Process Link Functions for GKw Regression
 #'
-#' @param link A character string or list of character strings specifying link functions.
-#' @param param_names Names of the parameters for the specified family.
-#' @param fixed_params List of fixed parameters.
-#' @return A list of link functions.
+#' @param link \code{NULL}, one link name for all modeled parameters, or a
+#'   named list or character vector of link names.
+#' @param param_names Names of the modeled parameters of the family.
+#' @return A named list with the link of every modeled parameter.
 #' @noRd
-.process_link <- function(link, param_names, fixed_params) {
-  # Default link functions for each parameter
-  default_links <- list(
-    alpha = "log",
-    beta = "log",
-    gamma = "log",
-    delta = "logit",
-    lambda = "log"
-  )
+.process_link <- function(link, param_names) {
+  # Every parameter is positive and unbounded, so the default link is log
+  link_list <- as.list(rep("log", length(param_names)))
+  names(link_list) <- param_names
 
-  # Supported link functions
-  supported_links <- c(
-    "log", "logit", "identity", "inverse", "sqrt", "probit", "cloglog",
-    "cauchy", "inverse-square"
-  )
-
-  # If link is NULL, use default links
   if (is.null(link)) {
-    # Get default links for non-fixed parameters
-    non_fixed_params <- setdiff(param_names, names(fixed_params))
-    link_list <- default_links[non_fixed_params]
     return(link_list)
   }
 
-  # If link is a single character string, apply to all parameters
-  if (is.character(link) && length(link) == 1) {
-    if (!link %in% supported_links) {
-      stop(paste("Unsupported link function:", link))
-    }
+  if (!(is.character(link) || is.list(link)) || length(link) == 0L ||
+    !all(vapply(link, function(l) is.character(l) && length(l) == 1L, NA))) {
+    stop("'link' must be a link name or a named list of link names",
+      call. = FALSE
+    )
+  }
 
-    # Apply the same link function to all non-fixed parameters
-    non_fixed_params <- setdiff(param_names, names(fixed_params))
-    link_list <- replicate(length(non_fixed_params), link, simplify = FALSE)
-    names(link_list) <- non_fixed_params
+  unsupported <- setdiff(unlist(link), names(.gkw_links))
+  if (length(unsupported) > 0L) {
+    stop("Unsupported link function(s): ",
+      paste(unsupported, collapse = ", "), ". Supported links: ",
+      paste(names(.gkw_links), collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  # One unnamed link applies to every modeled parameter
+  if (length(link) == 1L && is.null(names(link))) {
+    link_list[] <- link[[1L]]
     return(link_list)
   }
 
-  # If link is a list, validate and return
-  if (is.list(link) || is.character(link) && length(link) > 1) {
-    if (is.character(link)) {
-      link <- as.list(link)
-      names(link) <- setdiff(param_names, names(fixed_params))
-    }
-
-    # Check if names of list match parameter names
-    link_names <- names(link)
-    if (is.null(link_names) || !all(link_names %in% param_names)) {
-      stop("Names of link list must match parameter names for the chosen family")
-    }
-
-    # Check if all links are supported
-    unsupported <- !unlist(link) %in% supported_links
-    if (any(unsupported)) {
-      stop(paste(
-        "Unsupported link function(s):",
-        paste(unlist(link)[unsupported], collapse = ", ")
-      ))
-    }
-
-    # Parameters the list does not name keep their default link; fixed
-    # parameters have no link
-    non_fixed_params <- setdiff(param_names, names(fixed_params))
-    link_list <- default_links[non_fixed_params]
-    given <- intersect(link_names, non_fixed_params)
-    link_list[given] <- link[given]
-
-    return(link_list)
+  # Named links apply to the parameters they name; the others keep log
+  link_names <- names(link)
+  if (is.null(link_names) || !all(link_names %in% param_names) ||
+    anyDuplicated(link_names)) {
+    stop("'link' must name modeled parameters of the family (",
+      paste(param_names, collapse = ", "), "), each once",
+      call. = FALSE
+    )
   }
+  link_list[link_names] <- as.list(link)
 
-  stop("link must be either a character string or a list of character strings")
+  link_list
 }
 
 
 #' Process Link Scales for GKw Regression
 #'
-#' @param link_scale A numeric value or list specifying scales for link functions.
-#' @param link_list List of link functions for each parameter.
-#' @param param_names Names of the parameters for the specified family.
-#' @param fixed_params List of fixed parameters.
-#' @return A list of link scales.
+#' @param link_scale \code{NULL}, one positive number for all bounded-link
+#'   parameters, or a named list or numeric vector of positive numbers.
+#' @param link_list Named list with the link of every modeled parameter.
+#' @return A named list with the scale of every modeled parameter: the upper
+#'   bound of the parameter under a bounded link, \code{NA} under the log link.
 #' @noRd
-.process_link_scale <- function(link_scale, link_list, param_names, fixed_params) {
-  # Default scale values based on link type
-  probability_link_types <- c("logit", "probit", "cloglog", "cauchy")
+.process_link_scale <- function(link_scale, link_list) {
+  param_names <- names(link_list)
+  bounded <- param_names[unlist(link_list) %in% .gkw_bounded_links]
 
-  # Initialize default scales list
-  default_scales <- list()
+  # Bounded links map onto (0, 10) unless a scale is given
+  scale_list <- as.list(rep(NA_real_, length(param_names)))
+  names(scale_list) <- param_names
+  scale_list[bounded] <- 10
 
-  # Set default scales based on parameter and link type
-  for (param in names(link_list)) {
-    if (link_list[[param]] %in% probability_link_types) {
-      default_scales[[param]] <- 10.0 # Default for probability-type links
-    } else {
-      default_scales[[param]] <- 1.0 # Default for other links
-    }
-  }
-
-  # If link_scale is NULL, use default scales
   if (is.null(link_scale)) {
-    # Get default scales for non-fixed parameters with links
-    non_fixed_params <- intersect(names(link_list), setdiff(param_names, names(fixed_params)))
-    return(default_scales[non_fixed_params])
-  }
-
-  # If link_scale is a single numeric value, apply to all parameters
-  if (is.numeric(link_scale) && length(link_scale) == 1) {
-    # Validate scale value
-    if (link_scale <= 0) {
-      stop("link_scale must be positive")
-    }
-
-    # Apply the same scale to all non-fixed parameters with links
-    non_fixed_params <- intersect(names(link_list), setdiff(param_names, names(fixed_params)))
-    scale_list <- replicate(length(non_fixed_params), link_scale, simplify = FALSE)
-    names(scale_list) <- non_fixed_params
     return(scale_list)
   }
 
-  # If link_scale is a list, validate and return
-  if (is.list(link_scale) || is.numeric(link_scale) && length(link_scale) > 1) {
-    if (is.numeric(link_scale)) {
-      link_scale <- as.list(link_scale)
-      names(link_scale) <- intersect(names(link_list), setdiff(param_names, names(fixed_params)))
+  if (!(is.numeric(link_scale) || is.list(link_scale)) ||
+    length(link_scale) == 0L ||
+    !all(vapply(link_scale, function(s) {
+      is.numeric(s) && length(s) == 1L && is.finite(s) && s > 0
+    }, NA))) {
+    stop("'link_scale' must be a positive finite number or a named list of ",
+      "positive finite numbers",
+      call. = FALSE
+    )
+  }
+
+  # One unnamed scale applies to every parameter with a bounded link
+  if (length(link_scale) == 1L && is.null(names(link_scale))) {
+    if (length(bounded) == 0L) {
+      stop("'link_scale' is the upper bound of a parameter with a bounded ",
+        "link (", paste(.gkw_bounded_links, collapse = ", "),
+        "); no parameter has one",
+        call. = FALSE
+      )
     }
-
-    # Check if names of list match parameter names
-    scale_names <- names(link_scale)
-    if (is.null(scale_names) || !all(scale_names %in% param_names)) {
-      stop("Names of link_scale list must match parameter names for the chosen family")
-    }
-
-    # Check if all scales are positive
-    non_positive <- !unlist(lapply(link_scale, function(x) is.numeric(x) && x > 0))
-    if (any(non_positive)) {
-      stop("All link_scale values must be positive numbers")
-    }
-
-    # Remove scales for fixed parameters
-    fixed_param_names <- names(fixed_params)
-    link_scale <- link_scale[setdiff(scale_names, fixed_param_names)]
-
-    # Parameters the list does not name keep their default scale
-    scale_list <- default_scales
-    given <- intersect(names(link_scale), names(link_list))
-    scale_list[given] <- link_scale[given]
-
+    scale_list[bounded] <- as.numeric(link_scale[[1L]])
     return(scale_list)
   }
 
-  stop("link_scale must be either a numeric value or a list of numeric values")
-}
+  scale_names <- names(link_scale)
+  if (is.null(scale_names) || !all(scale_names %in% param_names) ||
+    anyDuplicated(scale_names)) {
+    stop("'link_scale' must name modeled parameters of the family (",
+      paste(param_names, collapse = ", "), "), each once",
+      call. = FALSE
+    )
+  }
 
+  # The log link is unbounded and has no scale
+  unbounded <- setdiff(scale_names, bounded)
+  if (length(unbounded) > 0L) {
+    stop("'link_scale' is the upper bound of a parameter with a bounded ",
+      "link (", paste(.gkw_bounded_links, collapse = ", "), "); ",
+      paste(unbounded, collapse = ", "), " use",
+      if (length(unbounded) == 1L) "s", " the log link",
+      call. = FALSE
+    )
+  }
+  scale_list[scale_names] <- lapply(link_scale, as.numeric)
 
-#' Convert Link Function Names to TMB Integers
-#'
-#' @param link_list List of link function names
-#' @return List of link function integers for TMB
-#' @noRd
-.convert_links_to_int <- function(link_list) {
-  link_map <- c(
-    "log" = 1,
-    "logit" = 2,
-    "probit" = 3,
-    "cauchy" = 4,
-    "cloglog" = 5,
-    "identity" = 6,
-    "sqrt" = 7,
-    "inverse" = 8,
-    "inverse-square" = 9
-  )
-
-  result <- lapply(link_list, function(link) {
-    if (link %in% names(link_map)) {
-      return(link_map[link])
-    } else {
-      warning("Unsupported link function: ", link, ". Using log link instead.")
-      return(1) # Default to log
-    }
-  })
-
-  return(result)
+  scale_list
 }
 
 
@@ -402,44 +325,46 @@
 
 #' Inverse Link of a Distribution Parameter
 #'
-#' Maps linear predictors to the parameter scale with the same expressions as
-#' the likelihood template of the family, including the lower bound of 1e-10.
+#' The exponential of \code{log_inv_link()} in \code{src/gkwreg.cpp}, which
+#' works with the logarithm of the parameter.
 #'
 #' @param eta Numeric vector of linear predictors.
 #' @param link Name of the link function.
-#' @param scale Link scale; multiplies the probability-type inverse links.
-#' @param family Family name; selects the template variant of the link.
-#' @return Numeric vector of parameter values.
+#' @param scale Upper bound of the parameter under a bounded link; not used by
+#'   the log link.
+#' @return Numeric vector of parameter values: in (0, Inf) for the log link
+#'   and in (0, \code{scale}) for the bounded links.
 #' @noRd
-.inv_link <- function(eta, link, scale = 1, family = "kw") {
-  # The beta template bounds the argument of exp() to [-30, 30] and takes the
-  # inverse links of eta bounded below by 1e-6
-  bounded <- family == "beta"
-  ex <- if (bounded) function(z) exp(pmin(pmax(z, -30), 30)) else exp
-
-  # Shift of eta in the inverse and inverse-square links of the other templates
-  shift <- if (family == "gkw") 1e-10 else 1e-6
-
-  value <- switch(link,
-    "log" = ex(eta),
-    "logit" = scale / (1 + ex(-eta)),
+.inv_link <- function(eta, link, scale = NA_real_) {
+  switch(link,
+    "log" = exp(eta),
+    "logit" = scale * stats::plogis(eta),
     "probit" = scale * stats::pnorm(eta),
-    "cauchy" = scale * (0.5 + atan(eta) / pi),
-    "cloglog" = scale * (1 - ex(-ex(eta))),
-    "identity" = eta,
-    "sqrt" = if (bounded) eta^2 else ifelse(eta > 0, eta^2, 0),
-    "inverse" = if (bounded) 1 / pmax(eta, 1e-6) else 1 / (eta + shift),
-    "inverse-square" = if (bounded) {
-      1 / sqrt(pmax(eta, 1e-6))
-    } else {
-      # NaN for eta below -shift, as in the template
-      suppressWarnings(1 / sqrt(eta + shift))
-    },
+    "cauchy" = scale * stats::pcauchy(eta),
+    # 1 - exp(-exp(eta)) without cancellation for small exp(eta)
+    "cloglog" = -scale * expm1(-exp(eta)),
     stop("Unsupported link function: ", link, call. = FALSE)
   )
+}
 
-  # Every parameter is bounded below by 1e-10
-  pmax(value, 1e-10)
+
+#' Link of a Distribution Parameter
+#'
+#' @param value Numeric vector of parameter values.
+#' @param link Name of the link function.
+#' @param scale Upper bound of the parameter under a bounded link.
+#' @return Numeric vector of linear predictors; \code{NaN} or infinite for a
+#'   value outside the image of the inverse link.
+#' @noRd
+.link_fun <- function(value, link, scale = NA_real_) {
+  suppressWarnings(switch(link,
+    "log" = log(value),
+    "logit" = stats::qlogis(value / scale),
+    "probit" = stats::qnorm(value / scale),
+    "cauchy" = stats::qcauchy(value / scale),
+    "cloglog" = log(-log1p(-value / scale)),
+    stop("Unsupported link function: ", link, call. = FALSE)
+  ))
 }
 
 
@@ -471,7 +396,7 @@
   owner <- sub(":.*$", "", names(coefficients))
   for (p in info$names) {
     eta[, p] <- drop(X[[p]] %*% coefficients[owner == p])
-    params[, p] <- .inv_link(eta[, p], link[[p]], link_scale[[p]], family)
+    params[, p] <- .inv_link(eta[, p], link[[p]], link_scale[[p]])
   }
 
   list(params = params, eta = eta)
@@ -507,8 +432,14 @@
     # prediction calls (poly(), scale(), ...) of the fit
     full_terms <- stats::delete.response(object$terms$full)
     xlev <- do.call(c, unname(object$levels))
+    xlev <- xlev[!duplicated(names(xlev))]
+    # The contrasts of the fit are applied below, so a contrasts attribute
+    # of a factor in `newdata` is not used
+    for (v in intersect(names(xlev), names(newdata))) {
+      if (is.factor(newdata[[v]])) attr(newdata[[v]], "contrasts") <- NULL
+    }
     mf <- stats::model.frame(full_terms, newdata,
-      na.action = na.action, xlev = xlev[!duplicated(names(xlev))]
+      na.action = na.action, xlev = xlev
     )
     if (!is.null(classes <- attr(full_terms, "dataClasses"))) {
       stats::.checkMFClasses(classes, mf)
@@ -561,23 +492,51 @@
 #'   determined to a relative error of 1e-8.
 #' @noRd
 .gkw_moments_integrate <- function(p) {
+  # Accuracy warnings of the distribution function are covered by the error
+  # check of the integral
   cdf <- function(y, lower.tail = TRUE) {
-    gkwdist::pgkw(y, p[1L], p[2L], p[3L], p[4L], p[5L], lower.tail = lower.tail)
+    suppressWarnings(
+      gkwdist::pgkw(y, p[1L], p[2L], p[3L], p[4L], p[5L], lower.tail = lower.tail)
+    )
   }
-  quant <- function(log_prob, lower.tail) {
-    suppressWarnings(gkwdist::qgkw(log_prob, p[1L], p[2L], p[3L], p[4L], p[5L],
-      lower.tail = lower.tail, log.p = TRUE
-    ))
-  }
+  # The tail probabilities used below are within the range of a double
+  log_cdf <- function(y, lower.tail) log(cdf(y, lower.tail))
 
   # Split points at quantiles of both tails, with probabilities on a log
-  # scale, so that every piece holds a comparable share of the mass
+  # scale, so that every piece holds a comparable share of the mass. Each
+  # quantile is bracketed on a fixed grid, y from 1e-275 to 1 - 1e-16, and
+  # refined by 50 bisection steps on the distribution function, vectorized
+  # over the quantiles: the cost has a fixed bound.
+  y_grid <- stats::plogis(pi * sinh(seq(-6, 3.2, by = 0.05)))
   tail_probs <- log(10) * -c(300, 150, 75, 40, 20, 12, 8, 4, 2, 1)
+  quantiles <- function(probs, lower.tail) {
+    values <- log_cdf(y_grid, lower.tail)
+    # log F increases and log S decreases in y: bracket the crossing
+    index <- vapply(probs, function(prob) {
+      above <- which(values >= prob)
+      if (!length(above)) NA_integer_ else if (lower.tail) above[1L] else above[length(above)]
+    }, integer(1))
+    inner <- index + if (lower.tail) -1L else 1L
+    ok <- !is.na(index) & inner >= 1L & inner <= length(y_grid)
+    if (!any(ok)) {
+      return(numeric(0))
+    }
+    reached <- y_grid[index[ok]]
+    missed <- y_grid[inner[ok]]
+    for (step in seq_len(50L)) {
+      middle <- (reached + missed) / 2
+      hit <- log_cdf(middle, lower.tail) >= probs[ok]
+      hit <- hit & !is.na(hit)
+      reached[hit] <- middle[hit]
+      missed[!hit] <- middle[!hit]
+    }
+    reached
+  }
   cuts <- c(
-    quant(tail_probs, TRUE), quant(log(c(0.3, 0.5, 0.7)), TRUE),
-    quant(tail_probs, FALSE)
+    quantiles(c(tail_probs, log(c(0.3, 0.5, 0.7))), TRUE),
+    quantiles(tail_probs, FALSE)
   )
-  cuts <- sort(unique(cuts[is.finite(cuts)]))
+  cuts <- sort(unique(cuts[is.finite(cuts) & cuts > 0 & cuts < 1]))
 
   # Integral of f over (lower, upper), piece by piece; NA unless the summed
   # error estimates are within 1e-8 of a positive value
@@ -652,10 +611,14 @@
     # Blocks of rows bound the size of the node-by-row evaluation
     for (rows in split(pending, ceiling(seq_along(pending) / 2000L))) {
       i <- rep(rows, each = length(y))
+      # Accuracy warnings of the distribution function are covered by the
+      # agreement check between step sizes
       surv <- matrix(
-        gkwdist::pgkw(y, params[i, 1L], params[i, 2L], params[i, 3L],
-          params[i, 4L], params[i, 5L],
-          lower.tail = FALSE
+        suppressWarnings(
+          gkwdist::pgkw(y, params[i, 1L], params[i, 2L], params[i, 3L],
+            params[i, 4L], params[i, 5L],
+            lower.tail = FALSE
+          )
         ),
         nrow = length(y)
       )

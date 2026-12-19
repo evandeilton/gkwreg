@@ -1,8 +1,5 @@
 # Model frame, design matrices and the extractors built on them.
 
-# Each family compiles its TMB template at first use (about 30 s each).
-skip_on_cran()
-
 library(testthat)
 library(gkwreg)
 library(gkwdist)

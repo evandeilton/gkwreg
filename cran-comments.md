@@ -1,75 +1,43 @@
-## Resubmission
-
-This is a resubmission of 2.1.17, addressing your pre-test feedback:
-
-> * checking re-building of vignette outputs ... [11m] OK
-> Please reduce the vignette build timings by using small toy data only, few
-> iterations, or by providing precomputed results for the most lengthy parts.
-
-We took the third option. The vignette's Monte Carlo study (3 scenarios x 200
-replications x 4 models) is now precomputed into
-`inst/extdata/vignette-simulations.rds` by `data-raw/vignette-simulations.R`,
-and the vignette reads the summaries instead of recomputing them. The
-illustrative single-dataset fits stay live, so the vignette still runs the
-package, but they use one distribution family instead of three, which cuts the
-run-time TMB compilation accordingly.
-
-On our machine `checking re-building of vignette outputs` drops from 205s to
-38s, and the full `R CMD check --as-cran` from 8m25s to 5m16s. `R CMD build`
-drops from 3m32s to 48s.
-
-We also fixed a timing artifact this exposed: the one-off TMB compilation was
-being counted inside the first replicate's fit time and averaged over all 200.
-
 ## Submission summary
 
-This is a maintenance update of **gkwreg**, currently on CRAN as version 2.1.14
-(published 2026-01-09). Version 2.1.18 contains no changes to the statistical
-methods and no changes to the exported API.
+This is an update of **gkwreg**, currently on CRAN as version 2.1.18. It
+changes the estimation engine, the supported links and several methods; the
+complete list is in `NEWS.md`. In short:
 
-Note on the version number: 2.1.16 was used for the JOSS review archive on
-Zenodo and was never submitted to CRAN, so this update goes from 2.1.14 to
-2.1.18.
-
-Changes relevant to CRAN:
-
-* `utils` and `grDevices` are now declared in `Imports`. Both were already used
-  via `::` in the package code without being declared.
-* The suggested package **betareg** is now used conditionally
-  (`requireNamespace()` in the vignette, `skip_if_not_installed()` in the tests),
-  as required by the policy on packages listed in `Suggests`.
-* A knitr cache directory that had been committed under `vignettes/` no longer
-  reaches the tarball, so the vignette is always rebuilt from scratch.
-  `.Rbuildignore` was tightened accordingly.
-* The accompanying paper has been published in the *Journal of Open Source
-  Software*. The reference `<doi:10.21105/joss.08991>` was added to the
-  `Description` field, and an `inst/CITATION` file was added so that
-  `citation("gkwreg")` returns the peer-reviewed reference.
-* Restored genuine UTF-8 characters in several help pages, where accented author
-  names and mathematical symbols had regressed to literal `<U+XXXX>` escape
-  sequences, and normalized all sources to LF line endings.
+* The likelihood is one TMB model in `src/`, compiled when the package is
+  installed (`NeedsCompilation: yes`, `LinkingTo: RcppEigen, TMB`). Fitting
+  needs no compiler at run time.
+* The links are `"log"`, `"logit"`, `"probit"`, `"cauchy"` and `"cloglog"`;
+  the default link of `delta` is `"log"`. Other links are removed.
+* Responses are used as given, without truncation near 0 and 1.
+* `gkwreg()`, `gkw_control()`, `predict()`, `residuals()` and `plot()` have
+  fewer arguments and options; removed ones are errors.
+* `fitted()`, `predict()` and `residuals()` are computed from the fitted
+  parameters with **gkwdist**.
+* **Rcpp** and **RcppArmadillo** are not used.
 
 ## Test environments
 
 * Local: Linux x86_64 (Ubuntu-based), R 4.6.1 -- `R CMD check --as-cran`
-* GitHub Actions, all passing:
-  - Ubuntu 24.04, R-release
-  - Ubuntu 24.04, R-devel
-  - Ubuntu 24.04, R-oldrel-1
+* GitHub Actions:
+  - Ubuntu 26.04, R-release
+  - Ubuntu 26.04, R-devel
+  - Ubuntu 26.04, R-oldrel-1
   - macOS 26 (arm64), R-release
   - Windows Server 2025, R-release
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 note
 
-The only NOTE seen locally is `checking HTML version of manual`, raised because
-`tidy` and the `V8` package are unavailable on the test machine; it is an
-artifact of the local setup, not of the package.
+The note is `Version contains large components (2.1.18.9000)`: the
+development version number.
 
-The full test suite was run separately with `NOT_CRAN=true`:
-`FAIL 0 | WARN 0 | SKIP 0 | PASS 1177`. The tests carry `skip_on_cran()` to keep
-the check time down, so they are skipped during `R CMD check` itself.
+A source install compiles one TMB model. On Linux the installed size is
+dominated by the debug symbols of the shared library (`libs`); the stripped
+library is about 1 MB.
+
+The tests run during `R CMD check` without `skip_on_cran()`.
 
 ## Downstream dependencies
 

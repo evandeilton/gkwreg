@@ -20,16 +20,17 @@ oracle_design <- function(fit, data = eval(fit$call$data, environment(fit$formul
   list(y = as.numeric(stats::model.response(mf)), X = X)
 }
 
-# Inverse link with the lower bound of 1e-10 used for every parameter.
+# Inverse link: exp() for the log link; the bounded links are a distribution
+# function of eta times the upper bound `scale`.
 oracle_linkinv <- function(eta, link, scale) {
-  value <- switch(link,
+  switch(link,
     log = exp(eta),
     logit = scale / (1 + exp(-eta)),
     probit = scale * stats::pnorm(eta),
+    cauchy = scale * (0.5 + atan(eta) / pi),
     cloglog = -scale * expm1(-exp(eta)),
     stop("oracle does not support the '", link, "' link")
   )
-  pmax(value, 1e-10)
 }
 
 # n x 5 matrix of per-observation parameters at the coefficient vector `par`.
@@ -63,10 +64,31 @@ oracle_grad <- function(fit, par = unname(coef(fit))) {
 }
 
 # Coefficient vector that does not depend on the optimizer: 0.1 for every
-# coefficient. With |x| <= 1 the log-link parameters lie in [1, 1.23] and a
-# logit-link delta (scale 10) in [5, 5.5], moderate values in every family.
+# coefficient. With |x| <= 1 the log-link parameters lie in [1, 1.23],
+# moderate values in every family.
 oracle_par <- function(fit) {
   rep(0.1, length(coef(fit)))
+}
+
+# Modeled parameters of each family, in formula-part order.
+oracle_modeled <- list(
+  kw = c("alpha", "beta"),
+  beta = c("gamma", "delta"),
+  ekw = c("alpha", "beta", "lambda"),
+  mc = c("gamma", "delta", "lambda"),
+  kkw = c("alpha", "beta", "delta", "lambda"),
+  bkw = c("alpha", "beta", "gamma", "delta"),
+  gkw = c("alpha", "beta", "gamma", "delta", "lambda")
+)
+
+# A gkwreg object for y ~ x | x whose objective and gradient are evaluated at
+# chosen coefficients: one optimizer iteration from zero, no standard errors.
+oracle_object <- function(family, data, link = NULL, link_scale = NULL) {
+  start <- stats::setNames(list(c(0, 0)), oracle_modeled[[family]][1L])
+  suppressWarnings(gkwreg(y ~ x | x,
+    data = data, family = family, link = link, link_scale = link_scale,
+    control = gkw_control(start = start, maxit = 1, hessian = FALSE)
+  ))
 }
 
 # The fit with its coefficients replaced by `par`: stored per-observation
@@ -140,15 +162,7 @@ oracle_var <- function(fit) {
 # d, p or q function of the family itself (dkw, pbeta_, qmc, ...) at the
 # columns of `params` that the family uses.
 oracle_dist <- function(prefix, family, x, params, ...) {
-  arg_names <- switch(family,
-    kw = c("alpha", "beta"),
-    beta = c("gamma", "delta"),
-    ekw = c("alpha", "beta", "lambda"),
-    mc = c("gamma", "delta", "lambda"),
-    kkw = c("alpha", "beta", "delta", "lambda"),
-    bkw = c("alpha", "beta", "gamma", "delta"),
-    gkw = c("alpha", "beta", "gamma", "delta", "lambda")
-  )
+  arg_names <- oracle_modeled[[family]]
   fun <- getExportedValue(
     "gkwdist", paste0(prefix, if (family == "beta") "beta_" else family)
   )

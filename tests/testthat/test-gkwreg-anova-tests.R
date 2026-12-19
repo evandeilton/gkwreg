@@ -4,9 +4,6 @@
 #              covering single models, nested model comparisons, likelihood ratio tests,
 #              and edge cases
 
-# Skip on CRAN to reduce check time
-skip_on_cran()
-
 library(testthat)
 library(gkwreg)
 library(gkwdist)
@@ -547,14 +544,14 @@ test_that("Test 40: Models with different link functions compared", {
     data = models$data, family = "kw",
     link = "log"
   )
-  fit_sqrt <- gkwreg(y ~ x1,
+  fit_logit <- gkwreg(y ~ x1,
     data = models$data, family = "kw",
-    link = list(alpha = "sqrt", beta = "log")
+    link = list(alpha = "logit", beta = "log")
   )
 
   # Should work (though models may not be nested in strict sense)
   expect_no_error(
-    result <- anova(fit_log, fit_sqrt)
+    result <- anova(fit_log, fit_logit)
   )
 })
 

@@ -3,9 +3,6 @@
 # Description: Comprehensive tests for the predict() method for gkwreg objects
 #              covering different prediction types, newdata handling, and special features
 
-# Skip on CRAN to reduce check time
-skip_on_cran()
-
 library(testthat)
 library(gkwreg)
 library(gkwdist)
@@ -390,5 +387,20 @@ test_that("bkw fits carry lambda = 1 and predict parameters and quantiles", {
     as.vector(res),
     qnorm(pbkw(bkw_data$y, params$alpha, params$beta, params$gamma, params$delta)),
     tolerance = 1e-6
+  )
+})
+
+test_that("a factor with a contrasts attribute fits and predicts silently", {
+  set.seed(31)
+  d <- data.frame(g = factor(rep(c("a", "b", "c"), each = 30)), x = runif(90))
+  d$y <- gkwdist::rkw(90, alpha = exp(0.4 + 0.3 * (d$g == "b")), beta = exp(0.8 * d$x))
+  contrasts(d$g) <- stats::contr.sum(3)
+
+  expect_no_warning(fit <- gkwreg(y ~ g | x + g, data = d, family = "kw"))
+  expect_no_warning(pred <- predict(fit, newdata = d))
+  expect_equal(pred, unname(fitted(fit)), tolerance = 1e-12)
+  # The sum contrasts of the factor are those of the fit
+  expect_identical(
+    unname(fit$contrasts$alpha$g), unname(stats::contr.sum(3))
   )
 })

@@ -62,54 +62,43 @@ Generalization of Beta distribution.}
 efficient alternative to Beta with closed-form CDF.}
 \item{\code{"beta"}}{Beta distribution. Two parameters: \eqn{\gamma, \delta}
 (fixes \eqn{\alpha = 1, \beta = 1, \lambda = 1}). Standard choice for
-proportions and rates, corresponds to shape1 = \eqn{\gamma},
-shape2 = \eqn{\delta}.}
+proportions and rates; the Beta distribution with
+shape1 = \eqn{\gamma} and shape2 = \eqn{\delta + 1}.}
 }
 See Details for guidance on family selection.}
 
-\item{link}{Link function(s) for the distributional parameters. Can be specified as:
-\itemize{
-\item \strong{Single character string}: Same link for all relevant parameters.
-Example: \code{link = "log"} applies log link to all parameters.
-\item \strong{Named list}: Parameter-specific links for fine control.
-Example: \code{link = list(alpha = "log", beta = "log", delta = "logit")}
-Parameters not named in the list keep their default link.
+\item{link}{Link function(s) of the modeled parameters, all of which are
+positive. Either \code{NULL} (default), one link name for every modeled
+parameter (\code{link = "log"}), or a named list for some of them, such
+as \code{link = list(delta = "logit")}; parameters not named keep the
+default. The default is \code{"log"} for \eqn{\alpha}, \eqn{\beta},
+\eqn{\gamma}, \eqn{\delta} and \eqn{\lambda}.
+
+With linear predictor \eqn{\eta} and upper bound \eqn{s}
+(\code{link_scale}), the parameter \eqn{\theta} is:
+\tabular{lll}{
+\strong{Link} \tab \strong{Parameter} \tab \strong{Range} \cr
+\code{"log"} \tab \eqn{\theta = \exp(\eta)} \tab \eqn{(0, \infty)} \cr
+\code{"logit"} \tab \eqn{\theta = s / (1 + \exp(-\eta))} \tab
+\eqn{(0, s)} \cr
+\code{"probit"} \tab \eqn{\theta = s \, \Phi(\eta)} \tab
+\eqn{(0, s)} \cr
+\code{"cauchy"} \tab \eqn{\theta = s \, (1/2 + \arctan(\eta) / \pi)}
+\tab \eqn{(0, s)} \cr
+\code{"cloglog"} \tab \eqn{\theta = s \, (1 - \exp(-\exp(\eta)))} \tab
+\eqn{(0, s)}
 }
+Any other link name is an error.}
 
-\strong{Default links} (used if \code{link = NULL}):
-\itemize{
-\item \code{"log"} for \eqn{\alpha, \beta, \gamma, \lambda} (positive parameters)
-\item \code{"logit"} for \eqn{\delta} (parameter in (0, 1))
-}
-
-\strong{Available link functions:}
-\describe{
-\item{\code{"log"}}{Logarithmic link. Maps \eqn{(0, \infty) \to (-\infty, \infty)}.
-Ensures positivity. Most common for shape parameters.}
-\item{\code{"logit"}}{Logistic link. Maps \eqn{(0, 1) \to (-\infty, \infty)}.
-Standard for probability-type parameters like \eqn{\delta}.}
-\item{\code{"probit"}}{Probit link using normal CDF. Maps \eqn{(0, 1) \to (-\infty, \infty)}.
-Alternative to logit, symmetric tails.}
-\item{\code{"cloglog"}}{Complementary log-log. Maps \eqn{(0, 1) \to (-\infty, \infty)}.
-Asymmetric, useful for skewed probabilities.}
-\item{\code{"cauchy"}}{Cauchy link using Cauchy CDF. Maps \eqn{(0, 1) \to (-\infty, \infty)}.
-Heavy-tailed alternative to probit.}
-\item{\code{"identity"}}{Identity link (no transformation). Use with caution;
-does not guarantee parameter constraints.}
-\item{\code{"sqrt"}}{Square root link. Maps \eqn{x \to \sqrt{x}}.
-Variance-stabilizing for some contexts.}
-\item{\code{"inverse"}}{Inverse link. Maps \eqn{x \to 1/x}.
-Useful for rate-type parameters.}
-\item{\code{"inverse-square"}}{Inverse squared link. Maps \eqn{x \to 1/x^2}.}
-}}
-
-\item{link_scale}{Scale of the bounded links (\code{"logit"},
-\code{"probit"}, \code{"cloglog"}, \code{"cauchy"}): the upper bound of
-the parameter, which then lies in (0, \code{link_scale}); the default is
-10. The other links do not use it (default 1). Either a single positive
-number for all modeled parameters or a named list such as
-\code{link_scale = list(delta = 20)}; parameters not named keep their
-default.}
+\item{link_scale}{Upper bound \eqn{s} of a parameter with a bounded link
+(\code{"logit"}, \code{"probit"}, \code{"cauchy"}, \code{"cloglog"}),
+which then lies in (0, \code{link_scale}); the default is 10. Either a
+single positive number for all parameters with a bounded link or a named
+list such as \code{link_scale = list(delta = 20)}; parameters not named
+keep the default. The \code{"log"} link has no scale: naming a parameter
+with the log link, or giving a single number when no parameter has a
+bounded link, is an error, and the stored scale of a parameter with the
+log link is \code{NA}.}
 
 \item{subset}{An optional expression, evaluated in \code{data}, that selects
 the observations used in the fit (e.g., \code{subset = x1 > 0}).}
@@ -201,9 +190,9 @@ Only present if \code{control$hessian = TRUE}. \code{NULL} otherwise.}
 \item{\code{se}}{Numeric vector: standard errors of coefficients.
 Only present if \code{control$hessian = TRUE}. \code{NULL} otherwise.}
 }
-If the standard errors cannot be computed, \code{se} and \code{vcov} are
-filled with \code{NA} and a warning is issued. A warning is also issued when
-the Hessian is not positive definite or a standard error is not finite.
+If the standard errors cannot be computed or the Hessian is not positive
+definite, \code{se} and \code{vcov} are filled with \code{NA} and a warning
+is issued.
 
 \strong{Model Fit Statistics:}
 \describe{
@@ -234,6 +223,17 @@ residuals}
 convergence and the log-likelihood is finite, \code{FALSE} otherwise.
 A fit with \code{convergence = FALSE} is returned with a warning}
 \item{\code{message}}{Character: convergence message from optimizer}
+\item{\code{boundary}}{Logical: \code{TRUE} if a fitted value of a
+modeled parameter is at the boundary of the parameter space: below
+\eqn{10^{-6}} under any link; above \eqn{10^{6}} under the log link
+(\eqn{10^{30}} for \eqn{\beta}, which is large in regular fits with a
+large \eqn{\alpha}); above \code{link_scale} \eqn{(1 - 10^{-6})} under
+a bounded link. Such a fit is returned with a warning}
+\item{\code{weak}}{Named logical, one value per modeled parameter:
+\code{TRUE} if the standard error of its linear predictor is 20 or
+more for some observation, so that the data leave the parameter
+undetermined; \code{NA} when the standard errors are not available.
+A fit with a \code{TRUE} value is returned with a warning}
 \item{\code{iterations}}{Integer: number of optimizer iterations for
 \code{method = "nlminb"}; \code{NA} for \code{method = "BFGS"},
 because \code{optim} does not count iterations}
@@ -299,24 +299,26 @@ ratio tests to compare nested models:
 
 \strong{3. Family Characteristics:}
 \itemize{
-\item \strong{Beta}: Traditional choice, well-understood, good for symmetric
-or moderately skewed data
-\item \strong{Kumaraswamy (kw)}: Computationally efficient alternative to Beta,
-closed-form CDF, similar flexibility
-\item \strong{Exponentiated Kumaraswamy (ekw)}: Adds flexibility for extreme
-values and heavy tails
-\item \strong{Beta-Kumaraswamy (bkw)}, \strong{Kumaraswamy-Kumaraswamy (kkw)}:
-Four-parameter alternatives when three parameters insufficient
-\item \strong{McDonald (mc)}: Beta generalization via power parameter, useful
-for J-shaped distributions
-\item \strong{Kumaraswamy-Kumaraswamy (kkw)}: Most flexible, use only when
-simpler families inadequate. It extends kw
-\item \strong{Generalized Kumaraswamy (gkw)}: Most flexible, use only when
-simpler families inadequate
+\item \strong{Beta (beta)}: two parameters, \eqn{\gamma} and
+\eqn{\delta}; fixes \eqn{\alpha = \beta = \lambda = 1}
+\item \strong{Kumaraswamy (kw)}: two parameters, \eqn{\alpha} and
+\eqn{\beta}; fixes \eqn{\gamma = 1}, \eqn{\delta = 0},
+\eqn{\lambda = 1}; closed-form distribution and quantile functions
+\item \strong{Exponentiated Kumaraswamy (ekw)}: adds \eqn{\lambda} to kw;
+fixes \eqn{\gamma = 1}, \eqn{\delta = 0}
+\item \strong{McDonald (mc)}: adds \eqn{\lambda} to beta; fixes
+\eqn{\alpha = \beta = 1}
+\item \strong{Kumaraswamy-Kumaraswamy (kkw)}: adds \eqn{\delta} to ekw;
+fixes \eqn{\gamma = 1}
+\item \strong{Beta-Kumaraswamy (bkw)}: adds \eqn{\gamma} and
+\eqn{\delta} to kw; fixes \eqn{\lambda = 1}
+\item \strong{Generalized Kumaraswamy (gkw)}: all five parameters
 }
 
-\strong{4. Avoid Overfitting:} More different parameters better model. Use cross-validation
-or hold-out validation to assess predictive performance.
+\strong{4. Avoid Overfitting:} A family with more parameters has a
+log-likelihood at least as high, which alone is not evidence of a better
+model. Compare families with information criteria or with predictive
+performance on held-out data.
 }
 
 \subsection{Formula Specification}{
@@ -352,24 +354,13 @@ constant or collinear column is an error that names the parameter.
 
 \subsection{Link Functions and Scales}{
 
-Link functions map the range of distributional parameters to the real line,
-ensuring parameter constraints are satisfied during optimization.
-
-\strong{Choosing Links:}
-\itemize{
-\item \strong{Defaults are usually best}: The automatic choices
-(log for shape parameters, logit for delta) work well in most cases
-\item \strong{Alternative links}: Consider if you have theoretical reasons
-(e.g., probit for latent variable interpretation) or convergence issues
-\item \strong{Identity link}: Avoid unless you have constraints elsewhere;
-can lead to invalid parameter values during optimization
-}
-
-\strong{Link Scales:}
-Under a bounded link (logit, probit, cloglog, cauchy) the parameter is
+Every distribution parameter is positive and the default link of all of
+them is the log link, under which the parameter is unbounded. Under a
+bounded link (logit, probit, cauchy, cloglog) the parameter is
 \code{link_scale} times the inverse link of the linear predictor, so it
-lies in (0, \code{link_scale}). The default is 10; the other links do not
-use the scale.
+lies in (0, \code{link_scale}); the default bound is 10. A bounded link
+restricts the model: an estimate close to \code{link_scale} indicates
+that the bound is too small for the data.
 }
 
 \subsection{Optimization and Convergence}{
@@ -377,7 +368,36 @@ use the scale.
 The negative log-likelihood is minimized with \code{\link[stats]{nlminb}}
 (default) or with the BFGS method of \code{\link[stats]{optim}}, both using
 the gradient computed by automatic differentiation; see
-\code{\link{gkw_control}}. If convergence issues occur:
+\code{\link{gkw_control}}. The responses are used as given: the
+log-likelihood is evaluated at every value in (0, 1), however close to
+0 or 1.
+
+Without user-supplied starting values, the coefficients of the families
+\code{"kw"}, \code{"beta"}, \code{"ekw"} and \code{"mc"} start at zero.
+For \code{"gkw"}, \code{"kkw"} and \code{"bkw"} the log-likelihood can have
+several local maxima and nearly flat directions, so the fit starts from
+several points and keeps the solution with the highest log-likelihood:
+zero; zero with \eqn{\delta} at 1 and at \eqn{e^2}; the estimates of
+the nested families (\code{"kw"} and \code{"ekw"} for \code{"kkw"}, with
+\eqn{\delta = 0.01} in place of their \eqn{\delta = 0}; \code{"kw"} and
+\code{"beta"} for \code{"bkw"}; \code{"kkw"} and \code{"bkw"} for
+\code{"gkw"}); and a nested estimate with \eqn{\delta} below 0.001, moved
+to \eqn{\delta = 1}. When every formula part has an intercept and the
+links can represent the values that a nested family fixes, the
+log-likelihood of a \code{"gkw"} fit is not below those of the
+\code{"kkw"} and \code{"bkw"} fits with the same linear predictors for the
+shared parameters, links and control settings, and that of a
+\code{"bkw"} fit not below that of the \code{"beta"} fit. A solution
+found this way need not be the global maximum.
+
+A warning reports each of the following: the optimizer did not converge;
+the Hessian is not positive definite; a fitted parameter is at the
+boundary of the parameter space (component \code{boundary}); the standard
+error of a linear predictor is 20 or more (component \code{weak}). The
+last two indicate that the data do not determine all parameters of the
+family and that a nested family may be adequate.
+
+If convergence issues occur:
 
 \strong{1. Check Data:}
 \itemize{
@@ -468,7 +488,9 @@ See \code{\link{plot.gkwreg}} for detailed interpretation guidance.
 
 \strong{Performance Tips:}
 \itemize{
-\item GKw family: Most computationally expensive (~2-5x slower than kw/beta)
+\item The \code{"gkw"}, \code{"kkw"} and \code{"bkw"} fits start from
+several points, include the fits of their nested families and take the
+longest
 \item Beta/Kw families: Fastest, use when adequate
 \item Large datasets (n > 10,000): Consider sampling for exploratory analysis
 \item TMB uses automatic differentiation: Fast gradient/Hessian computation
@@ -651,21 +673,23 @@ anova(fit_kw, fit_ekw, fit_gkw)
 
 # SECTION 5: Link Functions and Scales
 
-# Example 5.1: Custom link functions
+# Example 5.1: A bounded link for one parameter
+# alpha in (0, 10), beta with the default log link
 fit_links <- gkwreg(
   yield ~ batch + temp,
   data = GasolineYield,
   family = "kw",
-  link = list(alpha = "sqrt", beta = "log")
+  link = list(alpha = "logit")
 )
 
-# Example 5.2: Custom link scales
-# Smaller scale = steeper response curve
+# Example 5.2: Upper bound of a bounded link
+# alpha in (0, 50)
 fit_scale <- gkwreg(
   yield ~ batch + temp,
   data = GasolineYield,
   family = "kw",
-  link_scale = list(alpha = 5, beta = 15)
+  link = list(alpha = "logit"),
+  link_scale = list(alpha = 50)
 )
 
 # Example 5.3: Uniform link for all parameters
@@ -799,7 +823,7 @@ x <- runif(n, -1, 1)
 alpha <- exp(0.5 + 0.3 * x)
 beta <- exp(1.0 - 0.2 * x)
 gamma <- exp(0.7 + 0.4 * x)
-delta <- plogis(0.0 + 0.5 * x) # logit scale
+delta <- exp(-0.5 + 0.5 * x)
 lambda <- exp(-0.3 + 0.2 * x)
 
 # Generate from GKw

@@ -3,9 +3,6 @@
 # Description: Comprehensive tests for the fitted() method for gkwreg objects
 #              covering value extraction, family specifications, and edge cases
 
-# Skip on CRAN to reduce check time
-skip_on_cran()
-
 library(testthat)
 library(gkwreg)
 library(gkwdist)
@@ -224,18 +221,18 @@ test_that("Fitted values with different link functions are valid", {
   setup <- setup_fitted_data()
 
   fit_log <- gkwreg(y ~ x1, data = setup$data, family = "kw", link = "log")
-  fit_sqrt <- gkwreg(y ~ x1,
+  fit_probit <- gkwreg(y ~ x1,
     data = setup$data, family = "kw",
-    link = list(alpha = "sqrt", beta = "log")
+    link = list(alpha = "probit", beta = "log")
   )
 
   fitted_log <- fitted(fit_log)
-  fitted_sqrt <- fitted(fit_sqrt)
+  fitted_probit <- fitted(fit_probit)
 
   expect_length(fitted_log, nrow(setup$data))
-  expect_length(fitted_sqrt, nrow(setup$data))
+  expect_length(fitted_probit, nrow(setup$data))
   expect_true(all(fitted_log > 0 & fitted_log < 1))
-  expect_true(all(fitted_sqrt > 0 & fitted_sqrt < 1))
+  expect_true(all(fitted_probit > 0 & fitted_probit < 1))
 })
 
 test_that("Fitted values correlation with observed values is positive", {

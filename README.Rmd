@@ -48,9 +48,9 @@ selected with the `family` argument:
 | `"beta"` | Beta                      | gamma, delta                       | alpha = 1, beta = 1, lambda = 1 |
 
 With `family = "beta"`, the response follows a Beta distribution with
-`shape1 = gamma` and `shape2 = delta + 1`. The default link is log for `alpha`,
-`beta`, `gamma`, and `lambda`, and a logit scaled to (0, 10) for `delta`; use
-the `link` and `link_scale` arguments to change them.
+`shape1 = gamma` and `shape2 = delta + 1`. The default link is log for every
+parameter; the `link` argument selects a bounded link (logit, probit, cauchy
+or cloglog) and `link_scale` its upper bound.
 
 ## Installation
 
@@ -67,10 +67,9 @@ Or the development version from GitHub:
 pak::pak("evandeilton/gkwreg")
 ```
 
-The model for each family is a TMB template that is compiled the first time
-that family is fitted in an R session. A C++ toolchain is therefore required
-(Rtools on Windows, Xcode Command Line Tools on macOS), and the first fit of a
-family takes longer than later ones.
+The model is compiled when the package is installed. Installing from source
+requires a C++ toolchain (Rtools on Windows, Xcode Command Line Tools on
+macOS); the binary packages from CRAN do not.
 
 ## Usage
 
