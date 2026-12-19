@@ -17,6 +17,7 @@
 ^.*_cache$
 ^vignettes/.*_cache$
 ^vignettes/.*_files$
+^vignettes/articles$
 ^Thumbs\.db$
 ^\.DS_Store$
 ^data-raw$

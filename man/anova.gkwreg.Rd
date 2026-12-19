@@ -2,103 +2,98 @@
 % Please edit documentation in R/gkwreg-anova.R
 \name{anova.gkwreg}
 \alias{anova.gkwreg}
-\title{Analysis of Deviance for GKw Regression Models}
+\title{Analysis of deviance for generalized Kumaraswamy regression models}
 \usage{
 \method{anova}{gkwreg}(object, ..., test = c("Chisq", "none"))
 }
 \arguments{
-\item{object}{An object of class \code{"gkwreg"}, typically obtained from
+\item{object}{An object of class \code{"gkwreg"}, the result of
 \code{\link{gkwreg}}.}
 
-\item{...}{Additional objects of class \code{"gkwreg"} for model comparison.
-Models must be nested and fitted to the same dataset.}
+\item{...}{Further \code{"gkwreg"} objects, fitted to the same response.}
 
-\item{test}{A character string specifying the test statistic to use. Currently
-only \code{"Chisq"} (default) is supported, which performs likelihood ratio
-tests. Can also be \code{"none"} for no tests.}
+\item{test}{Character string: \code{"Chisq"} (default) adds the p-values of
+the likelihood ratio tests, \code{"none"} omits them.}
 }
 \value{
-An object of class \code{c("anova.gkwreg", "anova", "data.frame")},
-with the following columns:
+An object of class \code{c("anova.gkwreg", "anova", "data.frame")}
+with one row per model and the columns
 \describe{
-\item{\code{Resid. Df}}{Residual degrees of freedom}
-\item{\code{Resid. Dev}}{Residual deviance (-2 × log-likelihood)}
-\item{\code{Df}}{Change in degrees of freedom (for model comparisons)}
-\item{\code{Deviance}}{Change in deviance (for model comparisons)}
-\item{\code{Pr(>Chi)}}{P-value from the chi-squared test (if \code{test = "Chisq"})}
+\item{\code{Resid. Df}}{Number of observations minus number of
+coefficients.}
+\item{\code{Resid. Dev}}{Deviance.}
+\item{\code{Df}}{Difference in the number of coefficients from the
+previous row (several models only).}
+\item{\code{Deviance}}{Likelihood ratio statistic against the previous
+row (several models only).}
+\item{\code{Pr(>Chi)}}{P-value (several models and
+\code{test = "Chisq"} only).}
 }
 }
 \description{
-Computes an analysis of deviance table for one or more fitted Generalized
-Kumaraswamy (GKw) regression model objects. When multiple models are provided,
-likelihood ratio tests are performed to compare nested models.
+Returns the deviance of one fitted \code{"gkwreg"} model or compares two or
+more nested models by likelihood ratio tests.
 }
 \details{
-When a single model is provided, the function returns a table showing the
-residual degrees of freedom and deviance.
+The deviance of a model is \eqn{-2} times its maximized log-likelihood.
+The heading of the table gives the formula and the family of each model.
 
-When multiple models are provided, the function compares them using likelihood
-ratio tests (LRT). Models are automatically ordered by their complexity
-(degrees of freedom). The LRT statistic is computed as:
-\deqn{LRT = 2(\ell_1 - \ell_0)}
-where \eqn{\ell_1} is the log-likelihood of the more complex model and
-\eqn{\ell_0} is the log-likelihood of the simpler (nested) model. Under the
-null hypothesis that the simpler model is adequate, the LRT statistic follows
-a chi-squared distribution with degrees of freedom equal to the difference in
-the number of parameters between the models.
+With several models, the rows are ordered by the number of coefficients and
+each model is compared with the one before it. The statistic is
+\deqn{LR = 2(\ell_1 - \ell_0),}
+with \eqn{\ell_0} and \eqn{\ell_1} the log-likelihoods of the smaller and of
+the larger model, referred to the chi-squared distribution with degrees of
+freedom equal to the difference in the number of coefficients.
 
-\strong{Important}: This method assumes that the models being compared are
-nested (i.e., one model is a special case of the other) and fitted to the
-same data. Comparing non-nested models or models fitted to different datasets
-will produce unreliable results. Use \code{\link{AIC}} or \code{\link{BIC}}
-for comparing non-nested models.
+All models must have the same number of observations and, where the fits
+store them, exactly equal response values; otherwise the call is an error.
 
-The deviance is defined as \eqn{-2 \times \text{log-likelihood}}. For models
-fitted by maximum likelihood, smaller (more negative) deviances indicate
-better fit. Note that deviance can be negative when the log-likelihood is
-positive, which occurs when density values exceed 1 (common in continuous
-distributions on bounded intervals). What matters for inference is the
-\emph{change} in deviance between models, which should be positive when
-the more complex model fits better.
+Two models are taken as nested when
+\itemize{
+\item the modeled parameters of the family of the smaller model are among
+those of the larger model. Every family fixes the parameters it does not
+model at \eqn{\alpha = 1}, \eqn{\beta = 1}, \eqn{\gamma = 1},
+\eqn{\delta = 0} and \eqn{\lambda = 1}, which gives the relations
+kw in ekw in kkw in gkw, kw in bkw in gkw, beta in mc in gkw and
+beta in bkw;
+\item each parameter modeled by both has the same link and link scale, and
+the columns of its design matrix in the smaller model lie in the column
+space of its design matrix in the larger model (without stored model
+frames or design matrices, the term labels and intercepts are compared);
+\item a bounded link of a parameter modeled only by the larger model has a
+scale above the value the smaller family fixes.
+}
+A comparison gives a warning and \code{NA} results in three cases: models
+with the same number of coefficients (\code{Deviance} and p-value \code{NA});
+models that are not nested by the rules above (p-value \code{NA}); and a
+log-likelihood that decreases by more than \eqn{10^{-6}} from the smaller to
+the larger model, which means that the models are not nested or that a fit
+did not reach its maximum (\code{Deviance} and p-value \code{NA}). A decrease
+of at most \eqn{10^{-6}} gives a statistic of 0.
+
+A family that fixes \eqn{\delta = 0} (kw, ekw) lies on the boundary of the
+parameter space of a family that models \eqn{\delta}; the chi-squared
+reference distribution is then conservative.
 }
 \examples{
-\donttest{
-# Load example data
 data(GasolineYield)
+fit1 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
+fit2 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+fit3 <- gkwreg(yield ~ temp, data = GasolineYield, family = "ekw")
 
-# Fit a series of nested models
-fit1 <- gkwreg(yield ~ 1, data = GasolineYield, family = "kw")
-fit2 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
-fit3 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+anova(fit2)
+anova(fit1, fit2)
 
-# ANOVA table for single model
-anova(fit3)
-
-# Compare nested models using likelihood ratio tests
-anova(fit1, fit2, fit3)
-#> Model 1 vs 2: Adding temperature is highly significant (p < 0.001)
-#> Model 2 vs 3: Adding batch is highly significant (p < 0.001)
-
-# Compare two models
-anova(fit2, fit3, test = "Chisq")
-
-# Suppress test statistics
-anova(fit1, fit2, fit3, test = "none")
-}
+# Nested families: kw against ekw
+anova(fit1, fit3)
 
 }
 \references{
 Wilks, S. S. (1938). The large-sample distribution of the likelihood ratio
 for testing composite hypotheses. \emph{The Annals of Mathematical Statistics},
 \strong{9}(1), 60--62. \doi{10.1214/aoms/1177732360}
-
-Pawitan, Y. (2001). \emph{In All Likelihood: Statistical Modelling and
-Inference Using Likelihood}. Oxford University Press.
 }
 \seealso{
-\code{\link{gkwreg}}, \code{\link{logLik.gkwreg}}, \code{\link{AIC.gkwreg}},
-\code{\link{BIC.gkwreg}}, \code{\link{lrtest}}
-}
-\author{
-Lopes, J. E.
+\code{\link{lrtest}}, \code{\link{AIC.gkwreg}},
+\code{\link{logLik.gkwreg}}, \code{\link{gkwreg}}
 }

@@ -3,102 +3,45 @@
 \docType{data}
 \name{WeatherTask}
 \alias{WeatherTask}
-\title{Weather Task with Priming and Precise and Imprecise Probabilities}
+\title{Probability judgments in a weather task with priming}
 \format{
 A data frame with 345 observations on 3 variables:
 \describe{
-\item{priming}{factor with levels \code{two-fold} (case prime) and \code{seven-fold}
-(class prime). Indicates the partition priming condition.}
-\item{eliciting}{factor with levels \code{precise} and \code{imprecise} (lower and
-upper limit). Indicates whether participants gave point estimates or
-interval estimates.}
-\item{agreement}{numeric. Probability indicated by participants, or the
-average between minimum and maximum estimates in the imprecise condition
-(response variable), from 0.011 to 0.949.}
+\item{priming}{factor with levels \code{two-fold} and \code{seven-fold}. Partition
+suggested by the wording of the question.}
+\item{eliciting}{factor with levels \code{precise} (one probability) and
+\code{imprecise} (a lower and an upper probability).}
+\item{agreement}{numeric. Judged probability, or the average of the
+lower and the upper probability, from 0.011 to 0.949.}
 }
 }
 \source{
-Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
-original source is the supplements of Smithson et al. (2011).
+Smithson et al. (2011), supplementary material. The data frame is a copy
+of \code{WeatherTask} in package \pkg{betareg} (Cribari-Neto and Zeileis,
+2010), which is distributed under GPL-2 | GPL-3.
 }
 \usage{
 WeatherTask
 }
 \description{
-Data from a cognitive psychology experiment in which participants judged how
-likely Sunday is to be the hottest day of the week, under different priming
-and elicitation conditions.
+Judged probability that Sunday is the hottest day of the coming week, for
+345 participants under two priming and two elicitation conditions.
 }
 \details{
-All participants in the study were either first- or second-year undergraduate
-students in psychology, none of whom had a strong background in probability or
-were familiar with imprecise probability theories.
-
-\strong{Priming:} the question was either "What is the probability that the
-temperature at Canberra airport on Sunday will be higher than every other day
-next week?" (two-fold) or "What is the probability that the highest
-temperature of the week at Canberra airport will occur on Sunday?"
-(seven-fold).
-
-\strong{Eliciting:} participants assigned either a single probability estimate
-(precise) or a lower and an upper probability estimate (imprecise).
+The participants were first- or second-year psychology undergraduates.
+The \code{two-fold} question asked for the probability that the temperature at
+Canberra airport on Sunday is higher than on every other day of the next
+week; the \code{seven-fold} question asked for the probability that the highest
+temperature of the week occurs on Sunday.
 }
 \examples{
-\donttest{
-require(gkwreg)
-require(gkwdist)
-
 data(WeatherTask)
 
-# Example 1: Main effects model
-# Probability judgments affected by priming and elicitation format
-fit_kw <- gkwreg(
-  agreement ~ priming + eliciting,
-  data = WeatherTask,
-  family = "kw"
+# Priming and elicitation effects in both parameters
+fit <- gkwreg(agreement ~ priming + eliciting | priming + eliciting,
+  data = WeatherTask, family = "kw"
 )
-summary(fit_kw)
-
-# Interpretation:
-# - Alpha: Seven-fold priming may shift probability estimates
-#   Imprecise elicitation may produce different mean estimates
-
-# Example 2: Interaction model with heteroscedasticity
-# Priming effects may differ by elicitation format
-# Variability may also depend on conditions
-fit_kw_interact <- gkwreg(
-  agreement ~ priming * eliciting |
-    priming + eliciting,
-  data = WeatherTask,
-  family = "kw"
-)
-summary(fit_kw_interact)
-
-# Interpretation:
-# - Alpha: Interaction tests if partition priming works differently
-#   for precise vs. imprecise probability judgments
-# - Beta: Precision varies by experimental condition
-
-# Test interaction
-anova(fit_kw, fit_kw_interact)
-
-# Example 3: McDonald distribution for polarized responses
-# Probability judgments often show polarization (clustering at extremes)
-# particularly under certain priming conditions
-fit_mc <- gkwreg(
-  agreement ~ priming * eliciting | # gamma
-    priming * eliciting | # delta
-    priming, # lambda: priming affects polarization
-  data = WeatherTask,
-  family = "mc",
-  control = gkw_control(method = "BFGS", maxit = 1500)
-)
-summary(fit_mc)
-
-# Interpretation:
-# - Lambda varies by priming: Seven-fold priming may produce more
-#   extreme/polarized probability judgments
-}
+summary(fit)
 }
 \references{
 Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.

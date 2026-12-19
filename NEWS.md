@@ -109,6 +109,21 @@
   `WeatherTask` and `LossAversion` in particular. The nine datasets shared
   with **betareg** name that package as their source.
 * Removed the help pages of internal helpers.
+* `anova()` and `lrtest()` stop when the models differ in the number of
+  observations or in the response values. They warn and give no p-value for
+  models that are not nested (family, links or linear predictors), for models
+  with the same number of coefficients, and when the log-likelihood decreases
+  as coefficients are added.
+* Estimates outside the parameter space (a parameter that overflows or is not
+  positive) give `NA` fitted values, predictions and residuals with a
+  warning; `plot()` leaves such observations out and stops when no residual
+  is finite.
+* The heading of an `anova()` table shows the family next to each formula.
+* Help pages are shorter reference pages that follow the code, and their
+  examples run quickly on the bundled data.
+* New vignette `vignette("gkwreg")` introduces the model, fitting, model
+  comparison, prediction and diagnostics. The simulation study comparing
+  **gkwreg** and **betareg** is an article on the package website.
 
 # gkwreg 2.1.18
 

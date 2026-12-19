@@ -2,46 +2,30 @@
 % Please edit documentation in R/gkwreg-other-methods.R
 \name{formula.gkwreg}
 \alias{formula.gkwreg}
-\title{Extract Formula from GKw Regression Model}
+\title{Formula of a generalized Kumaraswamy regression model}
 \usage{
 \method{formula}{gkwreg}(x, ...)
 }
 \arguments{
-\item{x}{An object of class \code{"gkwreg"}.}
+\item{x}{An object of class \code{"gkwreg"}, the result of
+\code{\link{gkwreg}}.}
 
-\item{...}{Currently not used.}
+\item{...}{Not used.}
 }
 \value{
-The formula used to fit the model. For multi-part formulas, returns
-an object of class \code{"Formula"}.
+The formula of the fit. A formula with more than one right-hand side
+part is returned with class \code{"Formula"}.
 }
 \description{
-Extracts the model formula from a fitted Generalized Kumaraswamy regression
-model object. Properly handles formulas with up to 5 parts.
+Returns the formula of a fitted \code{"gkwreg"} model.
 }
 \examples{
-\donttest{
 data(GasolineYield)
-
-# Simple formula
-fit1 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-formula(fit1)
-
-# Two-part formula
-fit2 <- gkwreg(yield ~ temp | batch, data = GasolineYield, family = "kw")
-formula(fit2)
-
-# Five-part formula
-fit3 <- gkwreg(yield ~ temp | batch | temp | 1 | 1,
-  data = GasolineYield, family = "gkw"
-)
-formula(fit3)
-}
+fit <- gkwreg(yield ~ batch + temp | temp, data = GasolineYield, family = "kw")
+formula(fit)
 
 }
 \seealso{
-\code{\link{gkwreg}}, \code{\link{update.gkwreg}}
-}
-\author{
-Lopes, J. E.
+\code{\link{gkwreg}}, \code{\link{update.gkwreg}},
+\code{\link{terms.gkwreg}}
 }

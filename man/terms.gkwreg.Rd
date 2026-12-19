@@ -2,35 +2,30 @@
 % Please edit documentation in R/gkwreg-other-methods.R
 \name{terms.gkwreg}
 \alias{terms.gkwreg}
-\title{Extract Terms from GKw Regression Model}
+\title{Terms of a generalized Kumaraswamy regression model}
 \usage{
 \method{terms}{gkwreg}(x, ...)
 }
 \arguments{
-\item{x}{An object of class \code{"gkwreg"}.}
+\item{x}{An object of class \code{"gkwreg"}, the result of
+\code{\link{gkwreg}}.}
 
-\item{...}{Currently not used.}
+\item{...}{Not used.}
 }
 \value{
 A terms object. The terms of the formula part of one parameter are
 stored in the fit as \code{x$terms[[parameter]]}.
 }
 \description{
-Extracts the terms of the model frame of a fitted Generalized Kumaraswamy
-regression model. They cover the response and the variables of all formula
-parts.
+Returns the terms of the model frame of a fitted \code{"gkwreg"} model,
+which cover the response and the variables of all formula parts.
 }
 \examples{
-\donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 terms(fit)
-}
 
 }
 \seealso{
 \code{\link{gkwreg}}, \code{\link{formula.gkwreg}}
-}
-\author{
-Lopes, J. E.
 }

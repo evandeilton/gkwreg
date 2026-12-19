@@ -2,33 +2,30 @@
 % Please edit documentation in R/gkwreg-other-methods.R
 \name{family.gkwreg}
 \alias{family.gkwreg}
-\title{Extract Family from GKw Regression Model}
+\title{Family of a generalized Kumaraswamy regression model}
 \usage{
 \method{family}{gkwreg}(object, ...)
 }
 \arguments{
-\item{object}{An object of class \code{"gkwreg"}.}
+\item{object}{An object of class \code{"gkwreg"}, the result of
+\code{\link{gkwreg}}.}
 
-\item{...}{Currently not used.}
+\item{...}{Not used.}
 }
 \value{
-A character string indicating the family used in the model.
+A character string: \code{"gkw"}, \code{"bkw"}, \code{"kkw"},
+\code{"ekw"}, \code{"mc"}, \code{"kw"} or \code{"beta"}.
 }
 \description{
-Extracts the family specification from a fitted Generalized Kumaraswamy
-regression model object.
+Returns the name of the distribution family of a fitted \code{"gkwreg"}
+model.
 }
 \examples{
-\donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 family(fit)
-}
 
 }
 \seealso{
 \code{\link{gkwreg}}
-}
-\author{
-Lopes, J. E.
 }

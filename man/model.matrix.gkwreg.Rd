@@ -2,39 +2,36 @@
 % Please edit documentation in R/gkwreg-other-methods.R
 \name{model.matrix.gkwreg}
 \alias{model.matrix.gkwreg}
-\title{Extract Model Matrix from GKw Regression Model}
+\title{Design matrix of a generalized Kumaraswamy regression model}
 \usage{
 \method{model.matrix}{gkwreg}(object, part = 1L, ...)
 }
 \arguments{
-\item{object}{An object of class \code{"gkwreg"}.}
+\item{object}{An object of class \code{"gkwreg"}, the result of
+\code{\link{gkwreg}}, fitted with \code{model = TRUE} (the default) or
+\code{x = TRUE}.}
 
-\item{part}{The modeled parameter whose design matrix is returned: a name
-(e.g. \code{"beta"}) or an index into \code{object$param_names}. Default
-is the first modeled parameter of the family.}
+\item{part}{The modeled parameter: a name (e.g. \code{"beta"}) or an index
+into \code{object$param_names}. Default \code{1}, the first modeled
+parameter of the family.}
 
-\item{...}{Currently not used.}
+\item{...}{Not used.}
 }
 \value{
-The design matrix of the chosen parameter, with one row per
-observation used in the fit.
+The design matrix of the parameter, with one row per observation
+used in the fit.
 }
 \description{
-Extracts the design matrix of one modeled parameter from a fitted
-Generalized Kumaraswamy regression model object.
+Returns the design matrix of one modeled parameter of a fitted
+\code{"gkwreg"} model.
 }
 \examples{
-\donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 head(model.matrix(fit))
 head(model.matrix(fit, part = "beta"))
-}
 
 }
 \seealso{
 \code{\link{gkwreg}}, \code{\link{model.frame.gkwreg}}
-}
-\author{
-Lopes, J. E.
 }

@@ -2,54 +2,44 @@
 % Please edit documentation in R/gkwreg-methods.R
 \name{print.gkwreg}
 \alias{print.gkwreg}
-\title{Print Method for Generalized Kumaraswamy Regression Models}
+\title{Print a generalized Kumaraswamy regression model}
 \usage{
 \method{print}{gkwreg}(x, digits = max(3, getOption("digits") - 3), ...)
 }
 \arguments{
-\item{x}{An object of class \code{"gkwreg"}, typically obtained from
+\item{x}{An object of class \code{"gkwreg"}, the result of
 \code{\link{gkwreg}}.}
 
-\item{digits}{Minimum number of significant digits to print. Default is
+\item{digits}{Number of significant digits. Default
 \code{max(3, getOption("digits") - 3)}.}
 
-\item{...}{Additional arguments passed to or from other methods.}
+\item{...}{Not used.}
 }
 \value{
 The object \code{x}, invisibly.
 }
 \description{
-Print method for objects of class \code{"gkwreg"}. Provides a concise summary
-of the fitted model.
+Prints the call, the coefficients and the main fit statistics of a fitted
+\code{"gkwreg"} model.
 }
 \details{
-The print method shows the call, the quartiles of the response residuals
-(observed minus fitted mean), the coefficient estimates, the link functions,
-the number of observations and residual degrees of freedom, the deviance
-(\eqn{-2} times the log-likelihood), AIC, log-likelihood, BIC, Efron's
-pseudo R-squared and the RMSE.
+The output shows the call, the quartiles of the response residuals (observed
+minus fitted mean), the coefficients, the link functions, the number of
+observations and residual degrees of freedom, the deviance (\eqn{-2} times
+the log-likelihood), AIC, log-likelihood, BIC, Efron's pseudo R-squared and
+the root mean squared error.
 
-The last lines report the optimizer: the number of iterations when the
-optimizer counts them (\code{nlminb}) and the number of objective function
-evaluations otherwise. A fit that did not converge is flagged with
-\code{"Warning: Algorithm did not converge"} followed by the optimizer
-message. For standard errors and significance tests, use
-\code{\link{summary.gkwreg}}.
+The last lines give the number of optimizer iterations (\code{nlminb}) or of
+objective function evaluations (\code{BFGS}). A fit that did not converge is
+marked with \code{"Warning: Algorithm did not converge"} and the optimizer
+message.
 }
 \examples{
-\donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-print(fit)
-
-# With more digits
-print(fit, digits = 5)
-}
+print(fit, digits = 4)
 
 }
 \seealso{
 \code{\link{gkwreg}}, \code{\link{summary.gkwreg}}
-}
-\author{
-Lopes, J. E.
 }

@@ -3,147 +3,56 @@
 \docType{data}
 \name{ReadingSkills}
 \alias{ReadingSkills}
-\title{Dyslexia and IQ Predicting Reading Accuracy}
+\title{Reading accuracy, dyslexia and IQ}
 \format{
 A data frame with 44 observations on 4 variables:
 \describe{
-\item{accuracy}{numeric. Reading accuracy score with the maximum restricted
-to 0.99 rather than 1, from 0.459 to 0.99.}
-\item{dyslexia}{factor with levels \code{no} (control group) and \code{yes} (dyslexic
-group). Is the child dyslexic? Sum contrast coding is employed.}
-\item{iq}{numeric. Non-verbal intelligence quotient transformed to
-z-scores.}
-\item{accuracy1}{numeric. Unrestricted reading accuracy score with a
-maximum of 1 (13 observations equal 1).}
+\item{accuracy}{numeric. Reading accuracy score with values of 1 replaced
+by 0.99, from 0.459 to 0.99.}
+\item{dyslexia}{factor with levels \code{no} and \code{yes}, with sum contrasts.
+Is the child dyslexic?}
+\item{iq}{numeric. Non-verbal IQ as a z-score.}
+\item{accuracy1}{numeric. Reading accuracy score, from 0.459 to 1; 13
+values are 1.}
 }
 }
 \source{
-Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
-data were collected by Pammer and Kevan (2004).
+Pammer and Kevan (2004), as used in Smithson and Verkuilen (2006). The
+data frame is a copy of \code{ReadingSkills} in package \pkg{betareg}
+(Cribari-Neto and Zeileis, 2010), which is distributed under
+GPL-2 | GPL-3.
 }
 \usage{
 ReadingSkills
 }
 \description{
-Data for assessing the contribution of non-verbal IQ to children's reading
-skills in dyslexic and non-dyslexic children. This is a classic dataset
-demonstrating beta regression with interaction effects and heteroscedasticity.
+Reading accuracy scores of 44 children, 19 of them dyslexic, with their
+non-verbal IQ.
 }
 \details{
-The data were collected by Pammer and Kevan (2004) and employed by Smithson and
-Verkuilen (2006) in their seminal beta regression paper. The sample includes 19
-dyslexic children and 25 controls recruited from primary schools in the
-Australian Capital Territory. Children's ages ranged from 8 years 5 months to
-12 years 3 months.
-
-Mean reading accuracy was 0.606 for dyslexic readers and 0.900 for controls.
-The study investigates whether dyslexia contributes to reading accuracy even
-when controlling for IQ (which is on average lower for dyslexics).
-
-\strong{Transformation details:} The original reading accuracy score was transformed
-by Smithson and Verkuilen (2006) to fit beta regression requirements:
-\enumerate{
-\item First, the original accuracy was scaled using the minimal and maximal scores
-(a and b) that can be obtained in the test: \code{accuracy1 = (original - a)/(b - a)}
-(a and b values are not provided).
-\item Subsequently, \code{accuracy} was obtained from \code{accuracy1} by replacing all
-observations with a value of 1 with 0.99 to fit the open interval (0, 1).
-}
-
-The data clearly show asymmetry and heteroscedasticity (especially in the control
-group), making beta regression more appropriate than standard linear regression.
+The data are from Pammer and Kevan (2004), with children from primary
+schools in the Australian Capital Territory. Smithson and Verkuilen (2006)
+scaled the test score to the unit interval (\code{accuracy1}) and replaced the
+values of 1 by 0.99 (\code{accuracy}) for beta regression.
 }
 \examples{
-\donttest{
-require(gkwreg)
-require(gkwdist)
-
 data(ReadingSkills)
 
-# Example 1: Standard Kumaraswamy with interaction and heteroscedasticity
-# Mean: Dyslexia × IQ interaction (do groups differ in IQ effect?)
-# Precision: Main effects (variability differs by group and IQ level)
-fit_kw <- gkwreg(
-  accuracy ~ dyslexia * iq |
-    dyslexia + iq,
-  data = ReadingSkills,
-  family = "kw",
-  control = gkw_control(method = "BFGS", maxit = 2000)
+# Dyslexia by IQ interaction in alpha; main effects in beta
+fit <- gkwreg(accuracy ~ dyslexia * iq | dyslexia + iq,
+  data = ReadingSkills, family = "kw"
 )
-summary(fit_kw)
-
-# Interpretation:
-# - Alpha (mean): Interaction shows dyslexic children benefit less from
-#   higher IQ compared to controls
-# - Beta (precision): Controls show more variable accuracy (higher precision)
-#   IQ increases consistency of performance
-
-# Example 2: Simpler model without interaction
-fit_kw_simple <- gkwreg(
-  accuracy ~ dyslexia + iq |
-    dyslexia + iq,
-  data = ReadingSkills,
-  family = "kw",
-  control = gkw_control(method = "BFGS", maxit = 2000)
-)
-
-# Test if interaction is significant
-anova(fit_kw_simple, fit_kw)
-
-# Example 3: Exponentiated Kumaraswamy for ceiling effects
-# Reading accuracy often shows ceiling effects (many perfect/near-perfect scores)
-# Lambda parameter can model this right-skewed asymmetry
-fit_ekw <- gkwreg(
-  accuracy ~ dyslexia * iq | # alpha
-    dyslexia + iq | # beta
-    dyslexia, # lambda: ceiling effect by group
-  data = ReadingSkills,
-  family = "ekw",
-  control = gkw_control(method = "BFGS", maxit = 2000)
-)
-summary(fit_ekw)
-
-# Interpretation:
-# - Lambda varies by dyslexia status: Controls have stronger ceiling effect
-#   (more compression at high accuracy) than dyslexic children
-
-# Test if ceiling effect modeling improves fit
-anova(fit_kw, fit_ekw)
-
-# Example 4: McDonald distribution alternative
-# Provides different parameterization for extreme values
-fit_mc <- gkwreg(
-  accuracy ~ dyslexia * iq | # gamma
-    dyslexia + iq | # delta
-    dyslexia * iq, # lambda: interaction affects tails
-  data = ReadingSkills,
-  family = "mc",
-  control = gkw_control(method = "BFGS", maxit = 2000)
-)
-summary(fit_mc)
-
-# Compare 3-parameter models
-AIC(fit_ekw, fit_mc)
-}
+summary(fit)
 }
 \references{
 Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
 \emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
 \doi{10.18637/jss.v034.i02}
 
-Grün, B., Kosmidis, I., and Zeileis, A. (2012). Extended Beta Regression in R:
-Shaken, Stirred, Mixed, and Partitioned. \emph{Journal of Statistical Software},
-\strong{48}(11), 1--25.
-\doi{10.18637/jss.v048.i11}
-
-Kosmidis, I., and Zeileis, A. (2026). Extended-Support Beta Regression for
-[0, 1] Responses. \emph{Journal of the Royal Statistical Society C},
-\strong{75}(1), 139--157.
-\doi{10.1093/jrsssc/qlaf039}
-
-Pammer, K., and Kevan, A. (2004). \emph{The Contribution of Visual Sensitivity,
-Phonological Processing and Nonverbal IQ to Children's Reading}. Unpublished
-manuscript, The Australian National University, Canberra.
+Pammer, K., and Kevan, A. (2004). \emph{The Contribution of Visual
+Sensitivity, Phonological Processing and Non-Verbal IQ to Children's
+Reading}. Unpublished manuscript, The Australian National University,
+Canberra.
 
 Smithson, M., and Verkuilen, J. (2006). A Better Lemon Squeezer?
 Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.

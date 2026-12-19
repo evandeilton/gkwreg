@@ -2,7 +2,7 @@
 % Please edit documentation in R/gkwreg-predict.R
 \name{predict.gkwreg}
 \alias{predict.gkwreg}
-\title{Predictions from a Generalized Kumaraswamy Regression Model}
+\title{Predictions from a generalized Kumaraswamy regression model}
 \usage{
 \method{predict}{gkwreg}(
   object,
@@ -77,12 +77,15 @@ densities, probabilities and quantiles of the response from a fitted
 }
 \details{
 Each modeled parameter is the inverse link of its linear predictor,
-\eqn{\theta_{ij} = g_j^{-1}(x_{ij}^\top \beta_j)}, bounded below by
-\eqn{10^{-10}}; parameters not modeled by the family are fixed
+\eqn{\theta_{ij} = g_j^{-1}(x_{ij}^\top b_j)}; parameters not modeled by
+the family are fixed
 (\eqn{\gamma = 1}, \eqn{\delta = 0}, \eqn{\lambda = 1} for \code{"kw"}, for
 example). New data are processed with the terms, factor levels and
 contrasts of the fit, so that terms such as \code{poly()} use the basis of
-the fit. A factor level absent from the fit is an error.
+the fit. A factor level absent from the fit is an error. A row whose
+parameters are outside the parameter space (a value that is not finite or
+not positive, as after overflow of an inverse link) gives \code{NA} with a
+warning for every type that depends on the distribution.
 
 With \eqn{F} the distribution function of the response given the
 parameters, the mean and the variance are
@@ -104,7 +107,6 @@ Densities, probabilities and quantiles are those of
 \code{\link[gkwdist]{qgkw}} at the predicted parameters.
 }
 \examples{
-\donttest{
 data(FoodExpenditure)
 fit <- gkwreg(I(food / income) ~ income + persons | persons,
   data = FoodExpenditure, family = "kw"
@@ -120,7 +122,6 @@ predict(fit, new, type = "parameter")
 predict(fit, new)
 predict(fit, new, type = "quantile", at = c(0.25, 0.5, 0.75))
 predict(fit, new, type = "probability", at = 0.3)
-}
 
 }
 \seealso{

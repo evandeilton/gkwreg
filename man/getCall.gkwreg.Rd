@@ -2,33 +2,28 @@
 % Please edit documentation in R/gkwreg-other-methods.R
 \name{getCall.gkwreg}
 \alias{getCall.gkwreg}
-\title{Get Call from GKw Regression Model}
+\title{Call of a generalized Kumaraswamy regression model}
 \usage{
 \method{getCall}{gkwreg}(x, ...)
 }
 \arguments{
-\item{x}{An object of class \code{"gkwreg"}.}
+\item{x}{An object of class \code{"gkwreg"}, the result of
+\code{\link{gkwreg}}.}
 
-\item{...}{Currently not used.}
+\item{...}{Not used.}
 }
 \value{
 The matched call.
 }
 \description{
-Extracts the call that was used to fit a Generalized Kumaraswamy regression
-model.
+Returns the call that fitted a \code{"gkwreg"} model.
 }
 \examples{
-\donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 getCall(fit)
-}
 
 }
 \seealso{
 \code{\link{gkwreg}}, \code{\link{update.gkwreg}}
-}
-\author{
-Lopes, J. E.
 }

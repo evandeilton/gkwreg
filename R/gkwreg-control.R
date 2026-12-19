@@ -1,4 +1,4 @@
-#' Control Parameters for Generalized Kumaraswamy Regression
+#' Control parameters for generalized Kumaraswamy regression
 #'
 #' @description
 #' Sets the optimizer, the starting values and the output options used by
@@ -66,8 +66,6 @@
 #'
 #' @seealso
 #' \code{\link{gkwreg}}, \code{\link[stats]{nlminb}}, \code{\link[stats]{optim}}.
-#'
-#' @author Lopes, J. E.
 #'
 #' @export
 gkw_control <- function(method = c("nlminb", "BFGS"),

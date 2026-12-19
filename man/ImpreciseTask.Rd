@@ -3,96 +3,47 @@
 \docType{data}
 \name{ImpreciseTask}
 \alias{ImpreciseTask}
-\title{Imprecise Probabilities for Sunday Weather and Boeing Stock Task}
+\title{Imprecise probability judgments for two tasks}
 \format{
 A data frame with 242 observations on 3 variables:
 \describe{
-\item{task}{factor with levels \verb{Boeing stock} and \verb{Sunday weather}.
-Indicates which task the participant performed.}
-\item{location}{numeric. Average of the lower estimate for the event not to
-occur and the upper estimate for the event to occur, from 0.02 to 0.93.}
-\item{difference}{numeric. Difference between the lower and upper estimates
-for the event to occur, from 0 to 1 (both boundary values occur).}
+\item{task}{factor with levels \verb{Boeing stock} and \verb{Sunday weather}. The
+task of the participant.}
+\item{location}{numeric. Average of the lower estimate for the event not
+to occur and the upper estimate for the event to occur, from 0.02 to
+0.93.}
+\item{difference}{numeric. Difference between the lower and the upper
+estimate for the event to occur, from 0 to 1; 13 values are 0 or 1.}
 }
 }
 \source{
-Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
-original source is the supplements of Smithson et al. (2011).
+Smithson et al. (2011), supplementary material. The data frame is a copy
+of \code{ImpreciseTask} in package \pkg{betareg} (Cribari-Neto and Zeileis,
+2010), which is distributed under GPL-2 | GPL-3.
 }
 \usage{
 ImpreciseTask
 }
 \description{
-Data from a cognitive psychology experiment where participants estimated upper
-and lower probabilities for events to occur and not to occur. The study examines
-judgment under uncertainty with imprecise probability assessments.
+Lower and upper probability judgments of 242 participants for one of two
+events, summarized by their location and their difference.
 }
 \details{
-All participants in the study were either first- or second-year undergraduate
-students in psychology, none of whom had a strong background in probability
-or were familiar with imprecise probability theories.
-
-The Sunday weather task is described in \code{\link{WeatherTask}}.
-
-For the Boeing stock task, participants were asked to estimate the probability
-that Boeing's stock would rise more than those in a list of 30 companies.
-
-For each task, participants were asked to provide lower and upper estimates for
-the event to occur and not to occur.
+The participants were first- or second-year psychology undergraduates.
+They gave lower and upper probabilities for an event to occur and not to
+occur: that Sunday is the hottest day of the coming week (see
+\code{\link{WeatherTask}}) or that the Boeing stock rises more than those
+of a list of 30 companies. Only \code{location} lies in the open interval
+(0, 1) for all observations.
 }
 \examples{
-\donttest{
-require(gkwreg)
-require(gkwdist)
-
 data(ImpreciseTask)
 
-# Example 1: Basic model with task effects
-# Probability location varies by task type and uncertainty level
-fit_kw <- gkwreg(location ~ task * difference,
-  data = ImpreciseTask,
-  family = "kw"
+# Location of the judgment by task and imprecision
+fit <- gkwreg(location ~ task * difference | task,
+  data = ImpreciseTask, family = "kw"
 )
-summary(fit_kw)
-
-# Interpretation:
-# - Alpha: Task type and uncertainty (difference) interact to affect
-#   probability estimates
-# - Different tasks may have different baseline probability assessments
-
-# Example 2: Heteroscedastic model
-# Precision of estimates may vary by task and uncertainty
-fit_kw_hetero <- gkwreg(
-  location ~ task * difference |
-    task + difference,
-  data = ImpreciseTask,
-  family = "kw"
-)
-summary(fit_kw_hetero)
-
-# Interpretation:
-# - Beta: Variability in estimates differs between tasks
-#   Higher uncertainty (difference) may lead to less precise estimates
-
-# Example 3: McDonald distribution for extreme uncertainty
-# Some participants may show very extreme probability assessments
-fit_mc <- gkwreg(
-  location ~ task * difference | # gamma: full interaction
-    task * difference | # delta: full interaction
-    task, # lambda: task affects extremity
-  data = ImpreciseTask,
-  family = "mc",
-  control = gkw_control(
-    method = "BFGS",
-    maxit = 1500
-  )
-)
-summary(fit_mc)
-
-# Interpretation:
-# - Lambda varies by task: Weather vs. stock may produce
-#   different patterns of extreme probability assessments
-}
+summary(fit)
 }
 \references{
 Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.

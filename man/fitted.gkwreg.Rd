@@ -2,7 +2,7 @@
 % Please edit documentation in R/gkwreg-residuals.R
 \name{fitted.gkwreg}
 \alias{fitted.gkwreg}
-\title{Fitted Means of a Generalized Kumaraswamy Regression Model}
+\title{Fitted means of a generalized Kumaraswamy regression model}
 \usage{
 \method{fitted}{gkwreg}(object, ...)
 }
@@ -14,7 +14,7 @@
 }
 \value{
 A numeric vector with one value in (0, 1) per observation of the
-fit.
+fit; \code{NA} where the mean cannot be computed.
 }
 \description{
 Returns the fitted means \eqn{E(Y_i)} of the response for the observations
@@ -28,13 +28,11 @@ estimated coefficients when the model is fitted and stored in
 \code{\link{predict.gkwreg}} for the definition of the mean.
 }
 \examples{
-\donttest{
 data(FoodExpenditure)
 fit <- gkwreg(I(food / income) ~ income + persons | persons,
   data = FoodExpenditure, family = "kw"
 )
 head(fitted(fit))
-}
 
 }
 \seealso{

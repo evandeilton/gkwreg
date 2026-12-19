@@ -3,7 +3,7 @@
 \name{gkw_control}
 \alias{gkw_control}
 \alias{print.gkw_control}
-\title{Control Parameters for Generalized Kumaraswamy Regression}
+\title{Control parameters for generalized Kumaraswamy regression}
 \usage{
 gkw_control(
   method = c("nlminb", "BFGS"),
@@ -90,7 +90,4 @@ gkw_control(start = list(alpha = c(0.5, 0.2), beta = 1))
 }
 \seealso{
 \code{\link{gkwreg}}, \code{\link[stats]{nlminb}}, \code{\link[stats]{optim}}.
-}
-\author{
-Lopes, J. E.
 }
