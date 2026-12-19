@@ -86,6 +86,7 @@ articles:
     navbar: ~
     contents:
       - gkwreg
+      - advanced
   - title: Studies
     navbar: Studies
     contents:

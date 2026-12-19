@@ -1,0 +1,447 @@
+---
+title: "Advanced regression modeling with gkwreg"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Advanced regression modeling with gkwreg}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, fig.align = "center"
+)
+# Fixed number format for the values quoted in the text
+num <- function(x, digits = 2) formatC(x, digits = digits, format = "f")
+```
+
+This vignette shows the arguments of `gkwreg()` and its methods beyond the
+basic workflow of `vignette("gkwreg")`: a linear predictor for each parameter,
+link functions and their bounds, tests across families, intervals for
+predicted means, predictions of the whole distribution, optimizer settings,
+custom diagnostics and missing values.
+
+```{r library}
+library(gkwreg)
+```
+
+## One linear predictor per parameter
+
+`LossAversion` has the share of tokens that school students, alone or in teams
+of two, invested in a lottery. The response must lie in the open interval
+(0, 1), so `subset` leaves out the shares equal to 0 or 1, and the results refer
+to players who invested some of the tokens but not all.
+
+The parts of the formula, separated by `|`, follow the order of the parameters
+of the family. In the Kumaraswamy family the first part is for $\alpha$ and the
+second for $\beta$. Each part accepts the usual formula operators:
+
+```{r loss-fit}
+data(LossAversion)
+
+loss <- gkwreg(
+  invest ~ grade * (arrangement + age) + male | arrangement + male + grade,
+  data = LossAversion, subset = invest > 0 & invest < 1, family = "kw"
+)
+coef(loss)
+```
+
+`model.matrix()` returns the design matrix of one parameter, chosen with
+`part`:
+
+```{r loss-matrix}
+head(model.matrix(loss, part = "beta"), 3)
+```
+
+`contrasts` changes the coding of the factors. With sum-to-zero contrasts the
+coefficients have another meaning, but the model is the same:
+
+```{r loss-contrasts}
+loss_sum <- update(loss,
+  contrasts = list(grade = "contr.sum", arrangement = "contr.sum")
+)
+c(treatment = logLik(loss), sum = logLik(loss_sum))
+all.equal(fitted(loss), fitted(loss_sum), tolerance = 1e-5)
+```
+
+## Curves and new data
+
+`retinal` has the proportion of gas that remains in the eye after surgery,
+measured several times in each of `r nlevels(gkwreg::retinal$ID)` patients. The
+data set includes the logarithm of time and its square. A natural spline is an
+alternative to the quadratic trend:
+
+```{r retinal-fit}
+data(retinal)
+
+quadratic <- gkwreg(Gas ~ LogT + LogT2 + Level | LogT + Level,
+  data = retinal, family = "kw"
+)
+spline <- gkwreg(Gas ~ splines::ns(LogT, 3) + Level | LogT + Level,
+  data = retinal, family = "kw"
+)
+AIC(quadratic, spline)
+```
+
+The two trends have nearly the same AIC. The knots and the basis of the fit are
+reused for new data, so predictions need only the original variables:
+
+```{r retinal-curve}
+grid <- data.frame(Time = 1:60, Level = 0)
+grid$LogT <- log(grid$Time)
+grid$LogT2 <- grid$LogT^2
+
+plot(Gas ~ Time, data = retinal, col = "gray60", pch = 16, cex = 0.7,
+     xlab = "Time", ylab = "Proportion of gas")
+lines(grid$Time, predict(quadratic, newdata = grid), lwd = 2)
+lines(grid$Time, predict(spline, newdata = grid), lwd = 2, lty = 2)
+legend("topright", c("quadratic", "spline"), lwd = 2, lty = 1:2, bty = "n")
+```
+
+The model treats all measurements as independent. Measurements of one patient
+are not, so standard errors, tests and information criteria for these data are
+only indicative.
+
+## Choosing a link
+
+The default link is the logarithm, which leaves a parameter unbounded above.
+The links `"logit"`, `"probit"`, `"cauchy"` and `"cloglog"` keep it between 0
+and an upper bound. A single name sets the link of all modeled parameters, and
+a named list sets only some of them:
+
+```{r links}
+fits <- list(
+  log = quadratic,
+  logit = update(quadratic, link = "logit"),
+  probit = update(quadratic, link = "probit"),
+  cauchy = update(quadratic, link = "cauchy"),
+  cloglog = update(quadratic, link = "cloglog"),
+  `log, cauchy` = update(quadratic, link = list(beta = "cauchy"))
+)
+sort(sapply(fits, AIC))
+```
+
+```{r links-values, include = FALSE}
+link_aic <- sapply(fits, AIC)
+```
+
+The Cauchy link for $\beta$ lowers the AIC by
+`r num(link_aic[["log"]] - link_aic[["log, cauchy"]], 1)` units. Whether this
+helps with new patients is another question. The next code leaves out one
+patient at a time and adds up the log density of the observations left out:
+
+```{r links-cv}
+score <- function(link) {
+  by(retinal, retinal$ID, function(eye) {
+    fit <- gkwreg(Gas ~ LogT + LogT2 + Level | LogT + Level,
+      data = retinal[retinal$ID != eye$ID[1], ], family = "kw", link = link,
+      control = gkw_control(hessian = FALSE)
+    )
+    sum(log(predict(fit, eye, type = "density", at = eye$Gas,
+                    elementwise = TRUE)))
+  })
+}
+gain <- c(score(list(beta = "cauchy"))) - c(score("log"))
+c(gain = sum(gain), se = sd(gain) * sqrt(length(gain)))
+```
+
+```{r links-cv-values, include = FALSE}
+gain_z <- sum(gain) / (sd(gain) * sqrt(length(gain)))
+```
+
+The gain is `r num(gain_z, 1)` standard errors
+`r if (gain_z > 0) "above" else "below"` zero,
+`r if (abs(gain_z) < 2) "so these data do not settle the choice of link" else if (gain_z > 0) "which supports the Cauchy link" else "which supports the log link"`.
+The coefficients of different links are not comparable; compare fitted means or
+other predictions instead.
+
+## The bound of a bounded link
+
+`link_scale` is the upper bound of a parameter with a bounded link, 10 by
+default. The bound is part of the model, not a tuning detail:
+
+```{r scale}
+scales <- c(5, 10, 20, 50)
+by_scale <- lapply(scales, function(s) {
+  update(quadratic,
+    link = list(beta = "cauchy"), link_scale = list(beta = s)
+  )
+})
+data.frame(
+  scale = scales,
+  AIC = sapply(by_scale, AIC),
+  largest_beta = sapply(by_scale, function(f) max(predict(f, type = "beta")))
+)
+```
+
+When the largest fitted value is close to the bound, the bound restricts the
+fit. Here the largest $\beta$ follows the bound and the AIC keeps falling, so
+the data do not determine a bound in this range. A bounded link is most useful
+when a bound is known in advance; otherwise the log link has no bound to
+choose. With a very large bound the default starting values are far from the
+solution, and the fit can stop at a poor maximum.
+
+## Tests across families
+
+The Kumaraswamy model is the exponentiated Kumaraswamy model with
+$\lambda = 1$, which in turn is nested in the Kumaraswamy-Kumaraswamy model.
+`anova()` accepts several nested fits and orders them by number of
+coefficients:
+
+```{r ladder, warning = TRUE}
+data(StressAnxiety)
+
+kw <- gkwreg(anxiety ~ stress | stress, data = StressAnxiety, family = "kw")
+ekw <- update(kw, family = "ekw")
+kkw <- update(kw, family = "kkw")
+anova(kw, ekw, kkw)
+```
+
+The exponentiated Kumaraswamy model improves on the Kumaraswamy model, and the
+second extra parameter adds nothing: $\delta$ goes to its boundary value 0, the
+warnings say so, and the likelihood does not change. When the null hypothesis
+puts a parameter on the boundary, as $\delta = 0$ does, the chi-squared
+reference distribution is not exact and the test is conservative.
+
+```{r ladder-values, include = FALSE}
+at_min <- mean(StressAnxiety$anxiety == min(StressAnxiety$anxiety))
+```
+
+The size of the first step also deserves care. In these data
+`r num(100 * at_min, 0)`% of the responses have the same smallest value, and a
+flexible density can gain likelihood by concentrating there. The article
+"gkwreg and betareg: simulated and real data" on the
+[package website](https://evandeilton.github.io/gkwreg/) examines this case.
+
+The third parameter can have covariates as well:
+
+```{r lambda}
+ekw_stress <- update(ekw, . ~ . | . | stress)
+ekw_stress$boundary
+range(predict(ekw_stress, type = "lambda"))
+```
+
+The log-likelihood rises from `r num(as.numeric(logLik(ekw)), 1)` to
+`r num(as.numeric(logLik(ekw_stress)), 1)`, but the fitted $\lambda$ spans many
+orders of magnitude and the fit is flagged at the boundary. The estimates of
+such a model are not to be interpreted, however good its likelihood.
+
+## Intervals for a predicted mean
+
+`confint()` gives Wald intervals for the coefficients. An interval for a
+predicted mean combines all of them. Take the mean share invested, among players
+who invested some of the tokens but not all, for both arrangements in the upper
+grades, with at least one male player and age 16:
+
+```{r mean-grid}
+players <- data.frame(
+  grade = "10-12", arrangement = c("single", "team"), age = 16, male = "yes"
+)
+estimate <- predict(loss, newdata = players)
+estimate
+```
+
+### Parametric bootstrap
+
+Responses are simulated from the fitted model with
+`type = "quantile"` at uniform random numbers, one per row, and the model is
+fitted again to each simulated data set:
+
+```{r bootstrap}
+set.seed(2026)
+used <- subset(LossAversion, invest > 0 & invest < 1)
+
+boot <- replicate(200, {
+  used$invest <- predict(loss,
+    type = "quantile", at = runif(nrow(used)), elementwise = TRUE
+  )
+  refit <- gkwreg(formula(loss),
+    data = used, family = "kw", control = gkw_control(hessian = FALSE)
+  )
+  predict(refit, newdata = players)
+})
+se_boot <- apply(boot, 1, sd)
+se_boot
+```
+
+`hessian = FALSE` skips the standard errors, which the refits do not need.
+
+### Delta method
+
+The mean of the Kumaraswamy distribution is
+$\beta \, B(1 + 1/\alpha, \beta)$. Written as a function of the coefficients,
+its derivatives and `vcov()` give the standard error without refitting:
+
+```{r delta, eval = requireNamespace("numDeriv", quietly = TRUE)}
+xlev <- lapply(used[c("grade", "arrangement", "male")], levels)
+X_alpha <- model.matrix(~ grade * (arrangement + age) + male, players,
+                        xlev = xlev)
+X_beta <- model.matrix(~ arrangement + male + grade, players, xlev = xlev)
+
+kw_mean <- function(b) {
+  in_alpha <- seq_len(ncol(X_alpha))
+  alpha <- exp(X_alpha %*% b[in_alpha])
+  beta <- exp(X_beta %*% b[-in_alpha])
+  drop(beta * beta(1 + 1 / alpha, beta))
+}
+all.equal(kw_mean(coef(loss)), estimate, check.attributes = FALSE)
+
+J <- numDeriv::jacobian(kw_mean, coef(loss))
+se_delta <- sqrt(diag(J %*% vcov(loss) %*% t(J)))
+data.frame(
+  arrangement = players$arrangement, estimate,
+  lower = estimate - 1.96 * se_delta, upper = estimate + 1.96 * se_delta,
+  se_delta, se_boot
+)
+```
+
+The delta-method and bootstrap standard errors should be similar. A clear disagreement indicates that
+the normal approximation is poor for the sample at hand.
+
+## Beyond the mean
+
+A fitted model describes the whole distribution of the response.
+`predict()` evaluates it at the points in `at`: with `elementwise = FALSE` every
+point is used for every row, and the result is a matrix.
+
+```{r distribution}
+# Central 80% prediction interval and median
+predict(loss,
+  newdata = players, type = "quantile", at = c(0.1, 0.5, 0.9),
+  elementwise = FALSE
+)
+
+# Probability of a share above 0.5 and above 0.9, given 0 < invest < 1
+1 - predict(loss,
+  newdata = players, type = "probability", at = c(0.5, 0.9),
+  elementwise = FALSE
+)
+```
+
+These intervals describe the variation of single responses at the estimated
+parameters; they do not include the uncertainty of the estimates. They also
+refer only to shares strictly between 0 and 1:
+`r num(100 * mean(LossAversion$invest %in% c(0, 1)), 1)`% of all the responses
+are equal to 0 or 1 and are not described by the model.
+
+```{r density}
+y <- seq(0.005, 0.995, by = 0.005)
+dens <- predict(loss,
+  newdata = players, type = "density", at = y, elementwise = FALSE
+)
+matplot(y, t(dens), type = "l", lty = 1:2, lwd = 2, col = 1,
+        xlab = "Invested share", ylab = "Density")
+legend("topleft", players$arrangement, lty = 1:2, lwd = 2, bty = "n")
+```
+
+With `elementwise = TRUE`, value $i$ of `at` is used for row $i$. This is how to
+evaluate each observation under its own distribution, as in the cross-validation
+and the bootstrap above.
+
+## Optimizer settings
+
+`gkw_control()` sets the optimizer, its limits and its starting values. Two
+optimizers that reach the same log-likelihood are a simple check of convergence.
+Both start from the same point, so agreement does not exclude a local maximum:
+
+```{r control}
+bfgs <- update(loss, control = gkw_control(method = "BFGS"))
+c(nlminb = logLik(loss), BFGS = logLik(bfgs))
+```
+
+`start` takes a named list with one vector per parameter. This is useful to
+continue from a similar model, here from constant $\beta$ to $\beta$ changing
+with the arrangement:
+
+```{r start}
+small <- gkwreg(invest ~ grade + age, data = used, family = "kw")
+b <- coef(small)
+start <- list(
+  alpha = unname(b[startsWith(names(b), "alpha:")]),
+  beta = c(unname(b[startsWith(names(b), "beta:")]), 0)
+)
+larger <- gkwreg(invest ~ grade + age | arrangement,
+  data = used, family = "kw", control = gkw_control(start = start)
+)
+lrtest(small, larger)
+```
+
+The families `"bkw"`, `"kkw"` and `"gkw"` try several starting points by
+default because their likelihood may have several local maxima. With `start`
+only the given point is used, so compare the result with the default fit.
+
+A fit that reaches `maxit` is returned with a warning and
+`convergence = FALSE`:
+
+```{r maxit, warning = TRUE}
+short <- update(loss, control = gkw_control(maxit = 2, hessian = FALSE))
+short$convergence
+```
+
+## Custom diagnostics
+
+`save_diagnostics = TRUE` returns the data behind the plots, including the
+simulated envelope of the half-normal plot. They can be used in any other graph
+or summarized:
+
+```{r diagnostics}
+diag_data <- plot(loss, which = 3, seed = 2026, save_diagnostics = TRUE)
+
+# Share of the points of the half-normal plot outside the envelope
+with(diag_data$data, mean(abs(resid) < hn_lower | abs(resid) > hn_upper))
+```
+
+The envelope is pointwise with level 0.9 (argument `level`): when the model is
+correct, each point falls outside with probability of about 0.1. The points are
+ordered and therefore dependent, so the share outside varies much between
+samples.
+
+`use_ggplot = TRUE` draws the same panels with ggplot2, and `theme_fn` sets the
+theme:
+
+```{r ggplot, eval = requireNamespace("ggplot2", quietly = TRUE)}
+plot(loss,
+  which = 2, type = "pearson", use_ggplot = TRUE,
+  theme_fn = ggplot2::theme_bw
+)
+```
+
+## Missing values
+
+Rows with a missing value in any part of the formula are dropped. Fitted values
+and residuals have one element for each row used, also with
+`na.action = na.exclude`:
+
+```{r missing}
+data(GasolineYield)
+gasoline <- GasolineYield
+gasoline$temp[3] <- NA
+
+gas <- gkwreg(yield ~ temp, data = gasoline, family = "kw")
+c(rows = nrow(gasoline), used = nobs(gas), residuals = length(residuals(gas)))
+```
+
+The row names of the model frame say which rows were used, and align the
+results with the data:
+
+```{r missing-align}
+gasoline$residual <- NA
+gasoline[rownames(model.frame(gas)), "residual"] <- residuals(gas)
+head(gasoline[c("yield", "temp", "residual")], 4)
+```
+
+In `predict()` a row of `newdata` with a missing value gives `NA`, so the result
+keeps the length of the data:
+
+```{r missing-predict}
+head(predict(gas, newdata = gasoline), 4)
+```
+
+## What the models do not cover
+
+- The response must lie strictly between 0 and 1. Data with many exact zeros or
+  ones need a model for them.
+- Observations are treated as independent. There are no random effects.
+- There is no argument for observation weights, and `offset()` terms in the
+  formula are an error.
