@@ -128,6 +128,49 @@ test_that("the log-density is accurate at extreme responses and parameters", {
   }
 })
 
+# Large alpha with a small lambda: alpha log(y) and log(v) are both huge and
+# cancel in the density, which is of ordinary size. The reference values are
+# the log-density and its gradient in the log-parameters from 400-digit
+# arithmetic; gkwdist loses digits at these points.
+test_that("the log-density is accurate where alpha log(y) and log(v) cancel", {
+  # Columns: y, log-parameters (alpha, beta, gamma, delta, lambda),
+  # log-density, gradient
+  exact <- matrix(c(
+    0.3, 30, 0, 0.5, 0.2, -30, 0.4110744099642147, -0.35478598442799714,
+    1.052978638736273e-13, -0.25137380473230974, 0.3730239099558113,
+    -0.35478598442799714,
+    0.3, 50, 2, 0.5, -1, -51, 0.026739447359729859, 0.56215752204238005,
+    7.0141834579536482e-23, 0.52651158174100956, -0.0012918210030499032,
+    0.56215752204238005,
+    0.9, 33, -3, -1, 1, -31, -0.28273820021716139, 2.5096963938547829,
+    -6.6756541278565339e-14, 1.2194787713503035, -1.3782324731470309,
+    2.5096963938549831,
+    0.02, 40, 9, -20, -4, -20, 6.1280832541969618e-11, -2.912023005428146,
+    4.248354255291589e-18, -2.9120230053668652, 6.0476352863189594e-11,
+    -2.912023005428146,
+    0.5, 60, 20, 1, 0.7, -60, 0.59474268873260355, 0.51165762616439695,
+    6.1692168305695217e-27, 0.43013908199282332, 0.070409604279376453,
+    0.51165762616439695,
+    0.99, 45, 5, 0.3, 2, -41, -0.086514277193702614, 5.8055335628659971,
+    -1.3687034258029494e-17, 2.4152510194605474, -5.203609264947283,
+    5.805533562865997
+  ), ncol = 12L, byrow = TRUE)
+  modeled <- oracle_modeled[["gkw"]]
+  expect_identical(modeled, c("alpha", "beta", "gamma", "delta", "lambda"))
+  X <- stats::setNames(rep(list(matrix(1, 1L, 1L)), 5L), modeled)
+  links <- stats::setNames(as.list(rep("log", 5L)), modeled)
+  value_error <- grad_error <- numeric(nrow(exact))
+  for (i in seq_len(nrow(exact))) {
+    obj <- .gkw_tmb_object("gkw", X, exact[i, 1L], links, list())
+    eta <- exact[i, 2:6]
+    value_error[i] <- abs(-obj$fn(eta) - exact[i, 7L])
+    grad_error[i] <- max(abs(-as.numeric(obj$gr(eta)) - exact[i, 8:12]))
+  }
+  # Observed: 6e-15 and 1e-14 at most
+  expect_lt(max(value_error), 1e-12)
+  expect_lt(max(grad_error), 1e-12)
+})
+
 # Every link at linear predictors from -30 to 30, one parameter at a time, in
 # a one-observation model: the objective agrees with the gkwdist log-density
 # at the oracle's inverse link to 1e-10 (relative, absolute below 1), and the
