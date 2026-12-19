@@ -84,8 +84,8 @@ Code written for 2.x may need the edits listed under "Breaking changes".
 ## Documentation and dependencies
 
 * Help pages are short reference pages with fast examples.
-* New vignette `vignette("gkwreg")`. The simulation study comparing
-  **gkwreg** and **betareg** is an article on the package website.
+* New vignettes `vignette("gkwreg")` and `vignette("advanced")`. The comparison
+  of **gkwreg** and **betareg** is an article on the package website.
 * Dataset pages state the dimensions and variables of the data and name
   their sources.
 * **Rcpp**, **RcppArmadillo**, **magrittr** and **ggpubr** are not used.

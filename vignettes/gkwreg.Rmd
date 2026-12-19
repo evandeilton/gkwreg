@@ -242,6 +242,9 @@ covariates in the flagged parameters, or try other starting values with
 
 ## Where to go next
 
+- `vignette("advanced", package = "gkwreg")` covers links and their bounds,
+  tests across families, intervals for predicted means, optimizer settings and
+  custom diagnostics.
 - `?gkwreg` describes the families, the links and the components of a
   fitted model; `?gkw_control` describes the optimizer settings.
 - `?predict.gkwreg`, `?residuals.gkwreg` and `?plot.gkwreg` describe all

@@ -112,6 +112,9 @@ plot of the residuals with a simulated envelope.
 
 - `vignette("gkwreg", package = "gkwreg")`, *Getting started with gkwreg*:
   fitting, comparing, predicting, and diagnosing a model.
+- `vignette("advanced", package = "gkwreg")`, *Advanced regression modeling
+  with gkwreg*: links, tests across families, intervals for predicted means,
+  and optimizer settings.
 - [Articles](https://evandeilton.github.io/gkwreg/articles/) on the package
   website, including a comparison of gkwreg and betareg on simulated
   and real data.
