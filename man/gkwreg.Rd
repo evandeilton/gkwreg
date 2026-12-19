@@ -241,10 +241,16 @@ estimates.
 
 Without starting values in \code{control}, the coefficients of the families
 \code{"kw"}, \code{"beta"}, \code{"ekw"} and \code{"mc"} start at zero.
+With a bounded link, zero puts the parameter in the middle of its range, so
+the fit also starts from the point with the bounded parameters at 1, where
+the bound and the design allow it, and, for these four families, from the
+estimates under the log link. The solution with the highest log-likelihood
+is kept.
 For \code{"gkw"}, \code{"kkw"} and \code{"bkw"} the log-likelihood can have
 several local maxima and nearly flat directions, so the fit starts from
 several points and keeps the solution with the highest log-likelihood:
-zero; zero with \eqn{\delta} at 1 and at \eqn{e^2}; the estimates of
+zero and, with bounded links, the bounded parameters at 1; the same points
+with \eqn{\delta} at 1 and at \eqn{e^2}; the estimates of
 the nested families (\code{"kw"} and \code{"ekw"} for \code{"kkw"}, with
 \eqn{\delta = 0.01} in place of their \eqn{\delta = 0}; \code{"kw"} and
 \code{"beta"} for \code{"bkw"}; \code{"kkw"} and \code{"bkw"} for
