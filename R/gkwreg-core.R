@@ -765,6 +765,10 @@ gkwreg <- function(formula,
 }
 
 
+# Distribution parameters in the order of the compiled code
+.gkw_all_params <- c("alpha", "beta", "gamma", "delta", "lambda")
+
+
 #' TMB Object of a GKw Regression
 #'
 #' @param family Family name.
@@ -780,14 +784,13 @@ gkwreg <- function(formula,
 #' @noRd
 .gkw_tmb_object <- function(family, X, y, link, link_scale, silent = TRUE) {
   info <- .get_family_param_info(family)
-  all_params <- c("alpha", "beta", "gamma", "delta", "lambda")
 
   data <- list(y = y, link = rep(.gkw_links[["log"]], 5L), scale = rep(1, 5L))
   parameters <- list()
   map <- list()
 
-  for (k in seq_along(all_params)) {
-    p <- all_params[k]
+  for (k in seq_along(.gkw_all_params)) {
+    p <- .gkw_all_params[k]
     coef_name <- paste0("beta", k)
     if (p %in% info$names) {
       data[[paste0("X", k)]] <- X[[p]]
@@ -807,6 +810,50 @@ gkwreg <- function(formula,
     data = data, parameters = parameters, map = map, DLL = "gkwreg",
     silent = silent
   )
+}
+
+
+#' Closed-Form Negative Log-Likelihood of a GKw Regression
+#'
+#' @param family,X,y,link,link_scale As in \code{.gkw_tmb_object()}, whose
+#'   objective, gradient and Hessian have the same values.
+#' @return A function of the coefficients \code{b}, in the order of
+#'   \code{.gkw_tmb_object()}, and of \code{order}: 0 for the value, 1 for
+#'   the gradient as well and 2 for the Hessian as well. It returns a list with
+#'   \code{value} (\code{Inf} when not finite), \code{gradient} and
+#'   \code{hessian}, computed in \code{src/likelihood.cpp}.
+#' @noRd
+.gkw_closed_form <- function(family, X, y, link, link_scale) {
+  info <- .get_family_param_info(family)
+  designs <- vector("list", 5L)
+  codes <- rep(.gkw_links[["log"]], 5L)
+  log_scale <- fixed <- numeric(5L)
+
+  for (k in seq_along(.gkw_all_params)) {
+    p <- .gkw_all_params[k]
+    if (p %in% info$names) {
+      design <- X[[p]]
+      storage.mode(design) <- "double"
+      designs[[k]] <- design
+      codes[k] <- .gkw_links[[link[[p]]]]
+      if (link[[p]] %in% .gkw_bounded_links) {
+        log_scale[k] <- log(link_scale[[p]])
+      }
+    } else {
+      # -Inf for delta = 0
+      fixed[k] <- log(info$fixed[[p]])
+    }
+  }
+  y <- as.double(y)
+
+  function(b, order = 2L) {
+    out <- .Call(
+      C_gkw_likelihood, y, designs, codes, log_scale, fixed,
+      as.double(b), as.integer(order)
+    )
+    names(out) <- c("value", "gradient", "hessian")
+    out
+  }
 }
 
 
