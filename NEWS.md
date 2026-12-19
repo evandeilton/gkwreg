@@ -8,7 +8,8 @@ Code written for 2.x may need the edits listed under "Breaking changes".
 * The model is compiled when the package is installed. Fitting needs no C++
   compiler and starts immediately.
 * One likelihood serves the seven families. It is accurate for responses next
-  to 0 and 1, which are used as given, without truncation.
+  to 0 and 1, which are used as given, without truncation, and when `alpha` is
+  very large and `lambda` very small.
 * `family = "gkw"` is fitted by maximum likelihood, without a penalty.
 * `gkw`, `kkw` and `bkw` fits start from several points, including the fits of
   their nested families, and keep the best one.

@@ -22,15 +22,6 @@ Float log1mexp(const Float &a) {
   return a > -M_LN2 ? log(-expm1(a)) : log1p(-exp(a));
 }
 
-// cloglog(exp(a)) = log(-log(1 - exp(a))) for a < 0. Below -37 the series
-// -log(1 - e) = e (1 + e / 2 + ...) gives a + e / 2 to double precision,
-// where 1 - exp(a) rounds to 1 and exp(a) eventually underflows.
-template <class Float>
-Float cloglog_exp(const Float &a) {
-  if (a < -37.) return a + 0.5 * exp(a);
-  return log(-log1mexp(a));
-}
-
 // log(1 - exp(-exp(t))): log of the inverse cloglog. Below -37,
 // 1 - exp(-u) = u (1 - u / 2 + ...) with u = exp(t) gives t - u / 2.
 template <class Float>
@@ -38,6 +29,23 @@ Float log_invcloglog(const Float &t) {
   if (t < -37.) return t - 0.5 * exp(t);
   Float mu = -exp(t);
   return log1mexp(mu);
+}
+
+// cloglog(exp(a)) - a = log(-log(1 - exp(a))) - a for a < 0, and
+// t - log_invcloglog(t). Both stay small where their two terms are large:
+// below -37 the series -log(1 - e) = e (1 + e / 2 + ...) gives e / 2, with
+// e = exp(a) or exp(t), to double precision.
+template <class Float>
+Float cloglog_exp_remainder(const Float &a) {
+  if (a < -37.) return 0.5 * exp(a);
+  return log(-log1mexp(a)) - a;
+}
+
+template <class Float>
+Float log_invcloglog_remainder(const Float &t) {
+  if (t < -37.) return 0.5 * exp(t);
+  Float mu = -exp(t);
+  return t - log1mexp(mu);
 }
 
 // cloglog(1 - p) at t = cloglog(p): log(-log(1 - exp(-exp(t)))). With
@@ -84,19 +92,21 @@ Float log_beta_fn(const Float &a, const Float &b) {
 
 // Atomic versions: the branches are taken at every evaluation, not once when
 // the tape is recorded, and the derivatives are exact.
-TMB_BIND_ATOMIC(cloglog_exp_atomic, 1, cloglog_exp(x[0]))
+TMB_BIND_ATOMIC(cloglog_exp_remainder_atomic, 1, cloglog_exp_remainder(x[0]))
 TMB_BIND_ATOMIC(log_invcloglog_atomic, 1, log_invcloglog(x[0]))
+TMB_BIND_ATOMIC(
+  log_invcloglog_remainder_atomic, 1, log_invcloglog_remainder(x[0]))
 TMB_BIND_ATOMIC(cloglog_complement_atomic, 1, cloglog_complement(x[0]))
 TMB_BIND_ATOMIC(log_beta_fn_atomic, 11, log_beta_fn(x[0], x[1]))
 
 }  // namespace gkw
 
 template <class Type>
-Type cloglog_exp(Type a) {
+Type cloglog_exp_remainder(Type a) {
   CppAD::vector<Type> tx(2);
   tx[0] = a;
   tx[1] = 0;  // derivative order
-  return gkw::cloglog_exp_atomic(tx)[0];
+  return gkw::cloglog_exp_remainder_atomic(tx)[0];
 }
 
 template <class Type>
@@ -105,6 +115,14 @@ Type log_invcloglog(Type t) {
   tx[0] = t;
   tx[1] = 0;
   return gkw::log_invcloglog_atomic(tx)[0];
+}
+
+template <class Type>
+Type log_invcloglog_remainder(Type t) {
+  CppAD::vector<Type> tx(2);
+  tx[0] = t;
+  tx[1] = 0;
+  return gkw::log_invcloglog_remainder_atomic(tx)[0];
 }
 
 template <class Type>
@@ -208,10 +226,11 @@ Type objective_function<Type>::operator()() {
     Type log_y = log(y(i));
     // On the cloglog scale, cloglog(p) = log(-log(1 - p)), powers of 1 - p
     // are sums, so no intermediate quantity rounds to 0 or 1:
-    //   cloglog(y^alpha)             = cloglog_exp(alpha log y)
+    //   cloglog(y^alpha)             = alpha log(y) + r_ya
     //   cloglog(v)                   = log(beta) + cloglog(y^alpha)
     //   cloglog(1 - v^lambda)        = log(lambda) + cloglog(1 - v)
-    Type c_ya = cloglog_exp(alpha * log_y);
+    Type r_ya = cloglog_exp_remainder(alpha * log_y);
+    Type c_ya = alpha * log_y + r_ya;
     Type c_v = log_beta + c_ya;
     Type c_z = log_lambda + cloglog_complement(c_v);
     // log(v) and log(1 - v^lambda): finite, so a term with a zero exponent
@@ -222,11 +241,16 @@ Type objective_function<Type>::operator()() {
     // beta log(1 - y^alpha) = -exp(c_v); zero for beta = 1
     Type beta_term = exp(c_ya) - exp(c_v);
 
-    // Log-density, term by term as in the formula at the top
-    nll -= log_lambda + log_alpha + log_beta +
-      (alpha - Type(1)) * log_y +
+    // log(beta) + alpha log(y) - log(v). For a large alpha the last two
+    // terms are large and cancel; the remainders keep the small result.
+    Type ratio_term = log_invcloglog_remainder(c_v) - r_ya;
+
+    // Log-density of the formula at the top, with the factors
+    // beta y^alpha / v taken together
+    nll -= log_lambda + log_alpha - log_y +
+      ratio_term +
       beta_term +
-      (gamma * lambda - Type(1)) * log_v +
+      gamma * lambda * log_v +
       delta * log_z -
       log_beta_fn(gamma, delta + Type(1));
   }
