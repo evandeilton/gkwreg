@@ -71,11 +71,6 @@
 
     
     
-<blockquote>
-<p><strong>Note.</strong> The stored results were computed with gkwreg
-2.1.18.9000; this page was built with gkwreg 3.0.0. Run
-<code>data-raw/vignette-simulations.R</code> to recompute them.</p>
-</blockquote>
 <p>This article compares the regression models of gkwreg with beta
 regression as implemented in <a href="https://CRAN.R-project.org/package=betareg" class="external-link">betareg</a>, on
 simulated data for which the data-generating process is known. It asks
@@ -83,9 +78,9 @@ three questions: how much predictive accuracy is lost by fitting the
 wrong family, how often each fit ends with a warning, and how long the
 fits take. The results come from a stored Monte Carlo study, generated
 by the script <code>data-raw/vignette-simulations.R</code> of the
-package sources with gkwreg 2.1.18.9000, gkwdist 1.1.8, betareg 3.2.5
-and R version 4.6.1 (2026-06-24) on 2026-12-18. All tables and all
-numbers in the text are computed from that object.</p>
+package sources with gkwreg 3.0.0, gkwdist 1.1.8, betareg 3.2.5 and R
+version 4.6.1 (2026-06-24) on 2026-12-19. All tables and all numbers in
+the text are computed from that object.</p>
 <div class="section level2">
 <h2 id="design">Design<a class="anchor" aria-label="anchor" href="#design"></a>
 </h2>
@@ -280,8 +275,8 @@ observations, 200 replicates each. Every replicate has its own seed, a
 training sample and an independent test sample of 1000 observations; all
 methods use the same two samples. The five-parameter model is much
 slower to fit (see the timing section) and is fitted in the first 50
-replicates of each cell. The study has 10500 fits and ran in 7.3 minutes
-on 4 cores.</p>
+replicates of each cell. The study has 10500 fits and ran in 4.4 minutes
+on 8 cores.</p>
 <p>The metrics, all computed on the test sample from
 <code>predict(newdata = )</code> of each package, are:</p>
 <ul>
@@ -1214,40 +1209,40 @@ milliseconds.</caption>
 <tbody>
 <tr class="odd">
 <td align="left">betareg</td>
-<td align="right">7</td>
-<td align="right">13</td>
+<td align="right">8</td>
+<td align="right">15</td>
 </tr>
 <tr class="even">
 <td align="left">gkwreg beta</td>
-<td align="right">8</td>
-<td align="right">24</td>
+<td align="right">9</td>
+<td align="right">26</td>
 </tr>
 <tr class="odd">
 <td align="left">gkwreg kw</td>
-<td align="right">6</td>
+<td align="right">7</td>
 <td align="right">17</td>
 </tr>
 <tr class="even">
 <td align="left">gkwreg ekw</td>
-<td align="right">11</td>
-<td align="right">37</td>
+<td align="right">12</td>
+<td align="right">39</td>
 </tr>
 <tr class="odd">
 <td align="left">gkwreg mc</td>
-<td align="right">11</td>
-<td align="right">36</td>
+<td align="right">12</td>
+<td align="right">37</td>
 </tr>
 <tr class="even">
 <td align="left">gkwreg gkw</td>
-<td align="right">297</td>
-<td align="right">1268</td>
+<td align="right">310</td>
+<td align="right">1302</td>
 </tr>
 </tbody>
 </table>
-<p>The times were measured while 4 fits ran in parallel, so they are
+<p>The times were measured while 8 fits ran in parallel, so they are
 indicative. With 500 observations the two- and three-parameter gkwreg
-models take 17 to 37 milliseconds, against 13 for betareg; the
-five-parameter model takes 75 times as long as the Kumaraswamy
+models take 17 to 39 milliseconds, against 15 for betareg; the
+five-parameter model takes 77 times as long as the Kumaraswamy
 model.</p>
 </div>
 <div class="section level2">
