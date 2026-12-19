@@ -7,8 +7,6 @@
 // The sub-families are the same density with constant parameters: their
 // coefficients are held fixed from R.
 
-#define TMB_LIB_INIT R_init_gkwreg
-
 #include <TMB.hpp>
 
 namespace gkw {
@@ -256,4 +254,23 @@ Type objective_function<Type>::operator()() {
   }
 
   return nll;
+}
+
+// Registered routines: those of TMB and the moments in moments.cpp
+extern "C" {
+
+SEXP gkw_moments(SEXP log_params);
+
+static const R_CallMethodDef call_entries[] = {
+  TMB_CALLDEFS,
+  {"C_gkw_moments", (DL_FUNC) &gkw_moments, 1},
+  {NULL, NULL, 0}
+};
+
+void R_init_gkwreg(DllInfo *dll) {
+  R_registerRoutines(dll, NULL, call_entries, NULL, NULL);
+  R_useDynamicSymbols(dll, FALSE);
+  TMB_CCALLABLES("gkwreg");
+}
+
 }

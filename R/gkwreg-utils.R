@@ -485,174 +485,19 @@
 }
 
 
-#' Mean and Variance by Adaptive Quadrature, One Parameter Row
+#' Mean and Variance by Adaptive Quadrature
 #'
-#' @param p Numeric vector alpha, beta, gamma, delta, lambda.
-#' @return \code{c(E(Y), Var(Y))}, with \code{NA} for a moment that is not
-#'   determined to a relative error of 1e-8.
-#' @noRd
-.gkw_moments_integrate <- function(p) {
-  # Accuracy warnings of the distribution function are covered by the error
-  # check of the integral
-  cdf <- function(y, lower.tail = TRUE) {
-    suppressWarnings(
-      gkwdist::pgkw(y, p[1L], p[2L], p[3L], p[4L], p[5L], lower.tail = lower.tail)
-    )
-  }
-  # The tail probabilities used below are within the range of a double
-  log_cdf <- function(y, lower.tail) log(cdf(y, lower.tail))
-
-  # Split points at quantiles of both tails, with probabilities on a log
-  # scale, so that every piece holds a comparable share of the mass. Each
-  # quantile is bracketed on a fixed grid, y from 1e-275 to 1 - 1e-16, and
-  # refined by 50 bisection steps on the distribution function, vectorized
-  # over the quantiles: the cost has a fixed bound.
-  y_grid <- stats::plogis(pi * sinh(seq(-6, 3.2, by = 0.05)))
-  tail_probs <- log(10) * -c(300, 150, 75, 40, 20, 12, 8, 4, 2, 1)
-  quantiles <- function(probs, lower.tail) {
-    values <- log_cdf(y_grid, lower.tail)
-    # log F increases and log S decreases in y: bracket the crossing
-    index <- vapply(probs, function(prob) {
-      above <- which(values >= prob)
-      if (!length(above)) NA_integer_ else if (lower.tail) above[1L] else above[length(above)]
-    }, integer(1))
-    inner <- index + if (lower.tail) -1L else 1L
-    ok <- !is.na(index) & inner >= 1L & inner <= length(y_grid)
-    if (!any(ok)) {
-      return(numeric(0))
-    }
-    reached <- y_grid[index[ok]]
-    missed <- y_grid[inner[ok]]
-    for (step in seq_len(50L)) {
-      middle <- (reached + missed) / 2
-      hit <- log_cdf(middle, lower.tail) >= probs[ok]
-      hit <- hit & !is.na(hit)
-      reached[hit] <- middle[hit]
-      missed[!hit] <- middle[!hit]
-    }
-    reached
-  }
-  cuts <- c(
-    quantiles(c(tail_probs, log(c(0.3, 0.5, 0.7))), TRUE),
-    quantiles(tail_probs, FALSE)
-  )
-  cuts <- sort(unique(cuts[is.finite(cuts) & cuts > 0 & cuts < 1]))
-
-  # Integral of f over (lower, upper), piece by piece; NA unless the summed
-  # error estimates are within 1e-8 of a positive value
-  piecewise <- function(f, lower, upper) {
-    points <- c(lower, cuts[cuts > lower & cuts < upper], upper)
-    value <- error <- 0
-    for (i in seq_len(length(points) - 1L)) {
-      piece <- tryCatch(
-        stats::integrate(f, points[i], points[i + 1L],
-          rel.tol = 1e-10, abs.tol = 0, subdivisions = 200L,
-          stop.on.error = FALSE
-        ),
-        error = function(e) NULL
-      )
-      if (is.null(piece)) {
-        return(NA_real_)
-      }
-      value <- value + piece$value
-      error <- error + piece$abs.error
-    }
-    if (is.finite(value) && value > 0 && error <= 1e-8 * value) value else NA_real_
-  }
-
-  # E(Y) = int_0^1 S(y) dy, S = 1 - F
-  mu <- piecewise(function(y) cdf(y, lower.tail = FALSE), 0, 1)
-  if (is.na(mu)) {
-    return(c(NA_real_, NA_real_))
-  }
-
-  # Var(Y) = int_0^mu 2 (mu - y) F(y) dy + int_mu^1 2 (y - mu) S(y) dy, by
-  # parts on each side of mu; both terms are positive, so nothing cancels
-  variance <- piecewise(function(y) 2 * (mu - y) * cdf(y), 0, mu) +
-    piecewise(function(y) 2 * (y - mu) * cdf(y, lower.tail = FALSE), mu, 1)
-
-  c(mu, variance)
-}
-
-
-#' First Two Moments by Tanh-Sinh Quadrature
-#'
-#' @param params Matrix of finite parameter rows (alpha, beta, gamma, delta,
-#'   lambda).
-#' @return Two-column matrix with E(Y) and Var(Y).
+#' @param params Matrix of parameter rows (alpha, beta, gamma, delta, lambda)
+#'   inside the parameter space.
+#' @return Two-column matrix with E(Y) and Var(Y), computed in
+#'   \code{src/moments.cpp}; \code{NA} for a moment whose estimated relative
+#'   error is above 1e-8.
 #' @noRd
 .gkw_moments_quadrature <- function(params) {
-  n <- nrow(params)
-  out <- matrix(NA_real_, n, 2L)
-  sums <- matrix(0, n, 2L)
-  previous <- matrix(NA_real_, n, 2L)
-  pending <- seq_len(n)
-
-  # Relative agreement required between two successive step sizes
-  tol <- 1e-8
-  # The trapezoidal rule in t, with y = 1 / (1 + exp(-pi sinh(t))) and
-  # dy = pi cosh(t) y (1 - y) dt on [-6, 6], is exact to rounding for
-  # integrands with algebraic end-point behavior; y reaches down to 1e-275
-  t_max <- 6
-  step <- 0.125
-
-  for (level in 1:4) {
-    # Halving the step adds the nodes halfway between the existing ones
-    t <- if (level == 1L) {
-      seq(-t_max, t_max, by = step)
-    } else {
-      step <- step / 2
-      seq(-t_max + step, t_max - step, by = 2 * step)
-    }
-    x <- pi * sinh(t)
-    y <- stats::plogis(x)
-    w <- pi * cosh(t) * y * stats::plogis(-x)
-
-    # Blocks of rows bound the size of the node-by-row evaluation
-    for (rows in split(pending, ceiling(seq_along(pending) / 2000L))) {
-      i <- rep(rows, each = length(y))
-      # Accuracy warnings of the distribution function are covered by the
-      # agreement check between step sizes
-      surv <- matrix(
-        suppressWarnings(
-          gkwdist::pgkw(y, params[i, 1L], params[i, 2L], params[i, 3L],
-            params[i, 4L], params[i, 5L],
-            lower.tail = FALSE
-          )
-        ),
-        nrow = length(y)
-      )
-      # E(Y) = int_0^1 S(y) dy and E(Y^2) = int_0^1 2 y S(y) dy, S = 1 - F
-      sums[rows, ] <- sums[rows, , drop = FALSE] +
-        cbind(drop(w %*% surv), drop((2 * w * y) %*% surv))
-    }
-    # Var(Y) = E(Y^2) - E(Y)^2
-    est <- step * sums[pending, , drop = FALSE]
-    est[, 2L] <- est[, 2L] - est[, 1L]^2
-
-    if (level > 1L) {
-      # Two successive steps must agree on a positive mean and on a variance
-      # above 1e-6 of the squared mean; below that E(Y^2) - E(Y)^2 has lost
-      # its digits
-      old <- previous[pending, , drop = FALSE]
-      agree <- est[, 1L] > 0 & est[, 2L] > 1e-6 * est[, 1L]^2 &
-        abs(est[, 1L] - old[, 1L]) <= tol * est[, 1L] &
-        abs(est[, 2L] - old[, 2L]) <= tol * est[, 2L]
-      agree <- agree & !is.na(agree)
-      out[pending[agree], ] <- est[agree, , drop = FALSE]
-      est <- est[!agree, , drop = FALSE]
-      pending <- pending[!agree]
-      if (length(pending) == 0L) break
-    }
-    previous[pending, ] <- est
-  }
-
-  # Rows the rule does not resolve are integrated adaptively
-  for (r in pending) {
-    out[r, ] <- .gkw_moments_integrate(params[r, ])
-  }
-
-  out
+  # delta = 0 gives -Inf, which the routine accepts
+  log_params <- log(params)
+  storage.mode(log_params) <- "double"
+  .Call(C_gkw_moments, log_params)
 }
 
 
@@ -691,13 +536,12 @@
   }
   p <- params[ok, , drop = FALSE]
 
-  # Var(Y) = E(Y^2) - E(Y)^2. At or below 1e-6 of the squared mean the
-  # difference has lost its digits and the variance is integrated adaptively
+  # Var(Y) = E(Y^2) - E(Y)^2. At or below 1e-3 of the squared mean the
+  # difference loses digits and the variance is integrated
   from_raw <- function(m1, m2) {
     v <- m2 - m1^2
-    for (r in which(v <= 1e-6 * m1^2)) {
-      v[r] <- .gkw_moments_integrate(p[r, ])[2L]
-    }
+    r <- which(v <= 1e-3 * m1^2)
+    if (length(r)) v[r] <- .gkw_moments_quadrature(p[r, , drop = FALSE])[, 2L]
     cbind(m1, v)
   }
 
