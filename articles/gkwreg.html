@@ -37,7 +37,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><hr class="dropdown-divider"></li>
+<li><a class="dropdown-item" href="../articles/advanced.html">Advanced regression modeling with gkwreg</a></li>
+    <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Studies</h6></li>
     <li><a class="dropdown-item" href="../articles/gkwreg-vs-betareg.html">gkwreg and betareg: simulated and real data</a></li>
   </ul>
@@ -402,6 +403,10 @@ try other starting values with <code>gkw_control(start = )</code>.</p>
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
 </h2>
 <ul>
+<li>
+<code><a href="../articles/advanced.html">vignette("advanced", package = "gkwreg")</a></code> covers links
+and their bounds, tests across families, intervals for predicted means,
+optimizer settings and custom diagnostics.</li>
 <li>
 <code><a href="../reference/gkwreg.html">?gkwreg</a></code> describes the families, the links and the
 components of a fitted model; <code><a href="../reference/gkw_control.html">?gkw_control</a></code> describes the

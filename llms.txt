@@ -119,6 +119,9 @@ with a simulated envelope.
 - [`vignette("gkwreg", package = "gkwreg")`](https://evandeilton.github.io/gkwreg/articles/gkwreg.md),
   *Getting started with gkwreg*: fitting, comparing, predicting, and
   diagnosing a model.
+- [`vignette("advanced", package = "gkwreg")`](https://evandeilton.github.io/gkwreg/articles/advanced.md),
+  *Advanced regression modeling with gkwreg*: links, tests across
+  families, intervals for predicted means, and optimizer settings.
 - [Articles](https://evandeilton.github.io/gkwreg/articles/) on the
   package website, including a comparison of gkwreg and betareg on
   simulated and real data.
@@ -274,6 +277,8 @@ Formula, family, model frame and refitting.
 
 - [Getting started with
   gkwreg](https://evandeilton.github.io/gkwreg/articles/gkwreg.md):
+- [Advanced regression modeling with
+  gkwreg](https://evandeilton.github.io/gkwreg/articles/advanced.md):
 
 ### Studies
 

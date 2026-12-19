@@ -293,6 +293,9 @@ try other starting values with `gkw_control(start = )`.
 
 ## Where to go next
 
+- [`vignette("advanced", package = "gkwreg")`](https://evandeilton.github.io/gkwreg/articles/advanced.md)
+  covers links and their bounds, tests across families, intervals for
+  predicted means, optimizer settings and custom diagnostics.
 - [`?gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
   describes the families, the links and the components of a fitted
   model;

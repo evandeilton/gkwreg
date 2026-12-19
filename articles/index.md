@@ -4,6 +4,8 @@
 
 - [Getting started with
   gkwreg](https://evandeilton.github.io/gkwreg/articles/gkwreg.md):
+- [Advanced regression modeling with
+  gkwreg](https://evandeilton.github.io/gkwreg/articles/advanced.md):
 
 ### Studies
 

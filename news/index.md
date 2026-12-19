@@ -105,10 +105,12 @@ changes”.
 ### Documentation and dependencies
 
 - Help pages are short reference pages with fast examples.
-- New vignette
-  [`vignette("gkwreg")`](https://evandeilton.github.io/gkwreg/articles/gkwreg.md).
-  The simulation study comparing **gkwreg** and **betareg** is an
-  article on the package website.
+- New vignettes
+  [`vignette("gkwreg")`](https://evandeilton.github.io/gkwreg/articles/gkwreg.md)
+  and
+  [`vignette("advanced")`](https://evandeilton.github.io/gkwreg/articles/advanced.md).
+  The comparison of **gkwreg** and **betareg** is an article on the
+  package website.
 - Dataset pages state the dimensions and variables of the data and name
   their sources.
 - **Rcpp**, **RcppArmadillo**, **magrittr** and **ggpubr** are not used.
