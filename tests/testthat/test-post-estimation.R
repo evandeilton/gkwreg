@@ -421,14 +421,17 @@ test_that("'at' is matched to the rows of newdata as supplied", {
   expect_length(full, 6L)
   new$x[2] <- NA
 
-  # One value of 'at' per supplied row: elementwise, also when rows are dropped
-  expect_identical(
+  # One value of 'at' per supplied row: elementwise, also when rows are
+  # dropped. The last digit of X %*% b can depend on the number of rows.
+  expect_equal(
     predict(fit, newdata = new, type = "quantile", at = at, na.action = na.omit),
-    full[-2]
+    full[-2],
+    tolerance = 1e-12
   )
-  expect_identical(
+  expect_equal(
     unname(predict(fit, newdata = new, type = "quantile", at = at, na.action = na.exclude)),
-    replace(full, 2, NA)
+    replace(full, 2, NA),
+    tolerance = 1e-12
   )
   expect_identical(
     predict(fit, newdata = new, type = "quantile", at = at),
