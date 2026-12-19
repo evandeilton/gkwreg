@@ -67,6 +67,7 @@
 <h3 id="predictions-residuals-and-plots-3-0-0">Predictions, residuals and plots<a class="anchor" aria-label="anchor" href="#predictions-residuals-and-plots-3-0-0"></a></h3>
 <ul><li>
 <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> compute means, variances, parameters, densities, probabilities and quantiles from the fitted parameters with <strong>gkwdist</strong>. Results for the fitting data and for the same rows as <code>newdata</code> agree.</li>
+<li>Means and variances of <code>gkw</code>, <code>bkw</code>, <code>kkw</code> and <code>ekw</code> are computed in C++ by quadrature, or are <code>NA</code> with a warning when the estimated relative error is above 1e-8.</li>
 <li>
 <code>predict(newdata = )</code> uses the terms, factor levels and contrasts of the fit; missing values follow <code>na.action</code>.</li>
 <li>

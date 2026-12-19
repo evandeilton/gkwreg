@@ -165,20 +165,20 @@ the fit. A factor level absent from the fit is an error. A row whose
 parameters are outside the parameter space (a value that is not finite or
 not positive, as after overflow of an inverse link) gives <code>NA</code> with a
 warning for every type that depends on the distribution.</p>
-<p>With \(F\) the distribution function of the response given the
-parameters, the mean and the variance are
-$$E(Y) = \int_0^1 \{1 - F(y)\}\,dy, \qquad
-  Var(Y) = \int_0^1 2y\{1 - F(y)\}\,dy - E(Y)^2.$$
-Closed forms are used where they exist:
+<p>The mean and the variance have closed forms for three families:
 \(E(Y^r) = \beta B(1 + r/\alpha, \beta)\) for <code>"kw"</code>,
 \(E(Y^r) = B(\gamma + r/\lambda, \delta + 1) / B(\gamma, \delta + 1)\) for
 <code>"mc"</code>, and the moments of the Beta(\(\gamma\), \(\delta + 1\))
-distribution for <code>"beta"</code>. For the other families the integrals are
-computed by tanh-sinh quadrature, halving the step until two successive
-values agree to \(10^{-8}\) in relative terms; rows for which they do not
-agree are integrated with <code><a href="https://rdrr.io/r/stats/integrate.html" class="external-link">integrate</a></code>. A moment that
-cannot be computed to that accuracy is returned as <code>NA</code> with a
-warning.</p>
+distribution for <code>"beta"</code>. For the other families they are integrals
+over \(W \sim Beta(\gamma, \delta + 1)\),
+$$E(Y^r) = E\left[\left\{1 - (1 - W^{1/\lambda})^{1/\beta}
+  \right\}^{r/\alpha}\right],$$
+computed on the logit of \(W\) by the trapezoidal rule or, where it does
+not converge, by adaptive Gauss-Kronrod quadrature. The same integrals give
+the variance for <code>"kw"</code> and <code>"mc"</code> when it is at most
+\(10^{-3}\) times the squared mean, where the difference
+\(E(Y^2) - E(Y)^2\) loses digits. An integral whose estimated relative
+error is above \(10^{-8}\) gives <code>NA</code> with a warning.</p>
 <p>Densities, probabilities and quantiles are those of
 <code><a href="https://evandeilton.github.io/gkwdist/reference/dgkw.html" class="external-link">dgkw</a></code>, <code><a href="https://evandeilton.github.io/gkwdist/reference/pgkw.html" class="external-link">pgkw</a></code> and
 <code><a href="https://evandeilton.github.io/gkwdist/reference/qgkw.html" class="external-link">qgkw</a></code> at the predicted parameters.</p>

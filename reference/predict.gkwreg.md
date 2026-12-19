@@ -125,18 +125,19 @@ are outside the parameter space (a value that is not finite or not
 positive, as after overflow of an inverse link) gives `NA` with a
 warning for every type that depends on the distribution.
 
-With \\F\\ the distribution function of the response given the
-parameters, the mean and the variance are \$\$E(Y) = \int_0^1 \\1 -
-F(y)\\\\dy, \qquad Var(Y) = \int_0^1 2y\\1 - F(y)\\\\dy - E(Y)^2.\$\$
-Closed forms are used where they exist: \\E(Y^r) = \beta B(1 + r/\alpha,
-\beta)\\ for `"kw"`, \\E(Y^r) = B(\gamma + r/\lambda, \delta + 1) /
-B(\gamma, \delta + 1)\\ for `"mc"`, and the moments of the
-Beta(\\\gamma\\, \\\delta + 1\\) distribution for `"beta"`. For the
-other families the integrals are computed by tanh-sinh quadrature,
-halving the step until two successive values agree to \\10^{-8}\\ in
-relative terms; rows for which they do not agree are integrated with
-[`integrate`](https://rdrr.io/r/stats/integrate.html). A moment that
-cannot be computed to that accuracy is returned as `NA` with a warning.
+The mean and the variance have closed forms for three families: \\E(Y^r)
+= \beta B(1 + r/\alpha, \beta)\\ for `"kw"`, \\E(Y^r) = B(\gamma +
+r/\lambda, \delta + 1) / B(\gamma, \delta + 1)\\ for `"mc"`, and the
+moments of the Beta(\\\gamma\\, \\\delta + 1\\) distribution for
+`"beta"`. For the other families they are integrals over \\W \sim
+Beta(\gamma, \delta + 1)\\, \$\$E(Y^r) = E\left\[\left\\1 - (1 -
+W^{1/\lambda})^{1/\beta} \right\\^{r/\alpha}\right\],\$\$ computed on
+the logit of \\W\\ by the trapezoidal rule or, where it does not
+converge, by adaptive Gauss-Kronrod quadrature. The same integrals give
+the variance for `"kw"` and `"mc"` when it is at most \\10^{-3}\\ times
+the squared mean, where the difference \\E(Y^2) - E(Y)^2\\ loses digits.
+An integral whose estimated relative error is above \\10^{-8}\\ gives
+`NA` with a warning.
 
 Densities, probabilities and quantiles are those of
 [`dgkw`](https://evandeilton.github.io/gkwdist/reference/dgkw.html),

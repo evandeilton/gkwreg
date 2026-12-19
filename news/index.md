@@ -43,6 +43,9 @@ changes”.
   variances, parameters, densities, probabilities and quantiles from the
   fitted parameters with **gkwdist**. Results for the fitting data and
   for the same rows as `newdata` agree.
+- Means and variances of `gkw`, `bkw`, `kkw` and `ekw` are computed in
+  C++ by quadrature, or are `NA` with a warning when the estimated
+  relative error is above 1e-8.
 - `predict(newdata = )` uses the terms, factor levels and contrasts of
   the fit; missing values follow `na.action`.
 - [`residuals()`](https://rdrr.io/r/stats/residuals.html) has the types
