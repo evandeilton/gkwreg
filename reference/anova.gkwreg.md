@@ -119,10 +119,6 @@ data(GasolineYield)
 fit1 <- gkwreg(yield ~ 1, data = GasolineYield, family = "kw")
 fit2 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
 fit3 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # ANOVA table for single model
 anova(fit3)
@@ -132,7 +128,7 @@ anova(fit3)
 #> Model:     family = "kw")
 #> 
 #>   Resid. Df Resid. Dev
-#> 1  20.00000 -193.93770
+#> 1  20.00000 -193.93605
 
 # Compare nested models using likelihood ratio tests
 anova(fit1, fit2, fit3)
@@ -145,7 +141,7 @@ anova(fit1, fit2, fit3)
 #>      Resid. Df Resid. Dev Df  Deviance Pr(>Chi)    
 #> fit1  30.00000  -57.02258                          
 #> fit2  29.00000  -80.90259  1  23.88001  < 1e-04 ***
-#> fit3  20.00000 -193.93770  9 113.03511  < 1e-04 ***
+#> fit3  20.00000 -193.93605  9 113.03346  < 1e-04 ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 #> Model 1 vs 2: Adding temperature is highly significant (p < 0.001)
@@ -160,7 +156,7 @@ anova(fit2, fit3, test = "Chisq")
 #> 
 #>      Resid. Df Resid. Dev Df  Deviance Pr(>Chi)    
 #> fit2  29.00000  -80.90259                          
-#> fit3  20.00000 -193.93770  9 113.03511  < 1e-04 ***
+#> fit3  20.00000 -193.93605  9 113.03346  < 1e-04 ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -175,6 +171,6 @@ anova(fit1, fit2, fit3, test = "none")
 #>      Resid. Df Resid. Dev Df  Deviance
 #> fit1  30.00000  -57.02258             
 #> fit2  29.00000  -80.90259  1  23.88001
-#> fit3  20.00000 -193.93770  9 113.03511
+#> fit3  20.00000 -193.93605  9 113.03346
 # }
 ```

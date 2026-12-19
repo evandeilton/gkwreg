@@ -115,10 +115,6 @@ fit_kw <- gkwreg(
   data = LossAversion,
   family = "kw"
 )
-#> Warning: Optimizer did not converge: singular convergence (7).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 summary(fit_kw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -131,39 +127,39 @@ summary(fit_kw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.3546 -0.0021  0.2044  0.1976  0.3777  0.8133 
+#> -0.6752 -0.2297 -0.0383 -0.0360  0.1482  0.5845 
 #> 
 #> Coefficients:
 #>                       Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)     -0.04158    0.11084  -0.375 0.707559    
-#> alpha:arrangementteam  0.43015    0.31063   1.385 0.166118    
-#> alpha:age             -0.02971        NaN     NaN      NaN    
-#> alpha:maleyes         -0.06075        NaN     NaN      NaN    
-#> alpha:grade10-12      -0.32173    0.09587  -3.356 0.000791 ***
-#> beta:(Intercept)       0.40149        NaN     NaN      NaN    
-#> beta:arrangementteam   0.08115    0.22068   0.368 0.713084    
-#> beta:maleyes          -0.28847        NaN     NaN      NaN    
+#> alpha:(Intercept)     -1.86035    0.56097  -3.316 0.000912 ***
+#> alpha:arrangementteam  0.57810    0.14964   3.863 0.000112 ***
+#> alpha:age              0.14164    0.04363   3.247 0.001167 ** 
+#> alpha:maleyes         -0.68895    0.15156  -4.546 5.48e-06 ***
+#> alpha:grade10-12      -0.84624    0.19849  -4.263 2.01e-05 ***
+#> beta:(Intercept)       0.06772    0.07482   0.905 0.365439    
+#> beta:arrangementteam   0.05586    0.12910   0.433 0.665249    
+#> beta:maleyes          -1.09481    0.12394  -8.833  < 2e-16 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                         2.5 %  97.5 %
-#> alpha:(Intercept)     -0.2588  0.1757
-#> alpha:arrangementteam -0.1787  1.0390
-#> alpha:age                 NaN     NaN
-#> alpha:maleyes             NaN     NaN
-#> alpha:grade10-12      -0.5096 -0.1338
-#> beta:(Intercept)          NaN     NaN
-#> beta:arrangementteam  -0.3514  0.5137
-#> beta:maleyes              NaN     NaN
+#> alpha:(Intercept)     -2.9598 -0.7609
+#> alpha:arrangementteam  0.2848  0.8714
+#> alpha:age              0.0561  0.2271
+#> alpha:maleyes         -0.9860 -0.3919
+#> alpha:grade10-12      -1.2353 -0.4572
+#> beta:(Intercept)      -0.0789  0.2144
+#> beta:arrangementteam  -0.1972  0.3089
+#> beta:maleyes          -1.3377 -0.8519
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 0.6441
-#> beta: 1.363
+#> alpha: 0.8082
+#> beta: 0.7678
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -172,15 +168,15 @@ summary(fit_kw)
 #> Number of observations: 570 
 #> Number of parameters: 8 
 #> Residual degrees of freedom: 562 
-#> Log-likelihood: -3e+11 
-#> AIC: 6e+11 
-#> BIC: 6e+11 
-#> RMSE: 0.3284 
-#> Efron's R2: -0.5028 
-#> Mean Absolute Error: 0.2649 
+#> Log-likelihood: 160.8 
+#> AIC: -305.5 
+#> BIC: -270.8 
+#> RMSE: 0.2551 
+#> Efron's R2: 0.09299 
+#> Mean Absolute Error: 0.2115 
 #> 
-#> Convergence status: Failed 
-#> Iterations: 7 
+#> Convergence status: Successful 
+#> Iterations: 28 
 #> 
 
 # Interpretation:
@@ -197,8 +193,6 @@ fit_kw_interact <- gkwreg(
   data = LossAversion,
   family = "kw"
 )
-#> Warning: Optimizer did not converge: singular convergence (7).
-#>   Estimates and inference may be unreliable.
 summary(fit_kw_interact)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -211,45 +205,45 @@ summary(fit_kw_interact)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.5035 -0.1819  0.0399  0.0328  0.2172  0.6175 
+#> -0.7510 -0.2281 -0.0301 -0.0322  0.1660  0.5579 
 #> 
 #> Coefficients:
-#>                                  Estimate Std. Error z value Pr(>|z|)   
-#> alpha:(Intercept)                -0.16166    0.57378  -0.282   0.7781   
-#> alpha:grade10-12                 -0.08322    1.15406  -0.072   0.9425   
-#> alpha:arrangementteam             0.30735    0.15293   2.010   0.0445 * 
-#> alpha:age                         0.02766    0.04509   0.613   0.5396   
-#> alpha:maleyes                    -0.07590    0.12709  -0.597   0.5504   
-#> alpha:grade10-12:arrangementteam  0.15905    0.19461   0.817   0.4138   
-#> alpha:grade10-12:age             -0.03077    0.07597  -0.405   0.6854   
-#> beta:(Intercept)                  0.30897    0.10614   2.911   0.0036 **
-#> beta:arrangementteam              0.18390    0.15711   1.171   0.2418   
-#> beta:maleyes                     -0.22718    0.14082  -1.613   0.1067   
-#> beta:grade10-12                  -0.14843    0.13519  -1.098   0.2722   
+#>                                  Estimate Std. Error z value Pr(>|z|)    
+#> alpha:(Intercept)                -0.88793    0.57873  -1.534 0.124964    
+#> alpha:grade10-12                 -2.71403    1.56629  -1.733 0.083137 .  
+#> alpha:arrangementteam             0.44530    0.14176   3.141 0.001683 ** 
+#> alpha:age                         0.09114    0.04495   2.028 0.042610 *  
+#> alpha:maleyes                    -0.48035    0.13716  -3.502 0.000462 ***
+#> alpha:grade10-12:arrangementteam  0.34514    0.25009   1.380 0.167559    
+#> alpha:grade10-12:age              0.07595    0.09789   0.776 0.437809    
+#> beta:(Intercept)                  0.57264    0.08752   6.543 6.02e-11 ***
+#> beta:arrangementteam              0.12743    0.12998   0.980 0.326879    
+#> beta:maleyes                     -0.98691    0.12364  -7.982 1.44e-15 ***
+#> beta:grade10-12                  -1.05841    0.10730  -9.864  < 2e-16 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                                    2.5 % 97.5 %
-#> alpha:(Intercept)                -1.2862 0.9629
-#> alpha:grade10-12                 -2.3451 2.1787
-#> alpha:arrangementteam             0.0076 0.6071
-#> alpha:age                        -0.0607 0.1160
-#> alpha:maleyes                    -0.3250 0.1732
-#> alpha:grade10-12:arrangementteam -0.2224 0.5405
-#> alpha:grade10-12:age             -0.1797 0.1181
-#> beta:(Intercept)                  0.1009 0.5170
-#> beta:arrangementteam             -0.1240 0.4918
-#> beta:maleyes                     -0.5032 0.0488
-#> beta:grade10-12                  -0.4134 0.1165
+#>                                    2.5 %  97.5 %
+#> alpha:(Intercept)                -2.0222  0.2464
+#> alpha:grade10-12                 -5.7839  0.3559
+#> alpha:arrangementteam             0.1675  0.7231
+#> alpha:age                         0.0030  0.1793
+#> alpha:maleyes                    -0.7492 -0.2115
+#> alpha:grade10-12:arrangementteam -0.1450  0.8353
+#> alpha:grade10-12:age             -0.1159  0.2678
+#> beta:(Intercept)                  0.4011  0.7442
+#> beta:arrangementteam             -0.1273  0.3822
+#> beta:maleyes                     -1.2292 -0.7446
+#> beta:grade10-12                  -1.2687 -0.8481
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 1.123
-#> beta: 1.243
+#> alpha: 0.9604
+#> beta: 0.9776
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -258,15 +252,15 @@ summary(fit_kw_interact)
 #> Number of observations: 570 
 #> Number of parameters: 11 
 #> Residual degrees of freedom: 559 
-#> Log-likelihood: -3e+11 
-#> AIC: 6e+11 
-#> BIC: 6e+11 
-#> RMSE: 0.263 
-#> Efron's R2: 0.03601 
-#> Mean Absolute Error: 0.2182 
+#> Log-likelihood: 211.6 
+#> AIC: -401.2 
+#> BIC: -353.4 
+#> RMSE: 0.252 
+#> Efron's R2: 0.1147 
+#> Mean Absolute Error: 0.2092 
 #> 
-#> Convergence status: Failed 
-#> Iterations: 18 
+#> Convergence status: Successful 
+#> Iterations: 47 
 #> 
 
 # Interpretation:
@@ -282,8 +276,6 @@ fit_xbx <- gkwreg(
   data = LossAversion,
   family = "kw" # Note: for true [0,1] support, use extended-support models
 )
-#> Warning: Optimizer did not converge: singular convergence (7).
-#>   Estimates and inference may be unreliable.
 summary(fit_xbx)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -296,45 +288,45 @@ summary(fit_xbx)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.5035 -0.1819  0.0399  0.0328  0.2172  0.6175 
+#> -0.7510 -0.2281 -0.0301 -0.0322  0.1660  0.5579 
 #> 
 #> Coefficients:
-#>                                  Estimate Std. Error z value Pr(>|z|)   
-#> alpha:(Intercept)                -0.16166    0.57378  -0.282   0.7781   
-#> alpha:grade10-12                 -0.08322    1.15406  -0.072   0.9425   
-#> alpha:arrangementteam             0.30735    0.15293   2.010   0.0445 * 
-#> alpha:age                         0.02766    0.04509   0.613   0.5396   
-#> alpha:maleyes                    -0.07590    0.12709  -0.597   0.5504   
-#> alpha:grade10-12:arrangementteam  0.15905    0.19461   0.817   0.4138   
-#> alpha:grade10-12:age             -0.03077    0.07597  -0.405   0.6854   
-#> beta:(Intercept)                  0.30897    0.10614   2.911   0.0036 **
-#> beta:arrangementteam              0.18390    0.15711   1.171   0.2418   
-#> beta:maleyes                     -0.22718    0.14082  -1.613   0.1067   
-#> beta:grade10-12                  -0.14843    0.13519  -1.098   0.2722   
+#>                                  Estimate Std. Error z value Pr(>|z|)    
+#> alpha:(Intercept)                -0.88793    0.57873  -1.534 0.124964    
+#> alpha:grade10-12                 -2.71403    1.56629  -1.733 0.083137 .  
+#> alpha:arrangementteam             0.44530    0.14176   3.141 0.001683 ** 
+#> alpha:age                         0.09114    0.04495   2.028 0.042610 *  
+#> alpha:maleyes                    -0.48035    0.13716  -3.502 0.000462 ***
+#> alpha:grade10-12:arrangementteam  0.34514    0.25009   1.380 0.167559    
+#> alpha:grade10-12:age              0.07595    0.09789   0.776 0.437809    
+#> beta:(Intercept)                  0.57264    0.08752   6.543 6.02e-11 ***
+#> beta:arrangementteam              0.12743    0.12998   0.980 0.326879    
+#> beta:maleyes                     -0.98691    0.12364  -7.982 1.44e-15 ***
+#> beta:grade10-12                  -1.05841    0.10730  -9.864  < 2e-16 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                                    2.5 % 97.5 %
-#> alpha:(Intercept)                -1.2862 0.9629
-#> alpha:grade10-12                 -2.3451 2.1787
-#> alpha:arrangementteam             0.0076 0.6071
-#> alpha:age                        -0.0607 0.1160
-#> alpha:maleyes                    -0.3250 0.1732
-#> alpha:grade10-12:arrangementteam -0.2224 0.5405
-#> alpha:grade10-12:age             -0.1797 0.1181
-#> beta:(Intercept)                  0.1009 0.5170
-#> beta:arrangementteam             -0.1240 0.4918
-#> beta:maleyes                     -0.5032 0.0488
-#> beta:grade10-12                  -0.4134 0.1165
+#>                                    2.5 %  97.5 %
+#> alpha:(Intercept)                -2.0222  0.2464
+#> alpha:grade10-12                 -5.7839  0.3559
+#> alpha:arrangementteam             0.1675  0.7231
+#> alpha:age                         0.0030  0.1793
+#> alpha:maleyes                    -0.7492 -0.2115
+#> alpha:grade10-12:arrangementteam -0.1450  0.8353
+#> alpha:grade10-12:age             -0.1159  0.2678
+#> beta:(Intercept)                  0.4011  0.7442
+#> beta:arrangementteam             -0.1273  0.3822
+#> beta:maleyes                     -1.2292 -0.7446
+#> beta:grade10-12                  -1.2687 -0.8481
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 1.123
-#> beta: 1.243
+#> alpha: 0.9604
+#> beta: 0.9776
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -343,15 +335,15 @@ summary(fit_xbx)
 #> Number of observations: 570 
 #> Number of parameters: 11 
 #> Residual degrees of freedom: 559 
-#> Log-likelihood: -3e+11 
-#> AIC: 6e+11 
-#> BIC: 6e+11 
-#> RMSE: 0.263 
-#> Efron's R2: 0.03601 
-#> Mean Absolute Error: 0.2182 
+#> Log-likelihood: 211.6 
+#> AIC: -401.2 
+#> BIC: -353.4 
+#> RMSE: 0.252 
+#> Efron's R2: 0.1147 
+#> Mean Absolute Error: 0.2092 
 #> 
-#> Convergence status: Failed 
-#> Iterations: 18 
+#> Convergence status: Successful 
+#> Iterations: 47 
 #> 
 
 # Interpretation:
@@ -365,9 +357,9 @@ anova(fit_kw, fit_kw_interact)
 #> Model 2: invest ~ grade * (arrangement + age) + male | arrangement + male + 
 #> Model 2:     grade
 #> 
-#>                 Resid. Df Resid. Dev Df Deviance Pr(>Chi)  
-#> fit_kw          562.00000      6e+11                       
-#> fit_kw_interact 559.00000      6e+11  3  5.12305  0.16301  
+#>                 Resid. Df Resid. Dev Df  Deviance Pr(>Chi)    
+#> fit_kw          562.00000 -321.52333                          
+#> fit_kw_interact 559.00000 -423.16260  3 101.63927  < 1e-04 ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 

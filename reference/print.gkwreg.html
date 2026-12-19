@@ -100,10 +100,6 @@ message. For standard errors and significance tests, use
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">GasolineYield</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">yield</span> <span class="op">~</span> <span class="va">batch</span> <span class="op">+</span> <span class="va">temp</span>, data <span class="op">=</span> <span class="va">GasolineYield</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: false convergence (8).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Hessian is not positive definite or some standard errors are not finite.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Standard errors and tests based on them are unreliable.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Call:  gkwreg(formula = yield ~ batch + temp, data = GasolineYield, </span>
@@ -111,15 +107,15 @@ message. For standard errors and significance tests, use
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Response Residuals: </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       Min        1Q    Median        3Q       Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.027944 -0.007817  0.003722  0.009784  0.019987 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.027950 -0.007818  0.003724  0.009788  0.019992 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.668826          0.838096          0.591265          0.710351 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0.668859          0.838084          0.591330          0.710300 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      alpha:batch4      alpha:batch5      alpha:batch6      alpha:batch7 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.466707          0.520260          0.449854          0.224756 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0.466712          0.520231          0.449836          0.224711 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      alpha:batch8      alpha:batch9        alpha:temp  beta:(Intercept) </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          0.203268          0.141651          0.005282         28.863959 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          0.203218          0.141716          0.005282         28.865181 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:  alpha = log, beta = log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -128,9 +124,7 @@ message. For standard errors and significance tests, use
 <span class="r-out co"><span class="r-pr">#&gt;</span> Log-Lik: 96.97,  BIC: -152.3 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> R-squared: 0.9854,  RMSE: 0.01275 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Warning: Algorithm did not converge</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of optimizer iterations: 69</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Message: false convergence (8)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># With more digits</span></span></span>
@@ -141,26 +135,24 @@ message. For standard errors and significance tests, use
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Response Residuals: </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        Min         1Q     Median         3Q        Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0279437 -0.0078171  0.0037219  0.0097843  0.0199872 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0279498 -0.0078183  0.0037239  0.0097885  0.0199917 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         0.6688259         0.8380958         0.5912652         0.7103507 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         0.6688587         0.8380839         0.5913296         0.7102996 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      alpha:batch4      alpha:batch5      alpha:batch6      alpha:batch7 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         0.4667067         0.5202601         0.4498544         0.2247557 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         0.4667119         0.5202309         0.4498360         0.2247109 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      alpha:batch8      alpha:batch9        alpha:temp  beta:(Intercept) </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         0.2032676         0.1416512         0.0052821        28.8639594 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         0.2032177         0.1417159         0.0052821        28.8651811 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:  alpha = log, beta = log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of observations: 32;  Residual degrees of freedom: 20</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residual Deviance: -193.94	AIC: -169.94</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-Lik: 96.969,  BIC: -152.35 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> R-squared: 0.9854,  RMSE: 0.012753 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-Lik: 96.968,  BIC: -152.35 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> R-squared: 0.98539,  RMSE: 0.012755 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Warning: Algorithm did not converge</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of optimizer iterations: 69</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Message: false convergence (8)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

@@ -105,82 +105,45 @@ gkwreg(
 
   :   Beta distribution. Two parameters: \\\gamma, \delta\\ (fixes
       \\\alpha = 1, \beta = 1, \lambda = 1\\). Standard choice for
-      proportions and rates, corresponds to shape1 = \\\gamma\\, shape2
-      = \\\delta\\.
+      proportions and rates; the Beta distribution with shape1 =
+      \\\gamma\\ and shape2 = \\\delta + 1\\.
 
   See Details for guidance on family selection.
 
 - link:
 
-  Link function(s) for the distributional parameters. Can be specified
-  as:
+  Link function(s) of the modeled parameters, all of which are positive.
+  Either `NULL` (default), one link name for every modeled parameter
+  (`link = "log"`), or a named list for some of them, such as
+  `link = list(delta = "logit")`; parameters not named keep the default.
+  The default is `"log"` for \\\alpha\\, \\\beta\\, \\\gamma\\,
+  \\\delta\\ and \\\lambda\\.
 
-  - **Single character string**: Same link for all relevant parameters.
-    Example: `link = "log"` applies log link to all parameters.
+  With linear predictor \\\eta\\ and upper bound \\s\\ (`link_scale`),
+  the parameter \\\theta\\ is:
 
-  - **Named list**: Parameter-specific links for fine control. Example:
-    `link = list(alpha = "log", beta = "log", delta = "logit")`
-    Parameters not named in the list keep their default link.
+  |             |                                               |                 |
+  |-------------|-----------------------------------------------|-----------------|
+  | **Link**    | **Parameter**                                 | **Range**       |
+  | `"log"`     | \\\theta = \exp(\eta)\\                       | \\(0, \infty)\\ |
+  | `"logit"`   | \\\theta = s / (1 + \exp(-\eta))\\            | \\(0, s)\\      |
+  | `"probit"`  | \\\theta = s \\ \Phi(\eta)\\                  | \\(0, s)\\      |
+  | `"cauchy"`  | \\\theta = s \\ (1/2 + \arctan(\eta) / \pi)\\ | \\(0, s)\\      |
+  | `"cloglog"` | \\\theta = s \\ (1 - \exp(-\exp(\eta)))\\     | \\(0, s)\\      |
 
-  **Default links** (used if `link = NULL`):
-
-  - `"log"` for \\\alpha, \beta, \gamma, \lambda\\ (positive parameters)
-
-  - `"logit"` for \\\delta\\ (parameter in (0, 1))
-
-  **Available link functions:**
-
-  `"log"`
-
-  :   Logarithmic link. Maps \\(0, \infty) \to (-\infty, \infty)\\.
-      Ensures positivity. Most common for shape parameters.
-
-  `"logit"`
-
-  :   Logistic link. Maps \\(0, 1) \to (-\infty, \infty)\\. Standard for
-      probability-type parameters like \\\delta\\.
-
-  `"probit"`
-
-  :   Probit link using normal CDF. Maps \\(0, 1) \to (-\infty,
-      \infty)\\. Alternative to logit, symmetric tails.
-
-  `"cloglog"`
-
-  :   Complementary log-log. Maps \\(0, 1) \to (-\infty, \infty)\\.
-      Asymmetric, useful for skewed probabilities.
-
-  `"cauchy"`
-
-  :   Cauchy link using Cauchy CDF. Maps \\(0, 1) \to (-\infty,
-      \infty)\\. Heavy-tailed alternative to probit.
-
-  `"identity"`
-
-  :   Identity link (no transformation). Use with caution; does not
-      guarantee parameter constraints.
-
-  `"sqrt"`
-
-  :   Square root link. Maps \\x \to \sqrt{x}\\. Variance-stabilizing
-      for some contexts.
-
-  `"inverse"`
-
-  :   Inverse link. Maps \\x \to 1/x\\. Useful for rate-type parameters.
-
-  `"inverse-square"`
-
-  :   Inverse squared link. Maps \\x \to 1/x^2\\.
+  Any other link name is an error.
 
 - link_scale:
 
-  Scale of the bounded links (`"logit"`, `"probit"`, `"cloglog"`,
-  `"cauchy"`): the upper bound of the parameter, which then lies in (0,
-  `link_scale`); the default is 10. The other links do not use it
-  (default 1). Either a single positive number for all modeled
-  parameters or a named list such as `link_scale = list(delta = 20)`;
-  parameters not named keep their default.
+  Upper bound \\s\\ of a parameter with a bounded link (`"logit"`,
+  `"probit"`, `"cauchy"`, `"cloglog"`), which then lies in (0,
+  `link_scale`); the default is 10. Either a single positive number for
+  all parameters with a bounded link or a named list such as
+  `link_scale = list(delta = 20)`; parameters not named keep the
+  default. The `"log"` link has no scale: naming a parameter with the
+  log link, or giving a single number when no parameter has a bounded
+  link, is an error, and the stored scale of a parameter with the log
+  link is `NA`.
 
 - subset:
 
@@ -337,9 +300,8 @@ Methods section).
   Numeric vector: standard errors of coefficients. Only present if
   `control$hessian = TRUE`. `NULL` otherwise.
 
-If the standard errors cannot be computed, `se` and `vcov` are filled
-with `NA` and a warning is issued. A warning is also issued when the
-Hessian is not positive definite or a standard error is not finite.
+If the standard errors cannot be computed or the Hessian is not positive
+definite, `se` and `vcov` are filled with `NA` and a warning is issued.
 
 **Model Fit Statistics:**
 
@@ -398,6 +360,23 @@ Hessian is not positive definite or a standard error is not finite.
 - `message`:
 
   Character: convergence message from optimizer
+
+- `boundary`:
+
+  Logical: `TRUE` if a fitted value of a modeled parameter is at the
+  boundary of the parameter space: below \\10^{-6}\\ under any link;
+  above \\10^{6}\\ under the log link (\\10^{30}\\ for \\\beta\\, which
+  is large in regular fits with a large \\\alpha\\); above `link_scale`
+  \\(1 - 10^{-6})\\ under a bounded link. Such a fit is returned with a
+  warning
+
+- `weak`:
+
+  Named logical, one value per modeled parameter: `TRUE` if the standard
+  error of its linear predictor is 20 or more for some observation, so
+  that the data leave the parameter undetermined; `NA` when the standard
+  errors are not available. A fit with a `TRUE` value is returned with a
+  warning
 
 - `iterations`:
 
@@ -463,30 +442,31 @@ likelihood ratio tests to compare nested models:
 
 **3. Family Characteristics:**
 
-- **Beta**: Traditional choice, well-understood, good for symmetric or
-  moderately skewed data
+- **Beta (beta)**: two parameters, \\\gamma\\ and \\\delta\\; fixes
+  \\\alpha = \beta = \lambda = 1\\
 
-- **Kumaraswamy (kw)**: Computationally efficient alternative to Beta,
-  closed-form CDF, similar flexibility
+- **Kumaraswamy (kw)**: two parameters, \\\alpha\\ and \\\beta\\; fixes
+  \\\gamma = 1\\, \\\delta = 0\\, \\\lambda = 1\\; closed-form
+  distribution and quantile functions
 
-- **Exponentiated Kumaraswamy (ekw)**: Adds flexibility for extreme
-  values and heavy tails
+- **Exponentiated Kumaraswamy (ekw)**: adds \\\lambda\\ to kw; fixes
+  \\\gamma = 1\\, \\\delta = 0\\
 
-- **Beta-Kumaraswamy (bkw)**, **Kumaraswamy-Kumaraswamy (kkw)**:
-  Four-parameter alternatives when three parameters insufficient
+- **McDonald (mc)**: adds \\\lambda\\ to beta; fixes \\\alpha = \beta =
+  1\\
 
-- **McDonald (mc)**: Beta generalization via power parameter, useful for
-  J-shaped distributions
+- **Kumaraswamy-Kumaraswamy (kkw)**: adds \\\delta\\ to ekw; fixes
+  \\\gamma = 1\\
 
-- **Kumaraswamy-Kumaraswamy (kkw)**: Most flexible, use only when
-  simpler families inadequate. It extends kw
+- **Beta-Kumaraswamy (bkw)**: adds \\\gamma\\ and \\\delta\\ to kw;
+  fixes \\\lambda = 1\\
 
-- **Generalized Kumaraswamy (gkw)**: Most flexible, use only when
-  simpler families inadequate
+- **Generalized Kumaraswamy (gkw)**: all five parameters
 
-**4. Avoid Overfitting:** More different parameters better model. Use
-cross-validation or hold-out validation to assess predictive
-performance.
+**4. Avoid Overfitting:** A family with more parameters has a
+log-likelihood at least as high, which alone is not evidence of a better
+model. Compare families with information criteria or with predictive
+performance on held-out data.
 
 ### Formula Specification
 
@@ -521,24 +501,13 @@ Each formula part is the linear predictor of one modeled parameter:
 
 ### Link Functions and Scales
 
-Link functions map the range of distributional parameters to the real
-line, ensuring parameter constraints are satisfied during optimization.
-
-**Choosing Links:**
-
-- **Defaults are usually best**: The automatic choices (log for shape
-  parameters, logit for delta) work well in most cases
-
-- **Alternative links**: Consider if you have theoretical reasons (e.g.,
-  probit for latent variable interpretation) or convergence issues
-
-- **Identity link**: Avoid unless you have constraints elsewhere; can
-  lead to invalid parameter values during optimization
-
-**Link Scales:** Under a bounded link (logit, probit, cloglog, cauchy)
-the parameter is `link_scale` times the inverse link of the linear
-predictor, so it lies in (0, `link_scale`). The default is 10; the other
-links do not use the scale.
+Every distribution parameter is positive and the default link of all of
+them is the log link, under which the parameter is unbounded. Under a
+bounded link (logit, probit, cauchy, cloglog) the parameter is
+`link_scale` times the inverse link of the linear predictor, so it lies
+in (0, `link_scale`); the default bound is 10. A bounded link restricts
+the model: an estimate close to `link_scale` indicates that the bound is
+too small for the data.
 
 ### Optimization and Convergence
 
@@ -547,6 +516,32 @@ The negative log-likelihood is minimized with
 BFGS method of [`optim`](https://rdrr.io/r/stats/optim.html), both using
 the gradient computed by automatic differentiation; see
 [`gkw_control`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md).
+The responses are used as given: the log-likelihood is evaluated at
+every value in (0, 1), however close to 0 or 1.
+
+Without user-supplied starting values, the coefficients of the families
+`"kw"`, `"beta"`, `"ekw"` and `"mc"` start at zero. For `"gkw"`, `"kkw"`
+and `"bkw"` the log-likelihood can have several local maxima and nearly
+flat directions, so the fit starts from several points and keeps the
+solution with the highest log-likelihood: zero; zero with \\\delta\\ at
+1 and at \\e^2\\; the estimates of the nested families (`"kw"` and
+`"ekw"` for `"kkw"`, with \\\delta = 0.01\\ in place of their \\\delta =
+0\\; `"kw"` and `"beta"` for `"bkw"`; `"kkw"` and `"bkw"` for `"gkw"`);
+and a nested estimate with \\\delta\\ below 0.001, moved to \\\delta =
+1\\. When every formula part has an intercept and the links can
+represent the values that a nested family fixes, the log-likelihood of a
+`"gkw"` fit is not below those of the `"kkw"` and `"bkw"` fits with the
+same linear predictors for the shared parameters, links and control
+settings, and that of a `"bkw"` fit not below that of the `"beta"` fit.
+A solution found this way need not be the global maximum.
+
+A warning reports each of the following: the optimizer did not converge;
+the Hessian is not positive definite; a fitted parameter is at the
+boundary of the parameter space (component `boundary`); the standard
+error of a linear predictor is 20 or more (component `weak`). The last
+two indicate that the data do not determine all parameters of the family
+and that a nested family may be adequate.
+
 If convergence issues occur:
 
 **1. Check Data:**
@@ -645,7 +640,8 @@ for detailed interpretation guidance.
 
 **Performance Tips:**
 
-- GKw family: Most computationally expensive (~2-5x slower than kw/beta)
+- The `"gkw"`, `"kkw"` and `"bkw"` fits start from several points,
+  include the fits of their nested families and take the longest
 
 - Beta/Kw families: Fastest, use when adequate
 
@@ -866,10 +862,11 @@ summary(fit_basic)
 # Example 1.2: Model with predictors (uses all defaults)
 # Default: family = "gkw", method = "nlminb", hessian = TRUE
 fit_default <- gkwreg(yield ~ batch + temp, data = GasolineYield)
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: Optimizer did not converge: iteration limit reached without convergence (10).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
+#> Warning: The Hessian is not positive definite: standard errors are not available.
+#> Warning: Estimates at the boundary of the parameter space (beta, delta).
+#>   Estimates and inference may be unreliable.
 summary(fit_default)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -880,83 +877,77 @@ summary(fit_default)
 #> gkwreg(formula = yield ~ batch + temp, data = GasolineYield)
 #> 
 #> Residuals:
-#>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0184 -0.0110  0.0007  0.0001  0.0083  0.0327 
+#>    Min     1Q Median   Mean     3Q    Max 
+#>     NA     NA     NA    NaN     NA     NA 
 #> 
 #> Coefficients:
-#>                     Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  -3.341655   1.870368  -1.787  0.07400 .  
-#> alpha:batch1        0.920364   0.031947  28.809  < 2e-16 ***
-#> alpha:batch2        0.678803   0.034194  19.851  < 2e-16 ***
-#> alpha:batch3        0.782796   0.034142  22.928  < 2e-16 ***
-#> alpha:batch4        0.559768   0.031999  17.493  < 2e-16 ***
-#> alpha:batch5        0.563184   0.034093  16.519  < 2e-16 ***
-#> alpha:batch6        0.542026   0.034183  15.856  < 2e-16 ***
-#> alpha:batch7        0.311323   0.032016   9.724  < 2e-16 ***
-#> alpha:batch8        0.254797   0.034083   7.476 7.67e-14 ***
-#> alpha:batch9        0.199150   0.038088   5.229 1.71e-07 ***
-#> alpha:temp          0.005407        NaN     NaN      NaN    
-#> beta:(Intercept)    2.660009   0.917202   2.900  0.00373 ** 
-#> gamma:(Intercept)  21.091114        NaN     NaN      NaN    
-#> delta:(Intercept)  -0.273007   1.541354  -0.177  0.85941    
-#> lambda:(Intercept) -8.069855   9.271037  -0.870  0.38406    
-#> ---
-#> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+#>                      Estimate Std. Error z value Pr(>|z|)
+#> alpha:(Intercept)     5.49389        NaN     NaN      NaN
+#> alpha:batch1          0.82414        NaN     NaN      NaN
+#> alpha:batch2          0.57282        NaN     NaN      NaN
+#> alpha:batch3          0.68196        NaN     NaN      NaN
+#> alpha:batch4          0.43390        NaN     NaN      NaN
+#> alpha:batch5          0.51528        NaN     NaN      NaN
+#> alpha:batch6          0.41864        NaN     NaN      NaN
+#> alpha:batch7          0.20899        NaN     NaN      NaN
+#> alpha:batch8          0.18061        NaN     NaN      NaN
+#> alpha:batch9          0.12243        NaN     NaN      NaN
+#> alpha:temp            0.00527        NaN     NaN      NaN
+#> beta:(Intercept)   3422.77883        NaN     NaN      NaN
+#> gamma:(Intercept)    -8.47787        NaN     NaN      NaN
+#> delta:(Intercept)   395.75180        NaN     NaN      NaN
+#> lambda:(Intercept)    3.42636        NaN     NaN      NaN
 #> 
 #> Confidence intervals (95%):
-#>                       2.5 %  97.5 %
-#> alpha:(Intercept)   -7.0075  0.3242
-#> alpha:batch1         0.8577  0.9830
-#> alpha:batch2         0.6118  0.7458
-#> alpha:batch3         0.7159  0.8497
-#> alpha:batch4         0.4971  0.6225
-#> alpha:batch5         0.4964  0.6300
-#> alpha:batch6         0.4750  0.6090
-#> alpha:batch7         0.2486  0.3741
-#> alpha:batch8         0.1880  0.3216
-#> alpha:batch9         0.1245  0.2738
-#> alpha:temp              NaN     NaN
-#> beta:(Intercept)     0.8623  4.4577
-#> gamma:(Intercept)       NaN     NaN
-#> delta:(Intercept)   -3.2940  2.7480
-#> lambda:(Intercept) -26.2408 10.1010
+#>                    2.5 % 97.5 %
+#> alpha:(Intercept)    NaN    NaN
+#> alpha:batch1         NaN    NaN
+#> alpha:batch2         NaN    NaN
+#> alpha:batch3         NaN    NaN
+#> alpha:batch4         NaN    NaN
+#> alpha:batch5         NaN    NaN
+#> alpha:batch6         NaN    NaN
+#> alpha:batch7         NaN    NaN
+#> alpha:batch8         NaN    NaN
+#> alpha:batch9         NaN    NaN
+#> alpha:temp           NaN    NaN
+#> beta:(Intercept)     NaN    NaN
+#> gamma:(Intercept)    NaN    NaN
+#> delta:(Intercept)    NaN    NaN
+#> lambda:(Intercept)   NaN    NaN
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> gamma: log
-#> delta: logit
+#> delta: log
 #> lambda: log
 #> 
 #> Fitted parameter means:
-#> alpha: 0.3747
-#> beta: 14.3
-#> gamma: 1.445e+09
-#> delta: 4.322
-#> lambda: 0.0003128
+#> alpha: 2247
+#> beta: Inf
+#> gamma: 0.000208
+#> delta: 7.461e+171
+#> lambda: 30.76
 #> 
 #> Model fit statistics:
 #> Number of observations: 32 
 #> Number of parameters: 15 
 #> Residual degrees of freedom: 17 
-#> Log-likelihood: 96.51 
-#> AIC: -163 
-#> BIC: -141 
-#> RMSE: 0.01236 
-#> Efron's R2: 0.9863 
-#> Mean Absolute Error: 0.009966 
+#> Log-likelihood: 109.2 
+#> AIC: -188.3 
+#> BIC: -166.4 
+#> RMSE: NaN 
+#> Efron's R2: 1 
+#> Mean Absolute Error: NaN 
 #> 
 #> Convergence status: Failed 
-#> Iterations: 121 
+#> Iterations: 500 
 #> 
 
 # Example 1.3: Kumaraswamy model (two-parameter family)
 # Default link functions: log for both alpha and beta
 fit_kw <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 summary(fit_kw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -973,43 +964,43 @@ summary(fit_kw)
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  0.668826   0.028789  23.232  < 2e-16 ***
-#> alpha:batch1       0.838096   0.026692  31.399  < 2e-16 ***
-#> alpha:batch2       0.591265   0.028551  20.709  < 2e-16 ***
-#> alpha:batch3       0.710351   0.028493  24.930  < 2e-16 ***
-#> alpha:batch4       0.466707   0.026675  17.496  < 2e-16 ***
-#> alpha:batch5       0.520260   0.028401  18.318  < 2e-16 ***
-#> alpha:batch6       0.449854   0.028530  15.768  < 2e-16 ***
-#> alpha:batch7       0.224756   0.026621   8.443  < 2e-16 ***
-#> alpha:batch8       0.203268   0.028290   7.185 6.72e-13 ***
-#> alpha:batch9       0.141651   0.031842   4.449 8.65e-06 ***
-#> alpha:temp         0.005282        NaN     NaN      NaN    
-#> beta:(Intercept)  28.863959   0.431750  66.853  < 2e-16 ***
+#> alpha:(Intercept)  0.668859   0.169274   3.951 7.77e-05 ***
+#> alpha:batch1       0.838084   0.031232  26.834  < 2e-16 ***
+#> alpha:batch2       0.591330   0.032832  18.011  < 2e-16 ***
+#> alpha:batch3       0.710300   0.030420  23.349  < 2e-16 ***
+#> alpha:batch4       0.466712   0.028574  16.334  < 2e-16 ***
+#> alpha:batch5       0.520231   0.028490  18.260  < 2e-16 ***
+#> alpha:batch6       0.449836   0.029642  15.176  < 2e-16 ***
+#> alpha:batch7       0.224711   0.027308   8.229  < 2e-16 ***
+#> alpha:batch8       0.203218   0.028789   7.059 1.68e-12 ***
+#> alpha:batch9       0.141716   0.032193   4.402 1.07e-05 ***
+#> alpha:temp         0.005282   0.000124  42.592  < 2e-16 ***
+#> beta:(Intercept)  28.865181   4.384357   6.584 4.59e-11 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                     2.5 %  97.5 %
-#> alpha:(Intercept)  0.6124  0.7253
-#> alpha:batch1       0.7858  0.8904
-#> alpha:batch2       0.5353  0.6472
-#> alpha:batch3       0.6545  0.7662
-#> alpha:batch4       0.4144  0.5190
-#> alpha:batch5       0.4646  0.5759
-#> alpha:batch6       0.3939  0.5058
-#> alpha:batch7       0.1726  0.2769
-#> alpha:batch8       0.1478  0.2587
-#> alpha:batch9       0.0792  0.2041
-#> alpha:temp            NaN     NaN
-#> beta:(Intercept)  28.0177 29.7102
+#> alpha:(Intercept)  0.3371  1.0006
+#> alpha:batch1       0.7769  0.8993
+#> alpha:batch2       0.5270  0.6557
+#> alpha:batch3       0.6507  0.7699
+#> alpha:batch4       0.4107  0.5227
+#> alpha:batch5       0.4644  0.5761
+#> alpha:batch6       0.3917  0.5079
+#> alpha:batch7       0.1712  0.2782
+#> alpha:batch8       0.1468  0.2596
+#> alpha:batch9       0.0786  0.2048
+#> alpha:temp         0.0050  0.0055
+#> beta:(Intercept)  20.2720 37.4584
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 18.45
-#> beta: 3.431e+12
+#> alpha: 18.46
+#> beta: 3.435e+12
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -1025,7 +1016,7 @@ summary(fit_kw)
 #> Efron's R2: 0.9854 
 #> Mean Absolute Error: 0.01043 
 #> 
-#> Convergence status: Failed 
+#> Convergence status: Successful 
 #> Iterations: 69 
 #> 
 
@@ -1036,17 +1027,16 @@ plot(fit_kw, ask = FALSE)
 # Example 1.4: Beta model for comparison
 # Default links: log for gamma and delta
 fit_beta <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "beta")
-#> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
 
 # Compare models using AIC/BIC
 AIC(fit_kw, fit_beta)
-#>          df        AIC
-#> fit_kw   12 -169.93770
-#> fit_beta 12  -66.52315
+#>          df       AIC
+#> fit_kw   12 -169.9361
+#> fit_beta 12 -145.8758
 BIC(fit_kw, fit_beta)
-#>          df        BIC
-#> fit_kw   12 -152.34887
-#> fit_beta 12  -48.93432
+#>          df       BIC
+#> fit_kw   12 -152.3472
+#> fit_beta 12 -128.2870
 
 # SECTION 2: Using gkw_control() for Customization
 
@@ -1057,8 +1047,6 @@ fit_bfgs <- gkwreg(
   family = "kw",
   control = gkw_control(method = "BFGS")
 )
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 summary(fit_bfgs)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -1071,47 +1059,47 @@ summary(fit_bfgs)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0280 -0.0076  0.0038  0.0002  0.0098  0.0202 
+#> -0.0279 -0.0078  0.0037  0.0001  0.0098  0.0200 
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  0.655134   0.029371  22.306  < 2e-16 ***
-#> alpha:batch1       0.837342   0.027271  30.705  < 2e-16 ***
-#> alpha:batch2       0.590711   0.029178  20.245  < 2e-16 ***
-#> alpha:batch3       0.709493   0.029069  24.407  < 2e-16 ***
-#> alpha:batch4       0.466124   0.027262  17.098  < 2e-16 ***
-#> alpha:batch5       0.519308   0.029005  17.904  < 2e-16 ***
-#> alpha:batch6       0.449504   0.029173  15.408  < 2e-16 ***
-#> alpha:batch7       0.223991   0.027201   8.235  < 2e-16 ***
-#> alpha:batch8       0.202142   0.028841   7.009 2.40e-12 ***
-#> alpha:batch9       0.141122   0.032535   4.338 1.44e-05 ***
-#> alpha:temp         0.005282        NaN     NaN      NaN    
-#> beta:(Intercept)  28.456317   0.429843  66.202  < 2e-16 ***
+#> alpha:(Intercept)  0.668859   0.169273   3.951 7.77e-05 ***
+#> alpha:batch1       0.838084   0.031232  26.834  < 2e-16 ***
+#> alpha:batch2       0.591330   0.032832  18.011  < 2e-16 ***
+#> alpha:batch3       0.710299   0.030420  23.349  < 2e-16 ***
+#> alpha:batch4       0.466712   0.028574  16.334  < 2e-16 ***
+#> alpha:batch5       0.520231   0.028490  18.260  < 2e-16 ***
+#> alpha:batch6       0.449836   0.029642  15.176  < 2e-16 ***
+#> alpha:batch7       0.224711   0.027308   8.229  < 2e-16 ***
+#> alpha:batch8       0.203217   0.028789   7.059 1.68e-12 ***
+#> alpha:batch9       0.141716   0.032193   4.402 1.07e-05 ***
+#> alpha:temp         0.005282   0.000124  42.592  < 2e-16 ***
+#> beta:(Intercept)  28.865198   4.384307   6.584 4.59e-11 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                     2.5 %  97.5 %
-#> alpha:(Intercept)  0.5976  0.7127
-#> alpha:batch1       0.7839  0.8908
-#> alpha:batch2       0.5335  0.6479
-#> alpha:batch3       0.6525  0.7665
-#> alpha:batch4       0.4127  0.5196
-#> alpha:batch5       0.4625  0.5762
-#> alpha:batch6       0.3923  0.5067
-#> alpha:batch7       0.1707  0.2773
-#> alpha:batch8       0.1456  0.2587
-#> alpha:batch9       0.0774  0.2049
-#> alpha:temp            NaN     NaN
-#> beta:(Intercept)  27.6138 29.2988
+#> alpha:(Intercept)  0.3371  1.0006
+#> alpha:batch1       0.7769  0.8993
+#> alpha:batch2       0.5270  0.6557
+#> alpha:batch3       0.6507  0.7699
+#> alpha:batch4       0.4107  0.5227
+#> alpha:batch5       0.4644  0.5761
+#> alpha:batch6       0.3917  0.5079
+#> alpha:batch7       0.1712  0.2782
+#> alpha:batch8       0.1468  0.2596
+#> alpha:batch9       0.0786  0.2048
+#> alpha:temp         0.0050  0.0055
+#> beta:(Intercept)  20.2721 37.4583
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 18.19
-#> beta: 2.283e+12
+#> alpha: 18.46
+#> beta: 3.436e+12
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -1120,12 +1108,12 @@ summary(fit_bfgs)
 #> Number of observations: 32 
 #> Number of parameters: 12 
 #> Residual degrees of freedom: 20 
-#> Log-likelihood: 96.96 
+#> Log-likelihood: 96.97 
 #> AIC: -169.9 
 #> BIC: -152.3 
-#> RMSE: 0.01278 
-#> Efron's R2: 0.9853 
-#> Mean Absolute Error: 0.01045 
+#> RMSE: 0.01275 
+#> Efron's R2: 0.9854 
+#> Mean Absolute Error: 0.01043 
 #> 
 #> Convergence status: Successful 
 #> 
@@ -1142,181 +1130,149 @@ fit_verbose <- gkwreg(
     trace = 1 # Print iteration details
   )
 )
-#> Using TMB model: kwreg
-#> [TMB] Preparing TMB model: kwreg
-#> [TMB] Loaded DLL: kwreg.so
-#> [TMB] Loaded cached DLL: kwreg
 #> Optimizing with nlminb...
 #> outer mgc:  7535.888 
-#>   0:     0.0000000:  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000
-#> outer mgc:  3654.82 
-#>   1:    -3.0307640: -1.01602e-05 -5.69383e-07 -1.13518e-06 -9.83810e-07 -1.17956e-06 -5.14868e-07 -7.26886e-07 -2.13876e-06 -1.12997e-06 -5.62022e-07 -0.00296773 9.72850e-06
-#> outer mgc:  1146.149 
-#>   2:    -5.4628571: -0.000551966 0.000127251 -0.000160606 -0.000116246 -4.97513e-05 0.000118754 3.37192e-05 -0.000384961 -8.37361e-05 2.86072e-05 -0.00199295 0.00271839
-#> outer mgc:  310.5317 
-#>   3:    -5.7040925: -0.00101705 0.000218963 -0.000301486 -0.000222367 -9.53662e-05 0.000215351 5.96555e-05 -0.000701224 -0.000147532 5.87726e-05 -0.00154251 0.00558750
-#> outer mgc:  19413.92 
-#>   4:    -20.023426: -0.315534 0.0643166 -0.0947960 -0.0708502 -0.0304656 0.0659145 0.0178749 -0.215508 -0.0442080 0.0196250 0.00317037  1.85244
-#> outer mgc:  7512.854 
-#>   5:    -25.766584: -0.836589  1.23449 0.251314 0.524279 0.104857 0.138941 0.0164112 -0.366500 -0.648715 -0.557228 0.00381312  2.70241
-#> outer mgc:  444.1491 
-#>   6:    -36.543736: -1.11949 0.953184 0.298607 0.534918 0.155211 0.176277 0.0802874 -0.207188 -0.485247 -0.537071 0.00489208  2.80512
-#> outer mgc:  15359.56 
-#>   7:    -43.099362: -1.24051 0.664105 0.475674 0.490448 0.237541 0.171171 0.217887 0.0362678 0.204143 0.0152163 0.00474504  3.19691
-#> outer mgc:  18126.94 
-#>   8:    -43.857852: -1.12435 0.652972 0.553324 0.603291 0.607767 0.606317 0.564749 0.350142 0.423839 0.547711 0.00490238  3.68772
-#> outer mgc:  6989.556 
-#>   9:    -45.638318: -1.36759 0.595462 0.578559 0.781266 0.569294 0.837779 0.712029 0.530283 0.313895 0.307210 0.00505098  3.80465
-#> outer mgc:  5539.8 
-#>  10:    -49.818563: -1.66955 0.813046 0.740389 0.806667 0.508074 0.640835 0.622870 0.450593 0.486064 0.119573 0.00595003  3.82797
-#> outer mgc:  157.8644 
-#>  11:    -50.114135: -1.66955 0.813046 0.740389 0.806667 0.508074 0.640835 0.622870 0.450593 0.486063 0.119573 0.00606066  3.82797
-#> outer mgc:  268.5195 
-#>  12:    -50.928803: -1.69574 0.810099 0.760426 0.824230 0.618314 0.543779 0.562705 0.399274 0.427742 0.176274 0.00613828  3.82011
-#> outer mgc:  410.4306 
-#>  13:    -51.432329: -1.63911 0.848096 0.743950 0.800726 0.536847 0.518372 0.534569 0.390029 0.363636 0.310118 0.00599267  3.80428
-#> outer mgc:  45.83484 
-#>  14:    -52.174673: -1.47445 0.868920 0.715629 0.765980 0.549599 0.549653 0.542097 0.327914 0.394160 0.308211 0.00553807  3.82332
-#> outer mgc:  523.3201 
-#>  15:    -52.875248: -1.34954 0.884294 0.703416 0.766101 0.550797 0.497621 0.515599 0.388327 0.376935 0.258030 0.00526809  3.92355
-#> outer mgc:  6071.404 
-#>  16:    -56.915290: -1.12570 0.874248 0.626114 0.741811 0.461776 0.438664 0.431566 0.202402 0.145910 0.0705524 0.00534639  4.53693
-#> outer mgc:  761.3398 
-#>  17:    -57.775041: -1.12528 0.916581 0.570451 0.679190 0.491704 0.460304 0.408113 0.218994 0.141550 0.0683182 0.00533111  4.64965
-#> outer mgc:  8453.358 
-#>  18:    -59.075182: -1.07840 0.933605 0.649366 0.747341 0.506358 0.469604 0.460656 0.223927 0.207102 0.129210 0.00513654  4.91512
-#> outer mgc:  1478.303 
-#>  19:    -60.964331: -1.03903 0.970593 0.673738 0.754869 0.535714 0.500358 0.465633 0.240978 0.255154 0.172910 0.00522347  5.20670
-#> outer mgc:  1611.951 
-#>  20:    -62.006128: -0.998214 0.996004 0.649205 0.736476 0.552926 0.467723 0.561339 0.245573 0.269680 0.194281 0.00522030  5.49036
-#> outer mgc:  1832.296 
-#>  21:    -66.740743: -0.795251  1.04161 0.685084 0.749410 0.596506 0.569058 0.529549 0.281680 0.361745 0.279905 0.00505940  6.69195
-#> outer mgc:  26043.74 
-#>  22:    -69.342387: -0.558069 0.915432 0.518593 0.782091 0.496022 0.537025 0.446965 0.229428 0.292349 0.197457 0.00514799  7.86906
-#> outer mgc:  6738.591 
-#>  23:    -74.287947: -0.444477 0.844248 0.603310 0.658471 0.462952 0.542683 0.442825 0.225032 0.197775 0.143861 0.00497662  8.41968
-#> outer mgc:  330.8359 
-#>  24:    -74.383864: -0.444477 0.844248 0.603310 0.658471 0.462952 0.542683 0.442825 0.225032 0.197775 0.143861 0.00494970  8.41968
-#> outer mgc:  9.956228 
-#>  25:    -74.384239: -0.444487 0.844252 0.603316 0.658479 0.462957 0.542687 0.442830 0.225038 0.197778 0.143865 0.00494833  8.41970
-#> outer mgc:  1275.843 
-#>  26:    -75.928138: -0.606323 0.920910 0.697147 0.783274 0.551166 0.615975 0.526937 0.313418 0.246285 0.197734 0.00530620  8.74344
-#> outer mgc:  1604.773 
-#>  27:    -76.956607: -0.584594 0.891242 0.723697 0.756492 0.543848 0.597003 0.518301 0.308545 0.232054 0.183960 0.00542304  9.18033
-#> outer mgc:  4354 
-#>  28:    -78.226903: -0.582169 0.872826 0.681596 0.779100 0.532990 0.539077 0.486351 0.281974 0.266313 0.187510 0.00559245  9.61106
-#> outer mgc:  44370.99 
-#>  29:    -79.963232: -0.366641 0.883787 0.653059 0.784601 0.520277 0.507116 0.506949 0.270000 0.222419 0.172061 0.00558256  11.3608
-#> outer mgc:  9854.28 
-#>  30:    -81.805130: -0.339664 0.888453 0.570573 0.708096 0.499700 0.552855 0.528719 0.248994 0.223228 0.148888 0.00552326  11.6544
-#> outer mgc:  16559.41 
-#>  31:    -84.022561: -0.241444 0.876797 0.609254 0.715200 0.500246 0.538723 0.497857 0.252475 0.226626 0.158197 0.00525114  11.9561
-#> outer mgc:  554.2327 
-#>  32:    -84.986680: -0.208411 0.871271 0.612808 0.721092 0.497307 0.547167 0.485885 0.252784 0.225183 0.164133 0.00526468  12.2758
-#> outer mgc:  23694.48 
-#>  33:    -86.616755: -0.109678 0.874791 0.624869 0.733453 0.508007 0.517490 0.476585 0.254321 0.217625 0.143674 0.00531268  13.5588
-#> outer mgc:  22438.73 
-#>  34:    -87.556813: -0.0630485 0.864419 0.631381 0.746785 0.491419 0.528040 0.476924 0.249344 0.209259 0.181002 0.00529149  14.1369
-#> outer mgc:  13182.38 
-#>  35:    -88.471197: -0.0214908 0.856182 0.639666 0.755253 0.491646 0.553168 0.468680 0.257983 0.234606 0.165334 0.00522275  14.7157
-#> outer mgc:  15883.08 
-#>  36:    -89.972724: 0.110313 0.877763 0.649358 0.712260 0.536207 0.548252 0.473322 0.250776 0.239643 0.212401 0.00528330  17.0381
-#> outer mgc:  29782.63 
-#>  37:    -91.201364: 0.147114 0.872392 0.637184 0.709138 0.511917 0.529964 0.474646 0.246332 0.224018 0.187538 0.00532056  17.6621
-#> outer mgc:  30558.26 
-#>  38:    -91.617945: 0.150918 0.864401 0.618482 0.712032 0.506194 0.513023 0.469807 0.233436 0.197166 0.172004 0.00531378  17.8359
-#> outer mgc:  24.88643 
-#>  39:    -92.463340: 0.167211 0.859287 0.614711 0.719767 0.506673 0.521333 0.473005 0.233728 0.205100 0.165842 0.00531496  18.0136
-#> outer mgc:  304.4852 
-#>  40:    -92.846807: 0.169202 0.870134 0.619366 0.724518 0.499250 0.527920 0.473301 0.253987 0.221524 0.170550 0.00531819  18.1901
-#> outer mgc:  4365.622 
-#>  41:    -93.382016: 0.214072 0.865572 0.616552 0.730622 0.484878 0.539614 0.469453 0.238824 0.227244 0.145600 0.00530871  18.9045
-#> outer mgc:  9033.655 
-#>  42:    -93.835590: 0.271576 0.848482 0.597714 0.730490 0.479995 0.536621 0.460658 0.239797 0.219225 0.136881 0.00527904  19.6184
-#> outer mgc:  31525.55 
-#>  43:    -94.020083: 0.297481 0.852561 0.603710 0.734113 0.476492 0.529917 0.473648 0.237353 0.223379 0.146003 0.00531878  20.3344
-#> outer mgc:  16782.71 
-#>  44:    -94.575709: 0.324091 0.840582 0.607704 0.731618 0.485303 0.533145 0.474164 0.243826 0.221239 0.156194 0.00530493  20.8963
-#> outer mgc:  5963.308 
-#>  45:    -94.947458: 0.347810 0.843083 0.604717 0.723568 0.482969 0.527931 0.449215 0.238155 0.199438 0.153575 0.00532713  21.4576
-#> outer mgc:  8358.625 
-#>  46:    -95.263152: 0.399598 0.841868 0.592718 0.716276 0.482228 0.525137 0.452866 0.235323 0.203846 0.154507 0.00524138  21.9658
-#> outer mgc:  20260.09 
-#>  47:    -95.776493: 0.463323 0.843549 0.592371 0.708482 0.481119 0.519109 0.457632 0.233776 0.205179 0.140449 0.00526472  23.4180
-#> outer mgc:  11996.17 
-#>  48:    -96.081266: 0.466522 0.847755 0.593906 0.715461 0.477141 0.513120 0.461719 0.230778 0.210902 0.140839 0.00532003  23.9979
-#> outer mgc:  21556.64 
-#>  49:    -96.154435: 0.514588 0.850319 0.607115 0.719116 0.466574 0.532062 0.469770 0.232666 0.210878 0.149737 0.00531178  25.1566
-#> outer mgc:  6505.098 
-#>  50:    -96.447654: 0.532205 0.841148 0.604827 0.716814 0.472454 0.522560 0.451122 0.225552 0.213168 0.144485 0.00528293  25.3025
-#> outer mgc:  2706.374 
-#>  51:    -96.582831: 0.526380 0.844407 0.601453 0.716577 0.477082 0.524157 0.454689 0.229617 0.207909 0.143024 0.00529981  25.3649
-#> outer mgc:  2917.788 
-#>  52:    -96.602320: 0.529900 0.843846 0.600052 0.715993 0.476547 0.523527 0.454117 0.229206 0.207285 0.142981 0.00530085  25.4282
-#> outer mgc:  891.7595 
-#>  53:    -96.690173: 0.562707 0.835499 0.588419 0.705665 0.466384 0.515278 0.448085 0.223854 0.199902 0.139163 0.00528457  25.9475
-#> outer mgc:  13407.54 
-#>  54:    -96.742486: 0.601006 0.842458 0.588655 0.715383 0.471028 0.517874 0.453547 0.229855 0.201910 0.145838 0.00528130  26.9885
-#> outer mgc:  17241.46 
-#>  55:    -96.830997: 0.614062 0.840856 0.593178 0.708893 0.468982 0.523167 0.453915 0.226689 0.206007 0.142665 0.00528907  27.3970
-#> outer mgc:  6491.435 
-#>  56:    -96.876155: 0.605857 0.840580 0.594262 0.711458 0.468915 0.523612 0.453240 0.226194 0.206306 0.143949 0.00528547  27.2345
-#> outer mgc:  1056.554 
-#>  57:    -96.920226: 0.624382 0.838398 0.594104 0.711487 0.467298 0.519164 0.451021 0.225659 0.202664 0.140205 0.00528552  27.6685
-#> outer mgc:  5768.349 
-#>  58:    -96.942680: 0.641712 0.838405 0.591282 0.711608 0.467916 0.519532 0.449521 0.225049 0.202768 0.142010 0.00528386  28.1026
-#> outer mgc:  3950.456 
-#>  59:    -96.956236: 0.649164 0.839435 0.592391 0.711287 0.468023 0.520215 0.451018 0.226186 0.204085 0.142845 0.00528331  28.3325
-#> outer mgc:  1498.29 
-#>  60:    -96.964928: 0.657923 0.838448 0.591532 0.710518 0.467057 0.520489 0.450595 0.224849 0.203403 0.141611 0.00528272  28.5623
-#> outer mgc:  327.2598 
-#>  61:    -96.967820: 0.667295 0.838117 0.591555 0.710219 0.466753 0.520262 0.449546 0.224952 0.203336 0.141947 0.00528290  28.8286
-#> outer mgc:  274.3869 
-#>  62:    -96.968143: 0.668259 0.838104 0.591462 0.710250 0.466753 0.520222 0.449684 0.224816 0.203270 0.141875 0.00528246  28.8512
-#> outer mgc:  200.571 
-#>  63:    -96.968200: 0.668826 0.838096 0.591265 0.710351 0.466707 0.520260 0.449854 0.224756 0.203268 0.141651 0.00528200  28.8640
-#> outer mgc:  92.32347 
-#>  64:    -96.968322: 0.668826 0.838096 0.591265 0.710351 0.466707 0.520260 0.449854 0.224756 0.203268 0.141651 0.00528210  28.8640
-#> outer mgc:  0.1731752 
-#>  65:    -96.968840: 0.668826 0.838096 0.591265 0.710351 0.466707 0.520260 0.449854 0.224756 0.203268 0.141651 0.00528207  28.8640
-#> outer mgc:  0.1731826 
-#>  66:    -96.968844: 0.668826 0.838096 0.591265 0.710351 0.466707 0.520260 0.449854 0.224756 0.203268 0.141651 0.00528207  28.8640
-#> outer mgc:  0.1731918 
-#>  67:    -96.968848: 0.668826 0.838096 0.591265 0.710351 0.466707 0.520260 0.449854 0.224756 0.203268 0.141651 0.00528207  28.8640
-#> outer mgc:  0.1731949 
-#>  68:    -96.968850: 0.668826 0.838096 0.591265 0.710351 0.466707 0.520260 0.449854 0.224756 0.203268 0.141651 0.00528207  28.8640
-#>  69:    -96.968850: 0.668826 0.838096 0.591265 0.710351 0.466707 0.520260 0.449854 0.224756 0.203268 0.141651 0.00528207  28.8640
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
+#>   0:-4.4408921e-16:  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000  0.00000
+#> outer mgc:  3565.547 
+#>   1:    -3.1762653: -1.00222e-05 -5.61650e-07 -1.11977e-06 -9.70450e-07 -1.16355e-06 -5.07876e-07 -7.17015e-07 -2.10972e-06 -1.11463e-06 -5.54390e-07 -0.00292743 9.59638e-06
+#> outer mgc:  1111.685 
+#>   2:    -5.4750758: -0.000542138 0.000124442 -0.000157858 -0.000114386 -4.89802e-05 0.000116465 3.30109e-05 -0.000377733 -8.20327e-05 2.82446e-05 -0.00198175 0.00268802
+#> outer mgc:  290.6101 
+#>   3:    -5.7046319: -0.00100229 0.000215327 -0.000297198 -0.000219310 -9.40784e-05 0.000212070 5.86950e-05 -0.000690723 -0.000145212 5.80400e-05 -0.00154831 0.00551946
+#> outer mgc:  23100.22 
+#>   4:    -17.897760: -0.336244 0.0685158 -0.101024 -0.0755108 -0.0324699 0.0702351 0.0190446 -0.229642 -0.0471001 0.0209206 0.00348035  1.97474
+#> outer mgc:  13725.27 
+#>   5:    -18.841987: -0.826725  1.34677 0.321885 0.619597 0.122037 0.124902 0.00742645 -0.339871 -0.714364 -0.626550 0.00359743  2.76970
+#> outer mgc:  12916.53 
+#>   6:    -38.308401: -1.39946 0.707583 0.352301 0.559926 0.212225 0.223005 0.151351 -0.0584975 -0.332238 -0.527660 0.00521265  2.82896
+#> outer mgc:  127.6348 
+#>   7:    -41.026576: -1.39946 0.707583 0.352301 0.559926 0.212225 0.223005 0.151351 -0.0584973 -0.332238 -0.527659 0.00563977  2.82896
+#> outer mgc:  568.8036 
+#>   8:    -44.127485: -1.32690 0.749092 0.429945 0.530182 0.231823 0.196189 0.187368 -0.0200390 -0.0747113 -0.216956 0.00533224  2.93217
+#> outer mgc:  2947.148 
+#>   9:    -47.298451: -1.08844 0.680116 0.508789 0.659179 0.567423 0.585014 0.497153 0.327204 0.129716 0.278109 0.00439432  3.35510
+#> outer mgc:  2408.206 
+#>  10:    -48.984572: -1.24766 0.740474 0.570429 0.718279 0.552604 0.741465 0.645366 0.369203 0.359780 0.263040 0.00478331  3.57546
+#> outer mgc:  2087.385 
+#>  11:    -50.410846: -1.50530 0.768989 0.714765 0.782743 0.679225 0.665330 0.633104 0.461618 0.444227 0.282272 0.00545779  3.81257
+#> outer mgc:  2170.31 
+#>  12:    -50.886709: -1.59948 0.783209 0.713124 0.827970 0.606519 0.657358 0.632893 0.471834 0.390268 0.366970 0.00586827  3.88339
+#> outer mgc:  2985.896 
+#>  13:    -51.961891: -1.58756 0.838772 0.701898 0.784678 0.664999 0.672726 0.635000 0.349451 0.394783 0.378131 0.00590885  3.97093
+#> outer mgc:  7942.741 
+#>  14:    -53.155832: -1.50144 0.894527 0.728478 0.782060 0.642769 0.648952 0.619464 0.349459 0.430215 0.331119 0.00553951  4.09612
+#> outer mgc:  3534.847 
+#>  15:    -54.511042: -1.40383 0.929401 0.751323 0.783077 0.636077 0.618073 0.602406 0.349478 0.474732 0.266261 0.00551995  4.20983
+#> outer mgc:  787.3843 
+#>  16:    -56.438479: -1.19504 0.943712 0.683864 0.827285 0.573859 0.511067 0.548147 0.262845 0.482722 0.173299 0.00521441  4.58669
+#> outer mgc:  909.0709 
+#>  17:    -57.924158: -1.03473 0.996221 0.695945 0.658492 0.472318 0.498254 0.463478 0.247304 0.408979 0.109177 0.00506696  4.96388
+#> outer mgc:  5636.054 
+#>  18:    -59.911053: -0.936098 0.943147 0.682921 0.648878 0.376652 0.461502 0.450671 0.128471 0.269091 0.130925 0.00521659  5.37518
+#> outer mgc:  6073.414 
+#>  19:    -60.735671: -0.899343 0.990220 0.440070 0.628592 0.366822 0.431375 0.369072 0.149544 0.198615 0.149729 0.00539489  5.76302
+#> outer mgc:  31432.48 
+#>  20:    -60.887329: -0.827300 0.965331 0.476355 0.661360 0.426697 0.461132 0.347555 0.166982 0.159640 0.116905 0.00510011  6.22211
+#> outer mgc:  1688.891 
+#>  21:    -65.271860: -0.795467 0.966191 0.484015 0.644953 0.456436 0.422647 0.426713 0.191099 0.139341 0.0992394 0.00530678  6.43524
+#> outer mgc:  4456.319 
+#>  22:    -65.732566: -0.788152 0.956348 0.497827 0.668669 0.460767 0.461819 0.370904 0.185901 0.151923 0.103024 0.00532206  6.49201
+#> outer mgc:  6730.017 
+#>  23:    -66.210658: -0.777500 0.953471 0.507644 0.675016 0.470686 0.467713 0.375967 0.193151 0.155315 0.103340 0.00523944  6.58428
+#> outer mgc:  191.711 
+#>  24:    -71.097444: -0.661145 0.925017 0.608318 0.739737 0.569548 0.526853 0.436046 0.269677 0.196316 0.113898 0.00519899  7.58582
+#> outer mgc:  14571.87 
+#>  25:    -74.637788: -0.593259 0.869990 0.687425 0.787890 0.573949 0.579241 0.513505 0.319943 0.304593 0.207060 0.00528871  8.58999
+#> outer mgc:  31724.44 
+#>  26:    -75.048644: -0.612096 0.917405 0.737495 0.843439 0.552862 0.621887 0.579039 0.322857 0.216232 0.146709 0.00569768  9.60491
+#> outer mgc:  27026.07 
+#>  27:    -76.708212: -0.227809 0.716874 0.568167 0.589235 0.421404 0.419567 0.433859 0.139325 0.101472 0.0900033 0.00521025  10.4085
+#> outer mgc:  4473.085 
+#>  28:    -77.800332: -0.227810 0.716874 0.568167 0.589235 0.421404 0.419567 0.433859 0.139325 0.101472 0.0900033 0.00511852  10.4085
+#> outer mgc:  473.0606 
+#>  29:    -77.826880: -0.227812 0.716897 0.568178 0.589248 0.421417 0.419576 0.433870 0.139339 0.101491 0.0900283 0.00513153  10.4086
+#> outer mgc:  3879.697 
+#>  30:    -79.541851: -0.239875 0.842838 0.627843 0.658815 0.490793 0.463435 0.493494 0.213819 0.206383 0.225428 0.00505174  10.8243
+#> outer mgc:  4707.95 
+#>  31:    -81.962649: -0.265654 0.867329 0.602159 0.703744 0.509800 0.503421 0.489178 0.246288 0.287160 0.187783 0.00518099  11.3013
+#> outer mgc:  5693.534 
+#>  32:    -83.433199: -0.259863 0.911423 0.644728 0.811648 0.532317 0.586704 0.494051 0.327633 0.276397 0.261514 0.00530046  12.2680
+#> outer mgc:  34064.64 
+#>  33:    -84.610057: -0.271038 0.931165 0.686004 0.820201 0.549463 0.578146 0.500183 0.298553 0.265438 0.180283 0.00561089  13.2475
+#> outer mgc:  16255.46 
+#>  34:    -86.062118: -0.185454 0.912818 0.645093 0.784039 0.517672 0.584552 0.508778 0.277800 0.248677 0.151032 0.00540042  13.3660
+#> outer mgc:  21042.27 
+#>  35:    -86.663026: -0.184855 0.882202 0.622649 0.753164 0.499912 0.532804 0.478539 0.270227 0.217009 0.149593 0.00543205  13.5074
+#> outer mgc:  1839.269 
+#>  36:    -87.367033: -0.151601 0.874457 0.612567 0.744958 0.498289 0.532009 0.477908 0.265579 0.216445 0.153800 0.00541274  13.6686
+#> outer mgc:  297.4252 
+#>  37:    -88.391517: -0.0467861 0.860037 0.606244 0.729249 0.503411 0.545634 0.484107 0.250079 0.230530 0.176638 0.00523985  14.3207
+#> outer mgc:  9893.313 
+#>  38:    -89.013540: 0.0411394 0.843072 0.599294 0.715244 0.474707 0.526416 0.474480 0.246175 0.229259 0.160214 0.00516320  14.9749
+#> outer mgc:  21764.08 
+#>  39:    -89.708512: 0.0703124 0.853269 0.604817 0.714854 0.486481 0.535921 0.486721 0.248603 0.227662 0.164776 0.00520159  15.6356
+#> outer mgc:  24571.28 
+#>  40:    -90.319352: 0.115235 0.846996 0.595263 0.730775 0.484709 0.521359 0.478269 0.225258 0.216351 0.156403 0.00521460  16.2947
+#> outer mgc:  31752.37 
+#>  41:    -91.756798: 0.152219 0.857917 0.620398 0.722342 0.487593 0.533717 0.470510 0.227342 0.217095 0.157274 0.00532636  17.6172
+#> outer mgc:  7780.534 
+#>  42:    -92.990935: 0.198659 0.857026 0.609321 0.720165 0.503195 0.523306 0.475677 0.248479 0.208759 0.151475 0.00530557  18.5008
+#> outer mgc:  2522.188 
+#>  43:    -93.467407: 0.210614 0.858896 0.606508 0.726764 0.491260 0.527151 0.487477 0.248549 0.213679 0.165395 0.00533544  19.0129
+#> outer mgc:  27545.11 
+#>  44:    -94.252994: 0.352262 0.849165 0.578975 0.715470 0.463682 0.524984 0.450210 0.236693 0.208547 0.151194 0.00527098  20.9490
+#> outer mgc:  1862.669 
+#>  45:    -94.873511: 0.368304 0.855217 0.605207 0.729444 0.470694 0.532888 0.449952 0.237642 0.221014 0.147929 0.00526815  21.5364
+#> outer mgc:  15847.29 
+#>  46:    -95.233723: 0.389344 0.851090 0.615382 0.732667 0.477094 0.530594 0.462035 0.238553 0.222949 0.148111 0.00528597  22.1244
+#> outer mgc:  2399.81 
+#>  47:    -95.611445: 0.426960 0.834943 0.600614 0.706622 0.469644 0.515023 0.452949 0.216775 0.198737 0.137614 0.00528745  22.7096
+#> outer mgc:  19626.11 
+#>  48:    -95.976405: 0.460439 0.853331 0.604065 0.716006 0.488957 0.521917 0.463069 0.231895 0.209976 0.151808 0.00531888  23.9207
+#> outer mgc:  8152.893 
+#>  49:    -95.997106: 0.492773 0.840670 0.595154 0.725688 0.481103 0.531748 0.467059 0.245163 0.204229 0.144813 0.00531321  24.6961
+#> outer mgc:  14883.22 
+#>  50:    -96.321192: 0.522522 0.839953 0.592797 0.718702 0.469319 0.523347 0.462462 0.238555 0.204576 0.143192 0.00528786  25.0829
+#> outer mgc:  3163.177 
+#>  51:    -96.480633: 0.519760 0.842216 0.593286 0.716889 0.471834 0.521051 0.460084 0.234347 0.212143 0.145973 0.00528347  25.0610
+#> outer mgc:  4881.9 
+#>  52:    -96.624561: 0.539589 0.842331 0.595247 0.715082 0.472570 0.523288 0.453228 0.227372 0.209268 0.147353 0.00528471  25.5021
+#> outer mgc:  6115.239 
+#>  53:    -96.706067: 0.554646 0.845723 0.597485 0.714574 0.472561 0.522255 0.454724 0.227545 0.206799 0.146052 0.00529135  25.9434
+#> outer mgc:  12072.54 
+#>  54:    -96.755027: 0.574689 0.842702 0.595607 0.711815 0.470460 0.519720 0.452301 0.226376 0.206279 0.143844 0.00529022  26.3846
+#> outer mgc:  8035.123 
+#>  55:    -96.824175: 0.593487 0.841741 0.595721 0.711614 0.469076 0.519858 0.452203 0.226854 0.204380 0.145622 0.00528345  26.8258
+#> outer mgc:  7421.242 
+#>  56:    -96.887101: 0.627523 0.840424 0.591332 0.710284 0.465973 0.521057 0.451750 0.223636 0.203169 0.136878 0.00528505  27.7084
+#> outer mgc:  2230.245 
+#>  57:    -96.938240: 0.641806 0.839008 0.593188 0.712061 0.467993 0.517766 0.449663 0.226118 0.202226 0.141613 0.00530268  28.3024
+#> outer mgc:  3000.113 
+#>  58:    -96.956532: 0.653510 0.838419 0.592530 0.711222 0.468861 0.520376 0.451017 0.226695 0.204299 0.143883 0.00528571  28.4863
+#> outer mgc:  4239.321 
+#>  59:    -96.960295: 0.658733 0.837615 0.590756 0.709652 0.466287 0.520391 0.449369 0.224261 0.203043 0.141319 0.00527633  28.5257
+#> outer mgc:  1186.537 
+#>  60:    -96.963866: 0.660056 0.837705 0.590773 0.709801 0.466234 0.520365 0.449382 0.224183 0.203018 0.141333 0.00527845  28.5658
+#> outer mgc:  307.9976 
+#>  61:    -96.966977: 0.662047 0.838637 0.591971 0.710699 0.467194 0.520710 0.450593 0.225142 0.203768 0.142105 0.00528283  28.6903
+#> outer mgc:  96.44703 
+#>  62:    -96.967805: 0.667068 0.838286 0.591397 0.710614 0.466946 0.520157 0.450030 0.224797 0.203293 0.141772 0.00528191  28.8147
+#> outer mgc:  132.6553 
+#>  63:    -96.968008: 0.668559 0.838119 0.591329 0.710257 0.466717 0.520178 0.449785 0.224736 0.203154 0.141684 0.00528220  28.8564
+#> outer mgc:  1.749289 
+#>  64:    -96.968014: 0.668982 0.838058 0.591321 0.710323 0.466653 0.520238 0.449847 0.224646 0.203216 0.141745 0.00528217  28.8687
+#> outer mgc:  11.32569 
+#>  65:    -96.968026: 0.668856 0.838069 0.591330 0.710298 0.466721 0.520232 0.449837 0.224717 0.203228 0.141708 0.00528210  28.8649
+#> outer mgc:  3.286132 
+#>  66:    -96.968027: 0.668844 0.838098 0.591329 0.710302 0.466714 0.520235 0.449836 0.224715 0.203215 0.141721 0.00528215  28.8650
+#> outer mgc:  2.002042 
+#>  67:    -96.968027: 0.668857 0.838087 0.591330 0.710299 0.466711 0.520231 0.449836 0.224711 0.203216 0.141717 0.00528214  28.8652
+#> outer mgc:  0.7721767 
+#>  68:    -96.968027: 0.668858 0.838084 0.591329 0.710300 0.466712 0.520231 0.449836 0.224711 0.203218 0.141716 0.00528213  28.8652
+#> outer mgc:  0.3328697 
+#>  69:    -96.968027: 0.668859 0.838084 0.591330 0.710300 0.466712 0.520231 0.449836 0.224711 0.203218 0.141716 0.00528213  28.8652
 #> Computing standard errors...
-#> outer mgc:  0.1731949 
-#> outer mgc:  8534.24 
-#> outer mgc:  8754.547 
-#> outer mgc:  817.3234 
-#> outer mgc:  838.4815 
-#> outer mgc:  615.2476 
-#> outer mgc:  631.2122 
-#> outer mgc:  729.5534 
-#> outer mgc:  748.4847 
-#> outer mgc:  1002.28 
-#> outer mgc:  1028.493 
-#> outer mgc:  942.8174 
-#> outer mgc:  966.8839 
-#> outer mgc:  806.4976 
-#> outer mgc:  827.5987 
-#> outer mgc:  1122.418 
-#> outer mgc:  1151.58 
-#> outer mgc:  982.7832 
-#> outer mgc:  1008.24 
-#> outer mgc:  575.6602 
-#> outer mgc:  590.4618 
-#> outer mgc:  433519.3 
-#> outer mgc:  1590286905 
-#> outer mgc:  303.0417 
-#> outer mgc:  302.726 
-#> outer mgc:  1 
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
+#> outer mgc:  0.3328697 
 
 # Example 2.3: Fast fitting without standard errors
 # Useful for model exploration or large datasets
@@ -1326,16 +1282,14 @@ fit_fast <- gkwreg(
   family = "kw",
   control = gkw_control(hessian = FALSE)
 )
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
 # Note: Cannot compute confint() without hessian
 coef(fit_fast) # Point estimates still available
 #> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 
-#>        0.66882593        0.83809582        0.59126520        0.71035074 
+#>       0.668858679       0.838083862       0.591329576       0.710299635 
 #>      alpha:batch4      alpha:batch5      alpha:batch6      alpha:batch7 
-#>        0.46670669        0.52026005        0.44985444        0.22475573 
+#>       0.466711944       0.520230915       0.449836006       0.224710865 
 #>      alpha:batch8      alpha:batch9        alpha:temp  beta:(Intercept) 
-#>        0.20326765        0.14165117        0.00528207       28.86395937 
+#>       0.203217741       0.141715936       0.005282135      28.865181062 
 
 # Example 2.4: Custom convergence tolerances
 fit_tight <- gkwreg(
@@ -1347,10 +1301,6 @@ fit_tight <- gkwreg(
     maxit = 2000 # More iterations allowed
   )
 )
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # SECTION 3: Advanced Formula Specifications
 
@@ -1361,8 +1311,6 @@ fit_diff <- gkwreg(
   data = GasolineYield,
   family = "kw"
 )
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
 summary(fit_diff)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -1375,47 +1323,47 @@ summary(fit_diff)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0783 -0.0131  0.0032 -0.0035  0.0166  0.0284 
+#> -0.0784 -0.0130  0.0032 -0.0035  0.0165  0.0283 
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  1.88111    0.16716  11.253  < 2e-16 ***
-#> alpha:batch1       0.86164    0.05716  15.074  < 2e-16 ***
-#> alpha:batch2       0.60761    0.05803  10.471  < 2e-16 ***
-#> alpha:batch3       0.75690    0.05734  13.200  < 2e-16 ***
-#> alpha:batch4       0.51400    0.05696   9.024  < 2e-16 ***
-#> alpha:batch5       0.51872    0.06029   8.603  < 2e-16 ***
-#> alpha:batch6       0.49671    0.05946   8.354  < 2e-16 ***
-#> alpha:batch7       0.25214    0.05731   4.400 1.08e-05 ***
-#> alpha:batch8       0.20355    0.06025   3.379 0.000729 ***
-#> alpha:batch9       0.20651    0.06820   3.028 0.002462 ** 
-#> beta:(Intercept)  51.69097    8.32226   6.211 5.26e-10 ***
-#> beta:temp         -0.10079    0.01655  -6.089 1.14e-09 ***
+#> alpha:(Intercept)  1.88007    0.15886  11.835  < 2e-16 ***
+#> alpha:batch1       0.86278    0.05705  15.123  < 2e-16 ***
+#> alpha:batch2       0.60798    0.05791  10.500  < 2e-16 ***
+#> alpha:batch3       0.75730    0.05716  13.248  < 2e-16 ***
+#> alpha:batch4       0.51460    0.05684   9.054  < 2e-16 ***
+#> alpha:batch5       0.51945    0.06022   8.625  < 2e-16 ***
+#> alpha:batch6       0.49750    0.05940   8.376  < 2e-16 ***
+#> alpha:batch7       0.25303    0.05720   4.424 9.69e-06 ***
+#> alpha:batch8       0.20447    0.06019   3.397 0.000681 ***
+#> alpha:batch9       0.20745    0.06819   3.042 0.002350 ** 
+#> beta:(Intercept)  51.67531    7.88005   6.558 5.46e-11 ***
+#> beta:temp         -0.10076    0.01591  -6.333 2.41e-10 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                     2.5 %  97.5 %
-#> alpha:(Intercept)  1.5535  2.2087
-#> alpha:batch1       0.7496  0.9737
-#> alpha:batch2       0.4939  0.7213
-#> alpha:batch3       0.6445  0.8693
-#> alpha:batch4       0.4024  0.6256
-#> alpha:batch5       0.4005  0.6369
-#> alpha:batch6       0.3802  0.6132
-#> alpha:batch7       0.1398  0.3645
-#> alpha:batch8       0.0855  0.3216
-#> alpha:batch9       0.0728  0.3402
-#> beta:(Intercept)  35.3796 68.0023
-#> beta:temp         -0.1332 -0.0683
+#> alpha:(Intercept)  1.5687  2.1914
+#> alpha:batch1       0.7510  0.9746
+#> alpha:batch2       0.4945  0.7215
+#> alpha:batch3       0.6453  0.8693
+#> alpha:batch4       0.4032  0.6260
+#> alpha:batch5       0.4014  0.6375
+#> alpha:batch6       0.3811  0.6139
+#> alpha:batch7       0.1409  0.3651
+#> alpha:batch8       0.0865  0.3224
+#> alpha:batch9       0.0738  0.3411
+#> beta:(Intercept)  36.2307 67.1199
+#> beta:temp         -0.1319 -0.0696
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 10.73
-#> beta: 1.747e+12
+#> alpha: 10.72
+#> beta: 1.73e+12
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -1424,15 +1372,15 @@ summary(fit_diff)
 #> Number of observations: 32 
 #> Number of parameters: 12 
 #> Residual degrees of freedom: 20 
-#> Log-likelihood: 80.5 
+#> Log-likelihood: 80.49 
 #> AIC: -137 
 #> BIC: -119.4 
-#> RMSE: 0.02954 
-#> Efron's R2: 0.9217 
-#> Mean Absolute Error: 0.02193 
+#> RMSE: 0.02955 
+#> Efron's R2: 0.9216 
+#> Mean Absolute Error: 0.02194 
 #> 
-#> Convergence status: Failed 
-#> Iterations: 54 
+#> Convergence status: Successful 
+#> Iterations: 57 
 #> 
 
 # Example 3.2: Intercept-only for one parameter
@@ -1442,10 +1390,6 @@ fit_partial <- gkwreg(
   data = GasolineYield,
   family = "kw"
 )
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # Example 3.3: Complex model with interactions
 fit_interact <- gkwreg(
@@ -1453,13 +1397,9 @@ fit_interact <- gkwreg(
   data = GasolineYield,
   family = "kw"
 )
-#> Warning: NA/NaN function evaluation
-#> Warning: NA/NaN function evaluation
-#> Warning: NA/NaN function evaluation
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: The Hessian is not positive definite: standard errors are not available.
+#> Warning: Estimates at the boundary of the parameter space (beta).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # SECTION 4: Working with Different Families
 
@@ -1468,23 +1408,19 @@ families <- c("beta", "kw", "ekw", "bkw", "gkw")
 fits <- lapply(families, function(fam) {
   gkwreg(yield ~ batch + temp, data = GasolineYield, family = fam)
 })
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: The Hessian is not positive definite: standard errors are not available.
+#> Warning: Estimates at the boundary of the parameter space (lambda).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: Optimizer did not converge: iteration limit reached without convergence (10).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
-#> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: The Hessian is not positive definite: standard errors are not available.
+#> Warning: Estimates at the boundary of the parameter space (beta, delta).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: Optimizer did not converge: iteration limit reached without convergence (10).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
+#> Warning: The Hessian is not positive definite: standard errors are not available.
+#> Warning: Estimates at the boundary of the parameter space (beta, delta).
+#>   Estimates and inference may be unreliable.
 names(fits) <- families
 
 # Compare via information criteria
@@ -1496,68 +1432,59 @@ comparison <- data.frame(
   npar = sapply(fits, function(x) x$npar)
 )
 print(comparison)
-#>      Family   LogLik        AIC        BIC npar
-#> beta   beta 45.26157  -66.52315  -48.93432   12
-#> kw       kw 96.96885 -169.93770 -152.34887   12
-#> ekw     ekw 97.31581 -168.63162 -149.57706   13
-#> bkw     bkw 96.58536 -165.17072 -144.65042   14
-#> gkw     gkw 96.50623 -163.01246 -141.02642   15
+#>      Family    LogLik       AIC       BIC npar
+#> beta   beta  84.93791 -145.8758 -128.2870   12
+#> kw       kw  96.96803 -169.9361 -152.3472   12
+#> ekw     ekw  97.36506 -168.7301 -149.6755   13
+#> bkw     bkw 108.36200 -188.7240 -168.2037   14
+#> gkw     gkw 109.17091 -188.3418 -166.3558   15
 
 # Example 4.2: Formal nested model testing
 fit_kw <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 fit_ekw <- gkwreg(yield ~ batch + temp, GasolineYield, family = "ekw")
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: The Hessian is not positive definite: standard errors are not available.
+#> Warning: Estimates at the boundary of the parameter space (lambda).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 fit_gkw <- gkwreg(yield ~ batch + temp, GasolineYield, family = "gkw")
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: Optimizer did not converge: iteration limit reached without convergence (10).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
+#> Warning: The Hessian is not positive definite: standard errors are not available.
+#> Warning: Estimates at the boundary of the parameter space (beta, delta).
+#>   Estimates and inference may be unreliable.
 anova(fit_kw, fit_ekw, fit_gkw)
-#> Warning: negative deviance change detected; models may not be nested
 #> Analysis of Deviance Table
 #> 
 #> Model 1: yield ~ batch + temp
 #> Model 2: yield ~ batch + temp
 #> Model 3: yield ~ batch + temp
 #> 
-#>         Resid. Df Resid. Dev Df Deviance Pr(>Chi)  
-#> fit_kw   20.00000 -193.93770                       
-#> fit_ekw  19.00000 -194.63162  1  0.69392  0.40483  
-#> fit_gkw  17.00000 -193.01246  2 -1.61916           
+#>         Resid. Df Resid. Dev Df Deviance Pr(>Chi)    
+#> fit_kw   20.00000 -193.93605                         
+#> fit_ekw  19.00000 -194.73011  1  0.79406  0.37288    
+#> fit_gkw  17.00000 -218.34181  2 23.61170  < 1e-04 ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 # SECTION 5: Link Functions and Scales
 
-# Example 5.1: Custom link functions
+# Example 5.1: A bounded link for one parameter
+# alpha in (0, 10), beta with the default log link
 fit_links <- gkwreg(
   yield ~ batch + temp,
   data = GasolineYield,
   family = "kw",
-  link = list(alpha = "sqrt", beta = "log")
+  link = list(alpha = "logit")
 )
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
-# Example 5.2: Custom link scales
-# Smaller scale = steeper response curve
+# Example 5.2: Upper bound of a bounded link
+# alpha in (0, 50)
 fit_scale <- gkwreg(
   yield ~ batch + temp,
   data = GasolineYield,
   family = "kw",
-  link_scale = list(alpha = 5, beta = 15)
+  link = list(alpha = "logit"),
+  link_scale = list(alpha = 50)
 )
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # Example 5.3: Uniform link for all parameters
 fit_uniform <- gkwreg(
@@ -1566,74 +1493,59 @@ fit_uniform <- gkwreg(
   family = "kw",
   link = "log" # Single string applied to all
 )
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # SECTION 6: Prediction and Inference
 
 # Fit model for prediction examples
 fit <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # Example 6.1: Confidence intervals at different levels
 confint(fit, level = 0.95) # 95% CI
-#> Warning: some standard errors are NA or infinite; intervals may be unreliable
-#>                         2.5 %     97.5 %
-#> alpha:(Intercept)  0.61240033  0.7252515
-#> alpha:batch1       0.78578095  0.8904107
-#> alpha:batch2       0.53530619  0.6472242
-#> alpha:batch3       0.65450457  0.7661969
-#> alpha:batch4       0.41442498  0.5189884
-#> alpha:batch5       0.46459421  0.5759259
-#> alpha:batch6       0.39393700  0.5057719
-#> alpha:batch7       0.17258036  0.2769311
-#> alpha:batch8       0.14781987  0.2587154
-#> alpha:batch9       0.07924133  0.2040610
-#> alpha:temp                NaN        NaN
-#> beta:(Intercept)  28.01774474 29.7101740
+#>                          2.5 %       97.5 %
+#> alpha:(Intercept)  0.337086686  1.000630672
+#> alpha:batch1       0.776869314  0.899298410
+#> alpha:batch2       0.526980916  0.655678237
+#> alpha:batch3       0.650676668  0.769922601
+#> alpha:batch4       0.410708537  0.522715352
+#> alpha:batch5       0.464390534  0.576071296
+#> alpha:batch6       0.391739804  0.507932208
+#> alpha:batch7       0.171187354  0.278234376
+#> alpha:batch8       0.146793109  0.259642372
+#> alpha:batch9       0.078619359  0.204812514
+#> alpha:temp         0.005039065  0.005525205
+#> beta:(Intercept)  20.271999177 37.458362946
 confint(fit, level = 0.90) # 90% CI
-#> Warning: some standard errors are NA or infinite; intervals may be unreliable
-#>                           5 %       95 %
-#> alpha:(Intercept)  0.62147208  0.7161798
-#> alpha:batch1       0.79419179  0.8819998
-#> alpha:batch2       0.54430292  0.6382275
-#> alpha:batch3       0.66348315  0.7572183
-#> alpha:batch4       0.42283050  0.5105829
-#> alpha:batch5       0.47354381  0.5669763
-#> alpha:batch6       0.40292705  0.4967818
-#> alpha:batch7       0.18096878  0.2685427
-#> alpha:batch8       0.15673440  0.2498009
-#> alpha:batch9       0.08927518  0.1940271
-#> alpha:temp                NaN        NaN
-#> beta:(Intercept)  28.15379367 29.5741251
+#>                            5 %         95 %
+#> alpha:(Intercept)  0.390426845  0.947290512
+#> alpha:batch1       0.786710994  0.889456730
+#> alpha:batch2       0.537326478  0.645332675
+#> alpha:batch3       0.660262464  0.760336806
+#> alpha:batch4       0.419712403  0.513711486
+#> alpha:batch5       0.473368190  0.567093640
+#> alpha:batch6       0.401080136  0.498591875
+#> alpha:batch7       0.179792519  0.269629212
+#> alpha:batch8       0.155864697  0.250570784
+#> alpha:batch9       0.088763619  0.194668253
+#> alpha:temp         0.005078144  0.005486126
+#> beta:(Intercept)  21.653555491 36.076806633
 confint(fit, level = 0.99) # 99% CI
-#> Warning: some standard errors are NA or infinite; intervals may be unreliable
-#>                         0.5 %     99.5 %
-#> alpha:(Intercept)  0.59467013  0.7429817
-#> alpha:batch1       0.76934242  0.9068492
-#> alpha:batch2       0.51772259  0.6648078
-#> alpha:batch3       0.63695643  0.7837450
-#> alpha:batch4       0.39799688  0.5354165
-#> alpha:batch5       0.44710274  0.5934174
-#> alpha:batch6       0.37636647  0.5233424
-#> alpha:batch7       0.15618567  0.2933258
-#> alpha:batch8       0.13039691  0.2761384
-#> alpha:batch9       0.05963074  0.2236716
-#> alpha:temp                NaN        NaN
-#> beta:(Intercept)  27.75184483 29.9760739
+#>                          0.5 %       99.5 %
+#> alpha:(Intercept)  0.232836370  1.104880987
+#> alpha:batch1       0.757634309  0.918533415
+#> alpha:batch2       0.506761101  0.675898051
+#> alpha:batch3       0.631941774  0.788657495
+#> alpha:batch4       0.393110991  0.540312898
+#> alpha:batch5       0.446844215  0.593617615
+#> alpha:batch6       0.373484654  0.526187357
+#> alpha:batch7       0.154369048  0.295052682
+#> alpha:batch8       0.129063205  0.277372277
+#> alpha:batch9       0.058792977  0.224638896
+#> alpha:temp         0.004962686  0.005601583
+#> beta:(Intercept)  17.571825733 40.158536390
 
 # SECTION 7: Diagnostic Plots and Model Checking
 
 fit <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # Example 7.1: All diagnostic plots (default)
 par(mfrow = c(2, 2))
@@ -1669,12 +1581,12 @@ diagnostics <- plot(fit, save_diagnostics = TRUE)
 
 head(diagnostics$data) # Residuals, fitted means, envelope
 #>   index     y     fitted      resid  linpred hn_quantile   hn_lower hn_median
-#> 1     1 0.122 0.11027599  1.2746707 2.589746   1.1839468 0.90412243 1.1735924
-#> 2     2 0.223 0.21778872  0.2608517 2.959491   0.1021915 0.03523426 0.1081055
-#> 3     3 0.347 0.34869442 -0.2632601 3.329236   0.1413456 0.07251839 0.1518542
-#> 4     4 0.457 0.46788168 -0.8210100 3.656724   0.8021251 0.60059098 0.7915917
-#> 5     5 0.080 0.07180897  1.1076417 2.411582   0.9752075 0.74701731 0.9604831
-#> 6     6 0.131 0.13933383 -0.8053357 2.702096   0.7496121 0.56312543 0.7370646
+#> 1     1 0.122 0.11027415  1.2750185 2.589780   1.1839468 0.90412243 1.1735924
+#> 2     2 0.223 0.21778774  0.2609498 2.959530   0.1021915 0.03523426 0.1081055
+#> 3     3 0.347 0.34869501 -0.2633032 3.329279   0.1413456 0.07251839 0.1518542
+#> 4     4 0.457 0.46788369 -0.8211453 3.656771   0.8021251 0.60059098 0.7915917
+#> 5     5 0.080 0.07182211  1.1052577 2.411694   0.9752075 0.74701731 0.9604831
+#> 6     6 0.131 0.13935390 -0.8067957 2.702211   0.7496121 0.56312543 0.7370646
 #>    hn_upper
 #> 1 1.4854519
 #> 2 0.2368028
@@ -1711,10 +1623,10 @@ summary(fit_food)
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  1.26876    0.14206   8.931  < 2e-16 ***
-#> alpha:persons      0.07210    0.01895   3.805 0.000142 ***
-#> beta:(Intercept)   3.21312    0.63879   5.030  4.9e-07 ***
-#> beta:income        0.03623    0.00922   3.930  8.5e-05 ***
+#> alpha:(Intercept) 1.268759   0.142061   8.931  < 2e-16 ***
+#> alpha:persons     0.072096   0.018946   3.805 0.000142 ***
+#> beta:(Intercept)  3.213124   0.638847   5.030 4.92e-07 ***
+#> beta:income       0.036233   0.009228   3.926 8.62e-05 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
@@ -1722,8 +1634,8 @@ summary(fit_food)
 #>                    2.5 % 97.5 %
 #> alpha:(Intercept) 0.9903 1.5472
 #> alpha:persons     0.0350 0.1092
-#> beta:(Intercept)  1.9611 4.4651
-#> beta:income       0.0182 0.0543
+#> beta:(Intercept)  1.9610 4.4652
+#> beta:income       0.0181 0.0543
 #> 
 #> Link functions:
 #> alpha: log
@@ -1762,7 +1674,7 @@ fit_food_beta <- gkwreg(
 AIC(fit_food, fit_food_beta)
 #>               df       AIC
 #> fit_food       4 -84.68830
-#> fit_food_beta  4 -70.28298
+#> fit_food_beta  4 -81.28119
 
 # Example 8.3: Model diagnostics
 par(mfrow = c(3, 1))
@@ -1815,9 +1727,9 @@ cbind(
 )
 #>                   True  Estimated         SE
 #> alpha:(Intercept)  0.8  0.8013309 0.04562776
-#> alpha:x1           0.3  0.3011778 0.02418270
-#> beta:(Intercept)   1.2  1.1896259 0.07482077
-#> beta:x2           -0.2 -0.2419706 0.04607828
+#> alpha:x1           0.3  0.3011778 0.02418271
+#> beta:(Intercept)   1.2  1.1896259 0.07482078
+#> beta:x2           -0.2 -0.2419706 0.04607829
 
 # Example 9.2: Complex simulation with all five parameters
 set.seed(2203)
@@ -1828,7 +1740,7 @@ x <- runif(n, -1, 1)
 alpha <- exp(0.5 + 0.3 * x)
 beta <- exp(1.0 - 0.2 * x)
 gamma <- exp(0.7 + 0.4 * x)
-delta <- plogis(0.0 + 0.5 * x) # logit scale
+delta <- exp(-0.5 + 0.5 * x)
 lambda <- exp(-0.3 + 0.2 * x)
 
 # Generate from GKw
@@ -1845,6 +1757,11 @@ fit_gkw <- gkwreg(
   family = "gkw",
   control = gkw_control(method = "BFGS", maxit = 2000)
 )
+#> Warning: Estimates at the boundary of the parameter space (gamma, delta, lambda).
+#>   Estimates and inference may be unreliable.
+#> Warning: Weakly identified parameters (delta): the standard error of the linear predictor is 20 or more.
+#>   Estimates and standard errors of these parameters are unreliable.
+#> Warning: The mean of the response could not be computed for 49 observation(s); NA returned
 summary(fit_gkw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -1857,60 +1774,60 @@ summary(fit_gkw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.3884 -0.1239 -0.0133 -0.0001  0.1148  0.6299 
+#> -0.4176 -0.1224 -0.0137 -0.0005  0.1123  0.5198 
 #> 
 #> Coefficients:
-#>                    Estimate Std. Error z value Pr(>|z|)  
-#> alpha:(Intercept)    0.7547     0.7475   1.010    0.313  
-#> alpha:x              0.7911     0.4622   1.712    0.087 .
-#> beta:(Intercept)    -0.3082     0.7182  -0.429    0.668  
-#> beta:x              -0.8266     0.4512  -1.832    0.067 .
-#> gamma:(Intercept)    1.5688     1.1853   1.324    0.186  
-#> gamma:x              1.5881     1.2318   1.289    0.197  
-#> delta:(Intercept)   -0.3961     1.3585  -0.292    0.771  
-#> delta:x              1.3340     0.6496   2.053    0.040 *
-#> lambda:(Intercept)  -1.1499     1.4362  -0.801    0.423  
-#> lambda:x            -1.2161     1.2881  -0.944    0.345  
+#>                      Estimate Std. Error z value Pr(>|z|)    
+#> alpha:(Intercept)     0.39291    0.14045   2.797  0.00515 ** 
+#> alpha:x               0.28845    0.19549   1.476  0.14007    
+#> beta:(Intercept)      1.39675    0.08008  17.442  < 2e-16 ***
+#> beta:x               -0.02822    0.11410  -0.247  0.80466    
+#> gamma:(Intercept)   -33.80764    2.10121 -16.090  < 2e-16 ***
+#> gamma:x             -26.41083    2.09865 -12.585  < 2e-16 ***
+#> delta:(Intercept)   107.63620  119.17814   0.903  0.36644    
+#> delta:x            -261.13731  123.69753  -2.111  0.03476 *  
+#> lambda:(Intercept)   34.37984    2.03483  16.896  < 2e-16 ***
+#> lambda:x             27.09202    2.20322  12.297  < 2e-16 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                      2.5 % 97.5 %
-#> alpha:(Intercept)  -0.7104 2.2198
-#> alpha:x            -0.1148 1.6969
-#> beta:(Intercept)   -1.7160 1.0995
-#> beta:x             -1.7109 0.0578
-#> gamma:(Intercept)  -0.7544 3.8919
-#> gamma:x            -0.8263 4.0024
-#> delta:(Intercept)  -3.0587 2.2665
-#> delta:x             0.0607 2.6073
-#> lambda:(Intercept) -3.9648 1.6650
-#> lambda:x           -3.7407 1.3085
+#>                        2.5 %   97.5 %
+#> alpha:(Intercept)     0.1176   0.6682
+#> alpha:x              -0.0947   0.6716
+#> beta:(Intercept)      1.2398   1.5537
+#> beta:x               -0.2518   0.1954
+#> gamma:(Intercept)   -37.9259 -29.6894
+#> gamma:x             -30.5241 -22.2976
+#> delta:(Intercept)  -125.9487 341.2211
+#> delta:x            -503.5800 -18.6946
+#> lambda:(Intercept)   30.3916  38.3680
+#> lambda:x             22.7738  31.4103
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> gamma: log
-#> delta: logit
+#> delta: log
 #> lambda: log
 #> 
 #> Fitted parameter means:
-#> alpha: 2.332
-#> beta: 0.8261
-#> gamma: 6.924
-#> delta: 4.111
-#> lambda: 0.4036
+#> alpha: 1.497
+#> beta: 4.044
+#> gamma: 1.206e-05
+#> delta: 2.555e+157
+#> lambda: 8.944e+24
 #> 
 #> Model fit statistics:
 #> Number of observations: 2000 
 #> Number of parameters: 10 
 #> Residual degrees of freedom: 1990 
-#> Log-likelihood: 861.6 
-#> AIC: -1703 
-#> BIC: -1647 
-#> RMSE: 0.167 
-#> Efron's R2: 0.3613 
-#> Mean Absolute Error: 0.1359 
+#> Log-likelihood: 898.3 
+#> AIC: -1777 
+#> BIC: -1721 
+#> RMSE: 0.1647 
+#> Efron's R2: 0.3365 
+#> Mean Absolute Error: 0.1342 
 #> 
 #> Convergence status: Successful 
 #> 
@@ -1928,12 +1845,6 @@ fits_methods <- lapply(methods, function(m) {
     error = function(e) NULL
   )
 })
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 names(fits_methods) <- methods
 
 # Check which converged
@@ -1945,7 +1856,7 @@ converged <- sapply(fits_methods, function(f) {
 })
 print(converged)
 #> nlminb   BFGS 
-#>  FALSE   TRUE 
+#>   TRUE   TRUE 
 
 # Example 10.2: Verbose mode for debugging
 fit_debug <- gkwreg(
@@ -1959,8 +1870,6 @@ fit_debug <- gkwreg(
     maxit = 1000
   )
 )
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # SECTION 11: Memory and Performance Optimization
 
@@ -1974,12 +1883,10 @@ fit_minimal <- gkwreg(
   y = FALSE, # Don't store response
   control = gkw_control(hessian = FALSE) # Skip Hessian
 )
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
 
 # Much smaller object
 object.size(fit_minimal)
-#> 757440 bytes
+#> 757992 bytes
 
 # Trade-off: Limited post-fitting capabilities
 # Can still use: coef(), logLik(), AIC(), BIC(), fitted(), predict()
@@ -2001,22 +1908,14 @@ fast_fits <- lapply(formulas, function(f) {
     model = FALSE, x = FALSE, y = FALSE
   )
 })
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
 
 # Compare models via AIC
 sapply(fast_fits, AIC)
-#> [1]  -42.93436  -74.90259 -169.93770 -179.31387
+#> [1]  -42.93436  -74.90259 -169.93605 -184.94194
 
 # Refit best model with full inference
 best_formula <- formulas[[which.min(sapply(fast_fits, AIC))]]
 fit_final <- gkwreg(best_formula, GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 summary(fit_final)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -2028,63 +1927,65 @@ summary(fit_final)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.0410 -0.0013  0.0031  0.0014  0.0062  0.0118 
+#> -0.0433 -0.0023  0.0029  0.0000  0.0049  0.0093 
 #> 
 #> Coefficients:
-#>                    Estimate Std. Error z value Pr(>|z|)
-#> alpha:(Intercept)  1.764935        NaN     NaN      NaN
-#> alpha:batch1       0.006402        NaN     NaN      NaN
-#> alpha:batch2      -0.260321        NaN     NaN      NaN
-#> alpha:batch3      -0.447229        NaN     NaN      NaN
-#> alpha:batch4      -0.417048        NaN     NaN      NaN
-#> alpha:batch5      -0.966750        NaN     NaN      NaN
-#> alpha:batch6      -0.432903        NaN     NaN      NaN
-#> alpha:batch7      -0.778462        NaN     NaN      NaN
-#> alpha:batch8      -1.020152        NaN     NaN      NaN
-#> alpha:batch9      -0.393308        NaN     NaN      NaN
-#> alpha:temp         0.002906        NaN     NaN      NaN
-#> alpha:batch1:temp  0.002057        NaN     NaN      NaN
-#> alpha:batch2:temp  0.002130        NaN     NaN      NaN
-#> alpha:batch3:temp  0.003215        NaN     NaN      NaN
-#> alpha:batch4:temp  0.002265        NaN     NaN      NaN
-#> alpha:batch5:temp  0.003875        NaN     NaN      NaN
-#> alpha:batch6:temp  0.002271        NaN     NaN      NaN
-#> alpha:batch7:temp  0.002629        NaN     NaN      NaN
-#> alpha:batch8:temp  0.003172        NaN     NaN      NaN
-#> alpha:batch9:temp  0.001331        NaN     NaN      NaN
-#> beta:(Intercept)  34.423256        NaN     NaN      NaN
+#>                     Estimate Std. Error z value Pr(>|z|)    
+#> alpha:(Intercept)  2.2004886  0.2853426   7.712 1.24e-14 ***
+#> alpha:batch1      -0.0091885  0.2199442  -0.042 0.966677    
+#> alpha:batch2      -0.2887995  0.2218628  -1.302 0.193018    
+#> alpha:batch3      -0.4488944  0.2556630  -1.756 0.079122 .  
+#> alpha:batch4      -0.4431682  0.2240609  -1.978 0.047941 *  
+#> alpha:batch5      -1.0406066  0.2373865  -4.384 1.17e-05 ***
+#> alpha:batch6      -0.4807256  0.2316895  -2.075 0.037999 *  
+#> alpha:batch7      -0.8008524  0.2207678  -3.628 0.000286 ***
+#> alpha:batch8      -1.0599610  0.2646934  -4.004 6.22e-05 ***
+#> alpha:batch9      -0.3628824  0.2618950  -1.386 0.165868    
+#> alpha:temp         0.0028265  0.0005537   5.105 3.31e-07 ***
+#> alpha:batch1:temp  0.0020752  0.0005683   3.652 0.000261 ***
+#> alpha:batch2:temp  0.0021936  0.0005814   3.773 0.000161 ***
+#> alpha:batch3:temp  0.0031910  0.0007457   4.279 1.87e-05 ***
+#> alpha:batch4:temp  0.0023204  0.0005816   3.990 6.61e-05 ***
+#> alpha:batch5:temp  0.0040655  0.0006177   6.582 4.65e-11 ***
+#> alpha:batch6:temp  0.0023900  0.0006039   3.958 7.57e-05 ***
+#> alpha:batch7:temp  0.0026784  0.0005712   4.689 2.74e-06 ***
+#> alpha:batch8:temp  0.0032782  0.0006944   4.721 2.35e-06 ***
+#> alpha:batch9:temp  0.0012410  0.0006715   1.848 0.064590 .  
+#> beta:(Intercept)  51.4682882  7.9692366   6.458 1.06e-10 ***
+#> ---
+#> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                   2.5 % 97.5 %
-#> alpha:(Intercept)   NaN    NaN
-#> alpha:batch1        NaN    NaN
-#> alpha:batch2        NaN    NaN
-#> alpha:batch3        NaN    NaN
-#> alpha:batch4        NaN    NaN
-#> alpha:batch5        NaN    NaN
-#> alpha:batch6        NaN    NaN
-#> alpha:batch7        NaN    NaN
-#> alpha:batch8        NaN    NaN
-#> alpha:batch9        NaN    NaN
-#> alpha:temp          NaN    NaN
-#> alpha:batch1:temp   NaN    NaN
-#> alpha:batch2:temp   NaN    NaN
-#> alpha:batch3:temp   NaN    NaN
-#> alpha:batch4:temp   NaN    NaN
-#> alpha:batch5:temp   NaN    NaN
-#> alpha:batch6:temp   NaN    NaN
-#> alpha:batch7:temp   NaN    NaN
-#> alpha:batch8:temp   NaN    NaN
-#> alpha:batch9:temp   NaN    NaN
-#> beta:(Intercept)    NaN    NaN
+#>                     2.5 %  97.5 %
+#> alpha:(Intercept)  1.6412  2.7597
+#> alpha:batch1      -0.4403  0.4219
+#> alpha:batch2      -0.7236  0.1460
+#> alpha:batch3      -0.9500  0.0522
+#> alpha:batch4      -0.8823 -0.0040
+#> alpha:batch5      -1.5059 -0.5753
+#> alpha:batch6      -0.9348 -0.0266
+#> alpha:batch7      -1.2335 -0.3682
+#> alpha:batch8      -1.5788 -0.5412
+#> alpha:batch9      -0.8762  0.1504
+#> alpha:temp         0.0017  0.0039
+#> alpha:batch1:temp  0.0010  0.0032
+#> alpha:batch2:temp  0.0011  0.0033
+#> alpha:batch3:temp  0.0017  0.0047
+#> alpha:batch4:temp  0.0012  0.0035
+#> alpha:batch5:temp  0.0029  0.0053
+#> alpha:batch6:temp  0.0012  0.0036
+#> alpha:batch7:temp  0.0016  0.0038
+#> alpha:batch8:temp  0.0019  0.0046
+#> alpha:batch9:temp -0.0001  0.0026
+#> beta:(Intercept)  35.8489 67.0877
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 21.85
-#> beta: 8.909e+14
+#> alpha: 32.65
+#> beta: 2.251e+22
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
@@ -2093,15 +1994,15 @@ summary(fit_final)
 #> Number of observations: 32 
 #> Number of parameters: 21 
 #> Residual degrees of freedom: 11 
-#> Log-likelihood: 110.7 
-#> AIC: -179.3 
-#> BIC: -148.5 
-#> RMSE: 0.009419 
+#> Log-likelihood: 113.5 
+#> AIC: -184.9 
+#> BIC: -154.2 
+#> RMSE: 0.009446 
 #> Efron's R2: 0.992 
-#> Mean Absolute Error: 0.00634 
+#> Mean Absolute Error: 0.006053 
 #> 
-#> Convergence status: Failed 
-#> Iterations: 224 
+#> Convergence status: Successful 
+#> Iterations: 254 
 #> 
 
 # SECTION 12: Model Selection and Comparison
@@ -2110,10 +2011,6 @@ summary(fit_final)
 fit1 <- gkwreg(yield ~ 1, GasolineYield, family = "kw")
 fit2 <- gkwreg(yield ~ batch, GasolineYield, family = "kw")
 fit3 <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # Likelihood ratio tests
 anova(fit1, fit2, fit3)
@@ -2126,7 +2023,7 @@ anova(fit1, fit2, fit3)
 #>      Resid. Df Resid. Dev Df  Deviance Pr(>Chi)    
 #> fit1  30.00000  -57.02258                          
 #> fit2  21.00000  -64.93436  9   7.91178  0.54306    
-#> fit3  20.00000 -193.93770  1 129.00334  < 1e-04 ***
+#> fit3  20.00000 -193.93605  1 129.00170  < 1e-04 ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -2147,9 +2044,9 @@ ic_table <- data.frame(
 )
 print(ic_table)
 #>                         Model df   LogLik        AIC        BIC Delta_AIC
-#> Intercept only Intercept only  2 28.51129  -53.02258  -50.09111  116.9151
-#> Batch effect     Batch effect 11 32.46718  -42.93436  -26.81126  127.0033
-#> Batch + Temp     Batch + Temp 12 96.96885 -169.93770 -152.34887    0.0000
+#> Intercept only Intercept only  2 28.51129  -53.02258  -50.09111  116.9135
+#> Batch effect     Batch effect 11 32.46718  -42.93436  -26.81126  127.0017
+#> Batch + Temp     Batch + Temp 12 96.96803 -169.93605 -152.34722    0.0000
 
 # Example 12.3: Cross-validation for predictive performance
 # 5-fold cross-validation
@@ -2168,33 +2065,8 @@ cv_rmse <- sapply(1:5, function(fold) {
 
   sqrt(mean((test$yield - pred_test)^2))
 })
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
-#> Warning: contrasts dropped from factor batch
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
-#> Warning: contrasts dropped from factor batch
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
-#> Warning: contrasts dropped from factor batch
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
-#> Warning: contrasts dropped from factor batch
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
-#> Warning: contrasts dropped from factor batch
 
 cat("Cross-validated RMSE:", mean(cv_rmse), "\n")
-#> Cross-validated RMSE: 0.0203245 
+#> Cross-validated RMSE: 0.02017282 
 # }
 ```

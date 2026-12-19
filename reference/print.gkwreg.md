@@ -60,10 +60,6 @@ Lopes, J. E.
 # \donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 print(fit)
 #> 
 #> Call:  gkwreg(formula = yield ~ batch + temp, data = GasolineYield, 
@@ -71,15 +67,15 @@ print(fit)
 #> 
 #> Response Residuals: 
 #>       Min        1Q    Median        3Q       Max 
-#> -0.027944 -0.007817  0.003722  0.009784  0.019987 
+#> -0.027950 -0.007818  0.003724  0.009788  0.019992 
 #> 
 #> Coefficients:
 #> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 
-#>          0.668826          0.838096          0.591265          0.710351 
+#>          0.668859          0.838084          0.591330          0.710300 
 #>      alpha:batch4      alpha:batch5      alpha:batch6      alpha:batch7 
-#>          0.466707          0.520260          0.449854          0.224756 
+#>          0.466712          0.520231          0.449836          0.224711 
 #>      alpha:batch8      alpha:batch9        alpha:temp  beta:(Intercept) 
-#>          0.203268          0.141651          0.005282         28.863959 
+#>          0.203218          0.141716          0.005282         28.865181 
 #> 
 #> Link functions:  alpha = log, beta = log
 #> 
@@ -88,9 +84,7 @@ print(fit)
 #> Log-Lik: 96.97,  BIC: -152.3 
 #> R-squared: 0.9854,  RMSE: 0.01275 
 #> 
-#> Warning: Algorithm did not converge
 #> Number of optimizer iterations: 69
-#> Message: false convergence (8)
 #> 
 
 # With more digits
@@ -101,26 +95,24 @@ print(fit, digits = 5)
 #> 
 #> Response Residuals: 
 #>        Min         1Q     Median         3Q        Max 
-#> -0.0279437 -0.0078171  0.0037219  0.0097843  0.0199872 
+#> -0.0279498 -0.0078183  0.0037239  0.0097885  0.0199917 
 #> 
 #> Coefficients:
 #> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 
-#>         0.6688259         0.8380958         0.5912652         0.7103507 
+#>         0.6688587         0.8380839         0.5913296         0.7102996 
 #>      alpha:batch4      alpha:batch5      alpha:batch6      alpha:batch7 
-#>         0.4667067         0.5202601         0.4498544         0.2247557 
+#>         0.4667119         0.5202309         0.4498360         0.2247109 
 #>      alpha:batch8      alpha:batch9        alpha:temp  beta:(Intercept) 
-#>         0.2032676         0.1416512         0.0052821        28.8639594 
+#>         0.2032177         0.1417159         0.0052821        28.8651811 
 #> 
 #> Link functions:  alpha = log, beta = log
 #> 
 #> Number of observations: 32;  Residual degrees of freedom: 20
 #> Residual Deviance: -193.94   AIC: -169.94
-#> Log-Lik: 96.969,  BIC: -152.35 
-#> R-squared: 0.9854,  RMSE: 0.012753 
+#> Log-Lik: 96.968,  BIC: -152.35 
+#> R-squared: 0.98539,  RMSE: 0.012755 
 #> 
-#> Warning: Algorithm did not converge
 #> Number of optimizer iterations: 69
-#> Message: false convergence (8)
 #> 
 # }
 ```

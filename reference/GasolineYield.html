@@ -128,10 +128,6 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">GasolineYield</span>,</span></span>
 <span class="r-in"><span>  family <span class="op">=</span> <span class="st">"kw"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: false convergence (8).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Hessian is not positive definite or some standard errors are not finite.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Standard errors and tests based on them are unreliable.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_kw</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generalized Kumaraswamy Regression Model Summary</span>
@@ -144,49 +140,49 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residuals:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Min      1Q  Median    Mean      3Q     Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0309 -0.0069  0.0040  0.0000  0.0094  0.0180 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0300 -0.0056  0.0035  0.0001  0.0097  0.0218 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    Estimate Std. Error z value Pr(&gt;|z|)    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)  0.289626   0.029079   9.960  &lt; 2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch1       0.826939   0.029282  28.241  &lt; 2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch2       0.582631   0.031266  18.635  &lt; 2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch3       0.710490   0.029125  24.395  &lt; 2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch4       0.463181   0.026278  17.626  &lt; 2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch5       0.520866   0.026341  19.774  &lt; 2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch6       0.447345   0.027324  16.372  &lt; 2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch7       0.223504   0.025108   8.902  &lt; 2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch8       0.201423   0.026259   7.671 1.71e-14 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch9       0.139537   0.029765   4.688 2.76e-06 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp         0.006478        NaN     NaN      NaN    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)  17.783893   1.437320  12.373  &lt; 2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp          0.034918   0.002937  11.888  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)  1.152903   0.400579   2.878 0.004001 ** </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch1       0.841775   0.031801  26.470  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch2       0.593896   0.032769  18.124  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch3       0.713408   0.030672  23.259  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch4       0.470057   0.029646  15.856  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch5       0.515341   0.030466  16.915  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch6       0.452813   0.030816  14.694  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch7       0.221680   0.028631   7.743 9.74e-15 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch8       0.195347   0.031389   6.224 4.86e-10 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch9       0.147387   0.034353   4.290 1.78e-05 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp         0.003867   0.001074   3.599 0.000319 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)  43.603780  13.333657   3.270 0.001075 ** </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp         -0.042669   0.034061  -1.253 0.210309    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence intervals (95%):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                     2.5 %  97.5 %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)  0.2326  0.3466</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch1       0.7695  0.8843</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch2       0.5214  0.6439</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch3       0.6534  0.7676</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch4       0.4117  0.5147</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch5       0.4692  0.5725</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch6       0.3938  0.5009</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch7       0.1743  0.2727</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch8       0.1500  0.2529</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch9       0.0812  0.1979</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp            NaN     NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)  14.9668 20.6010</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp          0.0292  0.0407</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)  0.3678  1.9380</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch1       0.7794  0.9041</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch2       0.5297  0.6581</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch3       0.6533  0.7735</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch4       0.4120  0.5282</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch5       0.4556  0.5751</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch6       0.3924  0.5132</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch7       0.1656  0.2778</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch8       0.1338  0.2569</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch9       0.0801  0.2147</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp         0.0018  0.0060</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)  17.4703 69.7373</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp         -0.1094  0.0241</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> beta: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fitted parameter means:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 19.16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 3.634e+13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 18.36</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 1.391e+14</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> delta: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 1</span>
@@ -195,15 +191,15 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of observations: 32 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of parameters: 13 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residual degrees of freedom: 19 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 96.79 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -167.6 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -148.5 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.01295 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.985 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.01063 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 97.26 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -168.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -149.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.01297 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.9849 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.01054 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Failed </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 84 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Successful </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 101 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Interpretation:</span></span></span>
@@ -218,10 +214,6 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">GasolineYield</span>,</span></span>
 <span class="r-in"><span>  family <span class="op">=</span> <span class="st">"kw"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: false convergence (8).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Hessian is not positive definite or some standard errors are not finite.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Standard errors and tests based on them are unreliable.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_kw_full</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generalized Kumaraswamy Regression Model Summary</span>
@@ -238,35 +230,35 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    Estimate Std. Error z value Pr(&gt;|z|)    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)  0.457566   0.166034   2.756  0.00585 ** </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:gravity      0.001540   0.003912   0.394  0.69381    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:pressure     0.024646   0.012935   1.905  0.05673 .  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp10      -0.001364        NaN     NaN      NaN    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp         0.005833        NaN     NaN      NaN    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)  -1.764033   3.730994  -0.473  0.63635    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp10        0.059915   0.013137   4.561 5.10e-06 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp          0.008332   0.001735   4.802 1.57e-06 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)  0.457512   0.681311   0.672    0.502    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:gravity      0.001539   0.003902   0.394    0.693    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:pressure     0.024644   0.013982   1.763    0.078 .  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp10      -0.001364   0.002835  -0.481    0.630    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp         0.005833   0.001004   5.809 6.27e-09 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)  -1.767062  12.495542  -0.141    0.888    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp10        0.059929   0.055884   1.072    0.284    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp          0.008334   0.015023   0.555    0.579    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence intervals (95%):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                     2.5 % 97.5 %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)  0.1321 0.7830</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:gravity     -0.0061 0.0092</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:pressure    -0.0007 0.0500</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp10          NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp            NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)  -9.0766 5.5486</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp10        0.0342 0.0857</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp          0.0049 0.0117</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                      2.5 %  97.5 %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)  -0.8778  1.7929</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:gravity      -0.0061  0.0092</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:pressure     -0.0028  0.0520</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp10       -0.0069  0.0042</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp          0.0039  0.0078</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)  -26.2579 22.7237</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp10        -0.0496  0.1695</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp          -0.0211  0.0378</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> beta: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fitted parameter means:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 9.934</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 87905088</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 9.935</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 88059380</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> delta: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 1</span>
@@ -282,8 +274,8 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.9642 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.0152 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Failed </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 72 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Successful </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 74 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Interpretation:</span></span></span>
@@ -299,10 +291,10 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">GasolineYield</span>,</span></span>
 <span class="r-in"><span>  family <span class="op">=</span> <span class="st">"ekw"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: false convergence (8).</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Estimates at the boundary of the parameter space (lambda).</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Hessian is not positive definite or some standard errors are not finite.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Standard errors and tests based on them are unreliable.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Weakly identified parameters (lambda): the standard error of the linear predictor is 20 or more.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and standard errors of these parameters are unreliable.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_ekw</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generalized Kumaraswamy Regression Model Summary</span>
@@ -315,59 +307,61 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residuals:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Min      1Q  Median    Mean      3Q     Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0218 -0.0041 -0.0003  0.0008  0.0067  0.0281 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0209 -0.0044 -0.0003  0.0007  0.0076  0.0283 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                     Estimate Std. Error z value Pr(&gt;|z|)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)  -0.244020        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch1        0.548519        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch2        0.497610        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch3        0.678336        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch4        0.326126        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch5        0.505008        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch6        0.318588        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch7        0.168312        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch8        0.193601        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch9        0.099338        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp          0.006053        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)   10.787426        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp           0.012879        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept) -0.267109        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch1      35.923662        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch2       2.957974        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch3       1.027891        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch4       7.134283        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch5       0.521798        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch6       6.642727        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch7       2.044108        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch8       0.649515        NaN     NaN      NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch9       1.355796        NaN     NaN      NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                      Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)  -7.561e-01  3.364e-01  -2.247   0.0246 *  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch1        1.453e-01  2.976e-01   0.488   0.6254    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch2        4.775e-01  1.203e-01   3.971 7.16e-05 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch3        6.899e-01  1.141e-01   6.048 1.47e-09 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch4        1.343e-01  2.270e-01   0.592   0.5541    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch5        5.027e-01  1.176e-01   4.274 1.92e-05 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch6        1.396e-01  2.058e-01   0.678   0.4976    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch7        1.244e-01  1.150e-01   1.082   0.2792    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch8        2.008e-01  1.139e-01   1.764   0.0778 .  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch9        8.948e-02  1.314e-01   0.681   0.4959    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp          5.733e-03  2.133e-04  26.881  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)    7.901e+00  1.667e+00   4.741 2.13e-06 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp           3.401e-03  2.711e-03   1.254   0.2097    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)  1.004e+00  1.487e+00   0.675   0.4997    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch1       1.344e+02  5.823e+01   2.308   0.0210 *  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch2       4.177e+00  3.131e+00   1.334   0.1822    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch3       1.241e+00  1.772e+00   0.701   0.4836    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch4       2.327e+01  2.072e+01   1.123   0.2613    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch5       8.065e-01  1.750e+00   0.461   0.6448    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch6       2.069e+01  1.719e+01   1.203   0.2289    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch7       3.848e+00  2.823e+00   1.363   0.1729    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch8       7.231e-01  1.651e+00   0.438   0.6615    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch9       1.810e+00  2.497e+00   0.725   0.4685    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence intervals (95%):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                    2.5 % 97.5 %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)    NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch1         NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch2         NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch3         NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch4         NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch5         NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch6         NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch7         NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch8         NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch9         NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp           NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)     NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp            NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)   NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch1        NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch2        NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch3        NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch4        NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch5        NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch6        NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch7        NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch8        NaN    NaN</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch9        NaN    NaN</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                       2.5 %   97.5 %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)   -1.4155  -0.0967</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch1        -0.4380   0.7286</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch2         0.2418   0.7132</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch3         0.4663   0.9134</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch4        -0.3106   0.5792</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch5         0.2721   0.7332</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch6        -0.2638   0.5429</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch7        -0.1009   0.3498</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch8        -0.0224   0.4240</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:batch9        -0.1681   0.3470</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:temp           0.0053   0.0062</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)     4.6346  11.1672</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:temp           -0.0019   0.0087</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)  -1.9107   3.9182</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch1       20.2892 248.5624</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch2       -1.9598  10.3144</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch3       -2.2317   4.7145</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch4      -17.3321  63.8703</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch5       -2.6226   4.2357</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch6      -13.0093  54.3855</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch7       -1.6856   9.3818</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch8       -2.5132   3.9593</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:batch9       -3.0835   6.7036</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha: log</span>
@@ -375,25 +369,25 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fitted parameter means:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 8.824</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 4901957</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 4.311</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 8577</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> delta: 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 3.823e+14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 8.189e+57</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Model fit statistics:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of observations: 32 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of parameters: 23 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residual degrees of freedom: 9 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 114.2 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -182.4 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -148.7 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.01197 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.9871 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.009063 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 117.3 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -188.7 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -155 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.01132 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.9885 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.00855 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Failed </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 96 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Successful </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Iterations: 395 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Interpretation:</span></span></span>
@@ -407,9 +401,9 @@ Rates and Proportions. <em>Journal of Applied Statistics</em>, <strong>31</stron
 <span class="r-out co"><span class="r-pr">#&gt;</span> Model 1: yield ~ batch + temp | temp</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Model 2: yield ~ batch + temp | temp | batch</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Resid. Df Resid. Dev Df Deviance   Pr(&gt;Chi)    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> fit_kw   19.00000 -193.58291                           </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> fit_ekw   9.00000 -228.38056 10 34.79765 0.00013519 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> fit_kw   19.00000 -194.52289                         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> fit_ekw   9.00000 -234.69675 10 40.17386  &lt; 1e-04 ***</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
 <span class="r-in"><span></span></span>

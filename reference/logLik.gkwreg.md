@@ -67,19 +67,15 @@ data(GasolineYield)
 
 # Fit a Kumaraswamy regression model
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 
 # Extract log-likelihood
 ll <- logLik(fit)
 print(ll)
-#> 'log Lik.' 96.96885 (df=12)
+#> 'log Lik.' 96.96803 (df=12)
 
 # Access attributes
 cat("Log-likelihood:", as.numeric(ll), "\n")
-#> Log-likelihood: 96.96885 
+#> Log-likelihood: 96.96803 
 cat("Parameters:", attr(ll, "df"), "\n")
 #> Parameters: 12 
 cat("Observations:", attr(ll, "nobs"), "\n")

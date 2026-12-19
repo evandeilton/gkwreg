@@ -76,12 +76,7 @@ data(GasolineYield)
 
 # Fit competing models
 fit1 <- gkwreg(yield ~ batch, data = GasolineYield, family = "kw")
-#> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
 fit2 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 fit3 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
 
 # Calculate AIC for single model
@@ -92,7 +87,7 @@ AIC(fit1)
 AIC(fit1, fit2, fit3)
 #>      df        AIC
 #> fit1 11  -42.93436
-#> fit2 12 -169.93770
+#> fit2 12 -169.93605
 #> fit3  3  -74.90259
 
 # Use different penalty

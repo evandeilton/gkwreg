@@ -136,7 +136,7 @@ Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                       Estimate Std. Error z value Pr(&gt;|z|)    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)      0.70572    0.13722   5.143  2.7e-07 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)      0.70572    0.13722   5.143 2.71e-07 ***</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha:verdict         -0.31539    0.15835  -1.992  0.04640 *  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha:conflict         0.21806    0.15492   1.408  0.15926    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)      -0.14784    0.12674  -1.167  0.24339    </span>
@@ -292,6 +292,9 @@ Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
 <span class="r-in"><span>    reltol <span class="op">=</span> <span class="fl">1e-8</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The Hessian is not positive definite: standard errors are not available.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Estimates at the boundary of the parameter space (delta).</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_mc</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generalized Kumaraswamy Regression Model Summary</span>
@@ -309,43 +312,43 @@ Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                        Estimate Std. Error z value Pr(&gt;|z|)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:(Intercept)        8.0964   514.8171   0.016    0.987</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:verdict            3.0480   460.9871   0.007    0.995</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:conflict           0.3834   411.7253   0.001    0.999</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:verdict:conflict   0.3374     0.2112   1.597    0.110</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:(Intercept)       -9.9484   148.8653  -0.067    0.947</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:verdict           -6.4371   148.8648  -0.043    0.966</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:conflict           0.2842   153.2970   0.002    0.999</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:verdict:conflict   0.3744   153.2966   0.002    0.998</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)      -7.0993   514.7275  -0.014    0.989</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:verdict          -3.2521   460.9325  -0.007    0.994</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:conflict         -0.1755   411.5574   0.000    1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:(Intercept)        2.5012         NA      NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:verdict           -3.3934         NA      NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:conflict          -1.9388         NA      NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:verdict:conflict   0.3383         NA      NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:(Intercept)      -10.2538         NA      NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:verdict           -9.0155         NA      NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:conflict          -1.7695         NA      NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:verdict:conflict  -1.6821         NA      NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)      -1.5046         NA      NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:verdict           3.1897         NA      NA       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:conflict          2.1457         NA      NA       NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence intervals (95%):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                             2.5 %    97.5 %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:(Intercept)      -1000.9267 1017.1194</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:verdict           -900.4700  906.5660</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:conflict          -806.5834  807.3501</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:verdict:conflict    -0.0766    0.7513</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:(Intercept)       -301.7191  281.8223</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:verdict           -298.2067  285.3325</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:conflict          -300.1725  300.7408</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:verdict:conflict  -300.0815  300.8303</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)     -1015.9466 1001.7480</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:verdict          -906.6632  900.1590</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:conflict         -806.8131  806.4621</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                        2.5 % 97.5 %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:(Intercept)         NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:verdict             NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:conflict            NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:verdict:conflict    NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:(Intercept)         NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:verdict             NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:conflict            NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:verdict:conflict    NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)        NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:verdict            NA     NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:conflict           NA     NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma: log</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta: logit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fitted parameter means:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> beta: 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 45086</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 894.7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> delta: 0.1455</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 0.01085</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 12.14</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Model fit statistics:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of observations: 104 </span>
@@ -355,7 +358,7 @@ Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -48.87 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -19.78 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.2123 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: -0.006405 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: -0.006408 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.1682 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Successful </span>
@@ -377,6 +380,10 @@ Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
 <span class="r-in"><span>    maxit <span class="op">=</span> <span class="fl">1500</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Estimates at the boundary of the parameter space (alpha, beta, lambda).</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Weakly identified parameters (alpha, beta, lambda): the standard error of the linear predictor is 20 or more.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and standard errors of these parameters are unreliable.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_ekw</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generalized Kumaraswamy Regression Model Summary</span>
@@ -390,33 +397,33 @@ Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residuals:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Min      1Q  Median    Mean      3Q     Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.6428 -0.1153  0.0098 -0.0048  0.1535  0.3472 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.6391 -0.1083  0.0119  0.0003  0.1583  0.3509 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                        Estimate Std. Error z value Pr(&gt;|z|)   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)        0.9472     0.9284   1.020  0.30764   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:verdict           -0.3585     0.2235  -1.604  0.10873   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:conflict           2.4351     0.9284   2.623  0.00872 **</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:verdict:conflict   0.6209     0.2233   2.780  0.00544 **</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)        -0.3802     0.2118  -1.795  0.07267 . </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:verdict            -0.3287     0.1332  -2.467  0.01361 * </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:conflict           -0.3220     0.2119  -1.520  0.12858   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)      -0.1440     0.9229  -0.156  0.87605   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:conflict         -2.1822     0.9228  -2.365  0.01804 * </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                         Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)        -5.4838   610.8979  -0.009 0.992838    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:verdict            -4.0855   218.1144  -0.019 0.985056    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:conflict           16.7405   610.8979   0.027 0.978138    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:verdict:conflict    4.3245   218.1144   0.020 0.984182    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)        149.7781  1023.4118   0.146 0.883644    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:verdict             -0.3735     0.1127  -3.313 0.000924 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:conflict           149.8399  1023.4118   0.146 0.883596    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)        5.0268   536.4155   0.009 0.992523    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:conflict         -15.1843   536.4155  -0.028 0.977417    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence intervals (95%):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                          2.5 %  97.5 %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)      -0.8725  2.7668</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:verdict          -0.7966  0.0796</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:conflict          0.6154  4.2548</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:verdict:conflict  0.1832  1.0587</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)       -0.7955  0.0350</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:verdict           -0.5899 -0.0676</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta:conflict          -0.7373  0.0933</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)     -1.9528  1.6649</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:conflict        -3.9908 -0.3735</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                             2.5 %    97.5 %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)      -1202.8217 1191.8541</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:verdict           -431.5820  423.4109</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:conflict         -1180.5974 1214.0785</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha:verdict:conflict  -423.1720  431.8209</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:(Intercept)       -1856.0723 2155.6284</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:verdict              -0.5945   -0.1525</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta:conflict          -1856.0104 2155.6902</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)     -1046.3283 1056.3819</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:conflict        -1066.5394 1036.1708</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha: log</span>
@@ -424,22 +431,22 @@ Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fitted parameter means:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 15.77</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 0.7556</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 40754</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta: 7.184e+129</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> delta: 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 3.814</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 293827538</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Model fit statistics:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of observations: 104 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of parameters: 9 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residual degrees of freedom: 95 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 41.02 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -64.03 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -40.24 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.2066 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.04701 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.1616 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 42 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -66 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -42.2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.2065 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.04783 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.1621 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Successful </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -447,8 +454,8 @@ Maximum-Likelihood Regression with Beta-Distributed Dependent Variables.
 <span class="r-in"><span><span class="co"># Compare 3-parameter models</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit_ekw</span>, <span class="va">fit_mc</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         df       AIC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> fit_ekw  9 -64.03457</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> fit_mc  11 -48.86695</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> fit_ekw  9 -65.99951</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> fit_mc  11 -48.86700</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

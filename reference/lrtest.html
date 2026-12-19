@@ -107,10 +107,6 @@ the same data for the test to be valid.</p>
 <span class="r-in"><span><span class="co"># Fit nested models</span></span></span>
 <span class="r-in"><span><span class="va">fit_restricted</span> <span class="op">&lt;-</span> <span class="fu"><a href="gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">yield</span> <span class="op">~</span> <span class="va">temp</span>, data <span class="op">=</span> <span class="va">GasolineYield</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit_full</span> <span class="op">&lt;-</span> <span class="fu"><a href="gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">yield</span> <span class="op">~</span> <span class="va">batch</span> <span class="op">+</span> <span class="va">temp</span>, data <span class="op">=</span> <span class="va">GasolineYield</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Optimizer did not converge: false convergence (8).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Estimates and inference may be unreliable.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Hessian is not positive definite or some standard errors are not finite.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Standard errors and tests based on them are unreliable.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Likelihood ratio test</span></span></span>
 <span class="r-in"><span><span class="fu">lrtest</span><span class="op">(</span><span class="va">fit_restricted</span>, <span class="va">fit_full</span><span class="op">)</span></span></span>
@@ -118,7 +114,7 @@ the same data for the test to be valid.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 	Likelihood Ratio Test for Nested GKw Models</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> data:  fit_restricted vs fit_full</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> LRT = 113.04, df = 9, p-value &lt; 2.2e-16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> LRT = 113.03, df = 9, p-value &lt; 2.2e-16</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

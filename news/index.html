@@ -38,7 +38,22 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="gkwreg-development-version">gkwreg (development version)<a class="anchor" aria-label="anchor" href="#gkwreg-development-version"></a></h2>
-<ul><li>
+<ul><li>The model is compiled when the package is installed: fitting needs no C++ compiler and the first fit of a session starts immediately. One likelihood serves the seven families.</li>
+<li>The default link of <code>delta</code> is <code>"log"</code>, so <code>delta</code> is unbounded; estimates change for the families that model <code>delta</code> (<code>beta</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code>, <code>gkw</code>).</li>
+<li>The links are <code>"log"</code>, <code>"logit"</code>, <code>"probit"</code>, <code>"cauchy"</code> and <code>"cloglog"</code>; <code>"identity"</code>, <code>"sqrt"</code>, <code>"inverse"</code> and <code>"inverse-square"</code> are removed. <code>link_scale</code> is the upper bound of a parameter with a bounded link and is an error for a parameter with the log link.</li>
+<li>Responses are used as given: there is no truncation near 0 and 1, and the log-likelihood is accurate for responses next to 0 and 1 and for small and large parameters.</li>
+<li>
+<code>gkw</code>, <code>kkw</code> and <code>bkw</code> fits start from several points, among them the fits of their nested families, and keep the best solution. With default starts, an intercept in every formula part and links that can represent the values a nested family fixes, the log-likelihood of <code>gkw</code> is not below those of <code>kkw</code> and <code>bkw</code>.</li>
+<li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> warns when a fitted parameter is at the boundary of the parameter space (below 1e-6, above 1e6, or 1e30 for <code>beta</code>, or at the scale of a bounded link); the fit stores <code>boundary</code>.</li>
+<li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> warns when the standard error of a linear predictor is 20 or more, which marks a weakly identified parameter; the fit stores <code>weak</code>.</li>
+<li>
+<code>predict(newdata = )</code> gives no warning for a factor that carries a contrasts attribute.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> is exactly symmetric.</li>
+<li>Standard errors use the Hessian computed by automatic differentiation.</li>
+<li>
 <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> compute means, variances, parameters, densities, probabilities and quantiles from the fitted parameters and <strong>gkwdist</strong>; in-sample results and results for the same rows given as <code>newdata</code> agree. Fitted means change for <code>ekw</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code> and <code>gkw</code>.</li>
 <li>
 <code>predict(newdata = )</code> uses the terms, factor levels and contrasts of the fit, and missing values follow <code>na.action</code>. <code>type = "link"</code> returns the linear predictors of the modeled parameters.</li>
@@ -56,7 +71,7 @@
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> has a <code>seed</code> argument for the envelope and leaves the state of the random number generator unchanged; it prints nothing.</li>
 <li>
 <code>plot(use_ggplot = TRUE)</code> returns the list of plots. <strong>ggplot2</strong> and <strong>gridExtra</strong> are optional (<code>Suggests</code>).</li>
-<li>The package has no compiled code of its own; it does not import <strong>Rcpp</strong> or link to <strong>RcppArmadillo</strong> and <strong>RcppEigen</strong>.</li>
+<li>The package does not import <strong>Rcpp</strong> or link to <strong>RcppArmadillo</strong>.</li>
 <li>
 <code><a href="../reference/gkw_control.html">gkw_control()</a></code> supports <code>method = "nlminb"</code> and <code>"BFGS"</code>; other methods are removed.</li>
 <li>
@@ -79,7 +94,7 @@
 <li>
 <code>family = "gkw"</code> maximizes the log-likelihood itself, so <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, the estimates and their standard errors change for this family.</li>
 <li>
-<code><a href="../reference/gkwreg.html">gkwreg()</a></code> warns when the optimizer does not converge or the Hessian is not positive definite; <code>se</code> and <code>vcov</code> are <code>NA</code> when they cannot be computed.</li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> warns when the optimizer does not converge or the Hessian is not positive definite; <code>se</code> and <code>vcov</code> are <code>NA</code> when they cannot be computed or the Hessian is not positive definite.</li>
 <li>
 <code>convergence</code> is <code>FALSE</code> when the log-likelihood is not finite.</li>
 <li>Fitted values, residuals and stored parameter vectors are evaluated at the estimates; in-sample results change slightly.</li>

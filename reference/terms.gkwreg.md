@@ -41,8 +41,6 @@ Lopes, J. E.
 # \donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
 terms(fit)
 #> yield ~ batch + temp
 #> attr(,"variables")
@@ -61,7 +59,7 @@ terms(fit)
 #> attr(,"response")
 #> [1] 1
 #> attr(,".Environment")
-#> <environment: 0x55f779766f50>
+#> <environment: 0x5624c510e0d0>
 #> attr(,"predvars")
 #> list(yield, batch, temp)
 #> attr(,"dataClasses")

@@ -91,16 +91,16 @@ summary(fit_kw)
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  1.622780   0.177013   9.168  < 2e-16 ***
-#> alpha:income      -0.007130   0.001623  -4.393 1.12e-05 ***
-#> alpha:persons      0.083646   0.019204   4.356 1.33e-05 ***
-#> beta:(Intercept)   5.162043   0.658345   7.841 4.47e-15 ***
+#> alpha:(Intercept)  1.622780   0.179832   9.024  < 2e-16 ***
+#> alpha:income      -0.007130   0.001627  -4.381 1.18e-05 ***
+#> alpha:persons      0.083646   0.019189   4.359 1.31e-05 ***
+#> beta:(Intercept)   5.162043   0.658371   7.841 4.48e-15 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                     2.5 %  97.5 %
-#> alpha:(Intercept)  1.2758  1.9697
+#> alpha:(Intercept)  1.2703  1.9752
 #> alpha:income      -0.0103 -0.0039
 #> alpha:persons      0.0460  0.1213
 #> beta:(Intercept)   3.8717  6.4524
@@ -128,7 +128,7 @@ summary(fit_kw)
 #> Mean Absolute Error: 0.05843 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 23 
+#> Iterations: 19 
 #> 
 
 # Interpretation:
@@ -160,23 +160,23 @@ summary(fit_kw_hetero)
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  1.891190   0.326326   5.795 6.82e-09 ***
-#> alpha:income       0.001421   0.004482   0.317 0.751202    
-#> alpha:persons     -0.090022   0.045650  -1.972 0.048608 *  
-#> beta:(Intercept)   7.500649   2.073678   3.617 0.000298 ***
-#> beta:income        0.042826   0.030399   1.409 0.158893    
-#> beta:persons      -1.017200   0.291302  -3.492 0.000480 ***
+#> alpha:(Intercept)  1.891190   0.329837   5.734 9.83e-09 ***
+#> alpha:income       0.001421   0.003826   0.371 0.710312    
+#> alpha:persons     -0.090022   0.045048  -1.998 0.045677 *  
+#> beta:(Intercept)   7.500649   2.154670   3.481 0.000499 ***
+#> beta:income        0.042826   0.024210   1.769 0.076902 .  
+#> beta:persons      -1.017200   0.301676  -3.372 0.000747 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                     2.5 %  97.5 %
-#> alpha:(Intercept)  1.2516  2.5308
-#> alpha:income      -0.0074  0.0102
-#> alpha:persons     -0.1795 -0.0006
-#> beta:(Intercept)   3.4363 11.5650
-#> beta:income       -0.0168  0.1024
-#> beta:persons      -1.5881 -0.4463
+#> alpha:(Intercept)  1.2447  2.5377
+#> alpha:income      -0.0061  0.0089
+#> alpha:persons     -0.1783 -0.0017
+#> beta:(Intercept)   3.2776 11.7237
+#> beta:income       -0.0046  0.0903
+#> beta:persons      -1.6085 -0.4259
 #> 
 #> Link functions:
 #> alpha: log
@@ -246,25 +246,25 @@ summary(fit_ekw)
 #> 
 #> Coefficients:
 #>                     Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)   2.188741   0.450865   4.855 1.21e-06 ***
-#> alpha:income       -0.003871   0.001919  -2.018  0.04362 *  
-#> alpha:persons      -0.109280   0.051204  -2.134  0.03283 *  
-#> beta:(Intercept)    9.826012   3.736933   2.629  0.00855 ** 
-#> beta:persons       -1.105751   0.502560  -2.200  0.02779 *  
-#> lambda:(Intercept)  0.682951   1.182046   0.578  0.56342    
-#> lambda:income      -0.010845   0.013268  -0.817  0.41369    
+#> alpha:(Intercept)   2.188740   0.499576   4.381 1.18e-05 ***
+#> alpha:income       -0.003871   0.002090  -1.852   0.0640 .  
+#> alpha:persons      -0.109280   0.051939  -2.104   0.0354 *  
+#> beta:(Intercept)    9.826012   3.912284   2.512   0.0120 *  
+#> beta:persons       -1.105751   0.515332  -2.146   0.0319 *  
+#> lambda:(Intercept)  0.682955   1.331536   0.513   0.6080    
+#> lambda:income      -0.010845   0.013978  -0.776   0.4378    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                      2.5 %  97.5 %
-#> alpha:(Intercept)   1.3051  3.0724
-#> alpha:income       -0.0076 -0.0001
-#> alpha:persons      -0.2096 -0.0089
-#> beta:(Intercept)    2.5018 17.1503
-#> beta:persons       -2.0908 -0.1208
-#> lambda:(Intercept) -1.6338  2.9997
-#> lambda:income      -0.0368  0.0152
+#> alpha:(Intercept)   1.2096  3.1679
+#> alpha:income       -0.0080  0.0002
+#> alpha:persons      -0.2111 -0.0075
+#> beta:(Intercept)    2.1581 17.4939
+#> beta:persons       -2.1158 -0.0957
+#> lambda:(Intercept) -1.9268  3.2927
+#> lambda:income      -0.0382  0.0166
 #> 
 #> Link functions:
 #> alpha: log
@@ -290,7 +290,7 @@ summary(fit_ekw)
 #> Mean Absolute Error: 0.05552 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 57 
+#> Iterations: 59 
 #> 
 
 # Interpretation:

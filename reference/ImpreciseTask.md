@@ -232,7 +232,6 @@ fit_mc <- gkwreg(
     maxit = 1500
   )
 )
-#> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -246,58 +245,58 @@ summary(fit_mc)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.3714 -0.0796  0.0345  0.0006  0.0975  0.2832 
+#> -0.3509 -0.0929  0.0240  0.0016  0.1013  0.2969 
 #> 
 #> Coefficients:
-#>                                     Estimate Std. Error z value Pr(>|z|)  
-#> gamma:(Intercept)                     1.3125     1.1811   1.111   0.2665  
-#> gamma:taskSunday weather             -1.4529     1.2055  -1.205   0.2281  
-#> gamma:difference                      0.8282     0.3678   2.252   0.0243 *
-#> gamma:taskSunday weather:difference  -0.1056     0.5230  -0.202   0.8400  
-#> delta:(Intercept)                    -1.7630     5.4984  -0.321   0.7485  
-#> delta:taskSunday weather              7.1363     6.0854   1.173   0.2409  
-#> delta:difference                     46.9677   116.7224   0.402   0.6874  
-#> delta:taskSunday weather:difference -54.2550   116.7752  -0.465   0.6422  
-#> lambda:(Intercept)                    0.3466     0.7147   0.485   0.6276  
-#> lambda:taskSunday weather             0.8074     0.7242   1.115   0.2649  
+#>                                     Estimate Std. Error z value Pr(>|z|)    
+#> gamma:(Intercept)                    -1.5375     0.4977  -3.089 0.002007 ** 
+#> gamma:taskSunday weather             -0.2492     0.5627  -0.443 0.657785    
+#> gamma:difference                      2.2809     1.0275   2.220 0.026434 *  
+#> gamma:taskSunday weather:difference  -2.2406     1.0973  -2.042 0.041159 *  
+#> delta:(Intercept)                     4.1008     1.7247   2.378 0.017422 *  
+#> delta:taskSunday weather              5.6249     2.6724   2.105 0.035311 *  
+#> delta:difference                      2.1167     1.5627   1.355 0.175567    
+#> delta:taskSunday weather:difference -11.5770     3.0563  -3.788 0.000152 ***
+#> lambda:(Intercept)                    2.0993     0.3704   5.667 1.46e-08 ***
+#> lambda:taskSunday weather             0.6136     0.4294   1.429 0.153042    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
-#>                                         2.5 %   97.5 %
-#> gamma:(Intercept)                     -1.0025   3.6275
-#> gamma:taskSunday weather              -3.8157   0.9098
-#> gamma:difference                       0.1074   1.5491
-#> gamma:taskSunday weather:difference   -1.1307   0.9195
-#> delta:(Intercept)                    -12.5396   9.0136
-#> delta:taskSunday weather              -4.7908  19.0634
-#> delta:difference                    -181.8041 275.7394
-#> delta:taskSunday weather:difference -283.1302 174.6202
-#> lambda:(Intercept)                    -1.0541   1.7474
-#> lambda:taskSunday weather             -0.6119   2.2267
+#>                                        2.5 %  97.5 %
+#> gamma:(Intercept)                    -2.5129 -0.5620
+#> gamma:taskSunday weather             -1.3520  0.8536
+#> gamma:difference                      0.2670  4.2949
+#> gamma:taskSunday weather:difference  -4.3913 -0.0899
+#> delta:(Intercept)                     0.7204  7.4811
+#> delta:taskSunday weather              0.3870 10.8627
+#> delta:difference                     -0.9461  5.1795
+#> delta:taskSunday weather:difference -17.5672 -5.5869
+#> lambda:(Intercept)                    1.3732  2.8253
+#> lambda:taskSunday weather            -0.2281  1.4552
 #> 
 #> Link functions:
 #> gamma: log
-#> delta: logit
+#> delta: log
 #> lambda: log
 #> 
 #> Fitted parameter means:
 #> alpha: 1
 #> beta: 1
-#> gamma: 2.307
-#> delta: 9.505
-#> lambda: 2.656
+#> gamma: 0.3072
+#> delta: 3721
+#> lambda: 13.04
 #> 
 #> Model fit statistics:
 #> Number of observations: 242 
 #> Number of parameters: 10 
 #> Residual degrees of freedom: 232 
-#> Log-likelihood: 168.8 
-#> AIC: -317.6 
-#> BIC: -282.7 
-#> RMSE: 0.1203 
-#> Efron's R2: 0.09339 
-#> Mean Absolute Error: 0.09867 
+#> Log-likelihood: 191.6 
+#> AIC: -363.3 
+#> BIC: -328.4 
+#> RMSE: 0.1205 
+#> Efron's R2: 0.09013 
+#> Mean Absolute Error: 0.1 
 #> 
 #> Convergence status: Successful 
 #> 

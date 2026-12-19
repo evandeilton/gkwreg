@@ -262,7 +262,6 @@ Imprecise Probabilities. <em>Journal of Statistical Theory and Practice</em>,
 <span class="r-in"><span>    maxit <span class="op">=</span> <span class="fl">1500</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_mc</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Generalized Kumaraswamy Regression Model Summary</span>
@@ -276,58 +275,58 @@ Imprecise Probabilities. <em>Journal of Statistical Theory and Practice</em>,
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residuals:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Min      1Q  Median    Mean      3Q     Max </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.3714 -0.0796  0.0345  0.0006  0.0975  0.2832 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.3509 -0.0929  0.0240  0.0016  0.1013  0.2969 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coefficients:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                     Estimate Std. Error z value Pr(&gt;|z|)  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:(Intercept)                     1.3125     1.1811   1.111   0.2665  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:taskSunday weather             -1.4529     1.2055  -1.205   0.2281  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:difference                      0.8282     0.3678   2.252   0.0243 *</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:taskSunday weather:difference  -0.1056     0.5230  -0.202   0.8400  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:(Intercept)                    -1.7630     5.4984  -0.321   0.7485  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:taskSunday weather              7.1363     6.0854   1.173   0.2409  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:difference                     46.9677   116.7224   0.402   0.6874  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:taskSunday weather:difference -54.2550   116.7752  -0.465   0.6422  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)                    0.3466     0.7147   0.485   0.6276  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:taskSunday weather             0.8074     0.7242   1.115   0.2649  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                     Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:(Intercept)                    -1.5375     0.4977  -3.089 0.002007 ** </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:taskSunday weather             -0.2492     0.5627  -0.443 0.657785    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:difference                      2.2809     1.0275   2.220 0.026434 *  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:taskSunday weather:difference  -2.2406     1.0973  -2.042 0.041159 *  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:(Intercept)                     4.1008     1.7247   2.378 0.017422 *  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:taskSunday weather              5.6249     2.6724   2.105 0.035311 *  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:difference                      2.1167     1.5627   1.355 0.175567    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:taskSunday weather:difference -11.5770     3.0563  -3.788 0.000152 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)                    2.0993     0.3704   5.667 1.46e-08 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:taskSunday weather             0.6136     0.4294   1.429 0.153042    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Confidence intervals (95%):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                         2.5 %   97.5 %</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:(Intercept)                     -1.0025   3.6275</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:taskSunday weather              -3.8157   0.9098</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:difference                       0.1074   1.5491</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:taskSunday weather:difference   -1.1307   0.9195</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:(Intercept)                    -12.5396   9.0136</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:taskSunday weather              -4.7908  19.0634</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:difference                    -181.8041 275.7394</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta:taskSunday weather:difference -283.1302 174.6202</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)                    -1.0541   1.7474</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:taskSunday weather             -0.6119   2.2267</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                        2.5 %  97.5 %</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:(Intercept)                    -2.5129 -0.5620</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:taskSunday weather             -1.3520  0.8536</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:difference                      0.2670  4.2949</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma:taskSunday weather:difference  -4.3913 -0.0899</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:(Intercept)                     0.7204  7.4811</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:taskSunday weather              0.3870 10.8627</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:difference                     -0.9461  5.1795</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta:taskSunday weather:difference -17.5672 -5.5869</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:(Intercept)                    1.3732  2.8253</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda:taskSunday weather            -0.2281  1.4552</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Link functions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> gamma: log</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta: logit</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> lambda: log</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fitted parameter means:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha: 1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> beta: 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 2.307</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> delta: 9.505</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 2.656</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gamma: 0.3072</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> delta: 3721</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> lambda: 13.04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Model fit statistics:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of observations: 242 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of parameters: 10 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Residual degrees of freedom: 232 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 168.8 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -317.6 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -282.7 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.1203 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.09339 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.09867 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 191.6 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -363.3 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BIC: -328.4 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> RMSE: 0.1205 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Efron's R2: 0.09013 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean Absolute Error: 0.1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergence status: Successful </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

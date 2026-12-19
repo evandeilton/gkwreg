@@ -123,7 +123,7 @@
 </tr>
 </tbody>
 </table>
-<p>With <code>family = "beta"</code>, the response follows a Beta distribution with <code>shape1 = gamma</code> and <code>shape2 = delta + 1</code>. The default link is log for <code>alpha</code>, <code>beta</code>, <code>gamma</code>, and <code>lambda</code>, and a logit scaled to (0, 10) for <code>delta</code>; use the <code>link</code> and <code>link_scale</code> arguments to change them.</p>
+<p>With <code>family = "beta"</code>, the response follows a Beta distribution with <code>shape1 = gamma</code> and <code>shape2 = delta + 1</code>. The default link is log for every parameter; the <code>link</code> argument selects a bounded link (logit, probit, cauchy or cloglog) and <code>link_scale</code> its upper bound.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -135,7 +135,7 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"evandeilton/gkwreg"</span><span class="op">)</span></span></code></pre></div>
-<p>The model for each family is a TMB template that is compiled the first time that family is fitted in an R session. A C++ toolchain is therefore required (Rtools on Windows, Xcode Command Line Tools on macOS), and the first fit of a family takes longer than later ones.</p>
+<p>The model is compiled when the package is installed. Installing from source requires a C++ toolchain (Rtools on Windows, Xcode Command Line Tools on macOS); the binary packages from CRAN do not.</p>
 </div>
 <div class="section level2">
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
@@ -154,11 +154,11 @@
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                     Estimate Std. Error z value   Pr(&gt;|z|)</span></span>
-<span><span class="co">#&gt; alpha:(Intercept)  2.2770474  0.2024850 11.2455 2.4368e-29</span></span>
-<span><span class="co">#&gt; alpha:income      -0.0050787  0.0013818 -3.6754 2.3751e-04</span></span>
-<span><span class="co">#&gt; alpha:persons     -0.1075341  0.0471248 -2.2819 2.2495e-02</span></span>
-<span><span class="co">#&gt; beta:(Intercept)   9.9004636  1.6260603  6.0886 1.1389e-09</span></span>
-<span><span class="co">#&gt; beta:persons      -1.0987191  0.3101405 -3.5426 3.9613e-04</span></span></code></pre></div>
+<span><span class="co">#&gt; alpha:(Intercept)  2.2770474  0.2060249 11.0523 2.1369e-28</span></span>
+<span><span class="co">#&gt; alpha:income      -0.0050787  0.0013861 -3.6640 2.4829e-04</span></span>
+<span><span class="co">#&gt; alpha:persons     -0.1075341  0.0469635 -2.2897 2.2037e-02</span></span>
+<span><span class="co">#&gt; beta:(Intercept)   9.9004636  1.6006018  6.1855 6.1920e-10</span></span>
+<span><span class="co">#&gt; beta:persons      -1.0987191  0.3054459 -3.5971 3.2179e-04</span></span></code></pre></div>
 <p>Both parameters use the default log link, so the coefficients are on the log scale of <code>alpha</code> and <code>beta</code>. Nested fits are compared with a likelihood ratio test and information criteria:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/lrtest.html">lrtest</a></span><span class="op">(</span><span class="va">fit0</span>, <span class="va">fit1</span><span class="op">)</span></span>

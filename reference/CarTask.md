@@ -229,11 +229,9 @@ fit_ekw <- gkwreg(
   data = CarTask,
   family = "ekw"
 )
-#> using C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: The Hessian is not positive definite: standard errors are not available.
+#> Warning: Estimates at the boundary of the parameter space (alpha, lambda).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 summary(fit_ekw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -246,31 +244,29 @@ summary(fit_ekw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.2963 -0.1432 -0.0151 -0.0081  0.0932  0.6164 
+#> -0.2955 -0.1417 -0.0138 -0.0069  0.0944  0.6182 
 #> 
 #> Coefficients:
-#>                                 Estimate Std. Error z value Pr(>|z|)  
-#> alpha:(Intercept)               -8.24237        NaN     NaN      NaN  
-#> alpha:taskSalesperson           -6.01042        NaN     NaN      NaN  
-#> alpha:NFCCscale                  0.21950    0.09682   2.267   0.0234 *
-#> alpha:taskSalesperson:NFCCscale -0.31412    0.17471  -1.798   0.0722 .
-#> beta:(Intercept)                 0.86276        NaN     NaN      NaN  
-#> beta:taskSalesperson            -0.13796    0.10093  -1.367   0.1717  
-#> lambda:(Intercept)              17.57113        NaN     NaN      NaN  
-#> lambda:taskSalesperson          12.11201        NaN     NaN      NaN  
-#> ---
-#> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+#>                                 Estimate Std. Error z value Pr(>|z|)
+#> alpha:(Intercept)               -29.6907        NaN     NaN      NaN
+#> alpha:taskSalesperson           -21.9025        NaN     NaN      NaN
+#> alpha:NFCCscale                   0.2191        NaN     NaN      NaN
+#> alpha:taskSalesperson:NFCCscale  -0.3151        NaN     NaN      NaN
+#> beta:(Intercept)                  0.8730        NaN     NaN      NaN
+#> beta:taskSalesperson             -0.1337        NaN     NaN      NaN
+#> lambda:(Intercept)               69.0996        NaN     NaN      NaN
+#> lambda:taskSalesperson           39.2210        NaN     NaN      NaN
 #> 
 #> Confidence intervals (95%):
-#>                                   2.5 % 97.5 %
-#> alpha:(Intercept)                   NaN    NaN
-#> alpha:taskSalesperson               NaN    NaN
-#> alpha:NFCCscale                  0.0297 0.4093
-#> alpha:taskSalesperson:NFCCscale -0.6565 0.0283
-#> beta:(Intercept)                    NaN    NaN
-#> beta:taskSalesperson            -0.3358 0.0599
-#> lambda:(Intercept)                  NaN    NaN
-#> lambda:taskSalesperson              NaN    NaN
+#>                                 2.5 % 97.5 %
+#> alpha:(Intercept)                 NaN    NaN
+#> alpha:taskSalesperson             NaN    NaN
+#> alpha:NFCCscale                   NaN    NaN
+#> alpha:taskSalesperson:NFCCscale   NaN    NaN
+#> beta:(Intercept)                  NaN    NaN
+#> beta:taskSalesperson              NaN    NaN
+#> lambda:(Intercept)                NaN    NaN
+#> lambda:taskSalesperson            NaN    NaN
 #> 
 #> Link functions:
 #> alpha: log
@@ -278,25 +274,25 @@ summary(fit_ekw)
 #> lambda: log
 #> 
 #> Fitted parameter means:
-#> alpha: 0.0002777
-#> beta: 2.218
+#> alpha: 1.342e-13
+#> beta: 2.245
 #> gamma: 1
 #> delta: 0
-#> lambda: 3.867e+12
+#> lambda: 5.485e+46
 #> 
 #> Model fit statistics:
 #> Number of observations: 155 
 #> Number of parameters: 8 
 #> Residual degrees of freedom: 147 
-#> Log-likelihood: 55.62 
-#> AIC: -95.24 
-#> BIC: -70.89 
-#> RMSE: 0.1792 
-#> Efron's R2: 0.01985 
-#> Mean Absolute Error: 0.1451 
+#> Log-likelihood: 55.63 
+#> AIC: -95.27 
+#> BIC: -70.92 
+#> RMSE: 0.1791 
+#> Efron's R2: 0.02032 
+#> Mean Absolute Error: 0.145 
 #> 
-#> Convergence status: Failed 
-#> Iterations: 65 
+#> Convergence status: Successful 
+#> Iterations: 118 
 #> 
 
 # Interpretation:

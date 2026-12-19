@@ -109,11 +109,11 @@ summary(fit_kw)
 #> 
 #> Coefficients:
 #>                   Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept) 1.571403   0.134370  11.695  < 2e-16 ***
+#> alpha:(Intercept) 1.571403   0.134368  11.695  < 2e-16 ***
 #> alpha:ageadj      0.019100   0.006771   2.821  0.00479 ** 
 #> alpha:chemo       0.207248   0.101033   2.051  0.04024 *  
-#> beta:(Intercept)  0.636172   0.362393   1.755  0.07918 .  
-#> beta:age          0.005695   0.006862   0.830  0.40655    
+#> beta:(Intercept)  0.636172   0.362486   1.755  0.07926 .  
+#> beta:age          0.005695   0.006865   0.830  0.40681    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
@@ -122,8 +122,8 @@ summary(fit_kw)
 #> alpha:(Intercept)  1.3080 1.8348
 #> alpha:ageadj       0.0058 0.0324
 #> alpha:chemo        0.0092 0.4053
-#> beta:(Intercept)  -0.0741 1.3464
-#> beta:age          -0.0078 0.0191
+#> beta:(Intercept)  -0.0743 1.3466
+#> beta:age          -0.0078 0.0192
 #> 
 #> Link functions:
 #> alpha: log
@@ -182,12 +182,12 @@ summary(fit_kw_gender)
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  1.517624   0.167581   9.056  < 2e-16 ***
+#> alpha:(Intercept)  1.517624   0.167578   9.056  < 2e-16 ***
 #> alpha:ageadj       0.019192   0.006794   2.825  0.00473 ** 
 #> alpha:chemo        0.204847   0.100938   2.029  0.04241 *  
 #> alpha:genderM      0.079423   0.147338   0.539  0.58985    
-#> beta:(Intercept)   0.632503   0.377828   1.674  0.09412 .  
-#> beta:age           0.005895   0.006950   0.848  0.39628    
+#> beta:(Intercept)   0.632503   0.377913   1.674  0.09419 .  
+#> beta:age           0.005895   0.006954   0.848  0.39654    
 #> beta:genderM      -0.005010   0.220384  -0.023  0.98186    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
@@ -198,7 +198,7 @@ summary(fit_kw_gender)
 #> alpha:ageadj       0.0059 0.0325
 #> alpha:chemo        0.0070 0.4027
 #> alpha:genderM     -0.2094 0.3682
-#> beta:(Intercept)  -0.1080 1.3730
+#> beta:(Intercept)  -0.1082 1.3732
 #> beta:age          -0.0077 0.0195
 #> beta:genderM      -0.4370 0.4269
 #> 
@@ -255,10 +255,11 @@ fit_ekw <- gkwreg(
   data = sdac,
   family = "ekw"
 )
-#> Warning: Optimizer did not converge: false convergence (8).
+#> Warning: Optimizer did not converge: iteration limit reached without convergence (10).
 #>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
+#> Warning: The Hessian is not positive definite: standard errors are not available.
+#> Warning: Estimates at the boundary of the parameter space (alpha, lambda).
+#>   Estimates and inference may be unreliable.
 summary(fit_ekw)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -271,33 +272,31 @@ summary(fit_ekw)
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.3940 -0.0638  0.0084 -0.0008  0.0775  0.2319 
+#> -0.3938 -0.0630  0.0080 -0.0008  0.0768  0.2324 
 #> 
 #> Coefficients:
-#>                      Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)   1.153e+00  8.952e-01   1.288  0.19769    
-#> alpha:ageadj        1.498e-02  5.745e-03   2.607  0.00913 ** 
-#> alpha:chemo        -1.604e+01  1.109e+00 -14.462  < 2e-16 ***
-#> alpha:genderM       9.554e-02  8.756e-02   1.091  0.27521    
-#> beta:(Intercept)    8.359e-01  2.573e-01   3.248  0.00116 ** 
-#> beta:age           -1.078e-04  1.740e-04  -0.619  0.53567    
-#> beta:chemo         -2.650e-01  2.657e-01  -0.997  0.31857    
-#> lambda:(Intercept)  5.332e-01  1.146e+00   0.465  0.64171    
-#> lambda:chemo        2.771e+01  5.807e-01  47.720  < 2e-16 ***
-#> ---
-#> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+#>                      Estimate Std. Error z value Pr(>|z|)
+#> alpha:(Intercept)   1.165e+00        NaN     NaN      NaN
+#> alpha:ageadj        1.456e-02        NaN     NaN      NaN
+#> alpha:chemo        -4.027e+02        NaN     NaN      NaN
+#> alpha:genderM       9.353e-02        NaN     NaN      NaN
+#> beta:(Intercept)    8.303e-01        NaN     NaN      NaN
+#> beta:age           -5.460e-06        NaN     NaN      NaN
+#> beta:chemo         -2.631e-01        NaN     NaN      NaN
+#> lambda:(Intercept)  5.288e-01        NaN     NaN      NaN
+#> lambda:chemo        7.093e+02        NaN     NaN      NaN
 #> 
 #> Confidence intervals (95%):
-#>                       2.5 %   97.5 %
-#> alpha:(Intercept)   -0.6014   2.9077
-#> alpha:ageadj         0.0037   0.0262
-#> alpha:chemo        -18.2132 -13.8656
-#> alpha:genderM       -0.0761   0.2672
-#> beta:(Intercept)     0.3315   1.3402
-#> beta:age            -0.0004   0.0002
-#> beta:chemo          -0.7857   0.2557
-#> lambda:(Intercept)  -1.7129   2.7794
-#> lambda:chemo        26.5723  28.8485
+#>                    2.5 % 97.5 %
+#> alpha:(Intercept)    NaN    NaN
+#> alpha:ageadj         NaN    NaN
+#> alpha:chemo          NaN    NaN
+#> alpha:genderM        NaN    NaN
+#> beta:(Intercept)     NaN    NaN
+#> beta:age             NaN    NaN
+#> beta:chemo           NaN    NaN
+#> lambda:(Intercept)   NaN    NaN
+#> lambda:chemo         NaN    NaN
 #> 
 #> Link functions:
 #> alpha: log
@@ -305,25 +304,25 @@ summary(fit_ekw)
 #> lambda: log
 #> 
 #> Fitted parameter means:
-#> alpha: 2.439
-#> beta: 2.05
+#> alpha: 2.445
+#> beta: 2.051
 #> gamma: 1
 #> delta: 0
-#> lambda: 8.416e+11
+#> lambda: 8.199e+307
 #> 
 #> Model fit statistics:
 #> Number of observations: 239 
 #> Number of parameters: 9 
 #> Residual degrees of freedom: 230 
 #> Log-likelihood: 201.3 
-#> AIC: -384.5 
-#> BIC: -353.2 
+#> AIC: -384.6 
+#> BIC: -353.3 
 #> RMSE: 0.111 
-#> Efron's R2: 0.04915 
-#> Mean Absolute Error: 0.08641 
+#> Efron's R2: 0.04849 
+#> Mean Absolute Error: 0.08649 
 #> 
 #> Convergence status: Failed 
-#> Iterations: 62 
+#> Iterations: 500 
 #> 
 
 # Clinical interpretation:
@@ -339,9 +338,9 @@ anova(fit_kw_gender, fit_ekw)
 #> Model 1: rcd ~ ageadj + chemo + gender | age + gender
 #> Model 2: rcd ~ ageadj + chemo + gender | age + chemo | chemo
 #> 
-#>               Resid. Df Resid. Dev Df Deviance Pr(>Chi)   
-#> fit_kw_gender 232.00000 -392.23401                        
-#> fit_ekw       230.00000 -402.51460  2 10.28059 0.005856 **
+#>               Resid. Df Resid. Dev Df Deviance  Pr(>Chi)   
+#> fit_kw_gender 232.00000 -392.23401                         
+#> fit_ekw       230.00000 -402.59584  2 10.36183 0.0056229 **
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -369,26 +368,26 @@ summary(fit_kw_interact)
 #> 
 #> Coefficients:
 #>                     Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)   1.659115   0.220083   7.539 4.75e-14 ***
-#> alpha:ageadj        0.013919   0.011254   1.237    0.216    
-#> alpha:chemo         0.138999   0.256540   0.542    0.588    
+#> alpha:(Intercept)   1.659115   0.220095   7.538 4.77e-14 ***
+#> alpha:ageadj        0.013919   0.011256   1.237    0.216    
+#> alpha:chemo         0.138999   0.256549   0.542    0.588    
 #> alpha:ageadj:chemo  0.004749   0.015016   0.316    0.752    
-#> beta:(Intercept)    1.686184   1.036457   1.627    0.104    
-#> beta:age           -0.012553   0.017666  -0.711    0.477    
-#> beta:chemo         -1.234418   1.122362  -1.100    0.271    
-#> beta:age:chemo      0.023054   0.020005   1.152    0.249    
+#> beta:(Intercept)    1.686184   1.036985   1.626    0.104    
+#> beta:age           -0.012553   0.017681  -0.710    0.478    
+#> beta:chemo         -1.234418   1.122887  -1.099    0.272    
+#> beta:age:chemo      0.023054   0.020020   1.152    0.249    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                      2.5 % 97.5 %
-#> alpha:(Intercept)   1.2278 2.0905
+#> alpha:(Intercept)   1.2277 2.0905
 #> alpha:ageadj       -0.0081 0.0360
 #> alpha:chemo        -0.3638 0.6418
 #> alpha:ageadj:chemo -0.0247 0.0342
-#> beta:(Intercept)   -0.3452 3.7176
+#> beta:(Intercept)   -0.3463 3.7186
 #> beta:age           -0.0472 0.0221
-#> beta:chemo         -3.4342 0.9654
+#> beta:chemo         -3.4352 0.9664
 #> beta:age:chemo     -0.0162 0.0623
 #> 
 #> Link functions:

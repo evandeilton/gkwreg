@@ -70,10 +70,6 @@ data(GasolineYield)
 # Fit competing models
 fit1 <- gkwreg(yield ~ batch, data = GasolineYield, family = "kw")
 fit2 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#> Warning: Optimizer did not converge: false convergence (8).
-#>   Estimates and inference may be unreliable.
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
 fit3 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
 
 # Calculate BIC for single model
@@ -84,7 +80,7 @@ BIC(fit1)
 BIC(fit1, fit2, fit3)
 #>      df        BIC
 #> fit1 11  -26.81126
-#> fit2 12 -152.34887
+#> fit2 12 -152.34722
 #> fit3  3  -70.50538
 # }
 ```

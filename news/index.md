@@ -2,6 +2,36 @@
 
 ## gkwreg (development version)
 
+- The model is compiled when the package is installed: fitting needs no
+  C++ compiler and the first fit of a session starts immediately. One
+  likelihood serves the seven families.
+- The default link of `delta` is `"log"`, so `delta` is unbounded;
+  estimates change for the families that model `delta` (`beta`, `mc`,
+  `kkw`, `bkw`, `gkw`).
+- The links are `"log"`, `"logit"`, `"probit"`, `"cauchy"` and
+  `"cloglog"`; `"identity"`, `"sqrt"`, `"inverse"` and
+  `"inverse-square"` are removed. `link_scale` is the upper bound of a
+  parameter with a bounded link and is an error for a parameter with the
+  log link.
+- Responses are used as given: there is no truncation near 0 and 1, and
+  the log-likelihood is accurate for responses next to 0 and 1 and for
+  small and large parameters.
+- `gkw`, `kkw` and `bkw` fits start from several points, among them the
+  fits of their nested families, and keep the best solution. With
+  default starts, an intercept in every formula part and links that can
+  represent the values a nested family fixes, the log-likelihood of
+  `gkw` is not below those of `kkw` and `bkw`.
+- [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
+  warns when a fitted parameter is at the boundary of the parameter
+  space (below 1e-6, above 1e6, or 1e30 for `beta`, or at the scale of a
+  bounded link); the fit stores `boundary`.
+- [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
+  warns when the standard error of a linear predictor is 20 or more,
+  which marks a weakly identified parameter; the fit stores `weak`.
+- `predict(newdata = )` gives no warning for a factor that carries a
+  contrasts attribute.
+- [`vcov()`](https://rdrr.io/r/stats/vcov.html) is exactly symmetric.
+- Standard errors use the Hessian computed by automatic differentiation.
 - [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
   [`predict()`](https://rdrr.io/r/stats/predict.html) compute means,
   variances, parameters, densities, probabilities and quantiles from the
@@ -39,8 +69,7 @@
   generator unchanged; it prints nothing.
 - `plot(use_ggplot = TRUE)` returns the list of plots. **ggplot2** and
   **gridExtra** are optional (`Suggests`).
-- The package has no compiled code of its own; it does not import
-  **Rcpp** or link to **RcppArmadillo** and **RcppEigen**.
+- The package does not import **Rcpp** or link to **RcppArmadillo**.
 - [`gkw_control()`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md)
   supports `method = "nlminb"` and `"BFGS"`; other methods are removed.
 - [`gkw_control()`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md)
@@ -82,7 +111,7 @@
 - [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
   warns when the optimizer does not converge or the Hessian is not
   positive definite; `se` and `vcov` are `NA` when they cannot be
-  computed.
+  computed or the Hessian is not positive definite.
 - `convergence` is `FALSE` when the log-likelihood is not finite.
 - Fitted values, residuals and stored parameter vectors are evaluated at
   the estimates; in-sample results change slightly.

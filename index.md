@@ -35,8 +35,8 @@ selected with the `family` argument:
 
 With `family = "beta"`, the response follows a Beta distribution with
 `shape1 = gamma` and `shape2 = delta + 1`. The default link is log for
-`alpha`, `beta`, `gamma`, and `lambda`, and a logit scaled to (0, 10)
-for `delta`; use the `link` and `link_scale` arguments to change them.
+every parameter; the `link` argument selects a bounded link (logit,
+probit, cauchy or cloglog) and `link_scale` its upper bound.
 
 ## Installation
 
@@ -55,10 +55,9 @@ Or the development version from GitHub:
 pak::pak("evandeilton/gkwreg")
 ```
 
-The model for each family is a TMB template that is compiled the first
-time that family is fitted in an R session. A C++ toolchain is therefore
-required (Rtools on Windows, Xcode Command Line Tools on macOS), and the
-first fit of a family takes longer than later ones.
+The model is compiled when the package is installed. Installing from
+source requires a C++ toolchain (Rtools on Windows, Xcode Command Line
+Tools on macOS); the binary packages from CRAN do not.
 
 ## Usage
 
@@ -84,11 +83,11 @@ fit1 <- gkwreg(share ~ income + persons | persons, data = food, family = "kw")
 
 coef(summary(fit1))
 #>                     Estimate Std. Error z value   Pr(>|z|)
-#> alpha:(Intercept)  2.2770474  0.2024850 11.2455 2.4368e-29
-#> alpha:income      -0.0050787  0.0013818 -3.6754 2.3751e-04
-#> alpha:persons     -0.1075341  0.0471248 -2.2819 2.2495e-02
-#> beta:(Intercept)   9.9004636  1.6260603  6.0886 1.1389e-09
-#> beta:persons      -1.0987191  0.3101405 -3.5426 3.9613e-04
+#> alpha:(Intercept)  2.2770474  0.2060249 11.0523 2.1369e-28
+#> alpha:income      -0.0050787  0.0013861 -3.6640 2.4829e-04
+#> alpha:persons     -0.1075341  0.0469635 -2.2897 2.2037e-02
+#> beta:(Intercept)   9.9004636  1.6006018  6.1855 6.1920e-10
+#> beta:persons      -1.0987191  0.3054459 -3.5971 3.2179e-04
 ```
 
 Both parameters use the default log link, so the coefficients are on the

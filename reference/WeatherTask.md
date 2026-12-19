@@ -252,8 +252,8 @@ fit_mc <- gkwreg(
   family = "mc",
   control = gkw_control(method = "BFGS", maxit = 1500)
 )
-#> Warning: Hessian is not positive definite or some standard errors are not finite.
-#>   Standard errors and tests based on them are unreliable.
+#> Warning: Weakly identified parameters (gamma, lambda): the standard error of the linear predictor is 20 or more.
+#>   Estimates and standard errors of these parameters are unreliable.
 summary(fit_mc)
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
@@ -270,55 +270,55 @@ summary(fit_mc)
 #> -0.2898 -0.1133 -0.0293 -0.0026  0.0942  0.6917 
 #> 
 #> Coefficients:
-#>                                            Estimate Std. Error z value Pr(>|z|)
-#> gamma:(Intercept)                           6.37005   81.72346   0.078  0.93787
-#> gamma:primingseven-fold                     0.93398        NaN     NaN      NaN
-#> gamma:elicitingimprecise                    0.16940    0.21856   0.775  0.43830
-#> gamma:primingseven-fold:elicitingimprecise  0.03890    0.26394   0.147  0.88283
-#> delta:(Intercept)                          -0.88731    0.27144  -3.269  0.00108
-#> delta:primingseven-fold                     1.57075    0.58496   2.685  0.00725
-#> delta:elicitingimprecise                    0.01572    0.38536   0.041  0.96745
-#> delta:primingseven-fold:elicitingimprecise -0.16862    0.80343  -0.210  0.83376
-#> lambda:(Intercept)                         -5.49137   81.52061  -0.067  0.94629
-#> lambda:primingseven-fold                   -0.47007        NaN     NaN      NaN
-#>                                              
-#> gamma:(Intercept)                            
-#> gamma:primingseven-fold                      
-#> gamma:elicitingimprecise                     
-#> gamma:primingseven-fold:elicitingimprecise   
-#> delta:(Intercept)                          **
-#> delta:primingseven-fold                    **
-#> delta:elicitingimprecise                     
-#> delta:primingseven-fold:elicitingimprecise   
-#> lambda:(Intercept)                           
-#> lambda:primingseven-fold                     
+#>                                             Estimate Std. Error z value
+#> gamma:(Intercept)                            6.09747   62.02666   0.098
+#> gamma:primingseven-fold                      0.75569  115.98720   0.007
+#> gamma:elicitingimprecise                     0.16951    0.21851   0.776
+#> gamma:primingseven-fold:elicitingimprecise   0.03921    0.32130   0.122
+#> delta:(Intercept)                            1.07055    0.19225   5.568
+#> delta:primingseven-fold                      0.82319    0.25917   3.176
+#> delta:elicitingimprecise                     0.01112    0.27231   0.041
+#> delta:primingseven-fold:elicitingimprecise  -0.06492    0.36836  -0.176
+#> lambda:(Intercept)                          -5.21948   61.82479  -0.084
+#> lambda:primingseven-fold                    -0.29245  115.59116  -0.003
+#>                                            Pr(>|z|)    
+#> gamma:(Intercept)                           0.92169    
+#> gamma:primingseven-fold                     0.99480    
+#> gamma:elicitingimprecise                    0.43788    
+#> gamma:primingseven-fold:elicitingimprecise  0.90288    
+#> delta:(Intercept)                          2.57e-08 ***
+#> delta:primingseven-fold                     0.00149 ** 
+#> delta:elicitingimprecise                    0.96743    
+#> delta:primingseven-fold:elicitingimprecise  0.86009    
+#> lambda:(Intercept)                          0.93272    
+#> lambda:primingseven-fold                    0.99798    
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                                                2.5 %   97.5 %
-#> gamma:(Intercept)                          -153.8050 166.5451
-#> gamma:primingseven-fold                          NaN      NaN
-#> gamma:elicitingimprecise                     -0.2590   0.5978
-#> gamma:primingseven-fold:elicitingimprecise   -0.4784   0.5562
-#> delta:(Intercept)                            -1.4193  -0.3553
-#> delta:primingseven-fold                       0.4242   2.7172
-#> delta:elicitingimprecise                     -0.7396   0.7710
-#> delta:primingseven-fold:elicitingimprecise   -1.7433   1.4061
-#> lambda:(Intercept)                         -165.2688 154.2861
-#> lambda:primingseven-fold                         NaN      NaN
+#> gamma:(Intercept)                          -115.4725 127.6675
+#> gamma:primingseven-fold                    -226.5751 228.0864
+#> gamma:elicitingimprecise                     -0.2588   0.5978
+#> gamma:primingseven-fold:elicitingimprecise   -0.5905   0.6689
+#> delta:(Intercept)                             0.6937   1.4474
+#> delta:primingseven-fold                       0.3152   1.3311
+#> delta:elicitingimprecise                     -0.5226   0.5448
+#> delta:primingseven-fold:elicitingimprecise   -0.7869   0.6570
+#> lambda:(Intercept)                         -126.3938 115.9549
+#> lambda:primingseven-fold                   -226.8470 226.2621
 #> 
 #> Link functions:
 #> gamma: log
-#> delta: logit
+#> delta: log
 #> lambda: log
 #> 
 #> Fitted parameter means:
 #> alpha: 1
 #> beta: 1
-#> gamma: 1128
+#> gamma: 759.8
 #> delta: 4.636
-#> lambda: 0.003378
+#> lambda: 0.00475
 #> 
 #> Model fit statistics:
 #> Number of observations: 345 

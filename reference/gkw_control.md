@@ -37,14 +37,18 @@ print(x, ...)
   column of that parameter's design matrix. Parameters not named start
   at zero. A name that is not a modeled parameter of the family or a
   vector of the wrong length is an error in `gkwreg`. If `NULL`
-  (default), all coefficients start at zero.
+  (default), the coefficients start at zero; `"gkw"`, `"kkw"` and
+  `"bkw"` are also started from further points (see the Details of
+  [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)).
+  With `start`, the given point is the only starting point.
 
 - hessian:
 
   Logical. If `TRUE` (default), standard errors and the
   variance-covariance matrix are computed with
-  [`sdreport`](https://rdrr.io/pkg/TMB/man/sdreport.html). If `FALSE`,
-  they are not computed.
+  [`sdreport`](https://rdrr.io/pkg/TMB/man/sdreport.html) from the
+  Hessian obtained by automatic differentiation. If `FALSE`, they are
+  not computed.
 
 - maxit:
 
