@@ -1,8 +1,8 @@
 ## Submission summary
 
 This is an update of **gkwreg**, currently on CRAN as version 2.1.18. It
-changes the estimation engine, the supported links and several methods; the
-complete list is in `NEWS.md`. In short:
+is a major release (3.0.0) that changes the estimation engine, the supported
+links and several methods; the complete list is in `NEWS.md`. In short:
 
 * The likelihood is one TMB model in `src/`, compiled when the package is
   installed (`NeedsCompilation: yes`, `LinkingTo: RcppEigen, TMB`). Fitting
@@ -28,10 +28,7 @@ complete list is in `NEWS.md`. In short:
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
-
-The note is `Version contains large components (2.1.18.9000)`: the
-development version number.
+0 errors | 0 warnings | 0 notes
 
 A source install compiles one TMB model. On Linux the installed size is
 dominated by the debug symbols of the shared library (`libs`); the stripped
