@@ -256,14 +256,18 @@ Type objective_function<Type>::operator()() {
   return nll;
 }
 
-// Registered routines: those of TMB and the moments in moments.cpp
+// Registered routines: those of TMB, the moments in moments.cpp and the
+// log-likelihood in likelihood.cpp
 extern "C" {
 
 SEXP gkw_moments(SEXP log_params);
+SEXP gkw_likelihood(SEXP y, SEXP X, SEXP link, SEXP log_scale, SEXP fixed,
+                    SEXP b, SEXP order);
 
 static const R_CallMethodDef call_entries[] = {
   TMB_CALLDEFS,
   {"C_gkw_moments", (DL_FUNC) &gkw_moments, 1},
+  {"C_gkw_likelihood", (DL_FUNC) &gkw_likelihood, 7},
   {NULL, NULL, 0}
 };
 
