@@ -35,6 +35,9 @@ Code written for 2.x may need the edits listed under "Breaking changes".
 * `fitted()` and `predict()` compute means, variances, parameters, densities,
   probabilities and quantiles from the fitted parameters with **gkwdist**.
   Results for the fitting data and for the same rows as `newdata` agree.
+* Means and variances of `gkw`, `bkw`, `kkw` and `ekw` are computed in C++ by
+  quadrature, or are `NA` with a warning when the estimated relative error is
+  above 1e-8.
 * `predict(newdata = )` uses the terms, factor levels and contrasts of the
   fit; missing values follow `na.action`.
 * `residuals()` has the types `"response"`, `"quantile"`, `"cox-snell"` and

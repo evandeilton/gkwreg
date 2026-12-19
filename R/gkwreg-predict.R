@@ -53,20 +53,20 @@
 #' not positive, as after overflow of an inverse link) gives \code{NA} with a
 #' warning for every type that depends on the distribution.
 #'
-#' With \eqn{F} the distribution function of the response given the
-#' parameters, the mean and the variance are
-#' \deqn{E(Y) = \int_0^1 \{1 - F(y)\}\,dy, \qquad
-#'   Var(Y) = \int_0^1 2y\{1 - F(y)\}\,dy - E(Y)^2.}
-#' Closed forms are used where they exist:
+#' The mean and the variance have closed forms for three families:
 #' \eqn{E(Y^r) = \beta B(1 + r/\alpha, \beta)} for \code{"kw"},
 #' \eqn{E(Y^r) = B(\gamma + r/\lambda, \delta + 1) / B(\gamma, \delta + 1)} for
 #' \code{"mc"}, and the moments of the Beta(\eqn{\gamma}, \eqn{\delta + 1})
-#' distribution for \code{"beta"}. For the other families the integrals are
-#' computed by tanh-sinh quadrature, halving the step until two successive
-#' values agree to \eqn{10^{-8}} in relative terms; rows for which they do not
-#' agree are integrated with \code{\link[stats]{integrate}}. A moment that
-#' cannot be computed to that accuracy is returned as \code{NA} with a
-#' warning.
+#' distribution for \code{"beta"}. For the other families they are integrals
+#' over \eqn{W \sim Beta(\gamma, \delta + 1)},
+#' \deqn{E(Y^r) = E\left[\left\{1 - (1 - W^{1/\lambda})^{1/\beta}
+#'   \right\}^{r/\alpha}\right],}
+#' computed on the logit of \eqn{W} by the trapezoidal rule or, where it does
+#' not converge, by adaptive Gauss-Kronrod quadrature. The same integrals give
+#' the variance for \code{"kw"} and \code{"mc"} when it is at most
+#' \eqn{10^{-3}} times the squared mean, where the difference
+#' \eqn{E(Y^2) - E(Y)^2} loses digits. An integral whose estimated relative
+#' error is above \eqn{10^{-8}} gives \code{NA} with a warning.
 #'
 #' Densities, probabilities and quantiles are those of
 #' \code{\link[gkwdist]{dgkw}}, \code{\link[gkwdist]{pgkw}} and

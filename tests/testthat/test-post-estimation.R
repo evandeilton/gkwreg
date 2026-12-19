@@ -521,9 +521,77 @@ test_that("moments hold for extreme parameter values", {
   expect_identical(is.na(.gkw_moments(bad, "gkw")$mean), c(FALSE, TRUE))
 })
 
-# Rows with a large gamma and a small lambda go to the adaptive integration,
-# whose split points come from a bounded number of evaluations of the
-# distribution function. Reference: trapezoidal rule for int_0^1 S(y) dy.
+# Reference: 30-digit integration over the logit of the beta variable
+test_that("moments agree with high-precision values", {
+  log_rows <- rbind(
+    c(6.47, -3.659, -5.446, -Inf, -7.087),
+    c(6.179, -7.932, -1.713, 1.476, -3.339),
+    c(11.13, -7.555, 0.1265, -6.992, -9.159),
+    c(6.723, -5.012, -5.876, 0.4954, -5.335),
+    c(-5.375, 4.036, 5.454, 0.427, -0.673),
+    c(-1.224073, 0.377588, 0.995, -0.51321, -1.328979)
+  )
+  mean_ref <- c(
+    0.0023351624446567907, 0.68692613529679499, 0.89069338938053282,
+    0.008257420788006863, 1.3898099880833719e-99, 0.035742978722879781
+  )
+  variance_ref <- c(
+    0.0011700683507398197, 0.03180581511857488, 0.0096035131063950636,
+    0.0031721133184642711, 7.5654469958922186e-135, 0.0086268977917815093
+  )
+  got <- .gkw_moments(exp(log_rows), "gkw")
+  expect_lt(max(abs(got$mean / mean_ref - 1)), 1e-9)
+  expect_lt(max(abs(got$variance / variance_ref - 1)), 1e-9)
+
+  # The routine takes log-parameters, also where beta overflows. At
+  # alpha = gamma = lambda = 1 and delta = 0, E(Y) = 1 / (beta + 1)
+  tiny <- .Call(C_gkw_moments, rbind(c(0, 600, 0, -Inf, 0), c(log(800), 800, 0, -Inf, 0)))
+  expect_lt(abs(tiny[1, 1] / exp(-600) - 1), 1e-10)
+  # beta B(1 + 1/alpha, beta) tends to gamma(1 + 1/alpha) beta^(-1/alpha)
+  expect_lt(abs(tiny[2, 1] / (gamma(1 + 1 / 800) * exp(-1)) - 1), 1e-10)
+})
+
+test_that("moments hold for beta shapes of very different sizes", {
+  shapes <- expand.grid(gamma = 10^seq(-12, 12, by = 3), delta = c(0, 10^seq(-6, 12, by = 3)))
+  a <- shapes$gamma
+  b <- shapes$delta + 1
+  got <- .gkw_moments(cbind(1, 1, a, shapes$delta, 1), "gkw")
+  expect_lt(max(abs(got$mean / (a / (a + b)) - 1)), 1e-9)
+  expect_lt(max(abs(got$variance / (a * b / ((a + b)^2 * (a + b + 1))) - 1)), 1e-9)
+})
+
+# Reference: 113-bit adaptive integration
+test_that("moments hold when the mass is far from the mode of a wide density", {
+  log_rows <- rbind(
+    c(-39.670721690746056, -38.848896554244085, -30.47101425795934, -1.7356837261497065, -6.0417173164331075)
+  )
+  got <- .gkw_moments(exp(log_rows), "gkw")
+  expect_lt(abs(got$mean / 2.66967039610190e-15 - 1), 1e-9)
+})
+
+test_that("the variance holds for a tiny alpha", {
+  # References: 113-bit adaptive integration
+  log_rows <- rbind(
+    c(-650.5226230882944, -3.5464187105789473, 15.412975066442321, 4.347494461469351, 11.96402471725684),
+    c(-349.5840355896678, -4.095344150364679, -12.557365258924179, -7.540997682195998, -369.26983738135823)
+  )
+  got <- .Call(C_gkw_moments, log_rows)
+  expect_lt(max(abs(got[, 2] / c(9.1809e-119, 3.5607e-169) - 1)), 1e-4)
+})
+
+test_that("a variance dominated by rounding is NA", {
+  # Y ~ Beta(a, b): the variance is accurate for shapes of about 5e8 and NA
+  # for shapes above 1e16
+  log_shapes <- rbind(c(39.066327100369136, 40.69253147868383), c(20, 20), c(45, 45))
+  a <- exp(log_shapes[, 1])
+  b <- exp(log_shapes[, 2]) + 1
+  got <- suppressWarnings(.gkw_moments(cbind(1, 1, a, b - 1, 1), "gkw"))
+  expect_lt(max(abs(got$mean[1:2] / (a / (a + b))[1:2] - 1)), 1e-12)
+  expect_identical(is.na(got$variance), c(TRUE, FALSE, TRUE))
+  expect_lt(abs(got$variance[2] / (a * b / ((a + b)^2 * (a + b + 1)))[2] - 1), 1e-8)
+})
+
+# Reference: trapezoidal rule for int_0^1 S(y) dy
 test_that("moments of rows with extreme parameters are computed", {
   rows <- cbind(
     alpha = c(7831.6039684428933, 13227.5515317809095),
