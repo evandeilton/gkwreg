@@ -476,7 +476,7 @@ rbind(
 )
 #>               [,1]      [,2]
 #> betareg 0.08594410 0.1317846
-#> kw      0.08794139 0.1132961
+#> kw      0.08794135 0.1132961
 ```
 
 The yield lies above both ranges. The Beta distribution still gives it a

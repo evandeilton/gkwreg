@@ -46,7 +46,7 @@
 <div class="section level3">
 <h3 id="estimation-3-0-0">Estimation<a class="anchor" aria-label="anchor" href="#estimation-3-0-0"></a></h3>
 <ul><li>The model is compiled when the package is installed. Fitting needs no C++ compiler and starts immediately.</li>
-<li>One likelihood serves the seven families. It is accurate for responses next to 0 and 1, which are used as given, without truncation.</li>
+<li>One likelihood serves the seven families. It is accurate for responses next to 0 and 1, which are used as given, without truncation, and when <code>alpha</code> is very large and <code>lambda</code> very small.</li>
 <li>
 <code>family = "gkw"</code> is fitted by maximum likelihood, without a penalty.</li>
 <li>

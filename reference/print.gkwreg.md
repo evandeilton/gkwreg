@@ -68,7 +68,7 @@ print(fit, digits = 4)
 #>      alpha:batch4      alpha:batch5      alpha:batch6      alpha:batch7 
 #>          0.466712          0.520231          0.449836          0.224711 
 #>      alpha:batch8      alpha:batch9        alpha:temp  beta:(Intercept) 
-#>          0.203218          0.141716          0.005282         28.865181 
+#>          0.203218          0.141716          0.005282         28.865177 
 #> 
 #> Link functions:  alpha = log, beta = log
 #> 

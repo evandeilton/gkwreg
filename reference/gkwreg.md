@@ -479,9 +479,9 @@ summary(fit_kw)
 #> 
 #> Coefficients:
 #>                    Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  0.668859   0.169274   3.951 7.77e-05 ***
+#> alpha:(Intercept)  0.668859   0.169275   3.951 7.77e-05 ***
 #> alpha:batch1       0.838084   0.031232  26.834  < 2e-16 ***
-#> alpha:batch2       0.591330   0.032832  18.011  < 2e-16 ***
+#> alpha:batch2       0.591329   0.032831  18.011  < 2e-16 ***
 #> alpha:batch3       0.710300   0.030420  23.349  < 2e-16 ***
 #> alpha:batch4       0.466712   0.028574  16.334  < 2e-16 ***
 #> alpha:batch5       0.520231   0.028490  18.260  < 2e-16 ***
@@ -490,7 +490,7 @@ summary(fit_kw)
 #> alpha:batch8       0.203218   0.028789   7.059 1.68e-12 ***
 #> alpha:batch9       0.141716   0.032193   4.402 1.07e-05 ***
 #> alpha:temp         0.005282   0.000124  42.592  < 2e-16 ***
-#> beta:(Intercept)  28.865181   4.384357   6.584 4.59e-11 ***
+#> beta:(Intercept)  28.865177   4.384378   6.584 4.59e-11 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
@@ -552,7 +552,7 @@ fit_logit <- gkwreg(anxiety ~ stress | stress,
 )
 coef(fit_logit)
 #> alpha:(Intercept)      alpha:stress  beta:(Intercept)       beta:stress 
-#>         -1.576073          0.649167          3.677910         -3.988997 
+#>         -1.576073          0.649168          3.677910         -3.988999 
 
 # \donttest{
 # Kumaraswamy-Kumaraswamy regression, compared with its nested kw model
