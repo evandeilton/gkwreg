@@ -120,8 +120,8 @@ with a simulated envelope.
   *Getting started with gkwreg*: fitting, comparing, predicting, and
   diagnosing a model.
 - [Articles](https://evandeilton.github.io/gkwreg/articles/) on the
-  package website, including a simulation comparison of gkwreg and
-  betareg.
+  package website, including a comparison of gkwreg and betareg on
+  simulated and real data.
 - [Function
   reference](https://evandeilton.github.io/gkwreg/reference/index.html)
   on the package website.
@@ -277,5 +277,5 @@ Formula, family, model frame and refitting.
 
 ### Studies
 
-- [gkwreg and betareg: a simulation
-  comparison](https://evandeilton.github.io/gkwreg/articles/gkwreg-vs-betareg.md):
+- [gkwreg and betareg: simulated and real
+  data](https://evandeilton.github.io/gkwreg/articles/gkwreg-vs-betareg.md):

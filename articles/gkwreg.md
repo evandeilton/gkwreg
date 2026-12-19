@@ -303,9 +303,10 @@ try other starting values with `gkw_control(start = )`.
   and
   [`?plot.gkwreg`](https://evandeilton.github.io/gkwreg/reference/plot.gkwreg.md)
   describe all prediction types, residual types and plot options.
-- The article “gkwreg and betareg: a simulation comparison” on the
+- The article “gkwreg and betareg: simulated and real data” on the
   [package website](https://evandeilton.github.io/gkwreg/) compares the
-  families with beta regression on simulated data.
+  families with beta regression on simulated data and on the data sets
+  of the package.
 - The package [gkwdist](https://CRAN.R-project.org/package=gkwdist)
   provides the density, distribution, quantile and random generation
   functions of all seven families.

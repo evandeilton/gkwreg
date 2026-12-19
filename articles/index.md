@@ -7,5 +7,5 @@
 
 ### Studies
 
-- [gkwreg and betareg: a simulation
-  comparison](https://evandeilton.github.io/gkwreg/articles/gkwreg-vs-betareg.md):
+- [gkwreg and betareg: simulated and real
+  data](https://evandeilton.github.io/gkwreg/articles/gkwreg-vs-betareg.md):
