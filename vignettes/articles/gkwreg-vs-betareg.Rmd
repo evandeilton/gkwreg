@@ -68,19 +68,6 @@ cell_table <- function(stat, metric, methods = m_ids, digits = 1) {
 }
 ```
 
-```{r version-note, results = "asis"}
-# Visible note when the stored results come from another gkwreg version
-installed <- as.character(packageVersion("gkwreg"))
-if (!identical(installed, sim$gkwreg_version)) {
-  cat(
-    "> **Note.** The stored results were computed with gkwreg ",
-    sim$gkwreg_version, "; this page was built with gkwreg ", installed,
-    ". Run `data-raw/vignette-simulations.R` to recompute them.\n",
-    sep = ""
-  )
-}
-```
-
 This article compares the regression models of gkwreg with beta regression
 as implemented in [betareg](https://CRAN.R-project.org/package=betareg), on
 simulated data for which the data-generating process is known. It asks
