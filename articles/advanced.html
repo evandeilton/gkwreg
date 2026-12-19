@@ -210,7 +210,7 @@ log density of the observations left out:</p>
 <span><span class="va">gain</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">score</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>beta <span class="op">=</span> <span class="st">"cauchy"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">score</span><span class="op">(</span><span class="st">"log"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>gain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">gain</span><span class="op">)</span>, se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">gain</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">gain</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      gain        se </span></span>
-<span><span class="co">#&gt; 10.396991  7.536422</span></span></code></pre></div>
+<span><span class="co">#&gt; 10.397013  7.536429</span></span></code></pre></div>
 <p>The gain is 1.4 standard errors above zero, so these data do not
 settle the choice of link. The coefficients of different links are not
 comparable; compare fitted means or other predictions instead.</p>
@@ -234,17 +234,15 @@ tuning detail:</p>
 <span>  largest_beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">by_scale</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">f</span>, type <span class="op">=</span> <span class="st">"beta"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;   scale       AIC largest_beta</span></span>
-<span><span class="co">#&gt; 1     5 -244.5312     3.719486</span></span>
+<span><span class="co">#&gt; 1     5 -244.5312     3.719485</span></span>
 <span><span class="co">#&gt; 2    10 -251.6074     7.829872</span></span>
-<span><span class="co">#&gt; 3    20 -258.2494    17.329941</span></span>
-<span><span class="co">#&gt; 4    50 -264.4149    46.935289</span></span></code></pre></div>
+<span><span class="co">#&gt; 3    20 -258.2494    17.329943</span></span>
+<span><span class="co">#&gt; 4    50 -264.4149    46.935290</span></span></code></pre></div>
 <p>When the largest fitted value is close to the bound, the bound
 restricts the fit. Here the largest <span class="math inline">\beta</span> follows the bound and the AIC keeps
 falling, so the data do not determine a bound in this range. A bounded
 link is most useful when a bound is known in advance; otherwise the log
-link has no bound to choose. With a very large bound the default
-starting values are far from the solution, and the fit can stop at a
-poor maximum.</p>
+link has no bound to choose.</p>
 </div>
 <div class="section level2">
 <h2 id="tests-across-families">Tests across families<a class="anchor" aria-label="anchor" href="#tests-across-families"></a>
@@ -450,9 +448,10 @@ This is useful to continue from a similar model, here from constant
 <span><span class="co">#&gt; data:  small vs larger</span></span>
 <span><span class="co">#&gt; LRT = 21.993, df = 1, p-value = 2.736e-06</span></span></code></pre></div>
 <p>The families <code>"bkw"</code>, <code>"kkw"</code> and
-<code>"gkw"</code> try several starting points by default because their
-likelihood may have several local maxima. With <code>start</code> only
-the given point is used, so compare the result with the default fit.</p>
+<code>"gkw"</code>, and all models with a bounded link, try several
+starting points by default because the optimizer can stop at a local
+maximum. With <code>start</code> only the given point is used, so
+compare the result with the default fit.</p>
 <p>A fit that reaches <code>maxit</code> is returned with a warning and
 <code>convergence = FALSE</code>:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">

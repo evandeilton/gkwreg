@@ -363,10 +363,16 @@ come from the inverse of the Hessian of the negative log-likelihood at the
 estimates.</p>
 <p>Without starting values in <code>control</code>, the coefficients of the families
 <code>"kw"</code>, <code>"beta"</code>, <code>"ekw"</code> and <code>"mc"</code> start at zero.
+With a bounded link, zero puts the parameter in the middle of its range, so
+the fit also starts from the point with the bounded parameters at 1, where
+the bound and the design allow it, and, for these four families, from the
+estimates under the log link. The solution with the highest log-likelihood
+is kept.
 For <code>"gkw"</code>, <code>"kkw"</code> and <code>"bkw"</code> the log-likelihood can have
 several local maxima and nearly flat directions, so the fit starts from
 several points and keeps the solution with the highest log-likelihood:
-zero; zero with \(\delta\) at 1 and at \(e^2\); the estimates of
+zero and, with bounded links, the bounded parameters at 1; the same points
+with \(\delta\) at 1 and at \(e^2\); the estimates of
 the nested families (<code>"kw"</code> and <code>"ekw"</code> for <code>"kkw"</code>, with
 \(\delta = 0.01\) in place of their \(\delta = 0\); <code>"kw"</code> and
 <code>"beta"</code> for <code>"bkw"</code>; <code>"kkw"</code> and <code>"bkw"</code> for
@@ -521,7 +527,7 @@ Parts and Multiple Responses. <em>Journal of Statistical Software</em>,
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_logit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> alpha:(Intercept)      alpha:stress  beta:(Intercept)       beta:stress </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        -1.5760730         0.6491675         3.6779086        -3.9889954 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         -1.576073          0.649167          3.677910         -3.988997 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># Kumaraswamy-Kumaraswamy regression, compared with its nested kw model</span></span></span>

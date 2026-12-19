@@ -51,6 +51,7 @@
 <code>family = "gkw"</code> is fitted by maximum likelihood, without a penalty.</li>
 <li>
 <code>gkw</code>, <code>kkw</code> and <code>bkw</code> fits start from several points, including the fits of their nested families, and keep the best one.</li>
+<li>Fits with a bounded link also start from several points, so the optimizer is less likely to stop far from the solution, above all when <code>link_scale</code> is large.</li>
 <li>Standard errors use the Hessian from automatic differentiation; <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> is exactly symmetric.</li>
 <li>
 <code><a href="../reference/gkwreg.html">gkwreg()</a></code> builds one model frame for all formula parts, so <code>subset</code>, <code>na.action</code>, transformed responses such as <code>I(a / b)</code> and <code>.</code> work as in other modeling functions.</li>

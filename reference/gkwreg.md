@@ -374,20 +374,26 @@ The responses are used as given. Standard errors come from the inverse
 of the Hessian of the negative log-likelihood at the estimates.
 
 Without starting values in `control`, the coefficients of the families
-`"kw"`, `"beta"`, `"ekw"` and `"mc"` start at zero. For `"gkw"`, `"kkw"`
-and `"bkw"` the log-likelihood can have several local maxima and nearly
-flat directions, so the fit starts from several points and keeps the
-solution with the highest log-likelihood: zero; zero with \\\delta\\ at
-1 and at \\e^2\\; the estimates of the nested families (`"kw"` and
-`"ekw"` for `"kkw"`, with \\\delta = 0.01\\ in place of their \\\delta =
-0\\; `"kw"` and `"beta"` for `"bkw"`; `"kkw"` and `"bkw"` for `"gkw"`);
-and a nested estimate with \\\delta\\ below 0.001, moved to \\\delta =
-1\\. When every formula part has an intercept and the links can
-represent the values that a nested family fixes, the log-likelihood of a
-`"gkw"` fit is not below those of the `"kkw"` and `"bkw"` fits with the
-same linear predictors for the shared parameters, links and control
-settings, and that of a `"bkw"` fit not below that of the `"beta"` fit.
-A solution found this way need not be the global maximum.
+`"kw"`, `"beta"`, `"ekw"` and `"mc"` start at zero. With a bounded link,
+zero puts the parameter in the middle of its range, so the fit also
+starts from the point with the bounded parameters at 1, where the bound
+and the design allow it, and, for these four families, from the
+estimates under the log link. The solution with the highest
+log-likelihood is kept. For `"gkw"`, `"kkw"` and `"bkw"` the
+log-likelihood can have several local maxima and nearly flat directions,
+so the fit starts from several points and keeps the solution with the
+highest log-likelihood: zero and, with bounded links, the bounded
+parameters at 1; the same points with \\\delta\\ at 1 and at \\e^2\\;
+the estimates of the nested families (`"kw"` and `"ekw"` for `"kkw"`,
+with \\\delta = 0.01\\ in place of their \\\delta = 0\\; `"kw"` and
+`"beta"` for `"bkw"`; `"kkw"` and `"bkw"` for `"gkw"`); and a nested
+estimate with \\\delta\\ below 0.001, moved to \\\delta = 1\\. When
+every formula part has an intercept and the links can represent the
+values that a nested family fixes, the log-likelihood of a `"gkw"` fit
+is not below those of the `"kkw"` and `"bkw"` fits with the same linear
+predictors for the shared parameters, links and control settings, and
+that of a `"bkw"` fit not below that of the `"beta"` fit. A solution
+found this way need not be the global maximum.
 
 ### Warnings
 
@@ -546,7 +552,7 @@ fit_logit <- gkwreg(anxiety ~ stress | stress,
 )
 coef(fit_logit)
 #> alpha:(Intercept)      alpha:stress  beta:(Intercept)       beta:stress 
-#>        -1.5760730         0.6491675         3.6779086        -3.9889954 
+#>         -1.576073          0.649167          3.677910         -3.988997 
 
 # \donttest{
 # Kumaraswamy-Kumaraswamy regression, compared with its nested kw model

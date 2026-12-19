@@ -166,7 +166,7 @@ score <- function(link) {
 gain <- c(score(list(beta = "cauchy"))) - c(score("log"))
 c(gain = sum(gain), se = sd(gain) * sqrt(length(gain)))
 #>      gain        se 
-#> 10.396991  7.536422
+#> 10.397013  7.536429
 ```
 
 The gain is 1.4 standard errors above zero, so these data do not settle
@@ -192,19 +192,17 @@ data.frame(
   largest_beta = sapply(by_scale, function(f) max(predict(f, type = "beta")))
 )
 #>   scale       AIC largest_beta
-#> 1     5 -244.5312     3.719486
+#> 1     5 -244.5312     3.719485
 #> 2    10 -251.6074     7.829872
-#> 3    20 -258.2494    17.329941
-#> 4    50 -264.4149    46.935289
+#> 3    20 -258.2494    17.329943
+#> 4    50 -264.4149    46.935290
 ```
 
 When the largest fitted value is close to the bound, the bound restricts
 the fit. Here the largest \beta follows the bound and the AIC keeps
 falling, so the data do not determine a bound in this range. A bounded
 link is most useful when a bound is known in advance; otherwise the log
-link has no bound to choose. With a very large bound the default
-starting values are far from the solution, and the fit can stop at a
-poor maximum.
+link has no bound to choose.
 
 ## Tests across families
 
@@ -445,10 +443,10 @@ lrtest(small, larger)
 #> LRT = 21.993, df = 1, p-value = 2.736e-06
 ```
 
-The families `"bkw"`, `"kkw"` and `"gkw"` try several starting points by
-default because their likelihood may have several local maxima. With
-`start` only the given point is used, so compare the result with the
-default fit.
+The families `"bkw"`, `"kkw"` and `"gkw"`, and all models with a bounded
+link, try several starting points by default because the optimizer can
+stop at a local maximum. With `start` only the given point is used, so
+compare the result with the default fit.
 
 A fit that reaches `maxit` is returned with a warning and
 `convergence = FALSE`:

@@ -15,6 +15,9 @@ changes”.
 - `family = "gkw"` is fitted by maximum likelihood, without a penalty.
 - `gkw`, `kkw` and `bkw` fits start from several points, including the
   fits of their nested families, and keep the best one.
+- Fits with a bounded link also start from several points, so the
+  optimizer is less likely to stop far from the solution, above all when
+  `link_scale` is large.
 - Standard errors use the Hessian from automatic differentiation;
   [`vcov()`](https://rdrr.io/r/stats/vcov.html) is exactly symmetric.
 - [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
