@@ -123,10 +123,16 @@
 #'
 #' Without starting values in \code{control}, the coefficients of the families
 #' \code{"kw"}, \code{"beta"}, \code{"ekw"} and \code{"mc"} start at zero.
+#' With a bounded link, zero puts the parameter in the middle of its range, so
+#' the fit also starts from the point with the bounded parameters at 1, where
+#' the bound and the design allow it, and, for these four families, from the
+#' estimates under the log link. The solution with the highest log-likelihood
+#' is kept.
 #' For \code{"gkw"}, \code{"kkw"} and \code{"bkw"} the log-likelihood can have
 #' several local maxima and nearly flat directions, so the fit starts from
 #' several points and keeps the solution with the highest log-likelihood:
-#' zero; zero with \eqn{\delta} at 1 and at \eqn{e^2}; the estimates of
+#' zero and, with bounded links, the bounded parameters at 1; the same points
+#' with \eqn{\delta} at 1 and at \eqn{e^2}; the estimates of
 #' the nested families (\code{"kw"} and \code{"ekw"} for \code{"kkw"}, with
 #' \eqn{\delta = 0.01} in place of their \eqn{\delta = 0}; \code{"kw"} and
 #' \code{"beta"} for \code{"bkw"}; \code{"kkw"} and \code{"bkw"} for
@@ -916,11 +922,12 @@ gkwreg <- function(formula,
 #' Fit a GKw Regression from the Default Starting Points
 #'
 #' Families without nested families in \code{.gkw_nested} are minimized from
-#' zero. For gkw, kkw and bkw the negative log-likelihood is minimized from
-#' zero, from zero with delta constant at each value of
-#' \code{.gkw_delta_values} that its link and design can represent, from the
-#' estimate of each nested family written in the coefficients of
-#' \code{family} and, for a nested estimate with delta below
+#' zero and, with bounded links, from \code{.gkw_unit_start()} and
+#' \code{.gkw_log_start()}. For gkw, kkw and bkw the negative log-likelihood is
+#' minimized from zero and from \code{.gkw_unit_start()}, from both with delta
+#' constant at each value of \code{.gkw_delta_values} that its link and design
+#' can represent, from the estimate of each nested family written in the
+#' coefficients of \code{family} and, for a nested estimate with delta below
 #' \code{.gkw_delta_small}, from the same point with delta constant at 1. The
 #' solution with the smallest objective is returned; its log-likelihood is
 #' not below that of a nested family whose estimate is a point of
@@ -935,7 +942,8 @@ gkwreg <- function(formula,
 #' @noRd
 .gkw_fit <- function(obj, family, X, y, link, link_scale, control,
                      fits = new.env()) {
-  if (is.null(.gkw_nested[[family]])) {
+  bounded <- names(X)[unlist(link[names(X)]) != "log"]
+  if (is.null(.gkw_nested[[family]]) && length(bounded) == 0L) {
     return(.gkw_optimize(obj, obj$par, control))
   }
 
@@ -973,9 +981,25 @@ gkwreg <- function(formula,
     start
   }
 
+  # Both points are the same without bounded links
   zero <- unname(obj$par)
+  unit <- .gkw_unit_start(X, link, link_scale, bounded)
   try_start(zero)
-  for (value in .gkw_delta_values) try_start(with_delta(zero, value))
+  try_start(unit)
+
+  if (is.null(.gkw_nested[[family]])) {
+    try_start(tryCatch(
+      .gkw_log_start(family, X, y, link, link_scale, bounded, control),
+      error = function(e) NULL
+    ))
+    if (is.null(best)) stop(failure)
+    return(best)
+  }
+
+  for (value in .gkw_delta_values) {
+    try_start(with_delta(zero, value))
+    try_start(with_delta(unit, value))
+  }
 
   for (nested in .gkw_nested[[family]]) {
     # A nested fit that fails, or whose fixed values are outside the range
@@ -994,6 +1018,61 @@ gkwreg <- function(formula,
 
   if (is.null(best)) stop(failure)
   best
+}
+
+
+#' Starting Point with the Bounded Parameters at 1
+#'
+#' Zero under a bounded link is the middle of the range, far from usual
+#' parameter values when the bound is large.
+#'
+#' @param X,link,link_scale Design matrices, links and link scales.
+#' @param bounded Names of the parameters with a bounded link.
+#' @return Coefficient vector: zero for the parameters with the log link, whose
+#'   value is then 1, and for a bounded parameter that cannot be constant at 1.
+#' @noRd
+.gkw_unit_start <- function(X, link, link_scale, bounded) {
+  unlist(lapply(names(X), function(p) {
+    b <- if (p %in% bounded) {
+      .gkw_constant(X[[p]], .link_fun(1, link[[p]], link_scale[[p]]))
+    }
+    if (is.null(b)) rep(0, ncol(X[[p]])) else b
+  }), use.names = FALSE)
+}
+
+
+# Range of a bounded parameter, as a fraction of its bound, to which the
+# estimates under the log link are moved before they are used as a start
+.gkw_bound_range <- c(1e-6, 0.9)
+
+
+#' Starting Point from the Estimates under the Log Link
+#'
+#' @param family,X,y,link,link_scale,control As in \code{.gkw_fit()}.
+#' @param bounded Names of the parameters with a bounded link.
+#' @return Coefficient vector: the estimates under the log link and, for each
+#'   bounded parameter, the least-squares coefficients of its fitted values on
+#'   the scale of the link. \code{NULL} when that fit is not finite.
+#' @noRd
+.gkw_log_start <- function(family, X, y, link, link_scale, bounded, control) {
+  log_link <- lapply(link, function(l) "log")
+  log_obj <- .gkw_tmb_object(family, X, y, log_link, link_scale)
+  fit <- .gkw_optimize(log_obj, log_obj$par, control)
+  if (!is.finite(fit$objective)) {
+    return(NULL)
+  }
+  owner <- rep(names(X), vapply(X, ncol, 1L))
+
+  start <- unlist(lapply(names(X), function(p) {
+    b <- unname(fit$coefficients[owner == p])
+    if (!p %in% bounded) {
+      return(b)
+    }
+    limits <- .gkw_bound_range * link_scale[[p]]
+    theta <- pmin(pmax(exp(drop(X[[p]] %*% b)), limits[1]), limits[2])
+    unname(qr.coef(qr(X[[p]]), .link_fun(theta, link[[p]], link_scale[[p]])))
+  }), use.names = FALSE)
+  if (all(is.finite(start))) start else NULL
 }
 
 

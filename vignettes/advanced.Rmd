@@ -179,8 +179,7 @@ When the largest fitted value is close to the bound, the bound restricts the
 fit. Here the largest $\beta$ follows the bound and the AIC keeps falling, so
 the data do not determine a bound in this range. A bounded link is most useful
 when a bound is known in advance; otherwise the log link has no bound to
-choose. With a very large bound the default starting values are far from the
-solution, and the fit can stop at a poor maximum.
+choose.
 
 ## Tests across families
 
@@ -367,9 +366,10 @@ larger <- gkwreg(invest ~ grade + age | arrangement,
 lrtest(small, larger)
 ```
 
-The families `"bkw"`, `"kkw"` and `"gkw"` try several starting points by
-default because their likelihood may have several local maxima. With `start`
-only the given point is used, so compare the result with the default fit.
+The families `"bkw"`, `"kkw"` and `"gkw"`, and all models with a bounded link,
+try several starting points by default because the optimizer can stop at a local
+maximum. With `start` only the given point is used, so compare the result with
+the default fit.
 
 A fit that reaches `maxit` is returned with a warning and
 `convergence = FALSE`:
