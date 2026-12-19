@@ -3,125 +3,43 @@
 \docType{data}
 \name{CarTask}
 \alias{CarTask}
-\title{Partition-Primed Probability Judgment Task for Car Dealership}
+\title{Probability judgments in a car dealership task}
 \format{
 A data frame with 155 observations on 3 variables:
 \describe{
-\item{task}{factor with levels \code{Car} and \code{Salesperson} indicating the
-condition/question type.}
-\item{probability}{numeric. Estimated probability (response variable), from
-0.1 to 0.999.}
-\item{NFCCscale}{numeric. Combined score from the Need for Closure and Need
-for Certainty scales, which are strongly correlated; from 1.75 to 4.57.}
+\item{task}{factor with levels \code{Car} and \code{Salesperson}. The question
+asked.}
+\item{probability}{numeric. Judged probability, from 0.1 to 0.999.}
+\item{NFCCscale}{numeric. Combined score of the Need for Closure and
+Need for Certainty scales, from 1.75 to 4.57.}
 }
 }
 \source{
-Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
-original source is the supplements of Smithson et al. (2011).
+Smithson et al. (2011), supplementary material. The data frame is a copy
+of \code{CarTask} in package \pkg{betareg} (Cribari-Neto and Zeileis, 2010),
+which is distributed under GPL-2 | GPL-3.
 }
 \usage{
 CarTask
 }
 \description{
-Data from a cognitive experiment examining how partition priming affects
-probability judgments in a car dealership context. Participants judged
-probabilities under different framing conditions.
+Judged probabilities of 155 participants for one of two questions about a
+car dealership, with a need-for-closure score.
 }
 \details{
-All participants in the study were undergraduate students at The Australian
-National University, some of whom obtained course credit in first-year Psychology
-for their participation.
-
-\strong{Task questions:}
-\itemize{
-\item \strong{Car condition:} "What is the probability that a customer trades in a coupe?"
-\item \strong{Salesperson condition:} "What is the probability that a customer buys a car
-from Carlos?" (out of four possible salespersons)
-}
-
-The key manipulation is the implicit partition: In the Car condition, there are
-multiple car types (binary: coupe vs. not coupe), while in the Salesperson
-condition, there are four specific salespersons. Classical findings suggest that
-different partition structures lead to different probability estimates even when
-the actual probabilities are equivalent.
-
-The NFCC scale (Need for Closure and Certainty) measures individual differences
-in tolerance for ambiguity. Higher scores indicate greater need for definitive
-answers and discomfort with uncertainty.
+The participants were undergraduates at The Australian National
+University. The \code{Car} question asked for the probability that a customer
+trades in a coupe; the \code{Salesperson} question for the probability that a
+customer buys a car from one named salesperson out of four.
 }
 \examples{
-\donttest{
-require(gkwreg)
-require(gkwdist)
-
 data(CarTask)
 
-# Example 1: Task effects on probability judgments
-# Do people judge probabilities differently for car vs. salesperson?
-fit_kw <- gkwreg(
-  probability ~ task,
-  data = CarTask,
-  family = "kw"
+# Task and need for closure in alpha; task in beta
+fit <- gkwreg(probability ~ task + NFCCscale | task,
+  data = CarTask, family = "kw"
 )
-summary(fit_kw)
-
-# Interpretation:
-# - Alpha: Task type affects mean probability estimate
-#   Salesperson condition (1/4 = 0.25) vs. car type (unclear baseline)
-
-# Example 2: Individual differences model
-# Need for Closure/Certainty may moderate probability judgments
-fit_kw_nfcc <- gkwreg(
-  probability ~ task * NFCCscale |
-    task,
-  data = CarTask,
-  family = "kw"
-)
-summary(fit_kw_nfcc)
-
-# Interpretation:
-# - Interaction: NFCC may have different effects depending on task
-#   People high in need for certainty may respond differently to
-#   explicit partitions (4 salespersons) vs. implicit partitions (car types)
-# - Beta: Precision varies by task type
-
-# Example 3: Exponentiated Kumaraswamy for extreme estimates
-# Some participants may give very extreme probability estimates
-fit_ekw <- gkwreg(
-  probability ~ task * NFCCscale | # alpha
-    task | # beta
-    task, # lambda: extremity differs by task
-  data = CarTask,
-  family = "ekw"
-)
-summary(fit_ekw)
-
-# Interpretation:
-# - Lambda varies by task: Salesperson condition (explicit partition)
-#   may produce more extreme estimates (closer to 0 or 1)
-
-# Visualization: Probability by task and NFCC
-plot(probability ~ NFCCscale,
-  data = CarTask,
-  col = c("blue", "red")[task], pch = 19,
-  xlab = "Need for Closure/Certainty", ylab = "Probability Estimate",
-  main = "Car Task: Individual Differences in Probability Judgment"
-)
-legend("topright",
-  legend = levels(CarTask$task),
-  col = c("blue", "red"), pch = 19
-)
-
-# Distribution comparison
-boxplot(probability ~ task,
-  data = CarTask,
-  xlab = "Task Condition", ylab = "Probability Estimate",
-  main = "Partition Priming Effects",
-  col = c("lightblue", "lightcoral")
-)
-abline(h = 0.25, lty = 2, col = "gray")
-text(1.5, 0.27, "Uniform (1/4)", col = "gray")
-}
+summary(fit)
 }
 \references{
 Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.

@@ -2,34 +2,29 @@
 % Please edit documentation in R/gkwreg-methods.R
 \name{nobs.gkwreg}
 \alias{nobs.gkwreg}
-\title{Number of Observations for GKw Regression Models}
+\title{Number of observations of a generalized Kumaraswamy regression model}
 \usage{
 \method{nobs}{gkwreg}(object, ...)
 }
 \arguments{
-\item{object}{An object of class \code{"gkwreg"}, typically obtained from
+\item{object}{An object of class \code{"gkwreg"}, the result of
 \code{\link{gkwreg}}.}
 
-\item{...}{Currently not used.}
+\item{...}{Not used.}
 }
 \value{
-Integer representing the number of observations used in model fitting.
+An integer.
 }
 \description{
-Extracts the number of observations from a fitted Generalized Kumaraswamy
-regression model.
+Returns the number of observations used in the fit of a \code{"gkwreg"}
+model.
 }
 \examples{
-\donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 nobs(fit)
-}
 
 }
 \seealso{
 \code{\link{gkwreg}}
-}
-\author{
-Lopes, J. E.
 }

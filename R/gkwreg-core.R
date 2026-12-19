@@ -1,393 +1,127 @@
-#' Fit Generalized Kumaraswamy Regression Models
+#' Fit generalized Kumaraswamy regression models
 #'
 #' @description
-#' Fits regression models using the Generalized Kumaraswamy (GKw) family of
-#' distributions for modeling response variables strictly bounded in the interval
-#' (0, 1). The function provides a unified interface for fitting seven nested
-#' submodels of the GKw family, allowing flexible modeling of proportions, rates,
-#' and other bounded continuous outcomes through regression on distributional
-#' parameters.
-#'
-#' Maximum Likelihood Estimation is performed via automatic differentiation using
-#' the TMB (Template Model Builder) package, ensuring computational efficiency and
-#' numerical accuracy. The interface follows standard R regression modeling
-#' conventions similar to \code{\link[stats]{lm}}, \code{\link[stats]{glm}}, and
-#' \code{\link[betareg]{betareg}}, making it immediately familiar to R users.
+#' Fits a regression model for a response in the open interval (0, 1) with the
+#' generalized Kumaraswamy (GKw) distribution or one of its six sub-families,
+#' by maximum likelihood. Each modeled parameter of the distribution has its
+#' own linear predictor and link function.
 #'
 #' @param formula An object of class \code{\link[Formula]{Formula}} (or one that
 #'   can be coerced to that class) with one response and up to one right-hand
 #'   side part per modeled parameter, separated by \code{|}:
-#'
-#'   \code{y ~ part_1 | part_2 | ...}
-#'
-#'   Part \eqn{i} is the linear predictor of the \eqn{i}-th modeled parameter of
-#'   \code{family}, in the order listed under \code{family} (for example
-#'   \eqn{\alpha, \beta} for \code{"kw"} and \eqn{\gamma, \delta} for
-#'   \code{"beta"}). Omitted trailing parts are intercept-only, so
-#'   \code{y ~ x} models only the first parameter with \code{x}. More parts
-#'   than modeled parameters are an error. \code{offset()} terms are not
-#'   supported and are an error. The response must lie in the open interval
-#'   (0, 1) and may be an expression such as \code{I(a / b)}. See Details.
-#'
+#'   \code{y ~ part_1 | part_2 | ...}. Part \eqn{i} is the linear predictor of
+#'   the \eqn{i}-th modeled parameter of \code{family}, in the order of the
+#'   table in \sQuote{Details}. Omitted trailing parts are intercept-only. More
+#'   parts than modeled parameters and \code{offset()} terms are errors. The
+#'   response must lie in (0, 1) and may be an expression such as
+#'   \code{I(a / b)}.
 #' @param data An optional data frame with the variables of \code{formula}.
 #'   Variables not found in \code{data} are taken from the environment of
 #'   \code{formula}.
-#'
-#' @param family A character string specifying the distribution family from the
-#'   Generalized Kumaraswamy hierarchy. Must be one of:
-#'   \describe{
-#'     \item{\code{"gkw"}}{Generalized Kumaraswamy (default). Five parameters:
-#'       \eqn{\alpha, \beta, \gamma, \delta, \lambda}. Most flexible, suitable
-#'       when data show complex behavior not captured by simpler families.}
-#'     \item{\code{"bkw"}}{Beta-Kumaraswamy. Four parameters:
-#'       \eqn{\alpha, \beta, \gamma, \delta} (fixes \eqn{\lambda = 1}).
-#'       Combines Beta and Kumaraswamy flexibility.}
-#'     \item{\code{"kkw"}}{Kumaraswamy-Kumaraswamy. Four parameters:
-#'       \eqn{\alpha, \beta, \delta, \lambda} (fixes \eqn{\gamma = 1}).
-#'       Alternative four-parameter generalization.}
-#'     \item{\code{"ekw"}}{Exponentiated Kumaraswamy. Three parameters:
-#'       \eqn{\alpha, \beta, \lambda} (fixes \eqn{\gamma = 1, \delta = 0}).
-#'       Adds flexibility to standard Kumaraswamy.}
-#'     \item{\code{"mc"}}{McDonald (Beta Power). Three parameters:
-#'       \eqn{\gamma, \delta, \lambda} (fixes \eqn{\alpha = 1, \beta = 1}).
-#'       Generalization of Beta distribution.}
-#'     \item{\code{"kw"}}{Kumaraswamy. Two parameters: \eqn{\alpha, \beta}
-#'       (fixes \eqn{\gamma = 1, \delta = 0, \lambda = 1}). Computationally
-#'       efficient alternative to Beta with closed-form CDF.}
-#'     \item{\code{"beta"}}{Beta distribution. Two parameters: \eqn{\gamma, \delta}
-#'       (fixes \eqn{\alpha = 1, \beta = 1, \lambda = 1}). Standard choice for
-#'       proportions and rates; the Beta distribution with
-#'       shape1 = \eqn{\gamma} and shape2 = \eqn{\delta + 1}.}
-#'   }
-#'   See Details for guidance on family selection.
-#'
-#' @param link Link function(s) of the modeled parameters, all of which are
-#'   positive. Either \code{NULL} (default), one link name for every modeled
-#'   parameter (\code{link = "log"}), or a named list for some of them, such
-#'   as \code{link = list(delta = "logit")}; parameters not named keep the
-#'   default. The default is \code{"log"} for \eqn{\alpha}, \eqn{\beta},
-#'   \eqn{\gamma}, \eqn{\delta} and \eqn{\lambda}.
-#'
-#'   With linear predictor \eqn{\eta} and upper bound \eqn{s}
-#'   (\code{link_scale}), the parameter \eqn{\theta} is:
-#'   \tabular{lll}{
-#'     \strong{Link} \tab \strong{Parameter} \tab \strong{Range} \cr
-#'     \code{"log"} \tab \eqn{\theta = \exp(\eta)} \tab \eqn{(0, \infty)} \cr
-#'     \code{"logit"} \tab \eqn{\theta = s / (1 + \exp(-\eta))} \tab
-#'       \eqn{(0, s)} \cr
-#'     \code{"probit"} \tab \eqn{\theta = s \, \Phi(\eta)} \tab
-#'       \eqn{(0, s)} \cr
-#'     \code{"cauchy"} \tab \eqn{\theta = s \, (1/2 + \arctan(\eta) / \pi)}
-#'       \tab \eqn{(0, s)} \cr
-#'     \code{"cloglog"} \tab \eqn{\theta = s \, (1 - \exp(-\exp(\eta)))} \tab
-#'       \eqn{(0, s)}
-#'   }
-#'   Any other link name is an error.
-#'
-#' @param link_scale Upper bound \eqn{s} of a parameter with a bounded link
-#'   (\code{"logit"}, \code{"probit"}, \code{"cauchy"}, \code{"cloglog"}),
-#'   which then lies in (0, \code{link_scale}); the default is 10. Either a
-#'   single positive number for all parameters with a bounded link or a named
-#'   list such as \code{link_scale = list(delta = 20)}; parameters not named
-#'   keep the default. The \code{"log"} link has no scale: naming a parameter
-#'   with the log link, or giving a single number when no parameter has a
-#'   bounded link, is an error, and the stored scale of a parameter with the
-#'   log link is \code{NA}.
-#'
+#' @param family Character string, the distribution family: \code{"gkw"}
+#'   (default), \code{"bkw"}, \code{"kkw"}, \code{"ekw"}, \code{"mc"},
+#'   \code{"kw"} or \code{"beta"}; see \sQuote{Details}.
+#' @param link Link functions of the modeled parameters: \code{NULL} (default),
+#'   one link name for every modeled parameter, or a named list for some of
+#'   them, such as \code{list(beta = "logit")}; parameters not named keep the
+#'   default. The links are \code{"log"} (default for every parameter),
+#'   \code{"logit"}, \code{"probit"}, \code{"cauchy"} and \code{"cloglog"};
+#'   see \sQuote{Details}.
+#' @param link_scale Upper bound of a parameter with a bounded link
+#'   (\code{"logit"}, \code{"probit"}, \code{"cauchy"}, \code{"cloglog"}):
+#'   a single positive number for all such parameters or a named list such as
+#'   \code{list(beta = 20)}. Default 10. Naming a parameter with the log link,
+#'   or giving a single number when no parameter has a bounded link, is an
+#'   error.
 #' @param subset An optional expression, evaluated in \code{data}, that selects
-#'   the observations used in the fit (e.g., \code{subset = x1 > 0}).
-#'
+#'   the observations used in the fit.
 #' @param na.action A function that handles missing values in the variables of
-#'   any formula part; the default is \code{getOption("na.action")}, usually
-#'   \code{\link[stats]{na.omit}}, which drops every row with a missing value.
-#'   \code{\link[stats]{na.fail}} stops with an error.
-#'   \code{\link[stats]{na.exclude}} drops the same rows as \code{na.omit};
-#'   fitted values and residuals are not padded with \code{NA}.
-#'
-#' @param contrasts Optional list specifying contrasts for factor variables in the
-#'   model. Format: named list where names are factor variable names and values are
-#'   contrast specifications. See \code{\link[stats]{contrasts}} and the
-#'   \code{contrasts.arg} argument of \code{\link[stats]{model.matrix}}.
-#'
-#' @param control An object from \code{\link{gkw_control}} with the optimizer
-#'   (\code{method}), the starting values (\code{start}), the iteration limit
-#'   and tolerance (\code{maxit}, \code{reltol}), the Hessian computation
-#'   (\code{hessian}) and the verbosity (\code{silent}, \code{trace}).
-#'   Default \code{gkw_control()}.
-#'
-#' @param model Logical. If \code{TRUE} (default), the model frame (the response
-#'   and the variables of all formula parts, for the observations used in the
-#'   fit) is returned as component \code{model} of the result. Set to
-#'   \code{FALSE} to reduce object size; in-sample linear predictors
-#'   (\code{predict(type = "link")} and their \code{plot()} panel) then
-#'   require \code{x = TRUE}.
-#'
-#' @param x Logical. If \code{TRUE}, the list of model matrices (one for each
-#'   modeled parameter) is returned as component \code{x}. Default \code{FALSE}.
-#'   Set to \code{TRUE} if you need direct access to design matrices for custom
-#'   calculations.
-#'
-#' @param y Logical. If \code{TRUE} (default), the response vector (after processing
-#'   by \code{na.action} and \code{subset}) is returned as component \code{y}.
-#'   Useful for residual calculations and diagnostics.
-#'
-#' @return
-#' An object of class \code{"gkwreg"}, which is a list containing the following
-#' components. Standard S3 methods are available for this class (see Methods section).
-#'
-#' \strong{Model Specification:}
-#' \describe{
-#'   \item{\code{call}}{The matched function call}
-#'   \item{\code{formula}}{The \code{formula} argument as passed in the call}
-#'   \item{\code{family}}{Character string: distribution family used}
-#'   \item{\code{link}}{Named list: link function of every modeled parameter
-#'     of the family, in the order of \code{param_names}}
-#'   \item{\code{link_scale}}{Named list: link scale of every modeled parameter
-#'     of the family, in the same order}
-#'   \item{\code{param_names}}{Character vector: names of parameters for this family}
-#'   \item{\code{fixed_params}}{Named list: parameters fixed by family definition}
-#'   \item{\code{terms}}{Named list of terms objects: \code{full}, the terms of
-#'     the model frame, and one per modeled parameter for its formula part}
-#'   \item{\code{levels}}{Named list with, per modeled parameter, the levels of
-#'     the factors in its formula part}
-#'   \item{\code{contrasts}}{Named list with, per modeled parameter, the
-#'     contrasts used for the factors in its formula part}
-#' }
-#'
-#' \strong{Parameter Estimates:}
-#' \describe{
-#'   \item{\code{coefficients}}{Named numeric vector: estimated regression coefficients
-#'     (on link scale). Names follow the pattern "parameter:predictor", e.g.,
-#'     "alpha:(Intercept)", "alpha:x1", "beta:(Intercept)", "beta:x2".}
-#'   \item{\code{fitted_parameters}}{Named list: mean over the observations of
-#'     each distribution parameter (\eqn{\alpha, \beta, \gamma, \delta, \lambda})}
-#'   \item{\code{parameter_vectors}}{Named list: observation-specific parameter
-#'     values at the estimates. Contains vectors \code{alphaVec}, \code{betaVec},
-#'     \code{gammaVec}, \code{deltaVec}, \code{lambdaVec}, each of length
-#'     \code{nobs}. Parameters fixed by the family hold their fixed value
-#'     (e.g., \code{lambdaVec} is 1 for \code{"bkw"})}
-#' }
-#'
-#' \strong{Fitted Values and Residuals:}
-#' \describe{
-#'   \item{\code{fitted.values}}{Numeric vector: mean \eqn{E[Y|X]} of the
-#'     fitted distribution of each observation, at the estimates (see
-#'     \code{\link{predict.gkwreg}})}
-#'   \item{\code{residuals}}{Numeric vector: response residuals
-#'     (observed - fitted) for each observation}
-#' }
-#'
-#' \strong{Inference:}
-#' \describe{
-#'   \item{\code{vcov}}{Variance-covariance matrix of coefficient estimates.
-#'     Only present if \code{control$hessian = TRUE}. \code{NULL} otherwise.}
-#'   \item{\code{se}}{Numeric vector: standard errors of coefficients.
-#'     Only present if \code{control$hessian = TRUE}. \code{NULL} otherwise.}
-#' }
-#' If the standard errors cannot be computed or the Hessian is not positive
-#' definite, \code{se} and \code{vcov} are filled with \code{NA} and a warning
-#' is issued.
-#'
-#' \strong{Model Fit Statistics:}
-#' \describe{
-#'   \item{\code{loglik}}{Numeric: maximized log-likelihood value}
-#'   \item{\code{aic}}{Numeric: Akaike Information Criterion
-#'     (AIC = -2*loglik + 2*npar)}
-#'   \item{\code{bic}}{Numeric: Bayesian Information Criterion
-#'     (BIC = -2*loglik + log(nobs)*npar)}
-#'   \item{\code{deviance}}{Numeric: deviance (-2 * loglik)}
-#'   \item{\code{df.residual}}{Integer: residual degrees of freedom (nobs - npar)}
-#'   \item{\code{nobs}}{Integer: number of observations used in fit}
-#'   \item{\code{npar}}{Integer: total number of estimated parameters}
-#' }
-#'
-#' \strong{Diagnostic Statistics:}
-#' \describe{
-#'   \item{\code{rmse}}{Numeric: Root Mean Squared Error of response residuals}
-#'   \item{\code{efron_r2}}{Numeric: Efron's pseudo R-squared
-#'     (1 - SSE/SST, where SSE = sum of squared errors,
-#'     SST = total sum of squares)}
-#'   \item{\code{mean_absolute_error}}{Numeric: Mean Absolute Error of response
-#'     residuals}
-#' }
-#'
-#' \strong{Optimization Details:}
-#' \describe{
-#'   \item{\code{convergence}}{Logical: \code{TRUE} if the optimizer reported
-#'     convergence and the log-likelihood is finite, \code{FALSE} otherwise.
-#'     A fit with \code{convergence = FALSE} is returned with a warning}
-#'   \item{\code{message}}{Character: convergence message from optimizer}
-#'   \item{\code{boundary}}{Logical: \code{TRUE} if a fitted value of a
-#'     modeled parameter is at the boundary of the parameter space: below
-#'     \eqn{10^{-6}} under any link; above \eqn{10^{6}} under the log link
-#'     (\eqn{10^{30}} for \eqn{\beta}, which is large in regular fits with a
-#'     large \eqn{\alpha}); above \code{link_scale} \eqn{(1 - 10^{-6})} under
-#'     a bounded link. Such a fit is returned with a warning}
-#'   \item{\code{weak}}{Named logical, one value per modeled parameter:
-#'     \code{TRUE} if the standard error of its linear predictor is 20 or
-#'     more for some observation, so that the data leave the parameter
-#'     undetermined; \code{NA} when the standard errors are not available.
-#'     A fit with a \code{TRUE} value is returned with a warning}
-#'   \item{\code{iterations}}{Integer: number of optimizer iterations for
-#'     \code{method = "nlminb"}; \code{NA} for \code{method = "BFGS"},
-#'     because \code{optim} does not count iterations}
-#'   \item{\code{evaluations}}{Named integer vector: number of objective
-#'     function and gradient evaluations (\code{function}, \code{gradient})}
-#'   \item{\code{method}}{Character: optimization method used
-#'     (e.g., "nlminb", "BFGS")}
-#' }
-#'
-#' \strong{Optional Components} (returned if requested via \code{model}, \code{x}, \code{y}):
-#' \describe{
-#'   \item{\code{model}}{Data frame: the model frame of all formula parts
-#'     (if \code{model = TRUE})}
-#'   \item{\code{x}}{Named list: model matrices for each parameter
-#'     (if \code{x = TRUE})}
-#'   \item{\code{y}}{Numeric vector: the response variable (if \code{y = TRUE})}
-#' }
-#'
-#' \strong{Internal:}
-#' \describe{
-#'   \item{\code{tmb_object}}{The raw object returned by \code{\link[TMB]{MakeADFun}}.
-#'     Contains the TMB automatic differentiation function and environment.
-#'     Primarily for internal use and advanced debugging.}
-#' }
-#'
-#' @section Methods:
-#' The following S3 methods are available for objects of class \code{"gkwreg"}:
-#'
-#' \strong{Basic Methods:}
-#' \itemize{
-#'   \item \code{\link{print.gkwreg}}: Print basic model information
-#'   \item \code{\link{summary.gkwreg}}: Detailed model summary with coefficient
-#'     tables, tests, and fit statistics
-#'   \item \code{\link{coef.gkwreg}}: Extract coefficients
-#'   \item \code{\link{vcov.gkwreg}}: Extract variance-covariance matrix
-#'   \item \code{\link[stats]{logLik}}: Extract log-likelihood
-#'   \item \code{\link[stats]{AIC}}, \code{\link[stats]{BIC}}: Information criteria
-#' }
-#'
-#' \strong{Prediction and Fitted Values:}
-#' \itemize{
-#'   \item \code{\link{fitted.gkwreg}}: Extract fitted values
-#'   \item \code{\link{residuals.gkwreg}}: Response, quantile, Cox-Snell and
-#'     Pearson residuals
-#'   \item \code{\link{predict.gkwreg}}: Means, variances, parameters,
-#'     densities, probabilities and quantiles, in-sample or for new data
-#' }
-#'
-#' \strong{Inference:}
-#' \itemize{
-#'   \item \code{\link{confint.gkwreg}}: Confidence intervals for parameters
-#'   \item \code{\link{anova.gkwreg}}: Compare nested models via likelihood ratio tests
-#' }
-#'
-#' \strong{Diagnostics:}
-#' \itemize{
-#'   \item \code{\link{plot.gkwreg}}: Diagnostic plots
-#' }
+#'   any formula part. Default \code{getOption("na.action")}.
+#'   \code{\link[stats]{na.exclude}} drops the same rows as
+#'   \code{\link[stats]{na.omit}}; fitted values and residuals are not padded
+#'   with \code{NA}.
+#' @param contrasts Optional named list of contrasts for the factors of the
+#'   model, as the \code{contrasts.arg} argument of
+#'   \code{\link[stats]{model.matrix}}.
+#' @param control An object from \code{\link{gkw_control}} with the optimizer,
+#'   the starting values, the iteration limit and tolerance, the computation of
+#'   standard errors and the verbosity.
+#' @param model Logical. If \code{TRUE} (default), the model frame is returned
+#'   as component \code{model}.
+#' @param x Logical. If \code{TRUE}, the list of design matrices, one per
+#'   modeled parameter, is returned as component \code{x}. Default \code{FALSE}.
+#' @param y Logical. If \code{TRUE} (default), the response is returned as
+#'   component \code{y}.
 #'
 #' @details
+#' \subsection{Model}{
+#' The GKw density on (0, 1), with positive parameters \eqn{\alpha},
+#' \eqn{\beta}, \eqn{\gamma}, \eqn{\lambda} and \eqn{\delta \ge 0}, is
+#' \deqn{f(y) = \frac{\lambda \alpha \beta}{B(\gamma, \delta + 1)}\,
+#'   y^{\alpha - 1} (1 - y^\alpha)^{\beta - 1}
+#'   \{1 - (1 - y^\alpha)^\beta\}^{\gamma \lambda - 1}
+#'   [1 - \{1 - (1 - y^\alpha)^\beta\}^\lambda]^\delta,}
+#' where \eqn{B} is the beta function. Each family models some of the
+#' parameters, in the order given below, and fixes the others:
+#' \tabular{lll}{
+#'   \strong{Family} \tab \strong{Modeled parameters} \tab \strong{Fixed} \cr
+#'   \code{"gkw"} \tab \eqn{\alpha, \beta, \gamma, \delta, \lambda} \tab none \cr
+#'   \code{"bkw"} \tab \eqn{\alpha, \beta, \gamma, \delta} \tab
+#'     \eqn{\lambda = 1} \cr
+#'   \code{"kkw"} \tab \eqn{\alpha, \beta, \delta, \lambda} \tab
+#'     \eqn{\gamma = 1} \cr
+#'   \code{"ekw"} \tab \eqn{\alpha, \beta, \lambda} \tab
+#'     \eqn{\gamma = 1, \delta = 0} \cr
+#'   \code{"mc"} \tab \eqn{\gamma, \delta, \lambda} \tab
+#'     \eqn{\alpha = 1, \beta = 1} \cr
+#'   \code{"kw"} \tab \eqn{\alpha, \beta} \tab
+#'     \eqn{\gamma = 1, \delta = 0, \lambda = 1} \cr
+#'   \code{"beta"} \tab \eqn{\gamma, \delta} \tab
+#'     \eqn{\alpha = 1, \beta = 1, \lambda = 1}
+#' }
+#' The families are generalized Kumaraswamy (gkw), beta-Kumaraswamy (bkw),
+#' Kumaraswamy-Kumaraswamy (kkw), exponentiated Kumaraswamy (ekw), McDonald
+#' (mc), Kumaraswamy (kw) and beta. The \code{"beta"} family is the beta
+#' distribution with \code{shape1} \eqn{= \gamma} and \code{shape2}
+#' \eqn{= \delta + 1}. The linear predictors act on the distribution
+#' parameters; the mean and the variance of the response follow from them (see
+#' \code{\link{predict.gkwreg}}).
 #'
-#' \subsection{Distribution Family Selection}{
-#'
-#' The Generalized Kumaraswamy family provides a flexible hierarchy for modeling
-#' bounded responses. Selection should be guided by:
-#'
-#' \strong{1. Start Simple:} Begin with two-parameter families (\code{"kw"} or
-#' \code{"beta"}) unless you have strong reasons to use more complex models.
-#'
-#' \strong{2. Model Comparison:} Use information criteria (AIC, BIC) and likelihood
-#' ratio tests to compare nested models:
-#' \preformatted{
-#'   # Fit sequence of nested models
-#'   fit_kw   <- gkwreg(y ~ x, data, family = "kw")
-#'   fit_ekw  <- gkwreg(y ~ x, data, family = "ekw")
-#'   fit_gkw  <- gkwreg(y ~ x, data, family = "gkw")
-#'
-#'   # Compare via AIC
-#'   AIC(fit_kw, fit_ekw, fit_gkw)
-#'
-#'   # Formal test (nested models only)
-#'   anova(fit_kw, fit_ekw, fit_gkw)
+#' For observation \eqn{i} and modeled parameter \eqn{j},
+#' \eqn{\theta_{ij} = g_j^{-1}(x_{ij}^\top b_j)}, where \eqn{x_{ij}} is the row
+#' of the design matrix of formula part \eqn{j}. For example, with
+#' \code{family = "kw"}, \code{y ~ x1 | x2} has \eqn{\alpha} depend on
+#' \code{x1} and \eqn{\beta} on \code{x2}, and \code{y ~ x1} has \eqn{\beta}
+#' constant. One model frame is built from all parts, so \code{subset} and
+#' \code{na.action} select the same observations for every parameter. The
+#' design matrix of every part must have full column rank.
 #' }
 #'
-#' \strong{3. Family Characteristics:}
-#' \itemize{
-#'   \item \strong{Beta (beta)}: two parameters, \eqn{\gamma} and
-#'     \eqn{\delta}; fixes \eqn{\alpha = \beta = \lambda = 1}
-#'   \item \strong{Kumaraswamy (kw)}: two parameters, \eqn{\alpha} and
-#'     \eqn{\beta}; fixes \eqn{\gamma = 1}, \eqn{\delta = 0},
-#'     \eqn{\lambda = 1}; closed-form distribution and quantile functions
-#'   \item \strong{Exponentiated Kumaraswamy (ekw)}: adds \eqn{\lambda} to kw;
-#'     fixes \eqn{\gamma = 1}, \eqn{\delta = 0}
-#'   \item \strong{McDonald (mc)}: adds \eqn{\lambda} to beta; fixes
-#'     \eqn{\alpha = \beta = 1}
-#'   \item \strong{Kumaraswamy-Kumaraswamy (kkw)}: adds \eqn{\delta} to ekw;
-#'     fixes \eqn{\gamma = 1}
-#'   \item \strong{Beta-Kumaraswamy (bkw)}: adds \eqn{\gamma} and
-#'     \eqn{\delta} to kw; fixes \eqn{\lambda = 1}
-#'   \item \strong{Generalized Kumaraswamy (gkw)}: all five parameters
+#' \subsection{Links}{
+#' With linear predictor \eqn{\eta} and upper bound \eqn{s}
+#' (\code{link_scale}), the parameter \eqn{\theta} is
+#' \tabular{lll}{
+#'   \strong{Link} \tab \strong{Parameter} \tab \strong{Range} \cr
+#'   \code{"log"} \tab \eqn{\exp(\eta)} \tab \eqn{(0, \infty)} \cr
+#'   \code{"logit"} \tab \eqn{s / (1 + \exp(-\eta))} \tab \eqn{(0, s)} \cr
+#'   \code{"probit"} \tab \eqn{s \, \Phi(\eta)} \tab \eqn{(0, s)} \cr
+#'   \code{"cauchy"} \tab \eqn{s \, (1/2 + \arctan(\eta) / \pi)} \tab
+#'     \eqn{(0, s)} \cr
+#'   \code{"cloglog"} \tab \eqn{s \, (1 - \exp(-\exp(\eta)))} \tab \eqn{(0, s)}
+#' }
+#' A bounded link restricts the model: an estimate close to \code{link_scale}
+#' indicates that the bound is too small for the data.
 #' }
 #'
-#' \strong{4. Avoid Overfitting:} A family with more parameters has a
-#' log-likelihood at least as high, which alone is not evidence of a better
-#' model. Compare families with information criteria or with predictive
-#' performance on held-out data.
-#' }
-#'
-#' \subsection{Formula Specification}{
-#'
-#' Each formula part is the linear predictor of one modeled parameter:
-#'
-#' \preformatted{
-#'   # family = "kw" models alpha and beta
-#'   y ~ x1 + x2            # alpha ~ x1 + x2, beta ~ 1
-#'   y ~ x1 + x2 | x3 + x4  # alpha ~ x1 + x2, beta ~ x3 + x4
-#'   y ~ 1 | x3             # alpha ~ 1,       beta ~ x3
-#'
-#'   # family = "beta" models gamma and delta
-#'   y ~ x1 | x2            # gamma ~ x1, delta ~ x2
-#'
-#'   # family = "gkw" models alpha, beta, gamma, delta and lambda
-#'   y ~ x1 | x2 | x3 | x4 | x5
-#' }
-#'
-#' \itemize{
-#'   \item The parts follow the modeled parameters of the family, not the fixed
-#'     ones: for \code{"mc"} they are \eqn{\gamma}, \eqn{\delta}, \eqn{\lambda}.
-#'   \item One model frame is built from all parts, so \code{subset} and
-#'     \code{na.action} select the same observations for every parameter.
-#'   \item \code{.} in a part stands for all variables in \code{data} other
-#'     than the response: \code{y ~ . | .}
-#'   \item Factors, interactions (\code{x1:x2}), and transformations
-#'     (\code{poly(x, 2)}, \code{log(x)}) work as in \code{\link[stats]{lm}}.
-#'   \item The design matrix of every part must have full column rank; a
-#'     constant or collinear column is an error that names the parameter.
-#' }
-#' }
-#'
-#' \subsection{Link Functions and Scales}{
-#'
-#' Every distribution parameter is positive and the default link of all of
-#' them is the log link, under which the parameter is unbounded. Under a
-#' bounded link (logit, probit, cauchy, cloglog) the parameter is
-#' \code{link_scale} times the inverse link of the linear predictor, so it
-#' lies in (0, \code{link_scale}); the default bound is 10. A bounded link
-#' restricts the model: an estimate close to \code{link_scale} indicates
-#' that the bound is too small for the data.
-#' }
-#'
-#' \subsection{Optimization and Convergence}{
-#'
+#' \subsection{Estimation}{
 #' The negative log-likelihood is minimized with \code{\link[stats]{nlminb}}
-#' (default) or with the BFGS method of \code{\link[stats]{optim}}, both using
-#' the gradient computed by automatic differentiation; see
-#' \code{\link{gkw_control}}. The responses are used as given: the
-#' log-likelihood is evaluated at every value in (0, 1), however close to
-#' 0 or 1.
+#' (default) or with the BFGS method of \code{\link[stats]{optim}}, with the
+#' gradient computed by automatic differentiation in \pkg{TMB}; see
+#' \code{\link{gkw_control}}. The responses are used as given. Standard errors
+#' come from the inverse of the Hessian of the negative log-likelihood at the
+#' estimates.
 #'
-#' Without user-supplied starting values, the coefficients of the families
+#' Without starting values in \code{control}, the coefficients of the families
 #' \code{"kw"}, \code{"beta"}, \code{"ekw"} and \code{"mc"} start at zero.
 #' For \code{"gkw"}, \code{"kkw"} and \code{"bkw"} the log-likelihood can have
 #' several local maxima and nearly flat directions, so the fit starts from
@@ -404,619 +138,170 @@
 #' shared parameters, links and control settings, and that of a
 #' \code{"bkw"} fit not below that of the \code{"beta"} fit. A solution
 #' found this way need not be the global maximum.
-#'
-#' A warning reports each of the following: the optimizer did not converge;
-#' the Hessian is not positive definite; a fitted parameter is at the
-#' boundary of the parameter space (component \code{boundary}); the standard
-#' error of a linear predictor is 20 or more (component \code{weak}). The
-#' last two indicate that the data do not determine all parameters of the
-#' family and that a nested family may be adequate.
-#'
-#' If convergence issues occur:
-#'
-#' \strong{1. Check Data:}
-#' \itemize{
-#'   \item Check for extreme outliers or influential points
-#'   \item Check for nearly collinear predictors
-#'   \item Consider rescaling predictors to similar ranges
 #' }
 #'
-#' \strong{2. Try the Other Optimizer:}
-#' \preformatted{
-#'   fit <- gkwreg(y ~ x, data,
-#'                 control = gkw_control(method = "BFGS"))
+#' \subsection{Warnings}{
+#' A fit is returned with a warning in each of these cases: the optimizer did
+#' not converge (\code{convergence} is \code{FALSE}); the Hessian is not
+#' positive definite (\code{se} and \code{vcov} are \code{NA}); a fitted
+#' parameter is at the boundary of the parameter space (\code{boundary} is
+#' \code{TRUE}); the standard error of a linear predictor is 20 or more
+#' (\code{weak}). The last two indicate that the data do not determine all
+#' parameters of the family and that a nested family may be adequate.
 #' }
 #'
-#' \strong{3. Adjust the Iteration Limit and Tolerance:}
-#' \preformatted{
-#'   fit <- gkwreg(y ~ x, data,
-#'                 control = gkw_control(maxit = 1000, reltol = 1e-6))
+#' @return
+#' An object of class \code{"gkwreg"}: a list with components
+#' \describe{
+#'   \item{\code{call}}{The matched call.}
+#'   \item{\code{family}}{The family.}
+#'   \item{\code{formula}}{The \code{formula} argument.}
+#'   \item{\code{coefficients}}{Named numeric vector of estimated coefficients,
+#'     on the scale of the linear predictors, with names of the form
+#'     \code{"parameter:term"}, such as \code{"alpha:(Intercept)"}.}
+#'   \item{\code{fitted.values}}{Means of the fitted distributions, one per
+#'     observation (see \code{\link{predict.gkwreg}}); \code{NA}, with a
+#'     warning, where the mean cannot be computed.}
+#'   \item{\code{residuals}}{Response residuals, observed minus fitted mean.}
+#'   \item{\code{fitted_parameters}}{Named list with the mean over the
+#'     observations of each of the five distribution parameters.}
+#'   \item{\code{parameter_vectors}}{Named list with the per-observation
+#'     values of the five distribution parameters, \code{alphaVec},
+#'     \code{betaVec}, \code{gammaVec}, \code{deltaVec} and \code{lambdaVec};
+#'     fixed parameters hold their fixed value.}
+#'   \item{\code{link}}{Named list with the link of every modeled parameter.}
+#'   \item{\code{link_scale}}{Named list with the link scale of every modeled
+#'     parameter; \code{NA} under the log link.}
+#'   \item{\code{param_names}}{Names of the modeled parameters, in the order of
+#'     the formula parts.}
+#'   \item{\code{fixed_params}}{Named list with the values of the parameters
+#'     the family fixes.}
+#'   \item{\code{loglik}}{Maximized log-likelihood.}
+#'   \item{\code{aic}, \code{bic}}{Information criteria,
+#'     \code{-2 * loglik + 2 * npar} and \code{-2 * loglik + log(nobs) * npar}.}
+#'   \item{\code{deviance}}{\code{-2 * loglik}.}
+#'   \item{\code{df.residual}}{\code{nobs - npar}.}
+#'   \item{\code{nobs}}{Number of observations used in the fit.}
+#'   \item{\code{npar}}{Number of estimated coefficients.}
+#'   \item{\code{vcov}}{Covariance matrix of the coefficients; all \code{NA}
+#'     when the Hessian is not positive definite; \code{NULL} with
+#'     \code{hessian = FALSE} in \code{control}.}
+#'   \item{\code{se}}{Standard errors of the coefficients; \code{NA} and
+#'     \code{NULL} as for \code{vcov}.}
+#'   \item{\code{convergence}}{\code{TRUE} if the optimizer reported
+#'     convergence and the log-likelihood is finite.}
+#'   \item{\code{message}}{Message of the optimizer.}
+#'   \item{\code{boundary}}{\code{TRUE} if a fitted value of a modeled
+#'     parameter is below \eqn{10^{-6}}; above \eqn{10^{6}} under the log link
+#'     (\eqn{10^{30}} for \eqn{\beta}); or above \code{link_scale}
+#'     \eqn{(1 - 10^{-6})} under a bounded link.}
+#'   \item{\code{weak}}{Named logical, one value per modeled parameter:
+#'     \code{TRUE} if the standard error of its linear predictor is 20 or more
+#'     for some observation; \code{NA} when standard errors are not available.}
+#'   \item{\code{iterations}}{Number of optimizer iterations for
+#'     \code{method = "nlminb"}; \code{NA} for \code{method = "BFGS"}.}
+#'   \item{\code{evaluations}}{Named integer vector with the numbers of
+#'     objective function and gradient evaluations (\code{function},
+#'     \code{gradient}).}
+#'   \item{\code{rmse}}{Root mean squared error of the response residuals.
+#'     This, \code{efron_r2} and \code{mean_absolute_error} are \code{NA}
+#'     when a fitted mean is \code{NA}.}
+#'   \item{\code{efron_r2}}{Efron's pseudo R-squared, one minus the ratio of
+#'     the residual to the total sum of squares of the response.}
+#'   \item{\code{mean_absolute_error}}{Mean absolute response residual.}
+#'   \item{\code{method}}{The optimizer, \code{"nlminb"} or \code{"BFGS"}.}
+#'   \item{\code{terms}}{Named list of terms objects: \code{full}, the terms of
+#'     the model frame, and one per modeled parameter for its formula part.}
+#'   \item{\code{levels}}{Named list with, per modeled parameter, the levels of
+#'     the factors in its formula part.}
+#'   \item{\code{contrasts}}{Named list with, per modeled parameter, the
+#'     contrasts of the factors in its formula part.}
+#'   \item{\code{tmb_object}}{The object returned by
+#'     \code{\link[TMB]{MakeADFun}}.}
+#'   \item{\code{y}}{The response, if \code{y = TRUE}.}
+#'   \item{\code{model}}{The model frame, if \code{model = TRUE}.}
+#'   \item{\code{x}}{Named list of design matrices, if \code{x = TRUE}.}
 #' }
 #'
-#' \strong{4. Provide Starting Values:}
-#' \preformatted{
-#'   # Fit simpler model first, use as starting values
-#'   fit_simple <- gkwreg(y ~ 1, data, family = "kw")
-#'   start_vals <- list(
-#'     alpha = c(coef(fit_simple)[1], rep(0, ncol(X_alpha) - 1)),
-#'     beta  = c(coef(fit_simple)[2], rep(0, ncol(X_beta) - 1))
-#'   )
-#'   fit_complex <- gkwreg(y ~ x1 + x2 | x3 + x4, data, family = "kw",
-#'                          control = gkw_control(start = start_vals))
-#' }
-#'
-#' \strong{5. Simplify Model:}
-#' \itemize{
-#'   \item Use simpler family (e.g., "kw" instead of "gkw")
-#'   \item Reduce number of predictors
-#'   \item Use intercept-only for some parameters
-#' }
-#' }
-#'
-#' \subsection{Standard Errors and Inference}{
-#'
-#' By default, standard errors are computed via the Hessian matrix at the MLE.
-#' This provides valid asymptotic standard errors under standard regularity conditions.
-#'
-#' \strong{When Standard Errors May Be Unreliable:}
-#' \itemize{
-#'   \item Small sample sizes (n < 30-50 per parameter)
-#'   \item Parameters near boundaries
-#'   \item Highly collinear predictors
-#'   \item Mis-specified models
-#' }
-#'
-#' \strong{Alternatives:}
-#' \itemize{
-#'   \item Bootstrap confidence intervals (more robust, computationally expensive)
-#'   \item Profile likelihood intervals via \code{confint(..., type = "profile")}
-#'     (not yet implemented)
-#'   \item Cross-validation for predictive performance assessment
-#' }
-#'
-#' To skip Hessian computation (faster, no SEs):
-#' \preformatted{
-#'   fit <- gkwreg(y ~ x, data,
-#'                 control = gkw_control(hessian = FALSE))
-#' }
-#' }
-#'
-#' \subsection{Model Diagnostics}{
-#'
-#' Always check model adequacy using diagnostic plots:
-#' \preformatted{
-#'   fit <- gkwreg(y ~ x, data, family = "kw")
-#'   plot(fit)  # Four diagnostic plots
-#' }
-#'
-#' Key diagnostics:
-#' \itemize{
-#'   \item \strong{Residual plots}: Check for patterns, heteroscedasticity
-#'   \item \strong{Half-normal plot}: Assess distributional adequacy
-#'   \item \strong{Observed vs fitted}: Overall fit quality
-#' }
-#'
-#' See \code{\link{plot.gkwreg}} for detailed interpretation guidance.
-#' }
-#'
-#' \subsection{Computational Considerations}{
-#'
-#' \strong{Performance Tips:}
-#' \itemize{
-#'   \item The \code{"gkw"}, \code{"kkw"} and \code{"bkw"} fits start from
-#'     several points, include the fits of their nested families and take the
-#'     longest
-#'   \item Beta/Kw families: Fastest, use when adequate
-#'   \item Large datasets (n > 10,000): Consider sampling for exploratory analysis
-#'   \item TMB uses automatic differentiation: Fast gradient/Hessian computation
-#'   \item Disable Hessian (\code{hessian = FALSE}) for faster fitting without SEs
-#' }
-#'
-#' \strong{Memory Usage:}
-#' \itemize{
-#'   \item Set \code{model = FALSE}, \code{x = FALSE}, \code{y = FALSE} to reduce
-#'     object size (but limits some post-fitting capabilities)
-#'   \item Hessian matrix scales as O(p²) where p = number of parameters
-#' }
-#' }
+#' The class has methods for \code{\link[=print.gkwreg]{print}},
+#' \code{\link[=summary.gkwreg]{summary}}, \code{\link[=coef.gkwreg]{coef}},
+#' \code{\link[=vcov.gkwreg]{vcov}}, \code{\link[=confint.gkwreg]{confint}},
+#' \code{\link[=logLik.gkwreg]{logLik}}, \code{\link[=AIC.gkwreg]{AIC}},
+#' \code{\link[=BIC.gkwreg]{BIC}}, \code{\link[=nobs.gkwreg]{nobs}},
+#' \code{\link[=fitted.gkwreg]{fitted}}, \code{\link[=predict.gkwreg]{predict}},
+#' \code{\link[=residuals.gkwreg]{residuals}}, \code{\link[=plot.gkwreg]{plot}},
+#' \code{\link[=anova.gkwreg]{anova}}, \code{\link[=update.gkwreg]{update}},
+#' \code{\link[=formula.gkwreg]{formula}}, \code{\link[=terms.gkwreg]{terms}},
+#' \code{\link[=model.frame.gkwreg]{model.frame}},
+#' \code{\link[=model.matrix.gkwreg]{model.matrix}},
+#' \code{\link[=family.gkwreg]{family}} and
+#' \code{\link[=getCall.gkwreg]{getCall}}.
 #'
 #' @references
-#' \strong{Generalized Kumaraswamy Distribution:}
+#' Carrasco, J. M. F., Ferrari, S. L. P., & Cordeiro, G. M. (2010). A new
+#' generalized Kumaraswamy distribution. \emph{arXiv preprint} arXiv:1004.0911.
 #'
-#' Cordeiro, G. M., & de Castro, M. (2011). A new family of generalized distributions.
-#' \emph{Journal of Statistical Computation and Simulation}, \strong{81}(7), 883-898.
-#' \doi{10.1080/00949650903530745}
-#'
-#' \strong{Kumaraswamy Distribution:}
-#'
-#' Kumaraswamy, P. (1980). A generalized probability density function for
-#' double-bounded random processes. \emph{Journal of Hydrology}, \strong{46}(1-2), 79-88.
-#' \doi{10.1016/0022-1694(80)90036-0}
-#'
-#' Jones, M. C. (2009). Kumaraswamy's distribution: A beta-type distribution with
-#' some tractability advantages. \emph{Statistical Methodology}, \strong{6}(1), 70-81.
-#' \doi{10.1016/j.stamet.2008.04.001}
-#'
-#' \strong{Beta Regression:}
+#' Cordeiro, G. M., & de Castro, M. (2011). A new family of generalized
+#' distributions. \emph{Journal of Statistical Computation and Simulation},
+#' \strong{81}(7), 883--898. \doi{10.1080/00949650903530745}
 #'
 #' Ferrari, S. L. P., & Cribari-Neto, F. (2004). Beta regression for modelling
-#' rates and proportions. \emph{Journal of Applied Statistics}, \strong{31}(7), 799-815.
-#' \doi{10.1080/0266476042000214501}
+#' rates and proportions. \emph{Journal of Applied Statistics}, \strong{31}(7),
+#' 799--815. \doi{10.1080/0266476042000214501}
 #'
-#' Smithson, M., & Verkuilen, J. (2006). A better lemon squeezer? Maximum-likelihood
-#' regression with beta-distributed dependent variables. \emph{Psychological Methods},
-#' \strong{11}(1), 54-71.
-#' \doi{10.1037/1082-989X.11.1.54}
-#'
-#' \strong{Template Model Builder (TMB):}
+#' Jones, M. C. (2009). Kumaraswamy's distribution: A beta-type distribution
+#' with some tractability advantages. \emph{Statistical Methodology},
+#' \strong{6}(1), 70--81. \doi{10.1016/j.stamet.2008.04.001}
 #'
 #' Kristensen, K., Nielsen, A., Berg, C. W., Skaug, H., & Bell, B. M. (2016).
 #' TMB: Automatic Differentiation and Laplace Approximation. \emph{Journal of
-#' Statistical Software}, \strong{70}(5), 1-21.
-#' \doi{10.18637/jss.v070.i05}
+#' Statistical Software}, \strong{70}(5), 1--21. \doi{10.18637/jss.v070.i05}
 #'
-#' \strong{Related Software:}
+#' Kumaraswamy, P. (1980). A generalized probability density function for
+#' double-bounded random processes. \emph{Journal of Hydrology},
+#' \strong{46}(1-2), 79--88. \doi{10.1016/0022-1694(80)90036-0}
+#'
+#' Lopes, J. E., & Bonat, W. H. (2026). gkwreg: An R Package for Generalized
+#' Kumaraswamy Regression Models for Bounded Data. \emph{Journal of Open Source
+#' Software}, \strong{11}(117), 8991. \doi{10.21105/joss.08991}
 #'
 #' Zeileis, A., & Croissant, Y. (2010). Extended Model Formulas in R: Multiple
 #' Parts and Multiple Responses. \emph{Journal of Statistical Software},
-#' \strong{34}(1), 1-13.
-#' \doi{10.18637/jss.v034.i01}
+#' \strong{34}(1), 1--13. \doi{10.18637/jss.v034.i01}
 #'
-#' @author Lopes, J. E.
-#'
-#' Maintainer: Lopes, J. E.
-#'
-#' @seealso
-#' \strong{Control and Inference:}
-#' \code{\link{gkw_control}} for fitting control parameters,
-#' \code{\link{confint.gkwreg}} for confidence intervals,
-#' \code{\link{anova.gkwreg}} for model comparison
-#'
-#' \strong{Methods:}
-#' \code{\link{summary.gkwreg}}, \code{\link{plot.gkwreg}},
-#' \code{\link{coef.gkwreg}}, \code{\link{vcov.gkwreg}},
-#' \code{\link{fitted.gkwreg}}, \code{\link{residuals.gkwreg}},
-#' \code{\link{predict.gkwreg}}
-#'
-#' \strong{Distributions:}
-#' \code{\link[gkwdist]{dgkw}}, \code{\link[gkwdist]{pgkw}},
-#' \code{\link[gkwdist]{qgkw}}, \code{\link[gkwdist]{rgkw}}
-#' for the GKw distribution family functions
-#'
-#' \strong{Related Packages:}
-#' \code{\link[betareg]{betareg}} for traditional beta regression,
-#' \code{\link[Formula]{Formula}} for extended formula interface,
-#' \code{\link[TMB]{MakeADFun}} for TMB functionality
+#' @seealso \code{\link{gkw_control}}, \code{\link{summary.gkwreg}},
+#'   \code{\link{predict.gkwreg}}, \code{\link{residuals.gkwreg}},
+#'   \code{\link{plot.gkwreg}}, \code{\link{anova.gkwreg}};
+#'   \code{\link[gkwdist]{dgkw}} for the distributions.
 #'
 #' @examples
-#' \donttest{
-#' # SECTION 1: Basic Usage - Getting Started
-#' # Load packages and data
-#' library(gkwreg)
-#' library(gkwdist)
 #' data(GasolineYield)
 #'
-#' # Example 1.1: Simplest possible model (intercept-only, all defaults)
-#' fit_basic <- gkwreg(yield ~ 1, data = GasolineYield, family = "kw")
-#' summary(fit_basic)
-#'
-#' # Example 1.2: Model with predictors (uses all defaults)
-#' # Default: family = "gkw", method = "nlminb", hessian = TRUE
-#' fit_default <- gkwreg(yield ~ batch + temp, data = GasolineYield)
-#' summary(fit_default)
-#'
-#' # Example 1.3: Kumaraswamy model (two-parameter family)
-#' # Default link functions: log for both alpha and beta
+#' # Kumaraswamy regression: alpha depends on batch and temp, beta is constant
 #' fit_kw <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 #' summary(fit_kw)
 #'
-#' par(mfrow = c(2, 2))
-#' plot(fit_kw, ask = FALSE)
-#'
-#' # Example 1.4: Beta model for comparison
-#' # Default links: log for gamma and delta
-#' fit_beta <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "beta")
-#'
-#' # Compare models using AIC/BIC
+#' # Beta regression with a linear predictor for each parameter
+#' fit_beta <- gkwreg(yield ~ batch + temp | temp,
+#'   data = GasolineYield, family = "beta"
+#' )
 #' AIC(fit_kw, fit_beta)
-#' BIC(fit_kw, fit_beta)
 #'
-#' # SECTION 2: Using gkw_control() for Customization
-#'
-#' # Example 2.1: Change optimization method to BFGS
-#' fit_bfgs <- gkwreg(
-#'   yield ~ batch + temp,
-#'   data = GasolineYield,
-#'   family = "kw",
-#'   control = gkw_control(method = "BFGS")
+#' # A bounded link: alpha in (0, 5)
+#' data(StressAnxiety)
+#' fit_logit <- gkwreg(anxiety ~ stress | stress,
+#'   data = StressAnxiety, family = "kw",
+#'   link = list(alpha = "logit"), link_scale = list(alpha = 5)
 #' )
-#' summary(fit_bfgs)
+#' coef(fit_logit)
 #'
-#' # Example 2.2: Increase iterations and enable verbose output
-#' fit_verbose <- gkwreg(
-#'   yield ~ batch + temp,
-#'   data = GasolineYield,
-#'   family = "kw",
-#'   control = gkw_control(
-#'     method = "nlminb",
-#'     maxit = 1000,
-#'     silent = FALSE, # Show optimization progress
-#'     trace = 1 # Print iteration details
-#'   )
+#' \donttest{
+#' # Kumaraswamy-Kumaraswamy regression, compared with its nested kw model
+#' data(MockJurors)
+#' fit_kkw <- gkwreg(confidence ~ verdict * conflict,
+#'   data = MockJurors, family = "kkw"
 #' )
-#'
-#' # Example 2.3: Fast fitting without standard errors
-#' # Useful for model exploration or large datasets
-#' fit_fast <- gkwreg(
-#'   yield ~ batch + temp,
-#'   data = GasolineYield,
-#'   family = "kw",
-#'   control = gkw_control(hessian = FALSE)
-#' )
-#' # Note: Cannot compute confint() without hessian
-#' coef(fit_fast) # Point estimates still available
-#'
-#' # Example 2.4: Custom convergence tolerances
-#' fit_tight <- gkwreg(
-#'   yield ~ batch + temp,
-#'   data = GasolineYield,
-#'   family = "kw",
-#'   control = gkw_control(
-#'     reltol = 1e-10, # Tighter convergence
-#'     maxit = 2000 # More iterations allowed
-#'   )
-#' )
-#'
-#' # SECTION 3: Advanced Formula Specifications
-#'
-#' # Example 3.1: Different predictors for different parameters
-#' # alpha depends on batch, beta depends on temp
-#' fit_diff <- gkwreg(
-#'   yield ~ batch | temp,
-#'   data = GasolineYield,
-#'   family = "kw"
-#' )
-#' summary(fit_diff)
-#'
-#' # Example 3.2: Intercept-only for one parameter
-#' # alpha varies with predictors, beta is constant
-#' fit_partial <- gkwreg(
-#'   yield ~ batch + temp | 1,
-#'   data = GasolineYield,
-#'   family = "kw"
-#' )
-#'
-#' # Example 3.3: Complex model with interactions
-#' fit_interact <- gkwreg(
-#'   yield ~ batch * temp | temp + I(temp^2),
-#'   data = GasolineYield,
-#'   family = "kw"
-#' )
-#'
-#' # SECTION 4: Working with Different Families
-#'
-#' # Example 4.1: Fit multiple families and compare
-#' families <- c("beta", "kw", "ekw", "bkw", "gkw")
-#' fits <- lapply(families, function(fam) {
-#'   gkwreg(yield ~ batch + temp, data = GasolineYield, family = fam)
-#' })
-#' names(fits) <- families
-#'
-#' # Compare via information criteria
-#' comparison <- data.frame(
-#'   Family = families,
-#'   LogLik = sapply(fits, logLik),
-#'   AIC = sapply(fits, AIC),
-#'   BIC = sapply(fits, BIC),
-#'   npar = sapply(fits, function(x) x$npar)
-#' )
-#' print(comparison)
-#'
-#' # Example 4.2: Formal nested model testing
-#' fit_kw <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#' fit_ekw <- gkwreg(yield ~ batch + temp, GasolineYield, family = "ekw")
-#' fit_gkw <- gkwreg(yield ~ batch + temp, GasolineYield, family = "gkw")
-#' anova(fit_kw, fit_ekw, fit_gkw)
-#'
-#' # SECTION 5: Link Functions and Scales
-#'
-#' # Example 5.1: A bounded link for one parameter
-#' # alpha in (0, 10), beta with the default log link
-#' fit_links <- gkwreg(
-#'   yield ~ batch + temp,
-#'   data = GasolineYield,
-#'   family = "kw",
-#'   link = list(alpha = "logit")
-#' )
-#'
-#' # Example 5.2: Upper bound of a bounded link
-#' # alpha in (0, 50)
-#' fit_scale <- gkwreg(
-#'   yield ~ batch + temp,
-#'   data = GasolineYield,
-#'   family = "kw",
-#'   link = list(alpha = "logit"),
-#'   link_scale = list(alpha = 50)
-#' )
-#'
-#' # Example 5.3: Uniform link for all parameters
-#' fit_uniform <- gkwreg(
-#'   yield ~ batch + temp,
-#'   data = GasolineYield,
-#'   family = "kw",
-#'   link = "log" # Single string applied to all
-#' )
-#'
-#' # SECTION 6: Prediction and Inference
-#'
-#' # Fit model for prediction examples
-#' fit <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#'
-#' # Example 6.1: Confidence intervals at different levels
-#' confint(fit, level = 0.95) # 95% CI
-#' confint(fit, level = 0.90) # 90% CI
-#' confint(fit, level = 0.99) # 99% CI
-#'
-#' # SECTION 7: Diagnostic Plots and Model Checking
-#'
-#' fit <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#'
-#' # Example 7.1: All diagnostic plots (default)
-#' par(mfrow = c(2, 2))
-#' plot(fit, ask = FALSE)
-#'
-#' # Example 7.2: Select specific plots
-#' par(mfrow = c(3, 1))
-#' plot(fit, which = c(1, 2, 3)) # Residuals, Half-normal
-#'
-#' # Example 7.3: Using ggplot2 for modern graphics
-#' if (requireNamespace("ggplot2", quietly = TRUE) &&
-#'   requireNamespace("gridExtra", quietly = TRUE)) {
-#'   plot(fit, use_ggplot = TRUE, arrange_plots = TRUE)
-#' }
-#'
-#' # Example 7.4: Customized half-normal plot
-#' par(mfrow = c(1, 1))
-#' plot(fit,
-#'   which = 3,
-#'   type = "quantile",
-#'   nsim = 200, # More simulations for smoother envelope
-#'   level = 0.95
-#' ) # 95% confidence envelope
-#'
-#' # Example 7.5: Extract diagnostic data programmatically
-#' diagnostics <- plot(fit, save_diagnostics = TRUE)
-#' head(diagnostics$data) # Residuals, fitted means, envelope
-#'
-#' # SECTION 8: Real Data Example - Food Expenditure
-#'
-#' # Load and prepare data
-#' data(FoodExpenditure, package = "betareg")
-#' food_data <- FoodExpenditure
-#' food_data$prop <- food_data$food / food_data$income
-#'
-#' # Example 8.1: Basic model
-#' fit_food <- gkwreg(
-#'   prop ~ persons | income,
-#'   data = food_data,
-#'   family = "kw"
-#' )
-#' summary(fit_food)
-#'
-#' # Example 8.2: Compare with Beta regression
-#' fit_food_beta <- gkwreg(
-#'   prop ~ persons | income,
-#'   data = food_data,
-#'   family = "beta"
-#' )
-#'
-#' # Which fits better?
-#' AIC(fit_food, fit_food_beta)
-#'
-#' # Example 8.3: Model diagnostics
-#' par(mfrow = c(3, 1))
-#' plot(fit_food, which = c(1, 3, 4))
-#'
-#' # Example 8.4: Interpretation via effects
-#' # How does proportion spent on food change with income?
-#' income_seq <- seq(min(food_data$income), max(food_data$income), length = 50)
-#' pred_data <- data.frame(
-#'   persons = median(food_data$persons),
-#'   income = income_seq
-#' )
-#' pred_food <- predict(fit_food, newdata = pred_data, type = "response")
-#'
-#' par(mfrow = c(1, 1))
-#' plot(food_data$income, food_data$prop,
-#'   xlab = "Income", ylab = "Proportion Spent on Food",
-#'   main = "Food Expenditure Pattern"
-#' )
-#' lines(income_seq, pred_food, col = "red", lwd = 2)
-#'
-#' # SECTION 9: Simulation Studies
-#'
-#' # Example 9.1: Simple Kumaraswamy simulation
-#' set.seed(123)
-#' n <- 500
-#' x1 <- runif(n, -2, 2)
-#' x2 <- rnorm(n)
-#'
-#' # True model: log(alpha) = 0.8 + 0.3*x1, log(beta) = 1.2 - 0.2*x2
-#' eta_alpha <- 0.8 + 0.3 * x1
-#' eta_beta <- 1.2 - 0.2 * x2
-#' alpha_true <- exp(eta_alpha)
-#' beta_true <- exp(eta_beta)
-#'
-#' # Generate response
-#' y <- rkw(n, alpha = alpha_true, beta = beta_true)
-#' sim_data <- data.frame(y = y, x1 = x1, x2 = x2)
-#'
-#' # Fit and check parameter recovery
-#' fit_sim <- gkwreg(y ~ x1 | x2, data = sim_data, family = "kw")
-#'
-#' # Compare estimated vs true coefficients
-#' cbind(
-#'   True = c(0.8, 0.3, 1.2, -0.2),
-#'   Estimated = coef(fit_sim),
-#'   SE = fit_sim$se
-#' )
-#'
-#' # Example 9.2: Complex simulation with all five parameters
-#' set.seed(2203)
-#' n <- 2000
-#' x <- runif(n, -1, 1)
-#'
-#' # True parameters
-#' alpha <- exp(0.5 + 0.3 * x)
-#' beta <- exp(1.0 - 0.2 * x)
-#' gamma <- exp(0.7 + 0.4 * x)
-#' delta <- exp(-0.5 + 0.5 * x)
-#' lambda <- exp(-0.3 + 0.2 * x)
-#'
-#' # Generate from GKw
-#' y <- rgkw(n,
-#'   alpha = alpha, beta = beta, gamma = gamma,
-#'   delta = delta, lambda = lambda
-#' )
-#' sim_data2 <- data.frame(y = y, x = x)
-#'
-#' # Fit GKw model
-#' fit_gkw <- gkwreg(
-#'   y ~ x | x | x | x | x,
-#'   data = sim_data2,
-#'   family = "gkw",
-#'   control = gkw_control(method = "BFGS", maxit = 2000)
-#' )
-#' summary(fit_gkw)
-#'
-#' # SECTION 10: Handling Convergence Issues
-#'
-#' # Example 10.1: Try both optimizers
-#' methods <- c("nlminb", "BFGS")
-#' fits_methods <- lapply(methods, function(m) {
-#'   tryCatch(
-#'     gkwreg(yield ~ batch + temp, GasolineYield,
-#'       family = "kw",
-#'       control = gkw_control(method = m, silent = TRUE)
-#'     ),
-#'     error = function(e) NULL
-#'   )
-#' })
-#' names(fits_methods) <- methods
-#'
-#' # Check which converged
-#' converged <- sapply(fits_methods, function(f) {
-#'   if (is.null(f)) {
-#'     return(FALSE)
-#'   }
-#'   f$convergence
-#' })
-#' print(converged)
-#'
-#' # Example 10.2: Verbose mode for debugging
-#' fit_debug <- gkwreg(
-#'   yield ~ batch + temp,
-#'   data = GasolineYield,
-#'   family = "kw",
-#'   control = gkw_control(
-#'     method = "BFGS",
-#'     silent = TRUE,
-#'     trace = 0, # 2, Maximum verbosity
-#'     maxit = 1000
-#'   )
-#' )
-#'
-#' # SECTION 11: Memory and Performance Optimization
-#'
-#' # Example 11.1: Minimal object for large datasets
-#' fit_minimal <- gkwreg(
-#'   yield ~ batch + temp,
-#'   data = GasolineYield,
-#'   family = "kw",
-#'   model = FALSE, # Don't store model frame
-#'   x = FALSE, # Don't store design matrices
-#'   y = FALSE, # Don't store response
-#'   control = gkw_control(hessian = FALSE) # Skip Hessian
-#' )
-#'
-#' # Much smaller object
-#' object.size(fit_minimal)
-#'
-#' # Trade-off: Limited post-fitting capabilities
-#' # Can still use: coef(), logLik(), AIC(), BIC(), fitted(), predict()
-#' # residuals() and plot() need the response (y = TRUE)
-#'
-#' # Example 11.2: Fast exploratory analysis
-#' # Fit many models quickly without standard errors
-#' formulas <- list(
-#'   yield ~ batch,
-#'   yield ~ temp,
-#'   yield ~ batch + temp,
-#'   yield ~ batch * temp
-#' )
-#'
-#' fast_fits <- lapply(formulas, function(f) {
-#'   gkwreg(f, GasolineYield,
-#'     family = "kw",
-#'     control = gkw_control(hessian = FALSE),
-#'     model = FALSE, x = FALSE, y = FALSE
-#'   )
-#' })
-#'
-#' # Compare models via AIC
-#' sapply(fast_fits, AIC)
-#'
-#' # Refit best model with full inference
-#' best_formula <- formulas[[which.min(sapply(fast_fits, AIC))]]
-#' fit_final <- gkwreg(best_formula, GasolineYield, family = "kw")
-#' summary(fit_final)
-#'
-#' # SECTION 12: Model Selection and Comparison
-#'
-#' # Example 12.1: Nested model testing
-#' fit1 <- gkwreg(yield ~ 1, GasolineYield, family = "kw")
-#' fit2 <- gkwreg(yield ~ batch, GasolineYield, family = "kw")
-#' fit3 <- gkwreg(yield ~ batch + temp, GasolineYield, family = "kw")
-#'
-#' # Likelihood ratio tests
-#' anova(fit1, fit2, fit3)
-#'
-#' # Example 12.2: Information criteria table
-#' models <- list(
-#'   "Intercept only" = fit1,
-#'   "Batch effect" = fit2,
-#'   "Batch + Temp" = fit3
-#' )
-#'
-#' ic_table <- data.frame(
-#'   Model = names(models),
-#'   df = sapply(models, function(m) m$npar),
-#'   LogLik = sapply(models, logLik),
-#'   AIC = sapply(models, AIC),
-#'   BIC = sapply(models, BIC),
-#'   Delta_AIC = sapply(models, AIC) - min(sapply(models, AIC))
-#' )
-#' print(ic_table)
-#'
-#' # Example 12.3: Cross-validation for predictive performance
-#' # 5-fold cross-validation
-#' set.seed(2203)
-#' n <- nrow(GasolineYield)
-#' folds <- sample(rep(1:5, length.out = n))
-#'
-#' cv_rmse <- sapply(1:5, function(fold) {
-#'   train <- GasolineYield[folds != fold, ]
-#'   test <- GasolineYield[folds == fold, ]
-#'
-#'   fit_train <- gkwreg(yield ~ batch + temp, train,
-#'     family = "kw"
-#'   )
-#'   pred_test <- predict(fit_train, newdata = test, type = "response")
-#'
-#'   sqrt(mean((test$yield - pred_test)^2))
-#' })
-#'
-#' cat("Cross-validated RMSE:", mean(cv_rmse), "\n")
+#' anova(update(fit_kkw, family = "kw"), fit_kkw)
 #' }
 #' @keywords regression models
 #' @export
@@ -1332,12 +617,8 @@ gkwreg <- function(formula,
   # Degrees of freedom
   df.residual <- n_obs - npar
 
-  # Additional fit statistics
-  rmse <- sqrt(mean(response_residuals^2, na.rm = TRUE))
-  sse <- sum((y_var - fitted_values)^2, na.rm = TRUE)
-  sst <- sum((y_var - mean(y_var, na.rm = TRUE))^2, na.rm = TRUE)
-  efron_r2 <- if (sst > 0) 1 - sse / sst else NA_real_
-  mean_absolute_error <- mean(abs(response_residuals), na.rm = TRUE)
+  # Summaries of the response residuals
+  fit_stats <- .gkw_fit_stats(y_var, fitted_values)
 
 
   # BUILD RESULT OBJECT
@@ -1371,9 +652,9 @@ gkwreg <- function(formula,
     weak = weak,
     iterations = fit_result$iterations,
     evaluations = fit_result$evaluations,
-    rmse = rmse,
-    efron_r2 = efron_r2,
-    mean_absolute_error = mean_absolute_error,
+    rmse = fit_stats$rmse,
+    efron_r2 = fit_stats$efron_r2,
+    mean_absolute_error = fit_stats$mean_absolute_error,
     method = method,
     terms = model_data$terms,
     levels = model_data$levels,
@@ -1390,6 +671,26 @@ gkwreg <- function(formula,
   class(result) <- "gkwreg"
 
   return(result)
+}
+
+
+#' Summaries of the Response Residuals
+#'
+#' @param y Numeric vector of responses.
+#' @param fitted Numeric vector of fitted means.
+#' @return A list with \code{rmse}, \code{efron_r2} and
+#'   \code{mean_absolute_error}; all \code{NA} when a fitted mean is
+#'   \code{NA}, and \code{efron_r2} also for a constant response.
+#' @noRd
+.gkw_fit_stats <- function(y, fitted) {
+  # A missing fitted mean leaves every summary undefined
+  res <- y - fitted
+  sst <- sum((y - mean(y))^2)
+  list(
+    rmse = sqrt(mean(res^2)),
+    efron_r2 = if (sst > 0) 1 - sum(res^2) / sst else NA_real_,
+    mean_absolute_error = mean(abs(res))
+  )
 }
 
 

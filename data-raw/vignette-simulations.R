@@ -1,394 +1,368 @@
-# =============================================================================
-# Precomputed Monte Carlo results for vignettes/gkwreg-vs-betareg.Rmd
-# =============================================================================
+# Monte Carlo comparison of gkwreg and betareg.
 #
-# CRAN asked us to cut the vignette build time (Uwe Ligges, 2026-08-23:
-# "checking re-building of vignette outputs ... [11m]"). The simulation study
-# is 3 scenarios x 200 replications x 4 models = 2400 model fits, which is
-# essentially all of that time. We follow the third option he offered --
-# "providing precomputed results for the most lengthy parts" -- so the study
-# keeps its 200 replications while the vignette only loads the summaries.
+# Writes vignettes/articles/gkwreg-vs-betareg-results.rds, the object read by
+# the article vignettes/articles/gkwreg-vs-betareg.Rmd.
 #
-# Run this script to regenerate inst/extdata/vignette-simulations.rds:
-#
-#     Rscript data-raw/vignette-simulations.R
-#
-# Then re-knit the vignette and update any figures quoted in its prose, since
-# the numbers change with the RNG stream.
-#
-# The data-generating processes below are copies of the `scenario*_dgp` chunks
-# of the vignette, which displays them to the reader. Keep the two in sync.
-# =============================================================================
+# Usage, from the package root, with gkwreg installed:
+#     Rscript data-raw/vignette-simulations.R [output.rds]
+# The number of worker processes is taken from GKWREG_SIM_CORES (default 4).
+# Results do not depend on it: every replicate has its own seed.
 
 library(gkwreg)
+library(gkwdist)
 library(betareg)
 
-MODEL_NAMES <- c(
-  betareg = "Beta (betareg)",
-  gkw_beta = "Beta (gkwreg)",
-  gkw_kw = "Kumaraswamy",
-  gkw_ekw = "Exp. Kumaraswamy"
+args <- commandArgs(trailingOnly = TRUE)
+out_file <- if (length(args) >= 1L) {
+  args[[1L]]
+} else {
+  file.path("vignettes", "articles", "gkwreg-vs-betareg-results.rds")
+}
+
+# Design ----------------------------------------------------------------------
+
+# 5 scenarios x 2 training sizes x 200 replicates x 5 fast methods, plus the
+# five-parameter family in the first 50 replicates of each cell (its fits take
+# about a second each): 10500 fits. 200 replicates give Monte Carlo standard
+# errors near 0.001 for paired differences of the test log-score.
+design <- list(
+  n_train = c(100L, 500L),
+  n_test = 1000L,
+  n_rep = 200L,
+  n_rep_gkw = 50L,
+  n_check = 20000L,
+  seed = 20261L,
+  x = "Uniform(-1, 1)"
 )
 
-# --- simulation infrastructure (was the vignette's `helper_functions` chunk) --
-
-# ==============================================================================
-# SIMULATION INFRASTRUCTURE
-# ==============================================================================
-
-# Unified simulation function (refactored to eliminate code duplication)
-run_single_sim <- function(n, dgp_fun, params, formula, test_prop = 0.2,
-                           return_fits = FALSE) {
-  data_full <- tryCatch(
-    {
-      dgp_fun(n, params)
-    },
-    error = function(e) NULL
+# Parameters of the GKw distribution (gkwdist parameterization) as functions
+# of the covariate. The Beta scenarios use Beta(shape1 = gamma,
+# shape2 = delta + 1); S1 is Beta with mean mu and precision phi.
+scenarios <- list(
+  S1 = list(
+    label = "Beta, mean-precision",
+    dgp = paste(
+      "Beta: logit(mu) = 0.3 + 0.8 x, log(phi) = 2.5 + 0.5 x;",
+      "gamma = mu phi, delta = (1 - mu) phi - 1"
+    ),
+    correct = "betareg",
+    par = function(x) {
+      mu <- plogis(0.3 + 0.8 * x)
+      phi <- exp(2.5 + 0.5 * x)
+      list(alpha = 1, beta = 1, gamma = mu * phi,
+           delta = (1 - mu) * phi - 1, lambda = 1)
+    }
+  ),
+  S2 = list(
+    label = "Beta, log-linear shapes",
+    dgp = "Beta: log(gamma) = 0.8 + 0.6 x, log(delta) = 1.0 - 0.5 x",
+    correct = c("beta", "mc"),
+    par = function(x) {
+      list(alpha = 1, beta = 1, gamma = exp(0.8 + 0.6 * x),
+           delta = exp(1.0 - 0.5 * x), lambda = 1)
+    }
+  ),
+  S3 = list(
+    label = "Kumaraswamy",
+    dgp = "Kw: log(alpha) = 0.7 + 0.5 x, log(beta) = 1.0 - 0.6 x",
+    correct = c("kw", "ekw"),
+    par = function(x) {
+      list(alpha = exp(0.7 + 0.5 * x), beta = exp(1.0 - 0.6 * x),
+           gamma = 1, delta = 0, lambda = 1)
+    }
+  ),
+  S4 = list(
+    label = "Exponentiated Kumaraswamy",
+    dgp = "EKw: log(alpha) = 0.7 + 0.5 x, log(beta) = 1.0 - 0.6 x, lambda = 4",
+    correct = "ekw",
+    par = function(x) {
+      list(alpha = exp(0.7 + 0.5 * x), beta = exp(1.0 - 0.6 * x),
+           gamma = 1, delta = 0, lambda = 4)
+    }
+  ),
+  S5 = list(
+    label = "Generalized Kumaraswamy",
+    dgp = paste(
+      "GKw: log(alpha) = 0.5 + 0.5 x, log(beta) = 0.5 - 0.5 x,",
+      "gamma = 2, delta = 1.5, lambda = 2"
+    ),
+    correct = "gkw",
+    par = function(x) {
+      list(alpha = exp(0.5 + 0.5 * x), beta = exp(0.5 - 0.5 * x),
+           gamma = 2, delta = 1.5, lambda = 2)
+    }
   )
+)
 
-  if (is.null(data_full)) {
-    return(list(
-      betareg = list(success = FALSE),
-      gkw_beta = list(success = FALSE),
-      gkw_kw = list(success = FALSE),
-      gkw_ekw = list(success = FALSE)
-    ))
-  }
+# Methods: betareg with logit mean link and log precision link; gkwreg
+# families with the default log link for every parameter. Both linear
+# predictors with x; third and later parameters intercept-only.
+methods <- list(
+  betareg = list(label = "betareg", formula = y ~ x | x),
+  beta = list(label = "gkwreg beta", formula = y ~ x | x),
+  kw = list(label = "gkwreg kw", formula = y ~ x | x),
+  ekw = list(label = "gkwreg ekw", formula = y ~ x | x | 1),
+  mc = list(label = "gkwreg mc", formula = y ~ x | x | 1),
+  gkw = list(label = "gkwreg gkw", formula = y ~ x | x | 1 | 1 | 1)
+)
 
-  n_test <- floor(n * test_prop)
-  test_idx <- sample(seq_len(n), n_test)
-  train_data <- data_full[-test_idx, ]
-  test_data <- data_full[test_idx, ]
+# Data generation -------------------------------------------------------------
 
-  results <- list()
+# Responses from gkwdist::rgkw, which covers every scenario
+r_scenario <- function(p, n) {
+  rgkw(n, p$alpha, p$beta, p$gamma, p$delta, p$lambda)
+}
 
-  safe_fit <- function(fit_fun, name) {
-    tryCatch(
-      {
-        t0 <- proc.time()[3]
-        fit <- fit_fun()
-        time_elapsed <- proc.time()[3] - t0
+# CDF and log-density of the data-generating process
+p_scenario <- function(y, p) {
+  pgkw(y, p$alpha, p$beta, p$gamma, p$delta, p$lambda)
+}
+logd_scenario <- function(y, p) {
+  dgkw(y, p$alpha, p$beta, p$gamma, p$delta, p$lambda, log = TRUE)
+}
 
-        if (name == "betareg") {
-          loglik <- as.numeric(logLik(fit))
-          aic <- AIC(fit)
-          bic <- BIC(fit)
-          converged <- isTRUE(fit$converged)
-          se <- sqrt(diag(vcov(fit)))
-        } else {
-          loglik <- fit$loglik
-          aic <- fit$aic
-          bic <- fit$bic
-          converged <- isTRUE(fit$convergence)
-          se <- fit$se
-        }
-
-        pred <- predict(fit, newdata = test_data, type = "response")
-
-        if (any(is.na(pred)) || any(is.infinite(pred))) {
-          return(list(success = FALSE))
-        }
-
-        rmse <- sqrt(mean((test_data$y - pred)^2))
-
-        if (!is.finite(loglik)) loglik <- NA_real_
-        if (!is.finite(aic)) aic <- NA_real_
-        if (!is.finite(bic)) bic <- NA_real_
-        if (!is.finite(rmse)) rmse <- NA_real_
-        if (!is.finite(time_elapsed)) time_elapsed <- NA_real_
-
-        result <- list(
-          loglik = as.numeric(loglik),
-          aic = as.numeric(aic),
-          bic = as.numeric(bic),
-          rmse = as.numeric(rmse),
-          time = as.numeric(time_elapsed),
-          converged = converged,
-          success = TRUE
-        )
-
-        # Optionally include full fit object and coefficients
-        if (return_fits) {
-          result$fit <- fit
-          result$coef <- coef(fit)
-          result$se <- se
-        }
-
-        result
+# Mean of the data-generating process: E(Y) is the integral of 1 - F on (0, 1)
+mean_scenario <- function(p, n) {
+  p <- lapply(p, rep_len, length.out = n)
+  vapply(seq_len(n), function(i) {
+    stats::integrate(
+      function(y) {
+        1 - pgkw(y, p$alpha[i], p$beta[i], p$gamma[i], p$delta[i],
+                 p$lambda[i])
       },
-      error = function(e) {
-        list(success = FALSE)
-      }
-    )
-  }
-
-  results$betareg <- safe_fit(
-    function() betareg(formula, data = train_data),
-    "betareg"
-  )
-
-  results$gkw_beta <- safe_fit(
-    function() gkwreg(formula, data = train_data, family = "beta"),
-    "gkwreg"
-  )
-
-  results$gkw_kw <- safe_fit(
-    function() gkwreg(formula, data = train_data, family = "kw"),
-    "gkwreg"
-  )
-
-  results$gkw_ekw <- safe_fit(
-    function() gkwreg(formula, data = train_data, family = "ekw"),
-    "gkwreg"
-  )
-
-  results
+      lower = 0, upper = 1, rel.tol = 1e-10
+    )$value
+  }, numeric(1))
 }
 
-run_full_simulation <- function(n_sim, n, dgp_fun, params, formula, verbose = FALSE) {
-  all_results <- vector("list", n_sim)
+# Checks of the data-generating processes -------------------------------------
 
-  for (i in seq_len(n_sim)) {
-    all_results[[i]] <- run_single_sim(n, dgp_fun, params, formula)
+# Each scenario: probability integral transform uniform (KS), no ties, no
+# rounding, responses strictly inside (0, 1)
+dgp_checks <- do.call(rbind, lapply(names(scenarios), function(s) {
+  set.seed(design$seed)
+  x <- runif(design$n_check, -1, 1)
+  p <- scenarios[[s]]$par(x)
+  y <- r_scenario(p, length(x))
+  data.frame(
+    scenario = s,
+    ks_p = stats::ks.test(p_scenario(y, p), "punif")$p.value,
+    tied = mean(duplicated(y)),
+    rounded = mean(y == signif(y, 6)),
+    min = min(y),
+    max = max(y)
+  )
+}))
+stopifnot(
+  dgp_checks$ks_p > 0.01,
+  dgp_checks$tied < 0.01,
+  dgp_checks$rounded < 0.01,
+  dgp_checks$min > 0,
+  dgp_checks$max < 1
+)
+
+# The numerical mean equals the closed form of the Beta scenarios
+local({
+  x <- seq(-1, 1, length.out = 21)
+  for (s in c("S1", "S2")) {
+    p <- scenarios[[s]]$par(x)
+    closed <- p$gamma / (p$gamma + p$delta + 1)
+    stopifnot(max(abs(mean_scenario(p, length(x)) - closed)) < 1e-8)
   }
+})
 
-  models <- c("betareg", "gkw_beta", "gkw_kw", "gkw_ekw")
-  summary_stats <- list()
+# One fit ---------------------------------------------------------------------
 
-  for (model in models) {
-    success_idx <- sapply(all_results, function(x) {
-      !is.null(x[[model]]) && isTRUE(x[[model]]$success)
-    })
-
-    n_success <- sum(success_idx)
-
-    if (n_success == 0) {
-      summary_stats[[model]] <- list(
-        n_success = 0,
-        conv_rate = 0,
-        loglik_mean = NA_real_,
-        aic_mean = NA_real_,
-        bic_mean = NA_real_,
-        rmse_mean = NA_real_,
-        time_mean = NA_real_
-      )
-      next
-    }
-
-    successful <- all_results[success_idx]
-
-    extract_metric <- function(metric_name) {
-      vals <- sapply(successful, function(x) {
-        val <- x[[model]][[metric_name]]
-        if (is.null(val) || !is.numeric(val)) {
-          return(NA_real_)
-        }
-        as.numeric(val)
-      })
-      if (all(is.na(vals))) {
-        return(NA_real_)
+# Evaluate an expression, collecting warnings and timing it; errors give NULL
+quiet_fit <- function(expr) {
+  n_warn <- 0L
+  elapsed <- system.time(
+    fit <- withCallingHandlers(
+      tryCatch(expr, error = function(e) NULL),
+      warning = function(w) {
+        n_warn <<- n_warn + 1L
+        invokeRestart("muffleWarning")
       }
-      vals
-    }
+    ),
+    gcFirst = FALSE
+  )[["elapsed"]]
+  list(fit = fit, warned = n_warn > 0L, time = elapsed)
+}
 
-    converged_vals <- sapply(successful, function(x) {
-      val <- x[[model]]$converged
-      if (is.null(val)) {
-        return(FALSE)
-      }
-      if (is.logical(val)) {
-        return(val)
-      }
-      if (is.numeric(val)) {
-        return(val > 0)
-      }
-      FALSE
-    })
-
-    summary_stats[[model]] <- list(
-      n_success = n_success,
-      conv_rate = mean(converged_vals, na.rm = TRUE),
-      loglik_mean = mean(extract_metric("loglik"), na.rm = TRUE),
-      aic_mean = mean(extract_metric("aic"), na.rm = TRUE),
-      bic_mean = mean(extract_metric("bic"), na.rm = TRUE),
-      rmse_mean = mean(extract_metric("rmse"), na.rm = TRUE),
-      time_mean = mean(extract_metric("time"), na.rm = TRUE)
-    )
-  }
-
-  list(
-    raw = all_results,
-    summary = summary_stats,
-    n = n,
-    n_sim = n_sim,
-    formula = formula
+# Row of results of one method on one replicate
+empty_row <- function() {
+  data.frame(
+    error = TRUE, converged = NA, boundary = NA, weak = NA, se_finite = NA,
+    warned = NA, time = NA_real_, loglik = NA_real_, aic = NA_real_,
+    rmse_y = NA_real_, rmse_mean = NA_real_, logscore = NA_real_,
+    refit_gap = NA_real_
   )
 }
 
-make_comparison_table <- function(sim_results) {
-  models <- names(sim_results$summary)
+# Test metrics from the predicted means and the predicted log-densities
+test_metrics <- function(row, mean_hat, logd_hat, test, mean_true) {
+  row$rmse_y <- sqrt(mean((test$y - mean_hat)^2))
+  row$rmse_mean <- sqrt(mean((mean_true - mean_hat)^2))
+  row$logscore <- mean(logd_hat)
+  row
+}
 
-  safe_format <- function(x, digits = 2) {
-    if (is.null(x) || is.na(x)) {
-      return(NA_real_)
-    }
-    round(as.numeric(x), digits)
+fit_gkwreg <- function(family, formula, train, test, mean_true) {
+  row <- empty_row()
+  res <- quiet_fit(gkwreg(formula, data = train, family = family))
+  fit <- res$fit
+  row$time <- res$time
+  if (is.null(fit)) {
+    return(row)
   }
+  row$error <- FALSE
+  row$warned <- res$warned
+  row$converged <- isTRUE(fit$convergence)
+  row$boundary <- isTRUE(fit$boundary)
+  row$weak <- any(fit$weak %in% TRUE)
+  row$se_finite <- !is.null(fit$se) && all(is.finite(fit$se))
+  row$loglik <- as.numeric(logLik(fit))
+  row$aic <- AIC(fit)
+  # predict() on the training data reproduces the fitted values, including
+  # the positions of means that could not be computed
+  mean_train <- suppressWarnings(predict(fit, newdata = train))
+  gap <- abs(mean_train - fitted(fit))
+  row$refit_gap <- if (identical(is.na(mean_train), is.na(fitted(fit)))) {
+    max(0, gap, na.rm = TRUE)
+  } else {
+    Inf
+  }
+  mean_hat <- suppressWarnings(predict(fit, newdata = test))
+  dens <- predict(fit, newdata = test, type = "density", at = test$y,
+                  elementwise = TRUE)
+  test_metrics(row, mean_hat, log(dens), test, mean_true)
+}
 
-  df_list <- lapply(models, function(model) {
-    s <- sim_results$summary[[model]]
+fit_betareg <- function(formula, train, test, mean_true) {
+  row <- empty_row()
+  res <- quiet_fit(
+    betareg(formula, data = train, link = "logit", link.phi = "log")
+  )
+  fit <- res$fit
+  row$time <- res$time
+  if (is.null(fit)) {
+    return(row)
+  }
+  row$error <- FALSE
+  row$warned <- res$warned
+  row$converged <- isTRUE(fit$converged)
+  row$boundary <- FALSE
+  row$weak <- FALSE
+  row$se_finite <- all(is.finite(sqrt(diag(vcov(fit)))))
+  row$loglik <- as.numeric(logLik(fit))
+  row$aic <- AIC(fit)
+  # Beta density with shapes mu * phi and (1 - mu) * phi
+  mu <- predict(fit, newdata = test, type = "response")
+  phi <- predict(fit, newdata = test, type = "precision")
+  logd <- dbeta(test$y, mu * phi, (1 - mu) * phi, log = TRUE)
+  test_metrics(row, mu, logd, test, mean_true)
+}
 
-    if (is.null(s) || s$n_success == 0) {
-      return(data.frame(
-        Model = MODEL_NAMES[model],
-        N_Success = 0,
-        Conv_Rate = NA_real_,
-        AIC = NA_real_,
-        RMSE = NA_real_,
-        Time = NA_real_,
-        stringsAsFactors = FALSE
-      ))
+# One replicate ---------------------------------------------------------------
+
+# Seed of a replicate: distinct for every scenario, training size and
+# replicate
+replicate_seed <- function(s, n, rep) {
+  design$seed + 1000000L * match(s, names(scenarios)) +
+    1000L * match(n, design$n_train) + rep
+}
+
+# Same training and test sets for all methods
+run_replicate <- function(s, n, rep) {
+  sc <- scenarios[[s]]
+  set.seed(replicate_seed(s, n, rep))
+  x_train <- runif(n, -1, 1)
+  train <- data.frame(x = x_train, y = r_scenario(sc$par(x_train), n))
+  x_test <- runif(design$n_test, -1, 1)
+  p_test <- sc$par(x_test)
+  test <- data.frame(x = x_test, y = r_scenario(p_test, design$n_test))
+  mean_true <- mean_scenario(p_test, design$n_test)
+  oracle <- mean(logd_scenario(test$y, p_test))
+
+  use <- setdiff(names(methods), if (rep > design$n_rep_gkw) "gkw")
+  rows <- lapply(use, function(m) {
+    row <- if (m == "betareg") {
+      fit_betareg(methods[[m]]$formula, train, test, mean_true)
+    } else {
+      fit_gkwreg(m, methods[[m]]$formula, train, test, mean_true)
     }
-
-    data.frame(
-      Model = MODEL_NAMES[model],
-      N_Success = s$n_success,
-      Conv_Rate = safe_format(s$conv_rate * 100, 1),
-      AIC = safe_format(s$aic_mean, 2),
-      RMSE = safe_format(s$rmse_mean, 4),
-      Time = safe_format(s$time_mean, 4),
-      stringsAsFactors = FALSE
+    cbind(
+      data.frame(scenario = s, n = n, rep = rep, method = m,
+                 oracle = oracle),
+      row
     )
   })
-
-  df <- do.call(rbind, df_list)
-  rownames(df) <- NULL
-  df
+  do.call(rbind, rows)
 }
 
-# --- data-generating processes (mirror the vignette's `scenario*_dgp` chunks) -
+# Run -------------------------------------------------------------------------
 
-dgp_beta <- function(n, params) {
-  x1 <- rnorm(n, 0, 1)
-  x2 <- runif(n, -1, 1)
+cores <- as.integer(Sys.getenv("GKWREG_SIM_CORES", "4"))
+if (.Platform$OS.type == "windows") cores <- 1L
 
-  eta_mu <- params$beta_mu[1] + params$beta_mu[2] * x1 + params$beta_mu[3] * x2
-  eta_phi <- params$beta_phi[1] + params$beta_phi[2] * x1
-
-  mu <- plogis(eta_mu)
-  phi <- exp(eta_phi)
-
-  y <- rbeta(n, mu * phi, (1 - mu) * phi)
-  y <- pmax(pmin(y, 0.999), 0.001)
-
-  data.frame(y = y, x1 = x1, x2 = x2, mu = mu, phi = phi)
-}
-
-dgp_heavy_tails <- function(n, params) {
-  x1 <- rnorm(n, 0, 1)
-  x2 <- rbinom(n, 1, 0.5)
-
-  eta_alpha <- params$beta_alpha[1] + params$beta_alpha[2] * x1
-  eta_beta <- params$beta_beta[1] + params$beta_beta[2] * x2
-  eta_lambda <- params$beta_lambda[1]
-
-  alpha <- exp(eta_alpha)
-  beta <- exp(eta_beta)
-  lambda <- exp(eta_lambda)
-
-  u <- runif(n)
-  y <- (1 - (1 - u^(1 / beta))^(1 / alpha))^(1 / lambda)
-  y <- pmax(pmin(y, 0.9999), 0.0001)
-
-  data.frame(y = y, x1 = x1, x2 = factor(x2))
-}
-
-dgp_extreme <- function(n, params) {
-  x1 <- rnorm(n, 0, 1)
-  group <- sample(c("J", "U"), n, replace = TRUE)
-
-  alpha <- ifelse(
-    group == "J",
-    exp(params$alpha_J[1] + params$alpha_J[2] * x1),
-    exp(params$alpha_U[1] + params$alpha_U[2] * x1)
-  )
-
-  beta <- ifelse(group == "J", exp(params$beta_J), exp(params$beta_U))
-
-  u <- runif(n)
-  y <- (1 - (1 - u)^(1 / beta))^(1 / alpha)
-  y <- pmax(pmin(y, 0.9999), 0.0001)
-
-  data.frame(y = y, x1 = x1, group = factor(group))
-}
-
-# --- run the study ----------------------------------------------------------
-
-N_SIM <- 200
-
-message("Scenario 1: well-specified Beta ...")
-set.seed(20260823)
-results_s1 <- run_full_simulation(
-  n_sim = N_SIM,
-  n = 300,
-  dgp_fun = dgp_beta,
-  params = list(
-    beta_mu = c(0.5, -0.8, 0.6),
-    beta_phi = c(1.5, 0.4)
-  ),
-  formula = y ~ x1 + x2 | x1
+tasks <- expand.grid(
+  rep = seq_len(design$n_rep), n = design$n_train, s = names(scenarios),
+  stringsAsFactors = FALSE
 )
 
-message("Scenario 2: heavy tails ...")
-set.seed(20260824)
-results_s2 <- run_full_simulation(
-  n_sim = N_SIM,
-  n = 300,
-  dgp_fun = dgp_heavy_tails,
-  params = list(
-    beta_alpha = c(0.8, -0.5),
-    beta_beta = c(0.3, 0.4),
-    beta_lambda = c(0.6)
-  ),
-  formula = y ~ x1 | x2
+# No two replicates share a seed
+stopifnot(!anyDuplicated(replicate_seed(tasks$s, tasks$n, tasks$rep)))
+
+# A replicate run twice gives identical results, timings aside
+local({
+  a <- run_replicate("S3", 100L, 1L)
+  b <- run_replicate("S3", 100L, 1L)
+  a$time <- b$time <- NULL
+  stopifnot(identical(a, b))
+})
+
+started <- Sys.time()
+pieces <- parallel::mclapply(
+  seq_len(nrow(tasks)),
+  function(i) run_replicate(tasks$s[i], tasks$n[i], tasks$rep[i]),
+  mc.cores = cores
+)
+run_minutes <- as.numeric(difftime(Sys.time(), started, units = "mins"))
+stopifnot(all(vapply(pieces, is.data.frame, logical(1))))
+results <- do.call(rbind, pieces)
+rownames(results) <- NULL
+
+# predict(newdata = training data) equals fitted() in every gkwreg fit
+is_gkwreg <- results$method != "betareg" & !results$error
+stopifnot(
+  all(is.finite(results$refit_gap[is_gkwreg])),
+  max(results$refit_gap[is_gkwreg]) < 1e-10
 )
 
-message("Scenario 3: extreme boundary concentration ...")
-set.seed(20260825)
-results_s3 <- run_full_simulation(
-  n_sim = N_SIM,
-  n = 400,
-  dgp_fun = dgp_extreme,
-  params = list(
-    alpha_J = c(-1.5, 0.2),
-    beta_J = 2.0,
-    alpha_U = c(-1.8, 0.1),
-    beta_U = -0.8
-  ),
-  formula = y ~ x1 * group | group
-)
+# Store -----------------------------------------------------------------------
 
-# Store only the summary tables. The raw per-replication fits are large and the
-# vignette never touches them.
-vignette_simulations <- list(
-  comp_s1 = make_comparison_table(results_s1),
-  comp_s2 = make_comparison_table(results_s2),
-  comp_s3 = make_comparison_table(results_s3),
-  n_sim = N_SIM,
-  n_obs = c(s1 = 300, s2 = 300, s3 = 400),
-  generated_on = Sys.Date(),
+design$scenarios <- lapply(scenarios, function(sc) {
+  sc[c("label", "dgp", "correct")]
+})
+design$methods <- lapply(methods, function(m) {
+  list(label = m$label, formula = deparse(m$formula))
+})
+
+sim <- list(
+  results = results,
+  design = design,
+  dgp_checks = dgp_checks,
+  max_refit_gap = max(results$refit_gap[is_gkwreg]),
+  run_minutes = run_minutes,
+  cores = cores,
+  gkwreg_version = as.character(packageVersion("gkwreg")),
+  gkwdist_version = as.character(packageVersion("gkwdist")),
+  betareg_version = as.character(packageVersion("betareg")),
   r_version = R.version.string,
-  gkwreg_version = as.character(utils::packageVersion("gkwreg")),
-  betareg_version = as.character(utils::packageVersion("betareg"))
+  date = as.character(Sys.Date())
 )
-
-saveRDS(
-  vignette_simulations,
-  file.path("inst", "extdata", "vignette-simulations.rds"),
-  compress = "xz"
-)
-
-message("Wrote inst/extdata/vignette-simulations.rds")
-print(vignette_simulations$comp_s1)
-print(vignette_simulations$comp_s2)
-print(vignette_simulations$comp_s3)
+saveRDS(sim, out_file, compress = "xz")
+message(sprintf(
+  "%d fits in %.1f minutes on %d cores; results in %s",
+  nrow(results), run_minutes, cores, out_file
+))

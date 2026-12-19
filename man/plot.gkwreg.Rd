@@ -2,7 +2,7 @@
 % Please edit documentation in R/gkwreg-plot.R
 \name{plot.gkwreg}
 \alias{plot.gkwreg}
-\title{Diagnostic Plots for Generalized Kumaraswamy Regression Models}
+\title{Diagnostic plots for generalized Kumaraswamy regression models}
 \usage{
 \method{plot}{gkwreg}(
   x,
@@ -117,7 +117,9 @@ the observed response against the fitted mean.
 }
 \details{
 The residuals are \code{residuals(x, type = type)} and the fitted means are
-\code{fitted(x)}.
+\code{fitted(x)}. Observations without a finite residual are left out of
+the panels, with a warning; the call is an error when no residual is
+finite.
 
 \strong{Panel 1} shows the residuals against the observation index, with a
 horizontal line at zero and a \code{\link[stats]{lowess}} curve. Trends
@@ -147,7 +149,6 @@ uniform \eqn{u}; quantile and Cox-Snell residuals of \eqn{y^*} are
 the identity line and a lowess curve.
 }
 \examples{
-\donttest{
 data(FoodExpenditure)
 fit <- gkwreg(I(food / income) ~ income + persons | persons,
   data = FoodExpenditure, family = "kw"
@@ -163,7 +164,6 @@ plot(fit, which = 3, type = "pearson", level = 0.95, seed = 1)
 # Data of the panels
 diag <- plot(fit, seed = 1, save_diagnostics = TRUE)
 head(diag$data)
-}
 
 }
 \references{

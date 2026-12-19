@@ -3,131 +3,35 @@
 \docType{data}
 \name{sdac}
 \alias{sdac}
-\title{Autologous Peripheral Blood Stem Cell Transplants Data}
+\title{Recovery rate of CD34+ cells in stem cell transplants}
 \format{
 A data frame with 239 observations on 5 variables:
 \describe{
-\item{age}{integer. Patient age in years, from 18 to 71.}
-\item{gender}{factor with levels \code{F} (71 patients) and \code{M} (168 patients).}
-\item{rcd}{numeric. Recovery rate of CD34+ cells (response variable), from
-0.40 to 0.99.}
-\item{ageadj}{numeric. Adjusted age, equal to \code{pmax(age - 40, 0)}: 0 for
-patients aged 40 or younger and \code{age - 40} otherwise.}
-\item{chemo}{numeric. Chemotherapy indicator coded 0 (130 patients) or 1
+\item{age}{integer. Age in years, from 18 to 71.}
+\item{gender}{factor with levels \code{F} (71 patients) and \code{M} (168
+patients).}
+\item{rcd}{numeric. Recovery rate of CD34+ cells, from 0.40 to 0.99.}
+\item{ageadj}{numeric. Adjusted age, \code{pmax(age - 40, 0)}.}
+\item{chemo}{numeric. Chemotherapy indicator, 0 (130 patients) or 1
 (109 patients).}
 }
 }
 \source{
-Stem Cell Lab, Cross Cancer Institute, Alberta Health Services, Canada.
+Zhang, Qiu and Shi (2016).
 }
 \usage{
 sdac
 }
 \description{
-Data on Autologous Peripheral Blood Stem Cell Transplants from the Stem Cell
-Lab in the Cross Cancer Institute, Alberta Health Services. The dataset
-examines recovery rates of CD34+ cells after peripheral blood stem cell (PBSC)
-transplants.
-}
-\details{
-This dataset contains clinical data from autologous peripheral blood stem cell
-(PBSC) transplant patients treated at the Cross Cancer Institute, Alberta Health
-Services. CD34+ cells are hematopoietic stem and progenitor cells critical for
-successful transplantation and hematopoietic recovery.
-
-\strong{Clinical context:} Autologous PBSC transplantation is used to treat various
-hematological malignancies including multiple myeloma, non-Hodgkin's lymphoma,
-acute leukemia, and some solid tumors. The recovery rate of CD34+ cells is a
-crucial predictor of engraftment success and patient outcomes.
-
-The proportion of recovered CD34+ cells naturally falls in the interval (0, 1),
-making it ideal for proportional data regression modeling. Age effects are
-particularly important as older patients may show different recovery patterns.
-
-This dataset is particularly suitable for:
-\itemize{
-\item Simplex regression (original application by Zhang et al. 2016)
-\item Beta regression with variable dispersion
-\item Kumaraswamy regression for flexible distributional modeling
-}
+Recovery rate of CD34+ cells for 239 patients, with age, gender and a
+chemotherapy indicator.
 }
 \examples{
-\donttest{
-require(gkwreg)
-require(gkwdist)
-
 data(sdac)
 
-# Example 1: Basic Kumaraswamy regression
-# Mean recovery depends on age and chemotherapy protocol
-# Precision varies with age (older patients more variable)
-fit_kw <- gkwreg(
-  rcd ~ ageadj + chemo |
-    age,
-  data = sdac,
-  family = "kw"
-)
-summary(fit_kw)
-
-# Interpretation:
-# - Alpha (mean recovery): Depends on age-adjusted covariate and chemo protocol
-#   Different protocols show different baseline recovery rates
-#   G-CSF-only may differ from multi-day chemotherapy protocols
-# - Beta (precision): Raw age affects recovery variability
-#   Hypothesis: Older patients show more heterogeneous responses
-
-# Example 2: Include gender effects
-# Gender may influence stem cell recovery rates
-fit_kw_gender <- gkwreg(
-  rcd ~ ageadj + chemo + gender |
-    age + gender,
-  data = sdac,
-  family = "kw"
-)
-summary(fit_kw_gender)
-
-# Interpretation:
-# - Gender effects in both mean and precision
-# - Precision may differ between males and females
-
-# Test gender significance
-anova(fit_kw, fit_kw_gender)
-
-# Example 3: Exponentiated Kumaraswamy for extreme recovery patterns
-# Some patients show unusually high or low recovery (outliers)
-# Lambda parameter captures tail heaviness
-fit_ekw <- gkwreg(
-  rcd ~ ageadj + chemo + gender | # alpha: mean model
-    age + chemo | # beta: precision varies with age and protocol
-    chemo, # lambda: protocol affects extremity
-  data = sdac,
-  family = "ekw"
-)
-summary(fit_ekw)
-
-# Clinical interpretation:
-# - Lambda varies by chemotherapy protocol: Some protocols produce more
-#   extreme recovery patterns (very high or very low CD34+ counts)
-# - G-CSF-only vs multi-day protocols may differ in tail behavior
-# - Important for risk stratification and clinical decision-making
-
-# Test if extreme patterns differ by protocol
-anova(fit_kw_gender, fit_ekw)
-
-# Example 4: Interaction between age and protocol
-# Protocol effectiveness may vary with patient age
-fit_kw_interact <- gkwreg(
-  rcd ~ ageadj * chemo |
-    age * chemo,
-  data = sdac,
-  family = "kw"
-)
-summary(fit_kw_interact)
-
-# Interpretation:
-# - Interaction: Does protocol effectiveness decline with age?
-# - Critical for personalized treatment selection
-}
+# Recovery rate by adjusted age and chemotherapy
+fit <- gkwreg(rcd ~ ageadj + chemo, data = sdac, family = "kw")
+summary(fit)
 }
 \references{
 Zhang, P., Qiu, Z., and Shi, C. (2016). simplexreg: An R Package for

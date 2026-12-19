@@ -1,135 +1,44 @@
-#' @title Update and Re-fit a GKw Regression Model
+#' @title Update and refit a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Updates and (by default) re-fits a Generalized Kumaraswamy regression model.
-#' This method allows modification of the model formula, data, or other arguments
-#' without having to completely re-specify the model call. Supports formulas with
-#' up to 5 parts (alpha, beta, gamma, delta, lambda) using the \pkg{Formula} package.
+#' Changes the formula, the data or other arguments of the call of a fitted
+#' \code{"gkwreg"} model and, by default, fits the new model.
 #'
-#' @param object An object of class \code{"gkwreg"}, typically obtained from
+#' @param object An object of class \code{"gkwreg"}, the result of
 #'   \code{\link{gkwreg}}.
-#' @param formula. Changes to the formula. This is a formula where \code{.} refers
-#'   to the corresponding part of the old formula. For multi-part formulas
-#'   (e.g., \code{y ~ x1 | x2 | x3}), you can update each part separately using
-#'   the \code{|} separator.
-#' @param data. Optional. A new data frame in which to evaluate the updated model.
-#'   If omitted, the original data is used.
-#' @param ... Additional arguments to the call, or arguments with changed values.
-#'   Use \code{name = NULL} to remove an argument.
-#' @param evaluate Logical. If \code{TRUE} (default), the updated model is fitted.
-#'   If \code{FALSE}, the updated call is returned without fitting.
+#' @param formula. Changes to the formula, with \code{.} standing for the
+#'   corresponding part of the current formula. Parts are separated by
+#'   \code{|}, as in \code{\link{gkwreg}}; parts omitted at the end are kept.
+#' @param ... Arguments of \code{\link{gkwreg}} to add or to change, such as
+#'   \code{family} or \code{link}.
+#' @param data. Optional data frame that replaces the data of the fit.
+#' @param evaluate Logical. If \code{TRUE} (default), the new model is fitted;
+#'   if \code{FALSE}, the new call is returned.
 #'
 #' @details
-#' The \code{update} method allows you to modify a fitted model and re-fit it
-#' with the changes. The GKw regression model supports formulas with up to 5 parts:
-#' \code{y ~ model_alpha | model_beta | model_gamma | model_delta | model_lambda}
+#' Each formula part is updated on its own, as by
+#' \code{\link[stats]{update.formula}}: \code{. ~ . + x} adds \code{x} to the
+#' first part, \code{. ~ . | . + x} to the second, and \code{. ~ . - x | .}
+#' removes \code{x} from the first. The formula parts belong to the modeled
+#' parameters of the family in their order, so a change of \code{family} can
+#' change the parameter a part refers to.
 #'
-#' Each part can be updated independently using \code{.} to refer to the current
-#' specification:
-#' \itemize{
-#'   \item \code{. ~ . + x | . | . | . | .} - Add \code{x} to alpha only
-#'   \item \code{. ~ . | . + x | . | . | .} - Add \code{x} to beta only
-#'   \item \code{. ~ . | . | . + x | . | .} - Add \code{x} to gamma only
-#'   \item \code{. ~ . + x | . + x | . | . | .} - Add \code{x} to alpha and beta
-#'   \item \code{. ~ . - x | . | . | . | .} - Remove \code{x} from alpha
-#' }
+#' @return A fitted object of class \code{"gkwreg"}, or the call if
+#'   \code{evaluate = FALSE}.
 #'
-#' Omitting parts at the end is allowed (they default to \code{.}):
-#' \itemize{
-#'   \item \code{. ~ . + x | .} is equivalent to \code{. ~ . + x | . | . | . | .}
-#'   \item \code{. ~ . | . + x} is equivalent to \code{. ~ . | . + x | . | . | .}
-#' }
-#'
-#' @return If \code{evaluate = TRUE}, a new fitted model object of class
-#'   \code{"gkwreg"}. If \code{evaluate = FALSE}, an updated call.
-#'
-#' @author Lopes, J. E.
-#'
-#' @seealso \code{\link{gkwreg}}, \code{\link[stats]{update}},
-#'   \code{\link[Formula]{Formula}}
+#' @seealso \code{\link{gkwreg}}, \code{\link[stats]{update}}
 #'
 #' @examples
-#' \donttest{
-#' # Load example data
-#' require(gkwreg)
-#'
 #' data(GasolineYield)
+#' fit <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
 #'
-#' # EXAMPLE 1: Simple formulas (1 part - alpha only)
+#' # Add a term to the first part (alpha) and to the second part (beta)
+#' fit2 <- update(fit, . ~ . + batch)
+#' fit3 <- update(fit2, . ~ . | . + temp)
+#' formula(fit3)
 #'
-#' m1_0 <- gkwreg(yield ~ 1, data = GasolineYield, family = "kw")
-#' m1_1 <- update(m1_0, . ~ . + temp)
-#' m1_2 <- update(m1_1, . ~ . + batch)
-#' m1_3 <- update(m1_2, . ~ . - temp)
-#'
-#' anova(m1_0, m1_1, m1_2)
-#' AIC(m1_0, m1_1, m1_2, m1_3)
-#' BIC(m1_0, m1_1, m1_2, m1_3)
-#'
-#' # EXAMPLE 2: Two-part formulas (alpha | beta)
-#'
-#' # Start with intercept-only for both
-#' m2_0 <- gkwreg(yield ~ 1 | 1, data = GasolineYield, family = "kw")
-#'
-#' # Add temp to alpha
-#' m2_1 <- update(m2_0, . ~ . + temp | .)
-#'
-#' # Add batch to beta
-#' m2_2 <- update(m2_1, . ~ . | . + batch)
-#'
-#' # Add batch to alpha too
-#' m2_3 <- update(m2_2, . ~ . + batch | .)
-#'
-#' anova(m2_0, m2_1, m2_2, m2_3)
-#' AIC(m2_0, m2_1, m2_2, m2_3)
-#'
-#' # EXAMPLE 3: Three-part formulas (alpha | beta | gamma)
-#'
-#' m3_0 <- gkwreg(yield ~ 1,
-#'   data = GasolineYield,
-#'   family = "gkw",
-#'   control = gkw_control(method = "BFGS", maxit = 2000)
-#' )
-#'
-#' m3_1 <- update(m3_0, . ~ . + temp | . | .)
-#' m3_2 <- update(m3_1, . ~ . | . + batch | .)
-#' m3_3 <- update(m3_2, . ~ . | . | . + temp)
-#'
-#' anova(m3_0, m3_1, m3_2, m3_3)
-#'
-#' # EXAMPLE 4: Practical nested model comparison
-#'
-#' # Null model
-#' fit0 <- gkwreg(yield ~ 1,
-#'   data = GasolineYield,
-#'   family = "kw",
-#'   control = gkw_control(method = "BFGS", maxit = 2000)
-#' )
-#'
-#' # Add main effects to alpha
-#' fit1 <- update(fit0, . ~ . + temp)
-#' fit2 <- update(fit1, . ~ . + batch)
-#'
-#' # Model beta parameter
-#' fit3 <- update(fit2, . ~ . | temp)
-#' fit4 <- update(fit3, . ~ . | . + batch)
-#'
-#' # Full comparison
-#' anova(fit0, fit1, fit2, fit3, fit4)
-#' AIC(fit0, fit1, fit2, fit3, fit4)
-#' BIC(fit0, fit1, fit2, fit3, fit4)
-#'
-#' # EXAMPLE 5: Changing other parameters
-#'
-#' # Change family
-#' fit_gkw <- update(fit2, family = "gkw")
-#'
-#' # Change link function
-#' fit_logit <- update(fit2, link = list(alpha = "logit"))
-#'
-#' # View call without fitting
-#' update(fit2, . ~ . | . + temp, evaluate = FALSE)
-#' }
+#' # Another family, and the call without fitting
+#' update(fit2, family = "ekw", evaluate = FALSE)
 #'
 #' @importFrom stats getCall update.formula as.formula
 #' @importFrom Formula as.Formula
@@ -204,18 +113,12 @@ update.gkwreg <- function(object, formula., ..., data. = NULL, evaluate = TRUE) 
 }
 
 
-#' @title Update Multi-Part Formula (up to 5 parts)
+#' Update a Multi-Part Formula
 #'
-#' @description
-#' Internal function to update multi-part formulas for GKw models.
-#' Supports formulas with up to 5 parts: alpha | beta | gamma | delta | lambda.
-#'
-#' @param old Formula object or formula to update.
-#' @param new Formula specification for update.
-#'
-#' @return Updated formula as a Formula object or regular formula.
-#'
-#' @keywords internal
+#' @param old Formula of the fit.
+#' @param new Update specification, with up to five right-hand side parts.
+#' @return The updated formula: a \code{Formula} object when it has more than
+#'   one part, otherwise a formula.
 #' @noRd
 .update_multipart_formula <- function(old, new) {
   # Maximum number of RHS parts (alpha, beta, gamma, delta, lambda)
@@ -285,17 +188,12 @@ update.gkwreg <- function(object, formula., ..., data. = NULL, evaluate = TRUE) 
 }
 
 
-#' @title Parse Formula into Parts
+#' Split a Formula into Its Parts
 #'
-#' @description
-#' Internal function to parse a formula into LHS and RHS parts.
-#'
-#' @param f Formula to parse.
-#' @param max_parts Maximum number of RHS parts to extract.
-#'
-#' @return List with 'lhs' (character) and 'rhs' (character vector).
-#'
-#' @keywords internal
+#' @param f Formula.
+#' @param max_parts Number of right-hand side parts to return.
+#' @return A list with \code{lhs} (character) and \code{rhs} (character vector
+#'   of length \code{max_parts}, empty for parts not given).
 #' @noRd
 .parse_formula_parts <- function(f, max_parts = 5L) {
   # Convert to character
@@ -343,40 +241,25 @@ update.gkwreg <- function(object, formula., ..., data. = NULL, evaluate = TRUE) 
 }
 
 
-#' @title Extract Formula from GKw Regression Model
+#' @title Formula of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Extracts the model formula from a fitted Generalized Kumaraswamy regression
-#' model object. Properly handles formulas with up to 5 parts.
+#' Returns the formula of a fitted \code{"gkwreg"} model.
 #'
-#' @param x An object of class \code{"gkwreg"}.
-#' @param ... Currently not used.
+#' @param x An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}.
+#' @param ... Not used.
 #'
-#' @return The formula used to fit the model. For multi-part formulas, returns
-#'   an object of class \code{"Formula"}.
+#' @return The formula of the fit. A formula with more than one right-hand side
+#'   part is returned with class \code{"Formula"}.
 #'
-#' @author Lopes, J. E.
-#'
-#' @seealso \code{\link{gkwreg}}, \code{\link{update.gkwreg}}
+#' @seealso \code{\link{gkwreg}}, \code{\link{update.gkwreg}},
+#'   \code{\link{terms.gkwreg}}
 #'
 #' @examples
-#' \donttest{
 #' data(GasolineYield)
-#'
-#' # Simple formula
-#' fit1 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#' formula(fit1)
-#'
-#' # Two-part formula
-#' fit2 <- gkwreg(yield ~ temp | batch, data = GasolineYield, family = "kw")
-#' formula(fit2)
-#'
-#' # Five-part formula
-#' fit3 <- gkwreg(yield ~ temp | batch | temp | 1 | 1,
-#'   data = GasolineYield, family = "gkw"
-#' )
-#' formula(fit3)
-#' }
+#' fit <- gkwreg(yield ~ batch + temp | temp, data = GasolineYield, family = "kw")
+#' formula(fit)
 #'
 #' @importFrom stats formula
 #' @importFrom Formula as.Formula
@@ -421,29 +304,25 @@ formula.gkwreg <- function(x, ...) {
 }
 
 
-#' @title Extract Terms from GKw Regression Model
+#' @title Terms of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Extracts the terms of the model frame of a fitted Generalized Kumaraswamy
-#' regression model. They cover the response and the variables of all formula
-#' parts.
+#' Returns the terms of the model frame of a fitted \code{"gkwreg"} model,
+#' which cover the response and the variables of all formula parts.
 #'
-#' @param x An object of class \code{"gkwreg"}.
-#' @param ... Currently not used.
+#' @param x An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}.
+#' @param ... Not used.
 #'
 #' @return A terms object. The terms of the formula part of one parameter are
 #'   stored in the fit as \code{x$terms[[parameter]]}.
 #'
-#' @author Lopes, J. E.
-#'
 #' @seealso \code{\link{gkwreg}}, \code{\link{formula.gkwreg}}
 #'
 #' @examples
-#' \donttest{
 #' data(GasolineYield)
 #' fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 #' terms(fit)
-#' }
 #'
 #' @importFrom stats terms
 #' @method terms gkwreg
@@ -457,29 +336,25 @@ terms.gkwreg <- function(x, ...) {
 }
 
 
-#' @title Extract Model Frame from GKw Regression Model
+#' @title Model frame of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Extracts the model frame from a fitted Generalized Kumaraswamy regression
-#' model object.
+#' Returns the model frame of a fitted \code{"gkwreg"} model.
 #'
-#' @param formula An object of class \code{"gkwreg"}.
-#' @param ... Currently not used.
+#' @param formula An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}.
+#' @param ... Not used.
 #'
 #' @return A data frame with the response and the variables of all formula
 #'   parts, for the observations used in the fit. An error if the model was
 #'   fitted with \code{model = FALSE}.
 #'
-#' @author Lopes, J. E.
-#'
 #' @seealso \code{\link{gkwreg}}, \code{\link{model.matrix.gkwreg}}
 #'
 #' @examples
-#' \donttest{
 #' data(GasolineYield)
 #' fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 #' head(model.frame(fit))
-#' }
 #'
 #' @importFrom stats model.frame
 #' @method model.frame gkwreg
@@ -497,32 +372,30 @@ model.frame.gkwreg <- function(formula, ...) {
 }
 
 
-#' @title Extract Model Matrix from GKw Regression Model
+#' @title Design matrix of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Extracts the design matrix of one modeled parameter from a fitted
-#' Generalized Kumaraswamy regression model object.
+#' Returns the design matrix of one modeled parameter of a fitted
+#' \code{"gkwreg"} model.
 #'
-#' @param object An object of class \code{"gkwreg"}.
-#' @param part The modeled parameter whose design matrix is returned: a name
-#'   (e.g. \code{"beta"}) or an index into \code{object$param_names}. Default
-#'   is the first modeled parameter of the family.
-#' @param ... Currently not used.
+#' @param object An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}, fitted with \code{model = TRUE} (the default) or
+#'   \code{x = TRUE}.
+#' @param part The modeled parameter: a name (e.g. \code{"beta"}) or an index
+#'   into \code{object$param_names}. Default \code{1}, the first modeled
+#'   parameter of the family.
+#' @param ... Not used.
 #'
-#' @return The design matrix of the chosen parameter, with one row per
-#'   observation used in the fit.
-#'
-#' @author Lopes, J. E.
+#' @return The design matrix of the parameter, with one row per observation
+#'   used in the fit.
 #'
 #' @seealso \code{\link{gkwreg}}, \code{\link{model.frame.gkwreg}}
 #'
 #' @examples
-#' \donttest{
 #' data(GasolineYield)
 #' fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 #' head(model.matrix(fit))
 #' head(model.matrix(fit, part = "beta"))
-#' }
 #'
 #' @importFrom stats model.matrix model.frame
 #' @method model.matrix gkwreg
@@ -555,27 +428,23 @@ model.matrix.gkwreg <- function(object, part = 1L, ...) {
 }
 
 
-#' @title Get Call from GKw Regression Model
+#' @title Call of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Extracts the call that was used to fit a Generalized Kumaraswamy regression
-#' model.
+#' Returns the call that fitted a \code{"gkwreg"} model.
 #'
-#' @param x An object of class \code{"gkwreg"}.
-#' @param ... Currently not used.
+#' @param x An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}.
+#' @param ... Not used.
 #'
 #' @return The matched call.
-#'
-#' @author Lopes, J. E.
 #'
 #' @seealso \code{\link{gkwreg}}, \code{\link{update.gkwreg}}
 #'
 #' @examples
-#' \donttest{
 #' data(GasolineYield)
 #' fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 #' getCall(fit)
-#' }
 #'
 #' @importFrom stats getCall
 #' @method getCall gkwreg
@@ -593,27 +462,25 @@ getCall.gkwreg <- function(x, ...) {
 }
 
 
-#' @title Extract Family from GKw Regression Model
+#' @title Family of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Extracts the family specification from a fitted Generalized Kumaraswamy
-#' regression model object.
+#' Returns the name of the distribution family of a fitted \code{"gkwreg"}
+#' model.
 #'
-#' @param object An object of class \code{"gkwreg"}.
-#' @param ... Currently not used.
+#' @param object An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}.
+#' @param ... Not used.
 #'
-#' @return A character string indicating the family used in the model.
-#'
-#' @author Lopes, J. E.
+#' @return A character string: \code{"gkw"}, \code{"bkw"}, \code{"kkw"},
+#'   \code{"ekw"}, \code{"mc"}, \code{"kw"} or \code{"beta"}.
 #'
 #' @seealso \code{\link{gkwreg}}
 #'
 #' @examples
-#' \donttest{
 #' data(GasolineYield)
 #' fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 #' family(fit)
-#' }
 #'
 #' @importFrom stats family
 #' @method family gkwreg

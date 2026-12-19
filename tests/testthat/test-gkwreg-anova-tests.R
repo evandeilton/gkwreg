@@ -334,18 +334,15 @@ test_that("Test 25: First row has NA for comparison columns", {
 # EDGE CASES AND ERROR HANDLING
 # =============================================================================
 
-test_that("Test 26: Identical models produce zero deviance difference", {
-  # Test comparing identical models
-  # models <- setup_anova_models()
-
-  # Fit same model twice
+test_that("Test 26: Models with the same number of coefficients; no test is computed give no test", {
   fit_a <- gkwreg(y ~ x1, data = models$data, family = "kw")
   fit_b <- gkwreg(y ~ x1, data = models$data, family = "kw")
 
-  result <- anova(fit_a, fit_b)
+  expect_warning(result <- anova(fit_a, fit_b), "same number of coefficients; no test is computed")
 
-  expect_equal(result[2, "Deviance"], 0, tolerance = 1e-10)
   expect_equal(result[2, "Df"], 0)
+  expect_true(is.na(result[2, "Deviance"]))
+  expect_true(is.na(result[2, "Pr(>Chi)"]))
 })
 
 test_that("Test 27: Single model with test='Chisq' doesn't error", {
@@ -357,17 +354,13 @@ test_that("Test 27: Single model with test='Chisq' doesn't error", {
   )
 })
 
-test_that("Test 28: Non-nested models still produce output", {
-  # Test non-nested models (e.g., different predictors)
-  # models <- setup_anova_models()
-
+test_that("Test 28: Models with different predictors and equal size warn", {
   fit_x1 <- gkwreg(y ~ x1, data = models$data, family = "kw")
   fit_x2 <- gkwreg(y ~ x2, data = models$data, family = "kw")
 
-  # Should work but interpretation may be questionable
-  expect_no_error(
-    result <- anova(fit_x1, fit_x2)
-  )
+  expect_warning(result <- anova(fit_x1, fit_x2), "same number of coefficients; no test is computed")
+  expect_equal(nrow(result), 2)
+  expect_true(is.na(result[2, "Pr(>Chi)"]))
 })
 
 test_that("Test 29: Very similar models produce small deviance difference", {
@@ -536,10 +529,7 @@ test_that("Test 39: Results consistent with manual LRT calculation", {
 # SPECIAL CASES WITH DIFFERENT LINK FUNCTIONS
 # =============================================================================
 
-test_that("Test 40: Models with different link functions compared", {
-  # Test anova with different link specifications
-  # models <- setup_anova_models()
-
+test_that("Test 40: Models that differ only in a link give no test", {
   fit_log <- gkwreg(y ~ x1,
     data = models$data, family = "kw",
     link = "log"
@@ -549,10 +539,8 @@ test_that("Test 40: Models with different link functions compared", {
     link = list(alpha = "logit", beta = "log")
   )
 
-  # Should work (though models may not be nested in strict sense)
-  expect_no_error(
-    result <- anova(fit_log, fit_logit)
-  )
+  expect_warning(result <- anova(fit_log, fit_logit), "same number of coefficients; no test is computed")
+  expect_true(is.na(result[2, "Deviance"]))
 })
 
 test_that("Test 41: Same family, different complexity levels", {
@@ -591,4 +579,224 @@ test_that("Test 43: Empty model list handled gracefully", {
     anova(),
     regexp = ".*"
   )
+})
+
+# =============================================================================
+# SAME RESPONSE AND NESTING
+# =============================================================================
+
+test_that("Models with different numbers of observations are an error", {
+  fit_all <- gkwreg(y ~ x1, data = models$data, family = "kw")
+  fit_sub <- gkwreg(y ~ 1, data = models$data[-1, ], family = "kw")
+
+  expect_error(anova(fit_sub, fit_all), "same number of observations")
+  expect_error(lrtest(fit_sub, fit_all), "same number of observations")
+})
+
+test_that("Models with different response values are an error", {
+  other <- models$data
+  other$y <- rev(other$y)
+  fit_other <- gkwreg(y ~ 1, data = other, family = "kw")
+
+  expect_error(anova(fit_other, models$fit1), "same response values")
+  expect_error(lrtest(fit_other, models$fit1), "same response values")
+
+  # A response that differs in one value by one unit in the last place
+  fit_shift <- models$fit0
+  fit_shift$y[1] <- fit_shift$y[1] * (1 + .Machine$double.eps)
+  expect_error(anova(fit_shift, models$fit1), "same response values")
+})
+
+test_that("The response check uses the model frame when y is not stored", {
+  fit_frame <- gkwreg(y ~ 1, data = models$data, family = "kw", y = FALSE)
+  expect_no_warning(result <- anova(fit_frame, models$fit1))
+  expect_equal(
+    result[2, "Deviance"],
+    2 * (models$fit1$loglik - fit_frame$loglik)
+  )
+
+  other <- models$data
+  other$y <- rev(other$y)
+  fit_other <- gkwreg(y ~ 1, data = other, family = "kw", y = FALSE)
+  expect_error(anova(fit_other, models$fit1), "same response values")
+})
+
+test_that("Nested families are compared without warning", {
+  d <- models$data
+  fits <- lapply(
+    c(kw = "kw", ekw = "ekw", beta = "beta", mc = "mc"),
+    function(fam) gkwreg(y ~ x1, data = d, family = fam)
+  )
+
+  expect_no_warning(a <- anova(fits$kw, fits$ekw))
+  expect_equal(a[2, "Df"], 1)
+  expect_equal(a[2, "Deviance"], max(2 * (fits$ekw$loglik - fits$kw$loglik), 0))
+  expect_equal(
+    a[2, "Pr(>Chi)"],
+    pchisq(a[2, "Deviance"], df = 1, lower.tail = FALSE)
+  )
+
+  expect_no_warning(b <- anova(fits$beta, fits$mc))
+  expect_equal(b[2, "Df"], 1)
+  expect_false(is.na(b[2, "Pr(>Chi)"]))
+})
+
+test_that("The family nesting follows the modeled parameters", {
+  # Objects with the components the nesting rule reads
+  mock <- function(family) {
+    info <- gkwreg:::.get_family_param_info(family)
+    tt <- terms(~1)
+    structure(list(
+      family = family, param_names = info$names, fixed_params = info$fixed,
+      link = setNames(as.list(rep("log", length(info$names))), info$names),
+      link_scale = setNames(as.list(rep(NA_real_, length(info$names))), info$names),
+      terms = setNames(rep(list(tt), length(info$names)), info$names)
+    ), class = "gkwreg")
+  }
+  nested <- function(small, large) {
+    is.null(gkwreg:::.gkw_not_nested(mock(small), mock(large)))
+  }
+
+  expect_true(nested("kw", "ekw"))
+  expect_true(nested("ekw", "kkw"))
+  expect_true(nested("kkw", "gkw"))
+  expect_true(nested("kw", "bkw"))
+  expect_true(nested("bkw", "gkw"))
+  expect_true(nested("beta", "mc"))
+  expect_true(nested("beta", "bkw"))
+  expect_true(nested("mc", "gkw"))
+
+  expect_false(nested("kw", "beta"))
+  expect_false(nested("kw", "mc"))
+  expect_false(nested("ekw", "bkw"))
+  expect_false(nested("mc", "bkw"))
+  expect_false(nested("mc", "kkw"))
+  expect_false(nested("beta", "kkw"))
+})
+
+test_that("Families that are not nested give a warning and no p-value", {
+  d <- models$data
+  fit_kw <- gkwreg(y ~ x1, data = d, family = "kw")
+  fit_mc <- gkwreg(y ~ x1, data = d, family = "mc")
+
+  expect_warning(a <- anova(fit_kw, fit_mc), "not nested \\(family 'kw'")
+  expect_equal(a[2, "Df"], 1)
+  expect_equal(a[2, "Deviance"], 2 * (fit_mc$loglik - fit_kw$loglik))
+  expect_true(is.na(a[2, "Pr(>Chi)"]))
+
+  expect_warning(h <- lrtest(fit_kw, fit_mc), "not nested")
+  expect_true(is.na(h$p.value))
+})
+
+test_that("Linear predictors that are not contained give a warning", {
+  d <- models$data
+  fit_small <- gkwreg(y ~ x3, data = d, family = "kw")
+  fit_large <- gkwreg(y ~ x1 + x2, data = d, family = "kw")
+
+  expect_warning(a <- anova(fit_small, fit_large), "linear predictor of alpha")
+  expect_true(is.na(a[2, "Pr(>Chi)"]))
+
+  # Without model frames the term labels decide
+  fit_small0 <- gkwreg(y ~ x3, data = d, family = "kw", model = FALSE)
+  fit_large0 <- gkwreg(y ~ x1 + x2, data = d, family = "kw", model = FALSE)
+  expect_warning(anova(fit_small0, fit_large0), "linear predictor of alpha")
+  fit_nested0 <- gkwreg(y ~ x1, data = d, family = "kw", model = FALSE)
+  expect_no_warning(anova(fit_nested0, fit_large0))
+})
+
+test_that("Equal column spaces under different term labels are nested", {
+  d <- models$data
+  fit_small <- gkwreg(y ~ x1, data = d, family = "kw")
+  fit_large <- gkwreg(y ~ poly(x1, 2), data = d, family = "kw")
+
+  expect_no_warning(a <- anova(fit_small, fit_large))
+  expect_false(is.na(a[2, "Pr(>Chi)"]))
+})
+
+test_that("Different links of a shared parameter give a warning", {
+  d <- models$data
+  fit_log <- gkwreg(y ~ 1, data = d, family = "kw")
+  fit_logit <- gkwreg(y ~ x1, data = d, family = "kw", link = list(alpha = "logit"))
+
+  expect_warning(a <- anova(fit_log, fit_logit), "link of alpha differs")
+  expect_true(is.na(a[2, "Pr(>Chi)"]))
+})
+
+test_that("A decreasing log-likelihood gives a warning and no statistic", {
+  # The larger model with a log-likelihood below that of the smaller one
+  fit_low <- models$fit1
+  fit_low$loglik <- models$fit0$loglik - 1e-3
+
+  expect_warning(a <- anova(models$fit0, fit_low), "did not reach its maximum")
+  expect_true(is.na(a[2, "Deviance"]))
+  expect_true(is.na(a[2, "Pr(>Chi)"]))
+
+  expect_warning(h <- lrtest(models$fit0, fit_low), "did not reach its maximum")
+  expect_true(is.na(h$statistic))
+  expect_true(is.na(h$p.value))
+})
+
+test_that("A decrease within the tolerance gives a statistic of zero", {
+  fit_low <- models$fit1
+  fit_low$loglik <- models$fit0$loglik - 1e-7
+
+  expect_no_warning(a <- anova(models$fit0, fit_low))
+  expect_equal(a[2, "Deviance"], 0)
+  expect_equal(a[2, "Pr(>Chi)"], 1)
+
+  expect_no_warning(h <- lrtest(models$fit0, fit_low))
+  expect_equal(unname(h$statistic), 0)
+  expect_equal(h$p.value, 1)
+})
+
+test_that("lrtest agrees with anova and orders the models itself", {
+  h <- lrtest(models$fit2, models$fit0)
+  a <- anova(models$fit0, models$fit2)
+
+  expect_s3_class(h, "htest")
+  expect_equal(unname(h$statistic), a[2, "Deviance"])
+  expect_equal(unname(h$parameter), a[2, "Df"])
+  expect_equal(h$p.value, a[2, "Pr(>Chi)"])
+  expect_equal(h$data.name, "models$fit0 vs models$fit2")
+
+  expect_warning(h0 <- lrtest(models$fit1, models$fit1), "same number of coefficients; no test is computed")
+  expect_true(is.na(h0$statistic))
+})
+
+test_that("logLik, AIC, BIC and nobs count coefficients and observations", {
+  fit <- models$fit2
+  ll <- logLik(fit)
+  n <- nrow(models$data)
+  p <- length(coef(fit))
+
+  expect_equal(attr(ll, "df"), p)
+  expect_equal(attr(ll, "nobs"), n)
+  expect_equal(nobs(fit), n)
+  expect_equal(AIC(fit), -2 * as.numeric(ll) + 2 * p)
+  expect_equal(AIC(fit, k = 3), -2 * as.numeric(ll) + 3 * p)
+  expect_equal(BIC(fit), -2 * as.numeric(ll) + log(n) * p)
+
+  tab <- AIC(models$fit0, fit)
+  expect_equal(tab$df, c(length(coef(models$fit0)), p))
+  expect_equal(tab$AIC, c(AIC(models$fit0), AIC(fit)))
+})
+
+test_that("The heading names the formula and the family of each model", {
+  d <- models$data
+  fit_kw <- gkwreg(y ~ x1, data = d, family = "kw")
+  fit_ekw <- gkwreg(y ~ x1, data = d, family = "ekw")
+
+  expect_identical(
+    attr(anova(fit_kw, fit_ekw), "heading"),
+    c(
+      "Analysis of Deviance Table\n",
+      "Model 1: y ~ x1, family = \"kw\"",
+      "Model 2: y ~ x1, family = \"ekw\""
+    )
+  )
+  expect_identical(
+    attr(anova(models$fit0, models$fit2), "heading")[-1],
+    c("Model 1: y ~ 1, family = \"kw\"", "Model 2: y ~ x1 + x2, family = \"kw\"")
+  )
+  expect_output(print(anova(fit_kw, fit_ekw)), "Model 2: y ~ x1, family = \"ekw\"", fixed = TRUE)
 })

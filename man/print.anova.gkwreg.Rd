@@ -2,7 +2,7 @@
 % Please edit documentation in R/gkwreg-anova.R
 \name{print.anova.gkwreg}
 \alias{print.anova.gkwreg}
-\title{Print Method for ANOVA of GKw Models}
+\title{Print an analysis of deviance table}
 \usage{
 \method{print}{anova.gkwreg}(
   x,
@@ -13,28 +13,25 @@
 )
 }
 \arguments{
-\item{x}{An object of class \code{"anova.gkwreg"} from \code{\link{anova.gkwreg}}.}
+\item{x}{An object of class \code{"anova.gkwreg"}.}
 
-\item{digits}{Minimum number of significant digits to print. Default is
+\item{digits}{Number of decimal places of the deviances. Default
 \code{max(getOption("digits") - 2, 3)}.}
 
-\item{signif.stars}{Logical; if \code{TRUE} (default), significance stars are
-printed alongside p-values. Can be controlled globally via
-\code{options(show.signif.stars = FALSE)}.}
+\item{signif.stars}{Logical. If \code{TRUE}, p-values are marked with
+significance stars. Default \code{getOption("show.signif.stars", TRUE)}.}
 
-\item{dig.tst}{Number of digits for test statistics. Default is \code{digits}.}
+\item{dig.tst}{Number of significant digits of the p-values. Default
+\code{digits}.}
 
-\item{...}{Additional arguments (currently ignored).}
+\item{...}{Not used.}
 }
 \value{
 The object \code{x}, invisibly.
 }
 \description{
-Print method for analysis of deviance tables produced by \code{\link{anova.gkwreg}}.
+Prints the table returned by \code{\link{anova.gkwreg}}.
 }
 \seealso{
 \code{\link{anova.gkwreg}}
-}
-\author{
-Lopes, J. E.
 }

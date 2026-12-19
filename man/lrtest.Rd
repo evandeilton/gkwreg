@@ -2,55 +2,39 @@
 % Please edit documentation in R/gkwreg-anova.R
 \name{lrtest}
 \alias{lrtest}
-\title{Likelihood Ratio Test for Nested GKw Models}
+\title{Likelihood ratio test for two nested generalized Kumaraswamy regression models}
 \usage{
 lrtest(object, object2)
 }
 \arguments{
-\item{object}{A fitted model object of class \code{"gkwreg"} (the restricted model).}
-
-\item{object2}{A fitted model object of class \code{"gkwreg"} (the full model).}
+\item{object, object2}{Objects of class \code{"gkwreg"}, in any order; the
+model with fewer coefficients is the restricted one.}
 }
 \value{
-A list with class \code{"htest"} containing:
-\describe{
-\item{\code{statistic}}{The LRT test statistic}
-\item{\code{parameter}}{Degrees of freedom for the test}
-\item{\code{p.value}}{P-value from the chi-squared distribution}
-\item{\code{method}}{Description of the test}
-\item{\code{data.name}}{Names of the compared models}
-}
+An object of class \code{"htest"} with components \code{statistic}
+(the likelihood ratio statistic), \code{parameter} (the degrees of
+freedom), \code{p.value}, \code{method} and \code{data.name} (the names of
+the restricted and of the full model).
 }
 \description{
-Performs a likelihood ratio test to compare two nested Generalized Kumaraswamy
-regression models.
+Compares two nested \code{"gkwreg"} models, fitted to the same response, by a
+likelihood ratio test.
 }
 \details{
-This function performs a likelihood ratio test (LRT) to compare two nested
-models. The test statistic is:
-\deqn{LRT = 2(\ell_{\text{full}} - \ell_{\text{restricted}})}
-which follows a chi-squared distribution with degrees of freedom equal to
-the difference in the number of parameters.
-
-The models must be nested (one is a special case of the other) and fitted to
-the same data for the test to be valid.
+The statistic is \eqn{LR = 2(\ell_1 - \ell_0)}, with \eqn{\ell_0} and
+\eqn{\ell_1} the log-likelihoods of the restricted and of the full model,
+referred to the chi-squared distribution with degrees of freedom equal to the
+difference in the number of coefficients. The requirements on the two models,
+and the cases that give a warning and \code{NA} results, are those of
+\code{\link{anova.gkwreg}}.
 }
 \examples{
-\donttest{
 data(GasolineYield)
-
-# Fit nested models
-fit_restricted <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
-fit_full <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-
-# Likelihood ratio test
-lrtest(fit_restricted, fit_full)
-}
+fit1 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
+fit2 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+lrtest(fit1, fit2)
 
 }
 \seealso{
 \code{\link{anova.gkwreg}}
-}
-\author{
-Lopes, J. E.
 }

@@ -3,120 +3,57 @@
 \docType{data}
 \name{GasolineYield}
 \alias{GasolineYield}
-\title{Gasoline Yield from Crude Oil}
+\title{Gasoline yield from crude oil}
 \format{
 A data frame with 32 observations on 6 variables:
 \describe{
-\item{yield}{numeric. Proportion of crude oil converted to gasoline after
-distillation and fractionation (response variable), from 0.028 to 0.457.}
-\item{gravity}{numeric. Crude oil gravity in degrees API (American Petroleum
-Institute scale).}
-\item{pressure}{numeric. Vapor pressure of crude oil in pounds per square
-inch (psi).}
-\item{temp10}{numeric. Temperature in degrees Fahrenheit at which 10\\% of
+\item{yield}{numeric. Proportion of crude oil converted to gasoline, from
+0.028 to 0.457.}
+\item{gravity}{numeric. Crude oil gravity (degrees API).}
+\item{pressure}{numeric. Vapor pressure of the crude oil (psi).}
+\item{temp10}{numeric. Temperature (degrees F) at which 10\\% of the
 crude oil has vaporized.}
-\item{temp}{numeric. Temperature in degrees Fahrenheit at which all gasoline
-has vaporized (end point).}
-\item{batch}{factor with levels \code{1} to \code{10}. Batch indicator distinguishing
-the 10 different crude oils used in the experiment.}
+\item{temp}{numeric. Temperature (degrees F) at which all gasoline has
+vaporized.}
+\item{batch}{factor with levels \code{1} to \code{10}, one per crude oil, defined
+by the values of \code{gravity}, \code{pressure} and \code{temp10}. The factor
+carries treatment contrasts with level \code{10} as the reference.}
 }
 }
 \source{
-Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
-original source is Prater (1956).
+Prater (1956). The data frame is a copy of \code{GasolineYield} in package
+\pkg{betareg} (Cribari-Neto and Zeileis, 2010), which is distributed under
+GPL-2 | GPL-3.
 }
 \usage{
 GasolineYield
 }
 \description{
-Operational data on the proportion of crude oil converted to gasoline after
-distillation and fractionation processes.
+Proportion of crude oil converted to gasoline after distillation and
+fractionation, for 32 runs on ten crude oils.
 }
 \details{
-This dataset was collected by Prater (1956) to study gasoline yield from crude
-oil. The dependent variable is the proportion of crude oil after distillation
-and fractionation. Atkinson (1985) analyzed this dataset using linear
-regression and noted that there is "indication that the error distribution is
-not quite symmetrical, giving rise to some unduly large and small residuals".
-
-The dataset contains 32 observations. It has been noted (Daniel and Wood, 1971,
-Chapter 8) that there are only ten sets of values of the first three
-explanatory variables which correspond to ten different crudes subjected to
-experimentally controlled distillation conditions. These conditions are captured
-in variable \code{batch} and the data were ordered according to the ascending order
-of \code{temp10}.
+The three crude oil properties take only ten distinct combinations
+(Daniel and Wood, 1971), which \code{batch} labels in increasing order of
+\code{temp10}. Ferrari and Cribari-Neto (2004) model \code{yield} by beta regression
+on \code{batch} and \code{temp}.
 }
 \examples{
-\donttest{
-require(gkwreg)
-require(gkwdist)
-
 data(GasolineYield)
 
-# Example 1: Kumaraswamy regression with batch effects
-# Model mean yield as function of batch and temperature
-# Allow precision to vary with temperature (heteroscedasticity)
-fit_kw <- gkwreg(yield ~ batch + temp | temp,
-  data = GasolineYield,
-  family = "kw"
-)
-summary(fit_kw)
-
-# Interpretation:
-# - Alpha (mean): Different batches have different baseline yields
-#   Temperature affects yield transformation
-# - Beta (precision): Higher temperatures may produce more variable yields
-
-# Example 2: Full model with all physical-chemical properties
-fit_kw_full <- gkwreg(
-  yield ~ gravity + pressure + temp10 + temp |
-    temp10 + temp,
-  data = GasolineYield,
-  family = "kw"
-)
-summary(fit_kw_full)
-
-# Interpretation:
-# - Mean model captures effects of crude oil properties
-# - Precision varies with vaporization temperatures
-
-# Example 3: Exponentiated Kumaraswamy for extreme yields
-# Some batches may produce unusually high/low yields
-fit_ekw <- gkwreg(
-  yield ~ batch + temp | # alpha: batch effects
-    temp | # beta: temperature precision
-    batch, # lambda: batch-specific tail behavior
-  data = GasolineYield,
-  family = "ekw"
-)
-summary(fit_ekw)
-
-# Interpretation:
-# - Lambda varies by batch: Some crude oils have more extreme
-#   yield distributions (heavy tails for very high/low yields)
-
-# Model comparison: Does tail flexibility improve fit?
-anova(fit_kw, fit_ekw)
-
-# Diagnostic plots
-par(mfrow = c(2, 2))
-plot(fit_kw)
-par(mfrow = c(1, 1))
-}
+# Kumaraswamy regression with a batch effect and the end-point temperature
+fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+summary(fit)
 }
 \references{
-Atkinson, A.C. (1985). \emph{Plots, Transformations and Regression: An
-Introduction to Graphical Methods of Diagnostic Regression Analysis}. New York:
-Oxford University Press.
-
 Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
 \emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
 \doi{10.18637/jss.v034.i02}
 
-Daniel, C., and Wood, F.S. (1971). \emph{Fitting Equations to Data}. New York:
-John Wiley and Sons.
+Daniel, C., and Wood, F.S. (1971). \emph{Fitting Equations to Data}. New
+York: John Wiley and Sons.
 
-Ferrari, S.L.P., and Cribari-Neto, F. (2004). Beta Regression for Modeling
+Ferrari, S.L.P., and Cribari-Neto, F. (2004). Beta Regression for Modelling
 Rates and Proportions. \emph{Journal of Applied Statistics}, \strong{31}(7),
 799--815.
 

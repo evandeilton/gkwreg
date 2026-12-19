@@ -2,120 +2,67 @@
 % Please edit documentation in R/gkwreg-methods.R
 \name{summary.gkwreg}
 \alias{summary.gkwreg}
-\title{Summary Method for Generalized Kumaraswamy Regression Models}
+\title{Summary of a generalized Kumaraswamy regression model}
 \usage{
 \method{summary}{gkwreg}(object, conf.level = 0.95, ...)
 }
 \arguments{
-\item{object}{An object of class \code{"gkwreg"}, typically the result of a
-call to \code{\link{gkwreg}}.}
+\item{object}{An object of class \code{"gkwreg"}, the result of
+\code{\link{gkwreg}}.}
 
-\item{conf.level}{Numeric. The desired confidence level for constructing
-confidence intervals for the regression coefficients. Default is 0.95.}
+\item{conf.level}{Confidence level of the intervals. Default \code{0.95}.}
 
-\item{...}{Additional arguments, currently ignored by this method.}
+\item{...}{Not used.}
 }
 \value{
-An object of class \code{"summary.gkwreg"}, which is a list containing
-the following components:
-\item{call}{The original function call that created the \code{object}.}
-\item{family}{Character string specifying the distribution family.}
-\item{coefficients}{A data frame (matrix) containing the coefficient estimates,
-standard errors, z-values, and p-values.}
-\item{conf.int}{A matrix with the lower and upper bounds of the Wald
-confidence intervals for the coefficients, with column names such as
-\code{"2.5 \%"} and \code{"97.5 \%"}; \code{NULL} if standard errors are
-not available.}
-\item{link}{A list of character strings specifying the link functions used.}
-\item{fitted_parameters}{A list containing the mean values of the estimated
-distribution parameters.}
-\item{residuals}{A numeric vector with the summary of the response
-residuals, named \code{Min}, \code{1Q}, \code{Median}, \code{Mean},
-\code{3Q} and \code{Max}.}
-\item{nobs}{Number of observations used in the fit.}
-\item{npar}{Total number of estimated regression coefficients.}
-\item{df.residual}{Residual degrees of freedom.}
-\item{loglik}{The maximized log-likelihood value.}
-\item{aic}{Akaike Information Criterion.}
-\item{bic}{Bayesian Information Criterion.}
-\item{rmse}{Root Mean Squared Error of the residuals.}
-\item{efron_r2}{Efron's pseudo-R-squared value.}
-\item{mean_absolute_error}{Mean Absolute Error of the residuals.}
-\item{convergence}{Logical: \code{TRUE} if the optimizer converged to a
-finite log-likelihood.}
-\item{iterations}{Number of optimizer iterations; \code{NA} for the
-\code{optim} methods, which do not count iterations.}
-\item{conf.level}{The confidence level used for calculating intervals.}
+An object of class \code{"summary.gkwreg"}: a list with components
+\item{call}{The call of the fit.}
+\item{family}{The family.}
+\item{coefficients}{A data frame with the columns \code{Estimate},
+\code{Std. Error}, \code{z value} and \code{Pr(>|z|)}.}
+\item{conf.int}{A matrix with the limits of the confidence intervals, with
+column names such as \code{"2.5 \%"} and \code{"97.5 \%"}, or
+\code{NULL}.}
+\item{link}{Named list with the link of every modeled parameter.}
+\item{fitted_parameters}{Named list with the mean over the observations of
+each distribution parameter.}
+\item{residuals}{Named numeric vector with \code{Min}, \code{1Q},
+\code{Median}, \code{Mean}, \code{3Q} and \code{Max} of the response
+residuals.}
+\item{nobs, npar, df.residual}{Number of observations, number of
+coefficients and their difference.}
+\item{loglik, aic, bic}{Log-likelihood and information criteria.}
+\item{rmse, efron_r2, mean_absolute_error}{Root mean squared error, Efron's
+pseudo R-squared and mean absolute error of the response residuals.}
+\item{convergence}{\code{TRUE} if the optimizer converged to a finite
+log-likelihood.}
+\item{iterations}{Number of optimizer iterations; \code{NA} for
+\code{method = "BFGS"}.}
+\item{conf.level}{The confidence level.}
 }
 \description{
-Computes and returns a detailed statistical summary for a fitted Generalized
-Kumaraswamy (GKw) regression model object of class \code{"gkwreg"}.
+Computes the coefficient table, Wald confidence intervals and fit statistics
+of a fitted \code{"gkwreg"} model.
 }
 \details{
-This method provides a comprehensive summary of the fitted \code{gkwreg} model.
-It calculates z-values and p-values for the regression coefficients based on
-the estimated standard errors (if available) and computes confidence intervals
-at the specified \code{conf.level}. The summary includes:
-\itemize{
-\item The model call.
-\item The distribution family used.
-\item A table of coefficients including estimates, standard errors, z-values,
-and p-values. Note: Significance stars are typically added by the
-corresponding \code{print.summary.gkwreg} method.
-\item Wald confidence intervals for the coefficients, with columns named
-as in \code{\link[stats]{confint}} (\code{"2.5 \%"} and \code{"97.5 \%"}
-for \code{conf.level = 0.95}).
-\item Link functions used for each parameter.
-\item Mean values of the fitted distribution parameters (\eqn{\alpha, \beta, \gamma, \delta, \lambda}).
-\item A summary of the response residuals (observed minus fitted mean),
-named \code{Min}, \code{1Q}, \code{Median}, \code{Mean}, \code{3Q} and
-\code{Max}.
-\item Key model fit statistics (Log-likelihood, AIC, BIC, RMSE, Efron's R^2).
-\item Information about model convergence and optimizer iterations.
-}
-If standard errors were not computed (e.g., \code{hessian = FALSE} in the
-original \code{gkwreg} call), the coefficient table will only contain estimates,
-and confidence intervals will not be available.
+The z values are the estimates divided by their standard errors and the
+p-values are two-sided, from the standard normal distribution. The
+confidence intervals are estimate \eqn{\pm} normal quantile times standard
+error. For a model fitted with \code{hessian = FALSE} in
+\code{\link{gkw_control}}, the coefficient table has the estimates only and
+\code{conf.int} is \code{NULL}.
 }
 \examples{
-\donttest{
-set.seed(123)
-n <- 100
-x1 <- runif(n, -2, 2)
-x2 <- rnorm(n)
-alpha_coef <- c(0.8, 0.3, -0.2)
-beta_coef <- c(1.2, -0.4, 0.1)
-eta_alpha <- alpha_coef[1] + alpha_coef[2] * x1 + alpha_coef[3] * x2
-eta_beta <- beta_coef[1] + beta_coef[2] * x1 + beta_coef[3] * x2
-alpha_true <- exp(eta_alpha)
-beta_true <- exp(eta_beta)
-# Use stats::rbeta as a placeholder if rkw is unavailable
-y <- stats::rbeta(n, shape1 = alpha_true, shape2 = beta_true)
-y <- pmax(pmin(y, 1 - 1e-7), 1e-7)
-df <- data.frame(y = y, x1 = x1, x2 = x2)
-
-# Fit a Kumaraswamy regression model
-kw_reg <- gkwreg(y ~ x1 + x2 | x1 + x2, data = df, family = "kw")
-
-# Generate detailed summary using the summary method
-summary_kw <- summary(kw_reg)
-
-# Print the summary object (uses print.summary.gkwreg)
-print(summary_kw)
-
-# Extract coefficient table directly from the summary object
-coef_table <- coef(summary_kw) # Equivalent to summary_kw$coefficients
-print(coef_table)
-}
+data(GasolineYield)
+fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+s <- summary(fit)
+s
+s$coefficients
 
 }
 \seealso{
 \code{\link{gkwreg}}, \code{\link{print.summary.gkwreg}},
-\code{\link[stats]{coef}}, \code{\link[stats]{confint}}
-}
-\author{
-Lopes, J. E.
+\code{\link{confint.gkwreg}}
 }
 \keyword{models}
 \keyword{regression}
-\keyword{summary}

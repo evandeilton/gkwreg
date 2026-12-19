@@ -3,125 +3,58 @@
 \docType{data}
 \name{LossAversion}
 \alias{LossAversion}
-\title{(No) Myopic Loss Aversion in Adolescents}
+\title{Investments of adolescents in a myopic loss aversion experiment}
 \format{
 A data frame with 570 observations on 7 variables:
 \describe{
-\item{invest}{numeric. Average proportion of tokens invested across all 9
-rounds of the experiment (response variable), from 0 to 1. Both boundary
-values occur (8 zeros and 30 ones).}
-\item{gender}{factor with levels \code{female}, \code{female/male} and \code{male}. Gender
-of the player (or team of players).}
-\item{male}{factor with levels \code{no} and \code{yes}. Was (at least one of) the
-player(s) male (in the team)?}
-\item{age}{numeric. Age in years (averaged for teams), from 11.1 to 21.1.}
-\item{treatment}{factor with levels \code{long} and \code{short}. Type of treatment.}
+\item{invest}{numeric. Proportion of tokens invested, averaged over the
+9 rounds, from 0 to 1; 8 values are 0 and 30 are 1.}
+\item{gender}{factor with levels \code{female}, \code{female/male} and \code{male}.
+Gender of the player or of the team.}
+\item{male}{factor with levels \code{no} and \code{yes}. Is at least one player
+male?}
+\item{age}{numeric. Age in years (team average), from 11.1 to 21.1.}
+\item{treatment}{factor with levels \code{long} and \code{short}. Evaluation
+horizon.}
 \item{grade}{factor with levels \code{6-8} and \code{10-12}. School grades of the
-player(s).}
-\item{arrangement}{factor with levels \code{single} and \code{team}. Is the player a
-single player or a team of two?}
+players.}
+\item{arrangement}{factor with levels \code{single} and \code{team}.}
 }
 }
 \source{
-Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
-data were collected by Matthias Sutter and Daniela Glätzle-Rützler, Universität
-Innsbruck.
+Glätzle-Rützler et al. (2015); data collected by Matthias Sutter and
+Daniela Glätzle-Rützler, Universität Innsbruck. The data frame is a copy
+of \code{LossAversion} in package \pkg{betareg} (Cribari-Neto and Zeileis,
+2010), which is distributed under GPL-2 | GPL-3.
 }
 \usage{
 LossAversion
 }
 \description{
-Data from a behavioral economics experiment assessing the extent of myopic loss
-aversion among adolescents (mostly aged 11 to 19). The experiment tests whether
-short-term investment horizons lead to more conservative investment behavior.
+Average proportion of tokens invested in a lottery by 570 high-school
+students or teams of two, under a short and a long evaluation horizon.
 }
 \details{
-The data were collected by Matthias Sutter and Daniela Glätzle-Rützler
-(Universität Innsbruck) in an experiment with high-school students in Tyrol,
-Austria (Schwaz and Innsbruck). The experiment tests the theory of myopic loss
-aversion, which proposes that investors with shorter evaluation periods are more
-loss-averse and thus invest less in risky assets.
+In each of 9 rounds a player could invest 0 to 100 tokens in a lottery
+that returned 100 plus 2.5 times the investment with probability 1/3 and
+100 minus the investment with probability 2/3. The investment could be
+changed in every round (\code{short}) or only in rounds 1, 4 and 7 (\code{long}).
+The experiment took place in Schwaz and Innsbruck, Tyrol, Austria
+(Glätzle-Rützler et al., 2015).
 
-In each of 9 rounds the students could invest X tokens (0 to 100) in a
-lottery that paid 100 + 2.5 X tokens with probability 1/3 and 100 - X tokens
-with probability 2/3. Investments could be modified in every round (treatment
-\code{short}) or only in rounds 1, 4 and 7 (treatment \code{long}). Decisions were made
-alone or in teams of two. Here the investments are averaged across the 9
-rounds for each player or team.
-
-The literature on adults suggests lower investments in the short treatment
-(myopia) and higher investments for teams, for male players and with
-increasing age. See Glätzle-Rützler et al. (2015) for the original analysis.
+\code{\link{gkwreg}} needs a response in the open interval (0, 1), so the
+38 observations with \code{invest} equal to 0 or 1 have to be excluded or
+transformed.
 }
 \examples{
-\donttest{
-require(gkwreg)
-require(gkwdist)
-
 data(LossAversion)
-# Control bounds
 
-LossAversion$invest <- with(
-  LossAversion,
-  ifelse(invest <= 0, 0.000001,
-    ifelse(invest >= 1, 0.999999, invest)
-  )
+# Investments strictly between 0 and 1
+fit <- gkwreg(
+  invest ~ grade * (arrangement + age) + male | arrangement + male + grade,
+  data = LossAversion, subset = invest > 0 & invest < 1, family = "kw"
 )
-# Example 1: Test for myopic loss aversion
-# Do short-term players invest less? (They shouldn't, per Sutter et al.)
-fit_kw <- gkwreg(
-  invest ~ arrangement + age + male + grade |
-    arrangement + male,
-  data = LossAversion,
-  family = "kw"
-)
-summary(fit_kw)
-
-# Interpretation:
-# - Alpha: Effect of investment horizon (arrangement) on mean investment
-#   Age and gender effects on risk-taking
-# - Beta: Precision varies by horizon and gender
-#   (some groups more consistent than others)
-
-# Example 2: Interaction effects
-# Does the horizon effect differ by age/grade?
-fit_kw_interact <- gkwreg(
-  invest ~ grade * (arrangement + age) + male |
-    arrangement + male + grade,
-  data = LossAversion,
-  family = "kw"
-)
-summary(fit_kw_interact)
-
-# Interpretation:
-# - Grade × arrangement interaction tests if myopic loss aversion
-#   emerges differently at different developmental stages
-
-# Example 3: Extended-support for boundary observations
-# Some students invest 0\% or 100\% of tokens
-# Original 'invest' variable may include exact 0 and 1 values
-fit_xbx <- gkwreg(
-  invest ~ grade * (arrangement + age) + male |
-    arrangement + male + grade,
-  data = LossAversion,
-  family = "kw" # Note: for true [0,1] support, use extended-support models
-)
-summary(fit_xbx)
-
-# Interpretation:
-# - Model accommodates extreme risk-taking (all-in or all-out strategies)
-
-# Compare models
-anova(fit_kw, fit_kw_interact)
-
-# Visualization: Investment by horizon
-boxplot(invest ~ arrangement,
-  data = LossAversion,
-  xlab = "Investment Horizon", ylab = "Proportion Invested",
-  main = "No Myopic Loss Aversion in Adolescents",
-  col = c("lightblue", "lightgreen", "lightyellow")
-)
-}
+summary(fit)
 }
 \references{
 Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.

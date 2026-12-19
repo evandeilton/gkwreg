@@ -1,93 +1,89 @@
-#' @title Analysis of Deviance for GKw Regression Models
+#' @title Analysis of deviance for generalized Kumaraswamy regression models
 #'
 #' @description
-#' Computes an analysis of deviance table for one or more fitted Generalized
-#' Kumaraswamy (GKw) regression model objects. When multiple models are provided,
-#' likelihood ratio tests are performed to compare nested models.
+#' Returns the deviance of one fitted \code{"gkwreg"} model or compares two or
+#' more nested models by likelihood ratio tests.
 #'
-#' @param object An object of class \code{"gkwreg"}, typically obtained from
+#' @param object An object of class \code{"gkwreg"}, the result of
 #'   \code{\link{gkwreg}}.
-#' @param ... Additional objects of class \code{"gkwreg"} for model comparison.
-#'   Models must be nested and fitted to the same dataset.
-#' @param test A character string specifying the test statistic to use. Currently
-#'   only \code{"Chisq"} (default) is supported, which performs likelihood ratio
-#'   tests. Can also be \code{"none"} for no tests.
+#' @param ... Further \code{"gkwreg"} objects, fitted to the same response.
+#' @param test Character string: \code{"Chisq"} (default) adds the p-values of
+#'   the likelihood ratio tests, \code{"none"} omits them.
 #'
 #' @details
-#' When a single model is provided, the function returns a table showing the
-#' residual degrees of freedom and deviance.
+#' The deviance of a model is \eqn{-2} times its maximized log-likelihood.
+#' The heading of the table gives the formula and the family of each model.
 #'
-#' When multiple models are provided, the function compares them using likelihood
-#' ratio tests (LRT). Models are automatically ordered by their complexity
-#' (degrees of freedom). The LRT statistic is computed as:
-#' \deqn{LRT = 2(\ell_1 - \ell_0)}
-#' where \eqn{\ell_1} is the log-likelihood of the more complex model and
-#' \eqn{\ell_0} is the log-likelihood of the simpler (nested) model. Under the
-#' null hypothesis that the simpler model is adequate, the LRT statistic follows
-#' a chi-squared distribution with degrees of freedom equal to the difference in
-#' the number of parameters between the models.
+#' With several models, the rows are ordered by the number of coefficients and
+#' each model is compared with the one before it. The statistic is
+#' \deqn{LR = 2(\ell_1 - \ell_0),}
+#' with \eqn{\ell_0} and \eqn{\ell_1} the log-likelihoods of the smaller and of
+#' the larger model, referred to the chi-squared distribution with degrees of
+#' freedom equal to the difference in the number of coefficients.
 #'
-#' \strong{Important}: This method assumes that the models being compared are
-#' nested (i.e., one model is a special case of the other) and fitted to the
-#' same data. Comparing non-nested models or models fitted to different datasets
-#' will produce unreliable results. Use \code{\link{AIC}} or \code{\link{BIC}}
-#' for comparing non-nested models.
+#' All models must have the same number of observations and, where the fits
+#' store them, exactly equal response values; otherwise the call is an error.
 #'
-#' The deviance is defined as \eqn{-2 \times \text{log-likelihood}}. For models
-#' fitted by maximum likelihood, smaller (more negative) deviances indicate
-#' better fit. Note that deviance can be negative when the log-likelihood is
-#' positive, which occurs when density values exceed 1 (common in continuous
-#' distributions on bounded intervals). What matters for inference is the
-#' \emph{change} in deviance between models, which should be positive when
-#' the more complex model fits better.
+#' Two models are taken as nested when
+#' \itemize{
+#'   \item the modeled parameters of the family of the smaller model are among
+#'     those of the larger model. Every family fixes the parameters it does not
+#'     model at \eqn{\alpha = 1}, \eqn{\beta = 1}, \eqn{\gamma = 1},
+#'     \eqn{\delta = 0} and \eqn{\lambda = 1}, which gives the relations
+#'     kw in ekw in kkw in gkw, kw in bkw in gkw, beta in mc in gkw and
+#'     beta in bkw;
+#'   \item each parameter modeled by both has the same link and link scale, and
+#'     the columns of its design matrix in the smaller model lie in the column
+#'     space of its design matrix in the larger model (without stored model
+#'     frames or design matrices, the term labels and intercepts are compared);
+#'   \item a bounded link of a parameter modeled only by the larger model has a
+#'     scale above the value the smaller family fixes.
+#' }
+#' A comparison gives a warning and \code{NA} results in three cases: models
+#' with the same number of coefficients (\code{Deviance} and p-value \code{NA});
+#' models that are not nested by the rules above (p-value \code{NA}); and a
+#' log-likelihood that decreases by more than \eqn{10^{-6}} from the smaller to
+#' the larger model, which means that the models are not nested or that a fit
+#' did not reach its maximum (\code{Deviance} and p-value \code{NA}). A decrease
+#' of at most \eqn{10^{-6}} gives a statistic of 0.
 #'
-#' @return An object of class \code{c("anova.gkwreg", "anova", "data.frame")},
-#'   with the following columns:
+#' A family that fixes \eqn{\delta = 0} (kw, ekw) lies on the boundary of the
+#' parameter space of a family that models \eqn{\delta}; the chi-squared
+#' reference distribution is then conservative.
+#'
+#' @return An object of class \code{c("anova.gkwreg", "anova", "data.frame")}
+#'   with one row per model and the columns
 #'   \describe{
-#'     \item{\code{Resid. Df}}{Residual degrees of freedom}
-#'     \item{\code{Resid. Dev}}{Residual deviance (-2 × log-likelihood)}
-#'     \item{\code{Df}}{Change in degrees of freedom (for model comparisons)}
-#'     \item{\code{Deviance}}{Change in deviance (for model comparisons)}
-#'     \item{\code{Pr(>Chi)}}{P-value from the chi-squared test (if \code{test = "Chisq"})}
+#'     \item{\code{Resid. Df}}{Number of observations minus number of
+#'       coefficients.}
+#'     \item{\code{Resid. Dev}}{Deviance.}
+#'     \item{\code{Df}}{Difference in the number of coefficients from the
+#'       previous row (several models only).}
+#'     \item{\code{Deviance}}{Likelihood ratio statistic against the previous
+#'       row (several models only).}
+#'     \item{\code{Pr(>Chi)}}{P-value (several models and
+#'       \code{test = "Chisq"} only).}
 #'   }
-#'
-#' @author Lopes, J. E.
 #'
 #' @references
 #' Wilks, S. S. (1938). The large-sample distribution of the likelihood ratio
 #' for testing composite hypotheses. \emph{The Annals of Mathematical Statistics},
 #' \strong{9}(1), 60--62. \doi{10.1214/aoms/1177732360}
 #'
-#' Pawitan, Y. (2001). \emph{In All Likelihood: Statistical Modelling and
-#' Inference Using Likelihood}. Oxford University Press.
-#'
-#' @seealso \code{\link{gkwreg}}, \code{\link{logLik.gkwreg}}, \code{\link{AIC.gkwreg}},
-#'   \code{\link{BIC.gkwreg}}, \code{\link{lrtest}}
+#' @seealso \code{\link{lrtest}}, \code{\link{AIC.gkwreg}},
+#'   \code{\link{logLik.gkwreg}}, \code{\link{gkwreg}}
 #'
 #' @examples
-#' \donttest{
-#' # Load example data
 #' data(GasolineYield)
+#' fit1 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
+#' fit2 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+#' fit3 <- gkwreg(yield ~ temp, data = GasolineYield, family = "ekw")
 #'
-#' # Fit a series of nested models
-#' fit1 <- gkwreg(yield ~ 1, data = GasolineYield, family = "kw")
-#' fit2 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
-#' fit3 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+#' anova(fit2)
+#' anova(fit1, fit2)
 #'
-#' # ANOVA table for single model
-#' anova(fit3)
-#'
-#' # Compare nested models using likelihood ratio tests
-#' anova(fit1, fit2, fit3)
-#' #> Model 1 vs 2: Adding temperature is highly significant (p < 0.001)
-#' #> Model 2 vs 3: Adding batch is highly significant (p < 0.001)
-#'
-#' # Compare two models
-#' anova(fit2, fit3, test = "Chisq")
-#'
-#' # Suppress test statistics
-#' anova(fit1, fit2, fit3, test = "none")
-#' }
+#' # Nested families: kw against ekw
+#' anova(fit1, fit3)
 #'
 #' @importFrom stats pchisq anova
 #' @method anova gkwreg
@@ -169,125 +165,255 @@ anova.gkwreg <- function(object, ..., test = c("Chisq", "none")) {
 }
 
 
-#' @keywords internal
+# A log-likelihood may fall by this much as parameters are added before the
+# comparison is reported as not nested or not maximized
+.gkw_lrt_tol <- 1e-6
+
+
+#' Response Stored in a Fitted Model
+#'
+#' @param object A \code{gkwreg} object.
+#' @return The response as an unnamed numeric vector, or \code{NULL} when the
+#'   fit stores neither the response nor the model frame.
 #' @noRd
-.anova_multiple_gkwreg <- function(models, model_names, test) {
-  n_models <- length(models)
+.gkw_stored_response <- function(object) {
+  y <- object$y
+  if (is.null(y) && !is.null(object$model)) {
+    y <- stats::model.response(object$model)
+  }
+  if (is.null(y)) NULL else as.vector(y)
+}
 
-  # Extract log-likelihoods and df
-  logliks <- lapply(models, logLik)
 
-  # Get number of observations for each model (use numeric, not integer)
-  nobs_vec <- vapply(logliks, function(ll) {
-    as.numeric(attr(ll, "nobs"))
-  }, FUN.VALUE = numeric(1L))
-
-  # Check that all models use the same number of observations
-  if (length(unique(nobs_vec)) > 1L) {
-    warning("models are not all fitted to the same number of observations",
+#' Check that Models Are Fitted to the Same Response
+#'
+#' Stops when the numbers of observations differ or when the stored responses
+#' are not exactly equal; a likelihood ratio needs the same response values.
+#'
+#' @param models List of \code{gkwreg} objects.
+#' @return \code{NULL}, invisibly.
+#' @noRd
+.gkw_check_same_response <- function(models) {
+  n <- vapply(models, function(m) as.numeric(nobs(m)), numeric(1L))
+  if (length(unique(n)) > 1L) {
+    stop("models are not all fitted to the same number of observations (",
+      paste(n, collapse = ", "), ")",
       call. = FALSE
     )
   }
-  nobs <- nobs_vec[1L]
 
-  # Get degrees of freedom (number of parameters) - use numeric
-  df_model <- vapply(logliks, function(ll) {
-    as.numeric(attr(ll, "df"))
-  }, FUN.VALUE = numeric(1L))
+  # Responses are compared exactly, for the models that store them
+  responses <- Filter(Negate(is.null), lapply(models, .gkw_stored_response))
+  for (y in responses[-1L]) {
+    if (!isTRUE(all(y == responses[[1L]]))) {
+      stop("models are not all fitted to the same response values",
+        call. = FALSE
+      )
+    }
+  }
+  invisible(NULL)
+}
 
-  # Get log-likelihood values
-  ll_vals <- vapply(logliks, as.numeric, FUN.VALUE = numeric(1L))
 
-  # Calculate deviances
-  deviances <- -2 * ll_vals
+#' Is the Linear Predictor of One Model Contained in That of Another
+#'
+#' @param small,large \code{gkwreg} objects fitted to the same observations.
+#' @param param Name of a parameter modeled by both.
+#' @return \code{TRUE} if the columns of the design matrix of \code{small}
+#'   lie in the column space of that of \code{large}. Without stored model
+#'   frames or design matrices the term labels and intercepts are compared.
+#' @noRd
+.gkw_part_contained <- function(small, large, param) {
+  X <- tryCatch(
+    list(model.matrix(small, param), model.matrix(large, param)),
+    error = function(e) NULL
+  )
+  if (!is.null(X) && nrow(X[[1L]]) == nrow(X[[2L]])) {
+    # Appending the smaller design must not raise the rank of the larger one
+    return(qr(cbind(X[[2L]], X[[1L]]))$rank == qr(X[[2L]])$rank)
+  }
 
-  # Calculate residual df
-  df_resid <- nobs - df_model
+  # Term labels with the variables of an interaction in a fixed order
+  term_labels <- function(tt) {
+    vapply(strsplit(attr(tt, "term.labels"), ":", fixed = TRUE), function(v) {
+      paste(sort(v), collapse = ":")
+    }, character(1L))
+  }
+  ts <- small$terms[[param]]
+  tl <- large$terms[[param]]
+  all(term_labels(ts) %in% term_labels(tl)) &&
+    attr(ts, "intercept") <= attr(tl, "intercept")
+}
 
-  # Order models by complexity (df)
-  ord <- order(df_model)
+
+#' Reason Why One Model Is Not Nested in Another
+#'
+#' Every family fixes the parameters it does not model at the same values
+#' (alpha = 1, beta = 1, gamma = 1, delta = 0, lambda = 1), so a family is
+#' nested in another when its modeled parameters are a subset of the other's.
+#'
+#' @param small,large \code{gkwreg} objects, \code{small} with fewer
+#'   coefficients.
+#' @return \code{NULL} if \code{small} is nested in \code{large}, otherwise a
+#'   character string with the reason.
+#' @noRd
+.gkw_not_nested <- function(small, large) {
+  shared <- small$param_names
+  if (!all(shared %in% large$param_names)) {
+    return(paste0(
+      "family '", small$family, "' is not nested in family '",
+      large$family, "'"
+    ))
+  }
+
+  for (p in shared) {
+    if (!identical(small$link[[p]], large$link[[p]]) ||
+      !identical(small$link_scale[[p]], large$link_scale[[p]])) {
+      return(paste0("the link of ", p, " differs"))
+    }
+    if (!.gkw_part_contained(small, large, p)) {
+      return(paste0(
+        "the linear predictor of ", p,
+        " in the smaller model is not contained in that of the larger model"
+      ))
+    }
+  }
+
+  # A bounded link reaches the value the smaller family fixes only below
+  # its scale
+  for (p in setdiff(large$param_names, shared)) {
+    scale <- large$link_scale[[p]]
+    if (!is.na(scale) && scale <= small$fixed_params[[p]]) {
+      return(paste0(
+        "the link scale of ", p, " excludes the value fixed by family '",
+        small$family, "'"
+      ))
+    }
+  }
+
+  NULL
+}
+
+
+#' Likelihood Ratio Comparison of Two Models
+#'
+#' @param small,large \code{gkwreg} objects fitted to the same response,
+#'   ordered by number of coefficients.
+#' @param names Character vector with the two model names, for the warnings.
+#' @return A list with \code{df} (difference in the number of coefficients),
+#'   \code{statistic} and \code{p.value}. The statistic is \code{NA} for
+#'   models with the same number of coefficients and for a log-likelihood
+#'   that falls by more than \code{.gkw_lrt_tol}; a smaller fall gives 0. The
+#'   p-value is \code{NA} whenever the statistic is, and for models that are
+#'   not nested.
+#' @noRd
+.gkw_lrt <- function(small, large, names) {
+  df <- large$npar - small$npar
+  ll_diff <- as.numeric(logLik(large)) - as.numeric(logLik(small))
+  pair <- paste0("'", names[1L], "' and '", names[2L], "'")
+
+  if (df == 0) {
+    warning("the models have the same number of coefficients; no test is ",
+      "computed",
+      call. = FALSE
+    )
+    return(list(df = df, statistic = NA_real_, p.value = NA_real_))
+  }
+
+  reason <- .gkw_not_nested(small, large)
+  if (!is.null(reason)) {
+    warning("models ", pair, " are not nested (", reason,
+      "); no p-value is computed",
+      call. = FALSE
+    )
+    return(list(df = df, statistic = 2 * ll_diff, p.value = NA_real_))
+  }
+
+  if (ll_diff < -.gkw_lrt_tol) {
+    warning("the log-likelihood of ", pair, " decreases as parameters are ",
+      "added: the models are not nested or a fit did not reach its maximum; ",
+      "no test is computed",
+      call. = FALSE
+    )
+    return(list(df = df, statistic = NA_real_, p.value = NA_real_))
+  }
+
+  # A fall within the tolerance is numerical noise: the statistic is zero
+  statistic <- max(2 * ll_diff, 0)
+  list(
+    df = df, statistic = statistic,
+    p.value = pchisq(statistic, df = df, lower.tail = FALSE)
+  )
+}
+
+
+#' @keywords internal
+#' @noRd
+.anova_multiple_gkwreg <- function(models, model_names, test) {
+  .gkw_check_same_response(models)
+
+  # Models from the fewest to the most coefficients
+  npar <- vapply(models, function(m) as.numeric(m$npar), numeric(1L))
+  ord <- order(npar)
+  models <- models[ord]
   model_names <- model_names[ord]
-  df_model <- df_model[ord]
-  df_resid <- df_resid[ord]
-  deviances <- deviances[ord]
-  ll_vals <- ll_vals[ord]
+  n_models <- length(models)
 
-  # Calculate differences
-  df_diff <- c(NA, diff(df_model))
-  dev_diff <- c(NA, -diff(deviances)) # Negative because deviance decreases
+  deviances <- vapply(models, function(m) -2 * as.numeric(logLik(m)), numeric(1L))
+  df_resid <- vapply(models, function(m) as.numeric(nobs(m)), numeric(1L)) - npar[ord]
 
-  # Initialize result data frame
+  # Each model against the one before it
+  df_diff <- dev_diff <- pvals <- rep(NA_real_, n_models)
+  for (i in seq_len(n_models)[-1L]) {
+    lrt <- .gkw_lrt(models[[i - 1L]], models[[i]], model_names[c(i - 1L, i)])
+    df_diff[i] <- lrt$df
+    dev_diff[i] <- lrt$statistic
+    pvals[i] <- lrt$p.value
+  }
+
   result <- data.frame(
     "Resid. Df" = df_resid,
     "Resid. Dev" = deviances,
     "Df" = df_diff,
     "Deviance" = dev_diff,
     check.names = FALSE,
-    row.names = model_names,
+    row.names = make.unique(model_names),
     stringsAsFactors = FALSE
   )
-
-  # Add test statistics if requested
   if (test == "Chisq") {
-    # Calculate p-values from chi-squared distribution
-    pvals <- rep(NA_real_, n_models)
-
-    for (i in 2:n_models) {
-      if (!is.na(df_diff[i]) && df_diff[i] > 0 && !is.na(dev_diff[i])) {
-        if (dev_diff[i] >= 0) {
-          pvals[i] <- pchisq(dev_diff[i], df = df_diff[i], lower.tail = FALSE)
-        } else {
-          pvals[i] <- NA_real_
-          warning("negative deviance change detected; models may not be nested",
-            call. = FALSE
-          )
-        }
-      }
-    }
-
     result[["Pr(>Chi)"]] <- pvals
   }
 
-  # Add heading
+  # Heading with the formula and the family of each model
   heading <- c("Analysis of Deviance Table\n")
-
-  # Add model formulas
-  for (i in seq_along(models)) {
-    formula_str <- if (!is.null(models[[ord[i]]]$formula)) {
-      deparse(models[[ord[i]]]$formula)
-    } else if (!is.null(models[[ord[i]]]$call)) {
-      deparse(models[[ord[i]]]$call)
-    } else {
-      "Unknown"
-    }
-    heading <- c(heading, paste0("Model ", i, ": ", formula_str))
+  for (i in seq_len(n_models)) {
+    heading <- c(heading, paste0(
+      "Model ", i, ": ",
+      paste(deparse(formula(models[[i]])), collapse = " "),
+      ", family = \"", models[[i]]$family, "\""
+    ))
   }
-
   attr(result, "heading") <- heading
 
-  # Set class - note the specific class first
   class(result) <- c("anova.gkwreg", "anova", "data.frame")
-
-  return(result)
+  result
 }
 
-#' @title Print Method for ANOVA of GKw Models
+#' @title Print an analysis of deviance table
 #'
 #' @description
-#' Print method for analysis of deviance tables produced by \code{\link{anova.gkwreg}}.
+#' Prints the table returned by \code{\link{anova.gkwreg}}.
 #'
-#' @param x An object of class \code{"anova.gkwreg"} from \code{\link{anova.gkwreg}}.
-#' @param digits Minimum number of significant digits to print. Default is
+#' @param x An object of class \code{"anova.gkwreg"}.
+#' @param digits Number of decimal places of the deviances. Default
 #'   \code{max(getOption("digits") - 2, 3)}.
-#' @param signif.stars Logical; if \code{TRUE} (default), significance stars are
-#'   printed alongside p-values. Can be controlled globally via
-#'   \code{options(show.signif.stars = FALSE)}.
-#' @param dig.tst Number of digits for test statistics. Default is \code{digits}.
-#' @param ... Additional arguments (currently ignored).
+#' @param signif.stars Logical. If \code{TRUE}, p-values are marked with
+#'   significance stars. Default \code{getOption("show.signif.stars", TRUE)}.
+#' @param dig.tst Number of significant digits of the p-values. Default
+#'   \code{digits}.
+#' @param ... Not used.
 #'
 #' @return The object \code{x}, invisibly.
-#'
-#' @author Lopes, J. E.
 #'
 #' @seealso \code{\link{anova.gkwreg}}
 #'
@@ -363,121 +489,61 @@ print.anova.gkwreg <- function(x, digits = max(getOption("digits") - 2L, 3L),
 }
 
 
-#' @title Likelihood Ratio Test for Nested GKw Models
+#' @title Likelihood ratio test for two nested generalized Kumaraswamy regression models
 #'
 #' @description
-#' Performs a likelihood ratio test to compare two nested Generalized Kumaraswamy
-#' regression models.
+#' Compares two nested \code{"gkwreg"} models, fitted to the same response, by a
+#' likelihood ratio test.
 #'
-#' @param object A fitted model object of class \code{"gkwreg"} (the restricted model).
-#' @param object2 A fitted model object of class \code{"gkwreg"} (the full model).
+#' @param object,object2 Objects of class \code{"gkwreg"}, in any order; the
+#'   model with fewer coefficients is the restricted one.
 #'
 #' @details
-#' This function performs a likelihood ratio test (LRT) to compare two nested
-#' models. The test statistic is:
-#' \deqn{LRT = 2(\ell_{\text{full}} - \ell_{\text{restricted}})}
-#' which follows a chi-squared distribution with degrees of freedom equal to
-#' the difference in the number of parameters.
+#' The statistic is \eqn{LR = 2(\ell_1 - \ell_0)}, with \eqn{\ell_0} and
+#' \eqn{\ell_1} the log-likelihoods of the restricted and of the full model,
+#' referred to the chi-squared distribution with degrees of freedom equal to the
+#' difference in the number of coefficients. The requirements on the two models,
+#' and the cases that give a warning and \code{NA} results, are those of
+#' \code{\link{anova.gkwreg}}.
 #'
-#' The models must be nested (one is a special case of the other) and fitted to
-#' the same data for the test to be valid.
-#'
-#' @return A list with class \code{"htest"} containing:
-#'   \describe{
-#'     \item{\code{statistic}}{The LRT test statistic}
-#'     \item{\code{parameter}}{Degrees of freedom for the test}
-#'     \item{\code{p.value}}{P-value from the chi-squared distribution}
-#'     \item{\code{method}}{Description of the test}
-#'     \item{\code{data.name}}{Names of the compared models}
-#'   }
-#'
-#' @author Lopes, J. E.
+#' @return An object of class \code{"htest"} with components \code{statistic}
+#'   (the likelihood ratio statistic), \code{parameter} (the degrees of
+#'   freedom), \code{p.value}, \code{method} and \code{data.name} (the names of
+#'   the restricted and of the full model).
 #'
 #' @seealso \code{\link{anova.gkwreg}}
 #'
 #' @examples
-#' \donttest{
 #' data(GasolineYield)
-#'
-#' # Fit nested models
-#' fit_restricted <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
-#' fit_full <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#'
-#' # Likelihood ratio test
-#' lrtest(fit_restricted, fit_full)
-#' }
+#' fit1 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
+#' fit2 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+#' lrtest(fit1, fit2)
 #'
 #' @importFrom stats pchisq
 #' @export
 lrtest <- function(object, object2) {
-  # Check classes
   if (!inherits(object, "gkwreg") || !inherits(object2, "gkwreg")) {
     stop("both 'object' and 'object2' must be of class 'gkwreg'", call. = FALSE)
   }
 
-  # Get log-likelihoods
-  ll1 <- logLik(object)
-  ll2 <- logLik(object2)
-
-  # Get degrees of freedom
-  df1 <- attr(ll1, "df")
-  df2 <- attr(ll2, "df")
-
-  # Check number of observations
-  nobs1 <- attr(ll1, "nobs")
-  nobs2 <- attr(ll2, "nobs")
-
-  if (nobs1 != nobs2) {
-    warning("models are not fitted to the same number of observations",
-      call. = FALSE
-    )
-  }
-
-  # Determine which is the restricted model
-  if (df1 > df2) {
-    # Swap models
-    temp <- ll1
-    ll1 <- ll2
-    ll2 <- temp
-    temp <- df1
-    df1 <- df2
-    df2 <- temp
-    temp_name <- deparse(substitute(object))
-    object_name <- deparse(substitute(object2))
-    object2_name <- temp_name
-  } else {
-    object_name <- deparse(substitute(object))
-    object2_name <- deparse(substitute(object2))
-  }
-
-  # Calculate test statistic
-  lr_stat <- 2 * (as.numeric(ll2) - as.numeric(ll1))
-  df_diff <- df2 - df1
-
-  # Check for negative LRT
-  if (lr_stat < 0) {
-    warning("negative LRT statistic; models may not be nested or have convergence issues",
-      call. = FALSE
-    )
-  }
-
-  # Calculate p-value
-  p_value <- if (lr_stat >= 0 && df_diff > 0) {
-    pchisq(lr_stat, df = df_diff, lower.tail = FALSE)
-  } else {
-    NA_real_
-  }
-
-  # Create result
-  result <- list(
-    statistic = c(LRT = lr_stat),
-    parameter = c(df = df_diff),
-    p.value = p_value,
-    method = "Likelihood Ratio Test for Nested GKw Models",
-    data.name = paste(object_name, "vs", object2_name)
+  models <- list(object, object2)
+  model_names <- c(
+    paste(deparse(substitute(object)), collapse = " "),
+    paste(deparse(substitute(object2)), collapse = " ")
   )
+  .gkw_check_same_response(models)
 
+  # The model with fewer coefficients is the restricted one
+  ord <- order(c(object$npar, object2$npar))
+  lrt <- .gkw_lrt(models[[ord[1L]]], models[[ord[2L]]], model_names[ord])
+
+  result <- list(
+    statistic = c(LRT = lrt$statistic),
+    parameter = c(df = lrt$df),
+    p.value = lrt$p.value,
+    method = "Likelihood Ratio Test for Nested GKw Models",
+    data.name = paste(model_names[ord], collapse = " vs ")
+  )
   class(result) <- "htest"
-
-  return(result)
+  result
 }

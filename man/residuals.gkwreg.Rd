@@ -2,7 +2,7 @@
 % Please edit documentation in R/gkwreg-residuals.R
 \name{residuals.gkwreg}
 \alias{residuals.gkwreg}
-\title{Residuals of a Generalized Kumaraswamy Regression Model}
+\title{Residuals of a generalized Kumaraswamy regression model}
 \usage{
 \method{residuals}{gkwreg}(
   object,
@@ -21,7 +21,8 @@
 \item{...}{Not used; any argument passed here is an error.}
 }
 \value{
-A numeric vector with one residual per observation of the fit.
+A numeric vector with one residual per observation of the fit;
+\code{NA}, with a warning, where the residual cannot be computed.
 }
 \description{
 Computes response, quantile, Cox-Snell or Pearson residuals of a fitted
@@ -43,7 +44,6 @@ values.}
 }
 }
 \examples{
-\donttest{
 data(FoodExpenditure)
 fit <- gkwreg(I(food / income) ~ income + persons | persons,
   data = FoodExpenditure, family = "kw"
@@ -53,7 +53,6 @@ head(residuals(fit))
 r <- residuals(fit, type = "quantile")
 qqnorm(r)
 qqline(r)
-}
 
 }
 \references{

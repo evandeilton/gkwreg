@@ -1,4 +1,4 @@
-# gkwreg — pkgdown: tema claro, fonte Ubuntu
+# gkwreg website: light theme, Ubuntu fonts
 
 url: https://evandeilton.github.io/gkwreg/
 
@@ -33,3 +33,60 @@ logo:
   src: man/figures/gkwreg.png
   alt: "gkwreg logo"
   width: 120px
+
+reference:
+  - title: Model fitting
+    desc: Fit a regression model and set the optimizer.
+    contents:
+      - gkwreg
+      - gkw_control
+  - title: Summaries and inference
+    desc: Coefficients, standard errors, confidence intervals and printing.
+    contents:
+      - summary.gkwreg
+      - print.gkwreg
+      - coef.gkwreg
+      - vcov.gkwreg
+      - confint.gkwreg
+  - title: Prediction
+    desc: Fitted values and predictions for new data.
+    contents:
+      - fitted.gkwreg
+      - predict.gkwreg
+  - title: Residuals and diagnostics
+    contents:
+      - residuals.gkwreg
+      - plot.gkwreg
+  - title: Model comparison
+    desc: Likelihood, information criteria and tests of nested models.
+    contents:
+      - logLik.gkwreg
+      - AIC.gkwreg
+      - BIC.gkwreg
+      - nobs.gkwreg
+      - anova.gkwreg
+      - print.anova.gkwreg
+      - lrtest
+  - title: Model components
+    desc: Formula, family, model frame and refitting.
+    contents:
+      - formula.gkwreg
+      - terms.gkwreg
+      - model.frame.gkwreg
+      - model.matrix.gkwreg
+      - family.gkwreg
+      - getCall.gkwreg
+      - update.gkwreg
+  - title: Datasets
+    contents:
+      - has_keyword("datasets")
+
+articles:
+  - title: Get started
+    navbar: ~
+    contents:
+      - gkwreg
+  - title: Studies
+    navbar: Studies
+    contents:
+      - articles/gkwreg-vs-betareg

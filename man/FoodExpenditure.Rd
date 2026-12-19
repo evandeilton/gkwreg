@@ -3,121 +3,50 @@
 \docType{data}
 \name{FoodExpenditure}
 \alias{FoodExpenditure}
-\title{Proportion of Household Income Spent on Food}
+\title{Household food expenditure and income}
 \format{
 A data frame with 38 observations on 3 variables:
 \describe{
 \item{food}{numeric. Household expenditure on food.}
 \item{income}{numeric. Household income.}
-\item{persons}{integer. Number of persons living in the household (1 to 7).}
+\item{persons}{integer. Number of persons in the household, from 1 to 7.}
 }
 }
 \source{
-Taken from the \pkg{betareg} package (Cribari-Neto and Zeileis, 2010). The
-original source is Griffiths et al. (1993, Table 15.4).
+Griffiths et al. (1993, Table 15.4). The data frame is a copy of
+\code{FoodExpenditure} in package \pkg{betareg} (Cribari-Neto and Zeileis,
+2010), which is distributed under GPL-2 | GPL-3.
 }
 \usage{
 FoodExpenditure
 }
 \description{
-Data on food expenditure and income for a random sample of 38 households in
-a large U.S. city. The quantity of interest is the proportion of income spent
-on food as a function of income and household size.
+Food expenditure, income and size of 38 households. The usual response is
+the proportion of income spent on food, \code{food / income}.
 }
 \details{
-This classic econometric dataset was taken from Griffiths et al. (1993, Table
-15.4) who cite Leser (1963) as the original source. The data are used to model
-Engel curves, which describe how household expenditure on a particular good or
-service varies with household income.
-
-The response variable of interest is typically \code{food/income}, the proportion
-of income spent on food, which lies in (0, 1); it ranges from 0.108 to 0.561
-in these data.
+The proportion \code{food / income} ranges from 0.108 to 0.561. Ferrari and
+Cribari-Neto (2004) model it by beta regression on \code{income} and \code{persons}.
 }
 \examples{
-\donttest{
-require(gkwreg)
-require(gkwdist)
-
 data(FoodExpenditure)
-FoodExpenditure$prop <- FoodExpenditure$food / FoodExpenditure$income
 
-# Example 1: Basic Kumaraswamy regression
-# Proportion spent on food decreases with income (Engel's law)
-# Larger households spend more on food
-fit_kw <- gkwreg(prop ~ income + persons,
-  data = FoodExpenditure,
-  family = "kw"
+# Share of income spent on food; household size also enters beta
+fit <- gkwreg(I(food / income) ~ income + persons | persons,
+  data = FoodExpenditure, family = "kw"
 )
-summary(fit_kw)
-
-# Interpretation:
-# - Alpha: Negative income effect (Engel's law)
-#   Positive household size effect
-# - Beta: Constant precision (homoscedastic model)
-
-# Example 2: Heteroscedastic model
-# Variability in food proportion may differ by income and household size
-fit_kw_hetero <- gkwreg(
-  prop ~ income + persons |
-    income + persons,
-  data = FoodExpenditure,
-  family = "kw"
-)
-summary(fit_kw_hetero)
-
-# Interpretation:
-# - Beta: Precision varies with both income and household size
-#   Wealthier or larger households may show different spending variability
-
-# Test for heteroscedasticity
-anova(fit_kw, fit_kw_hetero)
-
-# Example 3: Exponentiated Kumaraswamy for extreme spending patterns
-# Some households may have unusual food spending (very frugal or lavish)
-fit_ekw <- gkwreg(
-  prop ~ income + persons | # alpha
-    persons | # beta: household size affects precision
-    income, # lambda: income affects extremity
-  data = FoodExpenditure,
-  family = "ekw"
-)
-summary(fit_ekw)
-
-# Interpretation:
-# - Lambda: Income level affects tail behavior
-#   Rich households may show more extreme (unusual) spending patterns
-
-# Visualization: Engel curve
-plot(prop ~ income,
-  data = FoodExpenditure,
-  xlab = "Annual Income ($)", ylab = "Proportion Spent on Food",
-  main = "Engel Curve for Food Expenditure"
-)
-# Add fitted values
-FoodExpenditure$fitted_kw <- fitted(fit_kw)
-points(FoodExpenditure$income, FoodExpenditure$fitted_kw,
-  col = "blue", pch = 19, cex = 0.8
-)
-legend("topright",
-  legend = c("Observed", "Fitted"),
-  col = c("black", "blue"), pch = c(1, 19)
-)
-}
+summary(fit)
 }
 \references{
 Cribari-Neto, F., and Zeileis, A. (2010). Beta Regression in R.
 \emph{Journal of Statistical Software}, \strong{34}(2), 1--24.
 \doi{10.18637/jss.v034.i02}
 
-Ferrari, S.L.P., and Cribari-Neto, F. (2004). Beta Regression for Modeling
+Ferrari, S.L.P., and Cribari-Neto, F. (2004). Beta Regression for Modelling
 Rates and Proportions. \emph{Journal of Applied Statistics}, \strong{31}(7),
 799--815.
 
 Griffiths, W.E., Hill, R.C., and Judge, G.G. (1993). \emph{Learning and
 Practicing Econometrics}. New York: John Wiley and Sons.
-
-Leser, C.E.V. (1963). Forms of Engel Functions. \emph{Econometrica},
-\strong{31}(4), 694--703.
 }
 \keyword{datasets}

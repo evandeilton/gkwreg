@@ -2,14 +2,15 @@
 % Please edit documentation in R/gkwreg-other-methods.R
 \name{model.frame.gkwreg}
 \alias{model.frame.gkwreg}
-\title{Extract Model Frame from GKw Regression Model}
+\title{Model frame of a generalized Kumaraswamy regression model}
 \usage{
 \method{model.frame}{gkwreg}(formula, ...)
 }
 \arguments{
-\item{formula}{An object of class \code{"gkwreg"}.}
+\item{formula}{An object of class \code{"gkwreg"}, the result of
+\code{\link{gkwreg}}.}
 
-\item{...}{Currently not used.}
+\item{...}{Not used.}
 }
 \value{
 A data frame with the response and the variables of all formula
@@ -17,20 +18,14 @@ parts, for the observations used in the fit. An error if the model was
 fitted with \code{model = FALSE}.
 }
 \description{
-Extracts the model frame from a fitted Generalized Kumaraswamy regression
-model object.
+Returns the model frame of a fitted \code{"gkwreg"} model.
 }
 \examples{
-\donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 head(model.frame(fit))
-}
 
 }
 \seealso{
 \code{\link{gkwreg}}, \code{\link{model.matrix.gkwreg}}
-}
-\author{
-Lopes, J. E.
 }

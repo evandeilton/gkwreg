@@ -1,44 +1,35 @@
-#' @title Print Method for Generalized Kumaraswamy Regression Models
+#' @title Print a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Print method for objects of class \code{"gkwreg"}. Provides a concise summary
-#' of the fitted model.
+#' Prints the call, the coefficients and the main fit statistics of a fitted
+#' \code{"gkwreg"} model.
 #'
-#' @param x An object of class \code{"gkwreg"}, typically obtained from
+#' @param x An object of class \code{"gkwreg"}, the result of
 #'   \code{\link{gkwreg}}.
-#' @param digits Minimum number of significant digits to print. Default is
+#' @param digits Number of significant digits. Default
 #'   \code{max(3, getOption("digits") - 3)}.
-#' @param ... Additional arguments passed to or from other methods.
+#' @param ... Not used.
 #'
 #' @details
-#' The print method shows the call, the quartiles of the response residuals
-#' (observed minus fitted mean), the coefficient estimates, the link functions,
-#' the number of observations and residual degrees of freedom, the deviance
-#' (\eqn{-2} times the log-likelihood), AIC, log-likelihood, BIC, Efron's
-#' pseudo R-squared and the RMSE.
+#' The output shows the call, the quartiles of the response residuals (observed
+#' minus fitted mean), the coefficients, the link functions, the number of
+#' observations and residual degrees of freedom, the deviance (\eqn{-2} times
+#' the log-likelihood), AIC, log-likelihood, BIC, Efron's pseudo R-squared and
+#' the root mean squared error.
 #'
-#' The last lines report the optimizer: the number of iterations when the
-#' optimizer counts them (\code{nlminb}) and the number of objective function
-#' evaluations otherwise. A fit that did not converge is flagged with
-#' \code{"Warning: Algorithm did not converge"} followed by the optimizer
-#' message. For standard errors and significance tests, use
-#' \code{\link{summary.gkwreg}}.
+#' The last lines give the number of optimizer iterations (\code{nlminb}) or of
+#' objective function evaluations (\code{BFGS}). A fit that did not converge is
+#' marked with \code{"Warning: Algorithm did not converge"} and the optimizer
+#' message.
 #'
 #' @return The object \code{x}, invisibly.
-#'
-#' @author Lopes, J. E.
 #'
 #' @seealso \code{\link{gkwreg}}, \code{\link{summary.gkwreg}}
 #'
 #' @examples
-#' \donttest{
 #' data(GasolineYield)
 #' fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#' print(fit)
-#'
-#' # With more digits
-#' print(fit, digits = 5)
-#' }
+#' print(fit, digits = 4)
 #'
 #' @method print gkwreg
 #' @export
@@ -176,33 +167,30 @@ print.gkwreg <- function(x, digits = max(3, getOption("digits") - 3), ...) {
 }
 
 
-#' @title Extract Coefficients from a Fitted GKw Regression Model
+#' @title Coefficients of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Extracts the estimated regression coefficients from a fitted Generalized
-#' Kumaraswamy (GKw) regression model object of class \code{"gkwreg"}. This is
-#' an S3 method for the generic \code{\link[stats]{coef}} function.
+#' Returns the estimated regression coefficients of a fitted \code{"gkwreg"}
+#' model.
 #'
-#' @param object An object of class \code{"gkwreg"}, typically the result of a
-#'   call to \code{\link{gkwreg}}.
-#' @param ... Additional arguments, currently ignored by this method.
+#' @param object An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}.
+#' @param ... Not used.
 #'
-#' @details
-#' This function provides the standard way to access the estimated regression
-#' coefficients from a model fitted with \code{\link{gkwreg}}. It simply
-#' extracts the \code{coefficients} component from the fitted model object.
-#' The function \code{\link[stats]{coefficients}} is an alias for this function.
-#'
-#' @return A named numeric vector containing the estimated regression coefficients
-#'   for all modeled parameters. The names indicate the parameter (e.g., `alpha`,
-#'   `beta`) and the corresponding predictor variable (e.g., `(Intercept)`, `x1`).
-#'
-#' @author Lopes, J. E.
+#' @return A named numeric vector with the coefficients of all modeled
+#'   parameters, on the scale of the linear predictors. The names have the form
+#'   \code{"parameter:term"}, such as \code{"alpha:(Intercept)"} and
+#'   \code{"beta:temp"}.
 #'
 #' @seealso \code{\link{gkwreg}}, \code{\link{summary.gkwreg}},
-#'   \code{\link[stats]{coef}}, \code{\link[stats]{confint}}
+#'   \code{\link{vcov.gkwreg}}, \code{\link{confint.gkwreg}}
 #'
-#' @keywords coefficients methods regression
+#' @examples
+#' data(GasolineYield)
+#' fit <- gkwreg(yield ~ temp | temp, data = GasolineYield, family = "kw")
+#' coef(fit)
+#'
+#' @keywords methods regression
 #'
 #' @export
 coef.gkwreg <- function(object, ...) {
@@ -210,112 +198,61 @@ coef.gkwreg <- function(object, ...) {
 }
 
 
-#' @title Summary Method for Generalized Kumaraswamy Regression Models
+#' @title Summary of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Computes and returns a detailed statistical summary for a fitted Generalized
-#' Kumaraswamy (GKw) regression model object of class \code{"gkwreg"}.
+#' Computes the coefficient table, Wald confidence intervals and fit statistics
+#' of a fitted \code{"gkwreg"} model.
 #'
-#' @param object An object of class \code{"gkwreg"}, typically the result of a
-#'   call to \code{\link{gkwreg}}.
-#' @param conf.level Numeric. The desired confidence level for constructing
-#'   confidence intervals for the regression coefficients. Default is 0.95.
-#' @param ... Additional arguments, currently ignored by this method.
+#' @param object An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}.
+#' @param conf.level Confidence level of the intervals. Default \code{0.95}.
+#' @param ... Not used.
 #'
 #' @details
-#' This method provides a comprehensive summary of the fitted \code{gkwreg} model.
-#' It calculates z-values and p-values for the regression coefficients based on
-#' the estimated standard errors (if available) and computes confidence intervals
-#' at the specified \code{conf.level}. The summary includes:
-#' \itemize{
-#'   \item The model call.
-#'   \item The distribution family used.
-#'   \item A table of coefficients including estimates, standard errors, z-values,
-#'     and p-values. Note: Significance stars are typically added by the
-#'     corresponding \code{print.summary.gkwreg} method.
-#'   \item Wald confidence intervals for the coefficients, with columns named
-#'     as in \code{\link[stats]{confint}} (\code{"2.5 \%"} and \code{"97.5 \%"}
-#'     for \code{conf.level = 0.95}).
-#'   \item Link functions used for each parameter.
-#'   \item Mean values of the fitted distribution parameters (\eqn{\alpha, \beta, \gamma, \delta, \lambda}).
-#'   \item A summary of the response residuals (observed minus fitted mean),
-#'     named \code{Min}, \code{1Q}, \code{Median}, \code{Mean}, \code{3Q} and
-#'     \code{Max}.
-#'   \item Key model fit statistics (Log-likelihood, AIC, BIC, RMSE, Efron's R^2).
-#'   \item Information about model convergence and optimizer iterations.
-#' }
-#' If standard errors were not computed (e.g., \code{hessian = FALSE} in the
-#' original \code{gkwreg} call), the coefficient table will only contain estimates,
-#' and confidence intervals will not be available.
+#' The z values are the estimates divided by their standard errors and the
+#' p-values are two-sided, from the standard normal distribution. The
+#' confidence intervals are estimate \eqn{\pm} normal quantile times standard
+#' error. For a model fitted with \code{hessian = FALSE} in
+#' \code{\link{gkw_control}}, the coefficient table has the estimates only and
+#' \code{conf.int} is \code{NULL}.
 #'
-#' @return An object of class \code{"summary.gkwreg"}, which is a list containing
-#'   the following components:
-#' \item{call}{The original function call that created the \code{object}.}
-#' \item{family}{Character string specifying the distribution family.}
-#' \item{coefficients}{A data frame (matrix) containing the coefficient estimates,
-#'   standard errors, z-values, and p-values.}
-#' \item{conf.int}{A matrix with the lower and upper bounds of the Wald
-#'   confidence intervals for the coefficients, with column names such as
-#'   \code{"2.5 \%"} and \code{"97.5 \%"}; \code{NULL} if standard errors are
-#'   not available.}
-#' \item{link}{A list of character strings specifying the link functions used.}
-#' \item{fitted_parameters}{A list containing the mean values of the estimated
-#'   distribution parameters.}
-#' \item{residuals}{A numeric vector with the summary of the response
-#'   residuals, named \code{Min}, \code{1Q}, \code{Median}, \code{Mean},
-#'   \code{3Q} and \code{Max}.}
-#' \item{nobs}{Number of observations used in the fit.}
-#' \item{npar}{Total number of estimated regression coefficients.}
-#' \item{df.residual}{Residual degrees of freedom.}
-#' \item{loglik}{The maximized log-likelihood value.}
-#' \item{aic}{Akaike Information Criterion.}
-#' \item{bic}{Bayesian Information Criterion.}
-#' \item{rmse}{Root Mean Squared Error of the residuals.}
-#' \item{efron_r2}{Efron's pseudo-R-squared value.}
-#' \item{mean_absolute_error}{Mean Absolute Error of the residuals.}
-#' \item{convergence}{Logical: \code{TRUE} if the optimizer converged to a
-#'   finite log-likelihood.}
-#' \item{iterations}{Number of optimizer iterations; \code{NA} for the
-#'   \code{optim} methods, which do not count iterations.}
-#' \item{conf.level}{The confidence level used for calculating intervals.}
-#'
-#' @author Lopes, J. E.
+#' @return An object of class \code{"summary.gkwreg"}: a list with components
+#' \item{call}{The call of the fit.}
+#' \item{family}{The family.}
+#' \item{coefficients}{A data frame with the columns \code{Estimate},
+#'   \code{Std. Error}, \code{z value} and \code{Pr(>|z|)}.}
+#' \item{conf.int}{A matrix with the limits of the confidence intervals, with
+#'   column names such as \code{"2.5 \%"} and \code{"97.5 \%"}, or
+#'   \code{NULL}.}
+#' \item{link}{Named list with the link of every modeled parameter.}
+#' \item{fitted_parameters}{Named list with the mean over the observations of
+#'   each distribution parameter.}
+#' \item{residuals}{Named numeric vector with \code{Min}, \code{1Q},
+#'   \code{Median}, \code{Mean}, \code{3Q} and \code{Max} of the response
+#'   residuals.}
+#' \item{nobs, npar, df.residual}{Number of observations, number of
+#'   coefficients and their difference.}
+#' \item{loglik, aic, bic}{Log-likelihood and information criteria.}
+#' \item{rmse, efron_r2, mean_absolute_error}{Root mean squared error, Efron's
+#'   pseudo R-squared and mean absolute error of the response residuals.}
+#' \item{convergence}{\code{TRUE} if the optimizer converged to a finite
+#'   log-likelihood.}
+#' \item{iterations}{Number of optimizer iterations; \code{NA} for
+#'   \code{method = "BFGS"}.}
+#' \item{conf.level}{The confidence level.}
 #'
 #' @seealso \code{\link{gkwreg}}, \code{\link{print.summary.gkwreg}},
-#'   \code{\link[stats]{coef}}, \code{\link[stats]{confint}}
+#'   \code{\link{confint.gkwreg}}
 #'
-#' @keywords summary models regression
+#' @keywords models regression
 #'
 #' @examples
-#' \donttest{
-#' set.seed(123)
-#' n <- 100
-#' x1 <- runif(n, -2, 2)
-#' x2 <- rnorm(n)
-#' alpha_coef <- c(0.8, 0.3, -0.2)
-#' beta_coef <- c(1.2, -0.4, 0.1)
-#' eta_alpha <- alpha_coef[1] + alpha_coef[2] * x1 + alpha_coef[3] * x2
-#' eta_beta <- beta_coef[1] + beta_coef[2] * x1 + beta_coef[3] * x2
-#' alpha_true <- exp(eta_alpha)
-#' beta_true <- exp(eta_beta)
-#' # Use stats::rbeta as a placeholder if rkw is unavailable
-#' y <- stats::rbeta(n, shape1 = alpha_true, shape2 = beta_true)
-#' y <- pmax(pmin(y, 1 - 1e-7), 1e-7)
-#' df <- data.frame(y = y, x1 = x1, x2 = x2)
-#'
-#' # Fit a Kumaraswamy regression model
-#' kw_reg <- gkwreg(y ~ x1 + x2 | x1 + x2, data = df, family = "kw")
-#'
-#' # Generate detailed summary using the summary method
-#' summary_kw <- summary(kw_reg)
-#'
-#' # Print the summary object (uses print.summary.gkwreg)
-#' print(summary_kw)
-#'
-#' # Extract coefficient table directly from the summary object
-#' coef_table <- coef(summary_kw) # Equivalent to summary_kw$coefficients
-#' print(coef_table)
-#' }
+#' data(GasolineYield)
+#' fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+#' s <- summary(fit)
+#' s
+#' s$coefficients
 #'
 #' @importFrom stats pnorm qchisq
 #'
@@ -370,7 +307,12 @@ summary.gkwreg <- function(object, conf.level = 0.95, ...) {
       Min = res_quart[1],
       "1Q" = res_quart[2],
       Median = res_quart[3],
-      Mean = mean(object$residuals, na.rm = TRUE),
+      # NA, as the quartiles, when no residual is available
+      Mean = if (all(is.na(object$residuals))) {
+        NA_real_
+      } else {
+        mean(object$residuals, na.rm = TRUE)
+      },
       "3Q" = res_quart[4],
       Max = res_quart[5]
     )
@@ -406,51 +348,25 @@ summary.gkwreg <- function(object, conf.level = 0.95, ...) {
 }
 
 
-#' @title Print Method for Generalized Kumaraswamy Regression Summaries
+#' @title Print the summary of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Formats and prints the summary output of a fitted Generalized Kumaraswamy
-#' (GKw) regression model (objects of class \code{"summary.gkwreg"}).
+#' Prints the object returned by \code{\link{summary.gkwreg}}: family, call,
+#' residual summary, coefficient table, confidence intervals, links, means of
+#' the fitted parameters, fit statistics and convergence status.
 #'
-#' @param x An object of class \code{"summary.gkwreg"}, typically the result of
-#'   a call to \code{\link{summary.gkwreg}}.
-#' @param digits Integer, controlling the number of significant digits to print.
-#'   Defaults to \code{max(3, getOption("digits") - 3)}.
-#' @param signif.stars Logical. If \code{TRUE}, significance stars are printed
-#'   next to the p-values in the coefficient table. Defaults to the value of
-#'   \code{getOption("show.signif.stars")}.
-#' @param ... Additional arguments, currently ignored by this method.
+#' @param x An object of class \code{"summary.gkwreg"}.
+#' @param digits Number of significant digits. Default
+#'   \code{max(3, getOption("digits") - 3)}.
+#' @param signif.stars Logical. If \code{TRUE}, p-values are marked with
+#'   significance stars. Default \code{getOption("show.signif.stars")}.
+#' @param ... Not used.
 #'
-#' @details
-#' This is the print method for objects created by \code{\link{summary.gkwreg}}.
-#' It formats the summary information for display in the console. It is typically
-#' invoked automatically when \code{print()} is called on a \code{summary.gkwreg}
-#' object, or simply by typing the name of the summary object in an interactive R session.
+#' @return The object \code{x}, invisibly.
 #'
-#' The output includes:
-#' \itemize{
-#'   \item Model family and the original function call.
-#'   \item Summary statistics for residuals.
-#'   \item A coefficient table with estimates, standard errors, z-values, and
-#'     p-values, optionally marked with significance stars (using
-#'     \code{\link[stats]{printCoefmat}}).
-#'   \item Confidence intervals for coefficients (if available).
-#'   \item Link functions used for each parameter.
-#'   \item Mean values of the fitted distribution parameters.
-#'   \item Key model fit statistics (LogLik, AIC, BIC, RMSE, R^2, etc.).
-#'   \item Convergence status and number of iterations.
-#' }
+#' @seealso \code{\link{summary.gkwreg}}, \code{\link[stats]{printCoefmat}}
 #'
-#' @return Invisibly returns the original input object \code{x}. This allows the
-#'   output of \code{print()} to be assigned, but it primarily prints the formatted
-#'   summary to the console.
-#'
-#' @author Lopes, J. E.
-#'
-#' @seealso \code{\link{summary.gkwreg}}, \code{\link{gkwreg}},
-#'   \code{\link[stats]{printCoefmat}}
-#'
-#' @keywords print methods internal hoss
+#' @keywords internal
 #'
 #' @export
 print.summary.gkwreg <- function(x, digits = max(3, getOption("digits") - 3),
@@ -528,38 +444,34 @@ print.summary.gkwreg <- function(x, digits = max(3, getOption("digits") - 3),
 }
 
 
-#' Extract Variance-Covariance Matrix from a Generalized Kumaraswamy Regression Model
+#' @title Covariance matrix of the coefficients of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' This function extracts the variance-covariance matrix of the estimated parameters
-#' from a fitted Generalized Kumaraswamy regression model. The variance-covariance
-#' matrix is essential for statistical inference, including hypothesis testing and
-#' confidence interval calculation.
+#' Returns the estimated covariance matrix of the regression coefficients of a
+#' fitted \code{"gkwreg"} model.
 #'
-#' @param object An object of class \code{"gkwreg"}, typically the result of a call
-#'   to \code{\link{gkwreg}}.
-#' @param complete Logical indicating whether the complete variance-covariance matrix
-#'   should be returned in case some coefficients were omitted from the original fit.
-#'   Currently ignored for \code{gkwreg} objects.
-#' @param ... Additional arguments (currently not used).
+#' @param object An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}.
+#' @param complete Not used.
+#' @param ... Not used.
 #'
 #' @details
-#' The variance-covariance matrix is estimated based on the observed information
-#' matrix, which is derived from the second derivatives of the log-likelihood function
-#' with respect to the model parameters. For \code{gkwreg} objects, this matrix is
-#' typically computed using the TMB (Template Model Builder) automatic differentiation
-#' framework during model fitting.
+#' The matrix is the inverse of the Hessian of the negative log-likelihood at
+#' the estimates, computed by automatic differentiation when the model is
+#' fitted.
 #'
-#' The diagonal elements of the variance-covariance matrix correspond to the squared
-#' standard errors of the parameter estimates, while the off-diagonal elements represent
-#' the covariances between pairs of parameters.
+#' @return A symmetric matrix with rows and columns named as the coefficients.
+#'   All entries are \code{NA} when the Hessian is not positive definite. For a
+#'   model fitted with \code{hessian = FALSE} in \code{\link{gkw_control}} the
+#'   value is \code{NULL}, with a warning.
 #'
-#' @return A square matrix with row and column names corresponding to the coefficients
-#' in the model. If the variance-covariance matrix is not available (for example, if
-#' the model was fitted with \code{hessian = FALSE}), the function returns \code{NULL}
-#' with a warning.
+#' @seealso \code{\link{gkwreg}}, \code{\link{confint.gkwreg}},
+#'   \code{\link{summary.gkwreg}}
 #'
-#' @seealso \code{\link{gkwreg}}, \code{\link{confint}}, \code{\link{summary.gkwreg}}
+#' @examples
+#' data(GasolineYield)
+#' fit <- gkwreg(yield ~ temp | temp, data = GasolineYield, family = "kw")
+#' vcov(fit)
 #'
 #' @importFrom stats vcov
 #' @method vcov gkwreg
@@ -584,28 +496,24 @@ vcov.gkwreg <- function(object, complete = TRUE, ...) {
   object$vcov
 }
 
-#' @title Number of Observations for GKw Regression Models
+#' @title Number of observations of a generalized Kumaraswamy regression model
 #'
 #' @description
-#' Extracts the number of observations from a fitted Generalized Kumaraswamy
-#' regression model.
+#' Returns the number of observations used in the fit of a \code{"gkwreg"}
+#' model.
 #'
-#' @param object An object of class \code{"gkwreg"}, typically obtained from
+#' @param object An object of class \code{"gkwreg"}, the result of
 #'   \code{\link{gkwreg}}.
-#' @param ... Currently not used.
+#' @param ... Not used.
 #'
-#' @return Integer representing the number of observations used in model fitting.
-#'
-#' @author Lopes, J. E.
+#' @return An integer.
 #'
 #' @seealso \code{\link{gkwreg}}
 #'
 #' @examples
-#' \donttest{
 #' data(GasolineYield)
 #' fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 #' nobs(fit)
-#' }
 #'
 #' @importFrom stats nobs
 #' @method nobs gkwreg
@@ -623,53 +531,38 @@ nobs.gkwreg <- function(object, ...) {
   return(as.integer(n))
 }
 
-#' Confidence Intervals for Generalized Kumaraswamy Regression Parameters
+#' @title Confidence intervals for the coefficients of a generalized Kumaraswamy regression model
 #'
-#' Computes confidence intervals for model parameters in fitted gkwreg objects
-#' using Wald (normal approximation) method based on asymptotic theory.
+#' @description
+#' Computes Wald confidence intervals for the regression coefficients of a
+#' fitted \code{"gkwreg"} model.
 #'
-#' @param object An object of class \code{"gkwreg"} from \code{\link{gkwreg}}.
-#' @param parm A specification of which parameters are to be given confidence
-#'   intervals, either a vector of numbers or a vector of names. If missing,
-#'   all parameters are considered.
-#' @param level The confidence level required. Default is 0.95.
-#' @param ... Additional arguments (currently unused).
+#' @param object An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}.
+#' @param parm Coefficients for which intervals are computed, as a vector of
+#'   names or of positions. If missing, all coefficients.
+#' @param level Confidence level, in (0, 1). Default \code{0.95}.
+#' @param ... Not used.
 #'
 #' @details
-#' The confidence intervals are computed using the Wald method based on
-#' asymptotic normality of maximum likelihood estimators:
-#' \deqn{CI = \hat{\theta} \pm z_{\alpha/2} \times SE(\hat{\theta})}
-#' where \eqn{z_{\alpha/2}} is the appropriate normal quantile and
-#' \eqn{SE(\hat{\theta})} is the standard error from the Hessian matrix.
+#' The limits are
+#' \eqn{\hat{\theta} \pm z_{1 - (1 - level)/2}\, SE(\hat{\theta})}, with the
+#' standard errors of the fit. A model fitted with \code{hessian = FALSE} in
+#' \code{\link{gkw_control}} has no standard errors and gives an error;
+#' standard errors that are \code{NA} give \code{NA} limits with a warning.
 #'
-#' The model must have been fitted with \code{hessian = TRUE} (the default)
-#' in \code{\link{gkw_control}}. If standard errors are not available, an
-#' error is raised.
-#'
-#' @return A matrix (or vector) with columns giving lower and upper confidence
-#'   limits for each parameter. These will be labeled as (1-level)/2 and
-#'   1 - (1-level)/2 in percent (by default 2.5 percent and 97.5 percent).
-#'
-#' @author Lopes, J. E.
+#' @return A matrix with one row per coefficient and the columns of the lower
+#'   and upper limits, labeled with their percentages (\code{"2.5 \%"} and
+#'   \code{"97.5 \%"} by default).
 #'
 #' @seealso \code{\link{gkwreg}}, \code{\link{summary.gkwreg}},
-#'   \code{\link[stats]{confint}}
+#'   \code{\link{vcov.gkwreg}}
 #'
 #' @examples
-#' \donttest{
 #' data(GasolineYield)
-#' fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-#'
-#' # 95 percent confidence intervals
+#' fit <- gkwreg(yield ~ temp | temp, data = GasolineYield, family = "kw")
 #' confint(fit)
-#'
-#' # 90 percent confidence intervals
-#' confint(fit, level = 0.90)
-#'
-#' # Specific parameters
-#' confint(fit, parm = "alpha:(Intercept)")
-#' confint(fit, parm = 1:3)
-#' }
+#' confint(fit, parm = "alpha:temp", level = 0.9)
 #'
 #' @importFrom stats qnorm coef vcov
 #' @method confint gkwreg

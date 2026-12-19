@@ -2,39 +2,35 @@
 % Please edit documentation in R/gkwreg-methods.R
 \name{coef.gkwreg}
 \alias{coef.gkwreg}
-\title{Extract Coefficients from a Fitted GKw Regression Model}
+\title{Coefficients of a generalized Kumaraswamy regression model}
 \usage{
 \method{coef}{gkwreg}(object, ...)
 }
 \arguments{
-\item{object}{An object of class \code{"gkwreg"}, typically the result of a
-call to \code{\link{gkwreg}}.}
+\item{object}{An object of class \code{"gkwreg"}, the result of
+\code{\link{gkwreg}}.}
 
-\item{...}{Additional arguments, currently ignored by this method.}
+\item{...}{Not used.}
 }
 \value{
-A named numeric vector containing the estimated regression coefficients
-for all modeled parameters. The names indicate the parameter (e.g., \code{alpha},
-\code{beta}) and the corresponding predictor variable (e.g., \code{(Intercept)}, \code{x1}).
+A named numeric vector with the coefficients of all modeled
+parameters, on the scale of the linear predictors. The names have the form
+\code{"parameter:term"}, such as \code{"alpha:(Intercept)"} and
+\code{"beta:temp"}.
 }
 \description{
-Extracts the estimated regression coefficients from a fitted Generalized
-Kumaraswamy (GKw) regression model object of class \code{"gkwreg"}. This is
-an S3 method for the generic \code{\link[stats]{coef}} function.
+Returns the estimated regression coefficients of a fitted \code{"gkwreg"}
+model.
 }
-\details{
-This function provides the standard way to access the estimated regression
-coefficients from a model fitted with \code{\link{gkwreg}}. It simply
-extracts the \code{coefficients} component from the fitted model object.
-The function \code{\link[stats]{coefficients}} is an alias for this function.
+\examples{
+data(GasolineYield)
+fit <- gkwreg(yield ~ temp | temp, data = GasolineYield, family = "kw")
+coef(fit)
+
 }
 \seealso{
 \code{\link{gkwreg}}, \code{\link{summary.gkwreg}},
-\code{\link[stats]{coef}}, \code{\link[stats]{confint}}
+\code{\link{vcov.gkwreg}}, \code{\link{confint.gkwreg}}
 }
-\author{
-Lopes, J. E.
-}
-\keyword{coefficients}
 \keyword{methods}
 \keyword{regression}

@@ -656,20 +656,37 @@
 }
 
 
+#' Rows of a parameter matrix inside the parameter space
+#'
+#' @param params Matrix with columns alpha, beta, gamma, delta, lambda.
+#' @return Logical vector: all values finite, delta non-negative and the
+#'   other parameters positive. Parameters that overflow or underflow in
+#'   double precision fail this test.
+#' @noRd
+.gkw_valid_rows <- function(params) {
+  rowSums(!is.finite(params)) == 0 &
+    rowSums(params[, -4L, drop = FALSE] <= 0) == 0 &
+    params[, 4L] >= 0
+}
+
 #' Mean and Variance of the Response
 #'
 #' @param params n x 5 matrix of alpha, beta, gamma, delta and lambda.
 #' @param family Family name.
 #' @param warn Moments whose failure is reported with a warning.
 #' @return A list with the vectors \code{mean} and \code{variance}; \code{NA}
-#'   for rows with a non-finite parameter and for moments that cannot be
+#'   for rows outside the parameter space and for moments that cannot be
 #'   computed.
 #' @noRd
 .gkw_moments <- function(params, family, warn = c("mean", "variance")) {
   n <- nrow(params)
   mu <- variance <- rep(NA_real_, n)
-  ok <- rowSums(!is.finite(params)) == 0
+  ok <- .gkw_valid_rows(params)
+  # Rows with estimates outside the parameter space are reported below;
+  # rows with missing values are not
+  outside <- sum(!ok & rowSums(is.na(params)) == 0)
   if (!any(ok)) {
+    .warn_moments(warn, c(mean = outside, variance = outside))
     return(list(mean = mu, variance = variance))
   }
   p <- params[ok, , drop = FALSE]
@@ -719,17 +736,44 @@
   mu[ok] <- moments[, 1L]
   variance[ok] <- moments[, 2L]
 
+  .warn_moments(warn, c(
+    mean = outside + sum(is.na(mu[ok])),
+    variance = outside + sum(is.na(variance[ok]))
+  ))
+
+  list(mean = mu, variance = variance)
+}
+
+# One warning per moment that could not be computed for some observations
+.warn_moments <- function(warn, failed) {
   for (what in warn) {
-    failed <- sum(is.na(if (what == "mean") mu[ok] else variance[ok]))
-    if (failed > 0L) {
+    if (failed[[what]] > 0L) {
       warning("The ", what, " of the response could not be computed for ",
-        failed, " observation(s); NA returned",
+        failed[[what]], " observation(s); NA returned",
         call. = FALSE
       )
     }
   }
+}
 
-  list(mean = mu, variance = variance)
+
+#' Warn About Rows Outside the Parameter Space
+#'
+#' @param params Matrix of alpha, beta, gamma, delta and lambda.
+#' @param what The quantity that is \code{NA} for those rows, as the subject
+#'   of the warning.
+#' @return \code{NULL}, invisibly. Rows with a missing parameter are not
+#'   reported.
+#' @noRd
+.warn_outside <- function(params, what) {
+  outside <- sum(!.gkw_valid_rows(params) & rowSums(is.na(params)) == 0)
+  if (outside > 0L) {
+    warning("The ", what, " could not be computed for ",
+      outside, " observation(s); NA returned",
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
 }
 
 
@@ -739,12 +783,12 @@
 #' @param x Evaluation points, one per row of \code{params}.
 #' @param params Matrix of alpha, beta, gamma, delta and lambda.
 #' @param ... Further arguments of \code{fun}.
-#' @return Numeric vector; \code{NA} where \code{x} or a parameter is not
-#'   finite.
+#' @return Numeric vector; \code{NA} where \code{x} is missing or the row
+#'   is outside the parameter space.
 #' @noRd
 .gkw_dist <- function(fun, x, params, ...) {
   out <- rep(NA_real_, nrow(params))
-  ok <- rowSums(!is.finite(params)) == 0 & !is.na(x)
+  ok <- .gkw_valid_rows(params) & !is.na(x)
   if (any(ok)) {
     # The family is the gkw distribution with its fixed parameter values
     out[ok] <- fun(x[ok], params[ok, 1L], params[ok, 2L], params[ok, 3L],

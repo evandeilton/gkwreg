@@ -1,4 +1,4 @@
-#' @title Fitted Means of a Generalized Kumaraswamy Regression Model
+#' @title Fitted means of a generalized Kumaraswamy regression model
 #'
 #' @description
 #' Returns the fitted means \eqn{E(Y_i)} of the response for the observations
@@ -16,16 +16,14 @@
 #' \code{\link{predict.gkwreg}} for the definition of the mean.
 #'
 #' @return A numeric vector with one value in (0, 1) per observation of the
-#'   fit.
+#'   fit; \code{NA} where the mean cannot be computed.
 #'
 #' @examples
-#' \donttest{
 #' data(FoodExpenditure)
 #' fit <- gkwreg(I(food / income) ~ income + persons | persons,
 #'   data = FoodExpenditure, family = "kw"
 #' )
 #' head(fitted(fit))
-#' }
 #'
 #' @seealso \code{\link{gkwreg}}, \code{\link{predict.gkwreg}},
 #'   \code{\link{residuals.gkwreg}}
@@ -38,7 +36,7 @@ fitted.gkwreg <- function(object, ...) {
 }
 
 
-#' @title Residuals of a Generalized Kumaraswamy Regression Model
+#' @title Residuals of a generalized Kumaraswamy regression model
 #'
 #' @description
 #' Computes response, quantile, Cox-Snell or Pearson residuals of a fitted
@@ -66,7 +64,8 @@ fitted.gkwreg <- function(object, ...) {
 #'   \item{\code{"pearson"}}{\eqn{(y_i - \mu_i) / \sqrt{v_i}}.}
 #' }
 #'
-#' @return A numeric vector with one residual per observation of the fit.
+#' @return A numeric vector with one residual per observation of the fit;
+#'   \code{NA}, with a warning, where the residual cannot be computed.
 #'
 #' @references
 #' Cox, D. R., & Snell, E. J. (1968). A General Definition of Residuals.
@@ -78,7 +77,6 @@ fitted.gkwreg <- function(object, ...) {
 #' 236-244.
 #'
 #' @examples
-#' \donttest{
 #' data(FoodExpenditure)
 #' fit <- gkwreg(I(food / income) ~ income + persons | persons,
 #'   data = FoodExpenditure, family = "kw"
@@ -88,7 +86,6 @@ fitted.gkwreg <- function(object, ...) {
 #' r <- residuals(fit, type = "quantile")
 #' qqnorm(r)
 #' qqline(r)
-#' }
 #'
 #' @seealso \code{\link{gkwreg}}, \code{\link{fitted.gkwreg}},
 #'   \code{\link{predict.gkwreg}}, \code{\link{plot.gkwreg}}
@@ -105,10 +102,22 @@ residuals.gkwreg <- function(object,
   y <- .gkw_response(object)
 
   if (type == "response") {
-    return(as.vector(y - object$fitted.values))
+    res <- as.vector(y - object$fitted.values)
+    if (anyNA(res)) {
+      warning("The residual could not be computed for ", sum(is.na(res)),
+        " observation(s); NA returned",
+        call. = FALSE
+      )
+    }
+    return(res)
   }
 
-  .gkw_residuals(y, .gkw_params(object)$params, object$family, type)
+  params <- .gkw_params(object)$params
+  if (type != "pearson") {
+    # Pearson residuals are reported by the moments they need
+    .warn_outside(params, "residual")
+  }
+  .gkw_residuals(y, params, object$family, type)
 }
 
 
@@ -148,7 +157,8 @@ residuals.gkwreg <- function(object,
     moments <- .gkw_moments(params, family)
   }
 
-  switch(type,
+  # An all-NA result of any type is numeric
+  as.numeric(switch(type,
     "response" = y - moments$mean,
     # (y - E(Y)) / sqrt(Var(Y))
     "pearson" = (y - moments$mean) / sqrt(moments$variance),
@@ -168,5 +178,5 @@ residuals.gkwreg <- function(object,
     "cox-snell" = -.gkw_dist(gkwdist::pgkw, y, params,
       lower.tail = FALSE, log.p = TRUE
     )
-  )
+  ))
 }

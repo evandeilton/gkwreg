@@ -1,4 +1,4 @@
-#' @title Diagnostic Plots for Generalized Kumaraswamy Regression Models
+#' @title Diagnostic plots for generalized Kumaraswamy regression models
 #'
 #' @description
 #' Draws up to four diagnostic panels for a fitted \code{"gkwreg"} model:
@@ -57,7 +57,9 @@
 #'
 #' @details
 #' The residuals are \code{residuals(x, type = type)} and the fitted means are
-#' \code{fitted(x)}.
+#' \code{fitted(x)}. Observations without a finite residual are left out of
+#' the panels, with a warning; the call is an error when no residual is
+#' finite.
 #'
 #' \strong{Panel 1} shows the residuals against the observation index, with a
 #' horizontal line at zero and a \code{\link[stats]{lowess}} curve. Trends
@@ -118,7 +120,6 @@
 #' 236-244.
 #'
 #' @examples
-#' \donttest{
 #' data(FoodExpenditure)
 #' fit <- gkwreg(I(food / income) ~ income + persons | persons,
 #'   data = FoodExpenditure, family = "kw"
@@ -134,7 +135,6 @@
 #' # Data of the panels
 #' diag <- plot(fit, seed = 1, save_diagnostics = TRUE)
 #' head(diag$data)
-#' }
 #'
 #' @seealso \code{\link{gkwreg}}, \code{\link{residuals.gkwreg}},
 #'   \code{\link{fitted.gkwreg}}
@@ -302,7 +302,21 @@ plot.gkwreg <- function(x,
 #'   observation, \code{type}, \code{level} and \code{nsim}.
 #' @noRd
 .gkw_diagnostics <- function(x, which, type, nsim, level, seed) {
-  resid <- residuals(x, type = type)
+  # Residuals that are not finite are reported once and left out
+  resid <- suppressWarnings(residuals(x, type = type))
+  ok <- is.finite(resid)
+  if (!any(ok)) {
+    stop("No finite residuals to plot: the fitted parameters are outside ",
+      "the parameter space",
+      call. = FALSE
+    )
+  }
+  if (!all(ok)) {
+    warning(sum(!ok), " observation(s) without a finite residual are left ",
+      "out of the panels",
+      call. = FALSE
+    )
+  }
   data <- data.frame(
     index = seq_along(resid),
     y = .gkw_response(x),
@@ -317,9 +331,14 @@ plot.gkwreg <- function(x,
   }
 
   if (3L %in% which) {
-    # Each observation takes the coordinates of the rank of its |residual|
-    rank <- order(order(abs(resid)))
-    hn <- .gkw_half_normal(.gkw_params(x)$params, x$family, type, nsim, level, seed)
+    # Each observation with a finite residual takes the coordinates of the
+    # rank of its |residual| among them; the others have none
+    rank <- rep(NA_integer_, length(resid))
+    rank[ok] <- order(order(abs(resid[ok])))
+    hn <- .gkw_half_normal(
+      .gkw_params(x)$params[ok, , drop = FALSE], x$family, type, nsim, level,
+      seed
+    )
     data <- cbind(data, hn[rank, , drop = FALSE])
     rownames(data) <- NULL
   }

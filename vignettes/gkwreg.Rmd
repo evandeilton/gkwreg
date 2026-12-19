@@ -1,0 +1,254 @@
+---
+title: "Getting started with gkwreg"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with gkwreg}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 5.5, fig.align = "center"
+)
+# Fixed number format for the values quoted in the text
+num <- function(x, digits = 3) formatC(x, digits = digits, format = "f")
+```
+
+gkwreg fits regression models for responses in the open interval (0, 1),
+such as proportions, rates and indices, by maximum likelihood. The response
+follows a distribution of the Generalized Kumaraswamy (GKw) family and each
+distribution parameter may have its own linear predictor.
+
+## The model
+
+The GKw distribution has five parameters,
+$\alpha, \beta, \gamma, \lambda > 0$ and $\delta \ge 0$, and density
+
+$$
+f(y) = \frac{\lambda \alpha \beta}{B(\gamma, \delta + 1)}\,
+  y^{\alpha - 1} (1 - y^{\alpha})^{\beta - 1}
+  \left[1 - (1 - y^{\alpha})^{\beta}\right]^{\gamma \lambda - 1}
+  \left\{1 - \left[1 - (1 - y^{\alpha})^{\beta}\right]^{\lambda}
+  \right\}^{\delta}, \qquad 0 < y < 1,
+$$
+
+where $B$ is the beta function. Fixing some parameters gives six
+sub-families, selected with the argument `family`:
+
+| `family` | Distribution | Modeled parameters | Fixed parameters |
+|:---------|:-------------|:-------------------|:-----------------|
+| `"gkw"`  | Generalized Kumaraswamy | $\alpha, \beta, \gamma, \delta, \lambda$ | none |
+| `"bkw"`  | Beta-Kumaraswamy | $\alpha, \beta, \gamma, \delta$ | $\lambda = 1$ |
+| `"kkw"`  | Kumaraswamy-Kumaraswamy | $\alpha, \beta, \delta, \lambda$ | $\gamma = 1$ |
+| `"ekw"`  | Exponentiated Kumaraswamy | $\alpha, \beta, \lambda$ | $\gamma = 1, \delta = 0$ |
+| `"mc"`   | McDonald | $\gamma, \delta, \lambda$ | $\alpha = \beta = 1$ |
+| `"kw"`   | Kumaraswamy | $\alpha, \beta$ | $\gamma = 1, \delta = 0, \lambda = 1$ |
+| `"beta"` | Beta | $\gamma, \delta$ | $\alpha = \beta = \lambda = 1$ |
+
+The `"beta"` family is the Beta distribution with shape parameters $\gamma$
+and $\delta + 1$.
+
+Each modeled parameter $\theta$ has a linear predictor,
+$g(\theta_i) = x_i^\top b_\theta$. The default link $g$ is the logarithm for
+every parameter; the bounded links `"logit"`, `"probit"`, `"cauchy"` and
+`"cloglog"` map the linear predictor to $(0, s)$, with $s$ given by
+`link_scale`. The formula has one right-hand side part per modeled
+parameter, separated by `|` and in the order of the table:
+`y ~ x1 + x2 | x1` models the first parameter with `x1` and `x2` and the
+second with `x1`; omitted parts are intercept-only.
+
+## Fitting a model
+
+`FoodExpenditure` has the income, the food expenditure and the number of
+persons of `r nrow(gkwreg::FoodExpenditure)` households. The response is the
+share of income spent on food. A Kumaraswamy model with $\alpha$ depending
+on income and household size and $\beta$ depending on household size is:
+
+```{r fit}
+library(gkwreg)
+data(FoodExpenditure)
+
+fit <- gkwreg(I(food / income) ~ income + persons | persons,
+  data = FoodExpenditure, family = "kw"
+)
+summary(fit)
+```
+
+```{r fit-values, include = FALSE}
+co <- coef(fit)
+ci <- confint(fit)
+```
+
+The coefficients are on the scale of the link, here the logarithm of each
+parameter, and are labeled with the parameter they belong to. The
+coefficient of `income` in $\alpha$ is
+`r num(co[["alpha:income"]], 4)` (95% Wald interval
+`r num(ci["alpha:income", 1], 4)` to `r num(ci["alpha:income", 2], 4)`).
+The effect of a covariate on the mean share depends on all parameters and is
+read from predictions, as shown below. The fit used `r nobs(fit)`
+observations and `r length(co)` coefficients, with log-likelihood
+`r num(as.numeric(logLik(fit)), 2)`.
+
+## Comparing models
+
+Nested models of the same family are compared with a likelihood ratio test.
+The model with constant $\beta$ is nested in `fit`:
+
+```{r nested}
+fit0 <- gkwreg(I(food / income) ~ income + persons,
+  data = FoodExpenditure, family = "kw"
+)
+lrtest(fit0, fit)
+```
+
+```{r nested-values, include = FALSE}
+lr <- lrtest(fit0, fit)
+```
+
+The statistic is `r num(unname(lr$statistic), 2)` on
+`r unname(lr$parameter)` degree of freedom
+(p-value `r num(lr$p.value, 4)`), so the data support a $\beta$ that
+changes with household size. `anova(fit0, fit)` gives the same test as an
+analysis of deviance table.
+
+Families that are not nested, such as Kumaraswamy and beta, are compared
+with information criteria:
+
+```{r families}
+fit_beta <- update(fit, family = "beta")
+AIC(fit, fit_beta)
+```
+
+```{r families-values, include = FALSE}
+aic <- AIC(fit, fit_beta)
+```
+
+The Kumaraswamy model has the smaller AIC, by
+`r num(aic$AIC[2] - aic$AIC[1], 2)` units. With
+`r nobs(fit)` observations a difference of this size is modest evidence, not
+a firm ranking.
+
+## Fitted values and predictions
+
+`fitted()` returns the estimated mean of each observation. `predict()`
+computes the same and other quantities, for the data of the fit or for new
+data:
+
+```{r predict}
+new_households <- data.frame(income = c(40, 60, 80), persons = c(2, 4, 6))
+
+# Mean share of income spent on food
+predict(fit, newdata = new_households, type = "response")
+
+# Quantiles 10%, 50% and 90% of the share, one row per household
+predict(fit,
+  newdata = new_households, type = "quantile",
+  at = c(0.1, 0.5, 0.9), elementwise = FALSE
+)
+
+# Distribution parameters
+predict(fit, newdata = new_households, type = "parameter")
+```
+
+```{r predict-values, include = FALSE}
+pm <- predict(fit, newdata = new_households)
+```
+
+A household of `r new_households$persons[1]` persons with income
+`r new_households$income[1]` is expected to spend
+`r num(100 * pm[1], 1)`% of its income on food, and a household of
+`r new_households$persons[3]` persons with income
+`r new_households$income[3]`, `r num(100 * pm[3], 1)`%.
+
+## Residuals and diagnostics
+
+`residuals()` returns response, quantile, Cox-Snell or Pearson residuals.
+Quantile residuals are standard normal when the model is correct:
+
+```{r residuals}
+r <- residuals(fit, type = "quantile")
+round(c(mean = mean(r), sd = sd(r)), 3)
+```
+
+`plot()` draws four panels: residuals against the observation index,
+residuals against the linear predictor, a half-normal plot of the absolute
+residuals with a simulated envelope, and observed against fitted values. The
+argument `seed` makes the envelope reproducible.
+
+```{r diagnostics}
+old_par <- par(mfrow = c(2, 2))
+plot(fit, seed = 2026)
+par(old_par)
+```
+
+Points outside the envelope, or a pattern in the first two panels, indicate
+lack of fit.
+
+## Choosing a family and reading the warnings
+
+Start with a two-parameter family (`"kw"` or `"beta"`) and move to a larger
+one only when the diagnostics or the information criteria ask for it. The
+three-parameter families (`"ekw"`, `"mc"`) add one shape parameter. The
+four- and five-parameter families (`"bkw"`, `"kkw"`, `"gkw"`) are flexible,
+but different parameter combinations can give nearly the same density, so
+their parameters are often weakly identified in samples of moderate size,
+their likelihood may have several local maxima, and they take longer to fit.
+
+Every fit reports its status in three components: `convergence` (the
+optimizer converged), `boundary` (a fitted parameter is at the boundary of
+the parameter space) and `weak` (one flag per modeled parameter, `TRUE` when
+the standard error of its linear predictor is 20 or more). A warning is
+issued when any of them signals a problem. A four-parameter model for the
+food expenditure data shows it:
+
+```{r warnings}
+messages <- character()
+fit_bkw <- withCallingHandlers(
+  gkwreg(I(food / income) ~ income + persons,
+    data = FoodExpenditure, family = "bkw"
+  ),
+  warning = function(w) {
+    # Keep the message and continue
+    messages <<- c(messages, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  }
+)
+cat(messages, sep = "\n")
+
+fit_bkw$convergence
+fit_bkw$boundary
+fit_bkw$weak
+
+fit_kw <- update(fit_bkw, family = "kw")
+AIC(fit_kw, fit_bkw)
+```
+
+```{r warnings-values, include = FALSE}
+aic_bkw <- AIC(fit_kw, fit_bkw)
+weak_names <- names(fit_bkw$weak)[fit_bkw$weak %in% TRUE]
+```
+
+The optimizer `r if (isTRUE(fit_bkw$convergence)) "converged" else "did not converge"`, and the data do not separate the parameters
+`r paste(weak_names, collapse = " and ")`: their estimates and standard
+errors are unreliable, and tests on them are not valid. The fitted means may
+still be usable, yet the extra parameters do not pay for themselves: the AIC
+of the four-parameter model is `r num(aic_bkw$AIC[2], 2)`, against
+`r num(aic_bkw$AIC[1], 2)` for the Kumaraswamy model with the same linear
+predictor. When a fit warns, prefer a smaller family, reduce the number of
+covariates in the flagged parameters, or try other starting values with
+`gkw_control(start = )`.
+
+## Where to go next
+
+- `?gkwreg` describes the families, the links and the components of a
+  fitted model; `?gkw_control` describes the optimizer settings.
+- `?predict.gkwreg`, `?residuals.gkwreg` and `?plot.gkwreg` describe all
+  prediction types, residual types and plot options.
+- The article "gkwreg and betareg: a simulation comparison" on the
+  [package website](https://evandeilton.github.io/gkwreg/) compares the
+  families with beta regression on simulated data.
+- The package [gkwdist](https://CRAN.R-project.org/package=gkwdist)
+  provides the density, distribution, quantile and random generation
+  functions of all seven families.
