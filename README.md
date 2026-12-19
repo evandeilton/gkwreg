@@ -119,8 +119,8 @@ half-normal plot of the residuals with a simulated envelope.
 - `vignette("gkwreg", package = "gkwreg")`, *Getting started with
   gkwreg*: fitting, comparing, predicting, and diagnosing a model.
 - [Articles](https://evandeilton.github.io/gkwreg/articles/) on the
-  package website, including a simulation comparison of gkwreg and
-  betareg.
+  package website, including a comparison of gkwreg and betareg on
+  simulated and real data.
 - [Function
   reference](https://evandeilton.github.io/gkwreg/reference/index.html)
   on the package website.
