@@ -1,4 +1,4 @@
-# Control Parameters for Generalized Kumaraswamy Regression
+# Control parameters for generalized Kumaraswamy regression
 
 Sets the optimizer, the starting values and the output options used by
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
@@ -95,10 +95,6 @@ A fit that stops at `maxit` iterations is returned with a warning and
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
 [`nlminb`](https://rdrr.io/r/stats/nlminb.html),
 [`optim`](https://rdrr.io/r/stats/optim.html).
-
-## Author
-
-Lopes, J. E.
 
 ## Examples
 

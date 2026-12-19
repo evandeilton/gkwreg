@@ -1,7 +1,7 @@
-# Extract Model Matrix from GKw Regression Model
+# Design matrix of a generalized Kumaraswamy regression model
 
-Extracts the design matrix of one modeled parameter from a fitted
-Generalized Kumaraswamy regression model object.
+Returns the design matrix of one modeled parameter of a fitted
+`"gkwreg"` model.
 
 ## Usage
 
@@ -14,36 +14,33 @@ model.matrix(object, part = 1L, ...)
 
 - object:
 
-  An object of class `"gkwreg"`.
+  An object of class `"gkwreg"`, the result of
+  [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
+  fitted with `model = TRUE` (the default) or `x = TRUE`.
 
 - part:
 
-  The modeled parameter whose design matrix is returned: a name (e.g.
-  `"beta"`) or an index into `object$param_names`. Default is the first
-  modeled parameter of the family.
+  The modeled parameter: a name (e.g. `"beta"`) or an index into
+  `object$param_names`. Default `1`, the first modeled parameter of the
+  family.
 
 - ...:
 
-  Currently not used.
+  Not used.
 
 ## Value
 
-The design matrix of the chosen parameter, with one row per observation
-used in the fit.
+The design matrix of the parameter, with one row per observation used in
+the fit.
 
 ## See also
 
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
 [`model.frame.gkwreg`](https://evandeilton.github.io/gkwreg/reference/model.frame.gkwreg.md)
 
-## Author
-
-Lopes, J. E.
-
 ## Examples
 
 ``` r
-# \donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 head(model.matrix(fit))
@@ -62,5 +59,4 @@ head(model.matrix(fit, part = "beta"))
 #> 4           1  407
 #> 5           1  218
 #> 6           1  273
-# }
 ```

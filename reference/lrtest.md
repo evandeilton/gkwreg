@@ -1,7 +1,7 @@
-# Likelihood Ratio Test for Nested GKw Models
+# Likelihood ratio test for two nested generalized Kumaraswamy regression models
 
-Performs a likelihood ratio test to compare two nested Generalized
-Kumaraswamy regression models.
+Compares two nested `"gkwreg"` models, fitted to the same response, by a
+likelihood ratio test.
 
 ## Usage
 
@@ -11,74 +11,43 @@ lrtest(object, object2)
 
 ## Arguments
 
-- object:
+- object, object2:
 
-  A fitted model object of class `"gkwreg"` (the restricted model).
-
-- object2:
-
-  A fitted model object of class `"gkwreg"` (the full model).
+  Objects of class `"gkwreg"`, in any order; the model with fewer
+  coefficients is the restricted one.
 
 ## Value
 
-A list with class `"htest"` containing:
-
-- `statistic`:
-
-  The LRT test statistic
-
-- `parameter`:
-
-  Degrees of freedom for the test
-
-- `p.value`:
-
-  P-value from the chi-squared distribution
-
-- `method`:
-
-  Description of the test
-
-- `data.name`:
-
-  Names of the compared models
+An object of class `"htest"` with components `statistic` (the likelihood
+ratio statistic), `parameter` (the degrees of freedom), `p.value`,
+`method` and `data.name` (the names of the restricted and of the full
+model).
 
 ## Details
 
-This function performs a likelihood ratio test (LRT) to compare two
-nested models. The test statistic is: \$\$LRT = 2(\ell\_{\text{full}} -
-\ell\_{\text{restricted}})\$\$ which follows a chi-squared distribution
-with degrees of freedom equal to the difference in the number of
-parameters.
-
-The models must be nested (one is a special case of the other) and
-fitted to the same data for the test to be valid.
+The statistic is \\LR = 2(\ell_1 - \ell_0)\\, with \\\ell_0\\ and
+\\\ell_1\\ the log-likelihoods of the restricted and of the full model,
+referred to the chi-squared distribution with degrees of freedom equal
+to the difference in the number of coefficients. The requirements on the
+two models, and the cases that give a warning and `NA` results, are
+those of
+[`anova.gkwreg`](https://evandeilton.github.io/gkwreg/reference/anova.gkwreg.md).
 
 ## See also
 
 [`anova.gkwreg`](https://evandeilton.github.io/gkwreg/reference/anova.gkwreg.md)
 
-## Author
-
-Lopes, J. E.
-
 ## Examples
 
 ``` r
-# \donttest{
 data(GasolineYield)
-
-# Fit nested models
-fit_restricted <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
-fit_full <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-
-# Likelihood ratio test
-lrtest(fit_restricted, fit_full)
+fit1 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
+fit2 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+lrtest(fit1, fit2)
 #> 
 #>  Likelihood Ratio Test for Nested GKw Models
 #> 
-#> data:  fit_restricted vs fit_full
+#> data:  fit1 vs fit2
 #> LRT = 113.03, df = 9, p-value < 2.2e-16
 #> 
-# }
 ```

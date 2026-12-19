@@ -1,9 +1,7 @@
-# Extract Coefficients from a Fitted GKw Regression Model
+# Coefficients of a generalized Kumaraswamy regression model
 
-Extracts the estimated regression coefficients from a fitted Generalized
-Kumaraswamy (GKw) regression model object of class `"gkwreg"`. This is
-an S3 method for the generic [`coef`](https://rdrr.io/r/stats/coef.html)
-function.
+Returns the estimated regression coefficients of a fitted `"gkwreg"`
+model.
 
 ## Usage
 
@@ -16,36 +14,32 @@ coef(object, ...)
 
 - object:
 
-  An object of class `"gkwreg"`, typically the result of a call to
+  An object of class `"gkwreg"`, the result of
   [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
 
 - ...:
 
-  Additional arguments, currently ignored by this method.
+  Not used.
 
 ## Value
 
-A named numeric vector containing the estimated regression coefficients
-for all modeled parameters. The names indicate the parameter (e.g.,
-`alpha`, `beta`) and the corresponding predictor variable (e.g.,
-`(Intercept)`, `x1`).
-
-## Details
-
-This function provides the standard way to access the estimated
-regression coefficients from a model fitted with
-[`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md). It
-simply extracts the `coefficients` component from the fitted model
-object. The function [`coefficients`](https://rdrr.io/r/stats/coef.html)
-is an alias for this function.
+A named numeric vector with the coefficients of all modeled parameters,
+on the scale of the linear predictors. The names have the form
+`"parameter:term"`, such as `"alpha:(Intercept)"` and `"beta:temp"`.
 
 ## See also
 
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
 [`summary.gkwreg`](https://evandeilton.github.io/gkwreg/reference/summary.gkwreg.md),
-[`coef`](https://rdrr.io/r/stats/coef.html),
-[`confint`](https://rdrr.io/r/stats/confint.html)
+[`vcov.gkwreg`](https://evandeilton.github.io/gkwreg/reference/vcov.gkwreg.md),
+[`confint.gkwreg`](https://evandeilton.github.io/gkwreg/reference/confint.gkwreg.md)
 
-## Author
+## Examples
 
-Lopes, J. E.
+``` r
+data(GasolineYield)
+fit <- gkwreg(yield ~ temp | temp, data = GasolineYield, family = "kw")
+coef(fit)
+#> alpha:(Intercept)        alpha:temp  beta:(Intercept)         beta:temp 
+#>       0.185265256       0.002552853       6.285629130      -0.005848497 
+```

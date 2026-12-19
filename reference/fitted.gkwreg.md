@@ -1,4 +1,4 @@
-# Fitted Means of a Generalized Kumaraswamy Regression Model
+# Fitted means of a generalized Kumaraswamy regression model
 
 Returns the fitted means \\E(Y_i)\\ of the response for the observations
 used in the fit.
@@ -23,7 +23,8 @@ fitted(object, ...)
 
 ## Value
 
-A numeric vector with one value in (0, 1) per observation of the fit.
+A numeric vector with one value in (0, 1) per observation of the fit;
+`NA` where the mean cannot be computed.
 
 ## Details
 
@@ -43,12 +44,10 @@ for the definition of the mean.
 ## Examples
 
 ``` r
-# \donttest{
 data(FoodExpenditure)
 fit <- gkwreg(I(food / income) ~ income + persons | persons,
   data = FoodExpenditure, family = "kw"
 )
 head(fitted(fit))
 #> [1] 0.2339555 0.2781549 0.2335333 0.2956992 0.3091532 0.2999577
-# }
 ```

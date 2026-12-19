@@ -1,7 +1,7 @@
-# Number of Observations for GKw Regression Models
+# Number of observations of a generalized Kumaraswamy regression model
 
-Extracts the number of observations from a fitted Generalized
-Kumaraswamy regression model.
+Returns the number of observations used in the fit of a `"gkwreg"`
+model.
 
 ## Usage
 
@@ -14,32 +14,26 @@ nobs(object, ...)
 
 - object:
 
-  An object of class `"gkwreg"`, typically obtained from
+  An object of class `"gkwreg"`, the result of
   [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
 
 - ...:
 
-  Currently not used.
+  Not used.
 
 ## Value
 
-Integer representing the number of observations used in model fitting.
+An integer.
 
 ## See also
 
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
 
-## Author
-
-Lopes, J. E.
-
 ## Examples
 
 ``` r
-# \donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 nobs(fit)
 #> [1] 32
-# }
 ```

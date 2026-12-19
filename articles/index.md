@@ -1,6 +1,11 @@
 # Articles
 
-### All vignettes
+### Get started
 
-- [Beta Regression vs Kumaraswamy-Based Models for Bounded
-  Data](https://evandeilton.github.io/gkwreg/articles/gkwreg-vs-betareg.md):
+- [Getting started with
+  gkwreg](https://evandeilton.github.io/gkwreg/articles/gkwreg.md):
+
+### Studies
+
+- [gkwreg and betareg: a simulation
+  comparison](https://evandeilton.github.io/gkwreg/articles/gkwreg-vs-betareg.md):

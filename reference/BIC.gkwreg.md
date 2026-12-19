@@ -1,8 +1,8 @@
-# Bayesian Information Criterion for GKw Regression Models
+# Bayesian information criterion of generalized Kumaraswamy regression models
 
-Calculates the Bayesian Information Criterion (BIC), also known as the
-Schwarz Information Criterion (SIC), for fitted Generalized Kumaraswamy
-regression models.
+Computes \\-2\ell + p \log n\\ for one or more fitted models, with
+\\\ell\\ the maximized log-likelihood, \\p\\ the number of estimated
+coefficients and \\n\\ the number of observations.
 
 ## Usage
 
@@ -15,7 +15,7 @@ BIC(object, ...)
 
 - object:
 
-  An object of class `"gkwreg"`, typically obtained from
+  An object of class `"gkwreg"`, the result of
   [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
 
 - ...:
@@ -24,25 +24,9 @@ BIC(object, ...)
 
 ## Value
 
-If only one object is provided, returns a numeric value with the BIC. If
-multiple objects are provided, returns a data frame with columns `df`
-and `BIC`, with rows named according to the object names in the call.
-
-## Details
-
-The BIC is computed as: \$\$BIC = -2\ell(\hat{\theta}) + p \cdot
-\log(n)\$\$ where \\\ell(\hat{\theta})\\ is the maximized
-log-likelihood, \\p\\ is the number of estimated parameters, and \\n\\
-is the sample size.
-
-When multiple objects are provided, a data frame comparing all models is
-returned. Lower BIC values indicate better models. BIC penalizes model
-complexity more heavily than AIC, particularly for large samples, and
-tends to favor more parsimonious models.
-
-The BIC can be derived from a Bayesian perspective as an approximation
-to the logarithm of the Bayes factor, under certain regularity
-conditions and assuming uniform priors.
+For one model, a number. For several models, a data frame with one row
+per model, named after the arguments of the call, and the columns `df`
+and `BIC`.
 
 ## References
 
@@ -56,31 +40,16 @@ Statistics*, **6**(2), 461–464.
 [`logLik.gkwreg`](https://evandeilton.github.io/gkwreg/reference/logLik.gkwreg.md),
 [`AIC.gkwreg`](https://evandeilton.github.io/gkwreg/reference/AIC.gkwreg.md)
 
-## Author
-
-Lopes, J. E.
-
 ## Examples
 
 ``` r
-# \donttest{
-# Load example data
 data(GasolineYield)
-
-# Fit competing models
-fit1 <- gkwreg(yield ~ batch, data = GasolineYield, family = "kw")
+fit1 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
 fit2 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-fit3 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
-
-# Calculate BIC for single model
 BIC(fit1)
-#> [1] -26.81126
-
-# Compare multiple models (with proper names)
-BIC(fit1, fit2, fit3)
+#> [1] -70.50538
+BIC(fit1, fit2)
 #>      df        BIC
-#> fit1 11  -26.81126
+#> fit1  3  -70.50538
 #> fit2 12 -152.34722
-#> fit3  3  -70.50538
-# }
 ```

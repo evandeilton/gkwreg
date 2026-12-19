@@ -1,8 +1,7 @@
-# Extract Terms from GKw Regression Model
+# Terms of a generalized Kumaraswamy regression model
 
-Extracts the terms of the model frame of a fitted Generalized
-Kumaraswamy regression model. They cover the response and the variables
-of all formula parts.
+Returns the terms of the model frame of a fitted `"gkwreg"` model, which
+cover the response and the variables of all formula parts.
 
 ## Usage
 
@@ -15,11 +14,12 @@ terms(x, ...)
 
 - x:
 
-  An object of class `"gkwreg"`.
+  An object of class `"gkwreg"`, the result of
+  [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
 
 - ...:
 
-  Currently not used.
+  Not used.
 
 ## Value
 
@@ -31,14 +31,9 @@ stored in the fit as `x$terms[[parameter]]`.
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
 [`formula.gkwreg`](https://evandeilton.github.io/gkwreg/reference/formula.gkwreg.md)
 
-## Author
-
-Lopes, J. E.
-
 ## Examples
 
 ``` r
-# \donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 terms(fit)
@@ -59,11 +54,10 @@ terms(fit)
 #> attr(,"response")
 #> [1] 1
 #> attr(,".Environment")
-#> <environment: 0x5624c510e0d0>
+#> <environment: 0x5558606a3670>
 #> attr(,"predvars")
 #> list(yield, batch, temp)
 #> attr(,"dataClasses")
 #>     yield     batch      temp 
 #> "numeric"  "factor" "numeric" 
-# }
 ```

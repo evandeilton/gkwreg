@@ -116,10 +116,12 @@ with a simulated envelope.
 
 ## Learn more
 
-- [Beta Regression vs Kumaraswamy-Based Models for Bounded
-  Data](https://evandeilton.github.io/gkwreg/articles/gkwreg-vs-betareg.html),
-  a simulation-based comparison, also available as
-  [`vignette("gkwreg-vs-betareg", package = "gkwreg")`](https://evandeilton.github.io/gkwreg/articles/gkwreg-vs-betareg.md).
+- [`vignette("gkwreg", package = "gkwreg")`](https://evandeilton.github.io/gkwreg/articles/gkwreg.md),
+  *Getting started with gkwreg*: fitting, comparing, predicting, and
+  diagnosing a model.
+- [Articles](https://evandeilton.github.io/gkwreg/articles/) on the
+  package website, including a simulation comparison of gkwreg and
+  betareg.
 - [Function
   reference](https://evandeilton.github.io/gkwreg/reference/index.html)
   on the package website.

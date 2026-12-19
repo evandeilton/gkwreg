@@ -146,6 +146,27 @@
   `WeatherTask` and `LossAversion` in particular. The nine datasets
   shared with **betareg** name that package as their source.
 - Removed the help pages of internal helpers.
+- [`anova()`](https://rdrr.io/r/stats/anova.html) and
+  [`lrtest()`](https://evandeilton.github.io/gkwreg/reference/lrtest.md)
+  stop when the models differ in the number of observations or in the
+  response values. They warn and give no p-value for models that are not
+  nested (family, links or linear predictors), for models with the same
+  number of coefficients, and when the log-likelihood decreases as
+  coefficients are added.
+- Estimates outside the parameter space (a parameter that overflows or
+  is not positive) give `NA` fitted values, predictions and residuals
+  with a warning;
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) leaves such
+  observations out and stops when no residual is finite.
+- The heading of an [`anova()`](https://rdrr.io/r/stats/anova.html)
+  table shows the family next to each formula.
+- Help pages are shorter reference pages that follow the code, and their
+  examples run quickly on the bundled data.
+- New vignette
+  [`vignette("gkwreg")`](https://evandeilton.github.io/gkwreg/articles/gkwreg.md)
+  introduces the model, fitting, model comparison, prediction and
+  diagnostics. The simulation study comparing **gkwreg** and **betareg**
+  is an article on the package website.
 
 ## gkwreg 2.1.18
 
@@ -537,8 +558,7 @@ tests** covering all major functionalities:
 
 **Breaking Changes**: Version 2.0.0 introduces breaking changes. Code
 using `gkwfit()`, `gkwgof()`, `gkwfitall()`, or distribution functions
-([`dgkw()`](https://evandeilton.github.io/gkwdist/reference/dgkw.html),
-etc.) must be updated to use the `gkwdist` package or the new
+(`dgkw()`, etc.) must be updated to use the `gkwdist` package or the new
 [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
 interface with
 [`gkw_control()`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md).

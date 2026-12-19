@@ -1,6 +1,6 @@
-# Print Method for ANOVA of GKw Models
+# Print an analysis of deviance table
 
-Print method for analysis of deviance tables produced by
+Prints the table returned by
 [`anova.gkwreg`](https://evandeilton.github.io/gkwreg/reference/anova.gkwreg.md).
 
 ## Usage
@@ -20,27 +20,25 @@ print(
 
 - x:
 
-  An object of class `"anova.gkwreg"` from
-  [`anova.gkwreg`](https://evandeilton.github.io/gkwreg/reference/anova.gkwreg.md).
+  An object of class `"anova.gkwreg"`.
 
 - digits:
 
-  Minimum number of significant digits to print. Default is
+  Number of decimal places of the deviances. Default
   `max(getOption("digits") - 2, 3)`.
 
 - signif.stars:
 
-  Logical; if `TRUE` (default), significance stars are printed alongside
-  p-values. Can be controlled globally via
-  `options(show.signif.stars = FALSE)`.
+  Logical. If `TRUE`, p-values are marked with significance stars.
+  Default `getOption("show.signif.stars", TRUE)`.
 
 - dig.tst:
 
-  Number of digits for test statistics. Default is `digits`.
+  Number of significant digits of the p-values. Default `digits`.
 
 - ...:
 
-  Additional arguments (currently ignored).
+  Not used.
 
 ## Value
 
@@ -49,7 +47,3 @@ The object `x`, invisibly.
 ## See also
 
 [`anova.gkwreg`](https://evandeilton.github.io/gkwreg/reference/anova.gkwreg.md)
-
-## Author
-
-Lopes, J. E.

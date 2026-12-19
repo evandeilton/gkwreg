@@ -1,9 +1,7 @@
-# Extract Variance-Covariance Matrix from a Generalized Kumaraswamy Regression Model
+# Covariance matrix of the coefficients of a generalized Kumaraswamy regression model
 
-This function extracts the variance-covariance matrix of the estimated
-parameters from a fitted Generalized Kumaraswamy regression model. The
-variance-covariance matrix is essential for statistical inference,
-including hypothesis testing and confidence interval calculation.
+Returns the estimated covariance matrix of the regression coefficients
+of a fitted `"gkwreg"` model.
 
 ## Usage
 
@@ -16,42 +14,51 @@ vcov(object, complete = TRUE, ...)
 
 - object:
 
-  An object of class `"gkwreg"`, typically the result of a call to
+  An object of class `"gkwreg"`, the result of
   [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
 
 - complete:
 
-  Logical indicating whether the complete variance-covariance matrix
-  should be returned in case some coefficients were omitted from the
-  original fit. Currently ignored for `gkwreg` objects.
+  Not used.
 
 - ...:
 
-  Additional arguments (currently not used).
+  Not used.
 
 ## Value
 
-A square matrix with row and column names corresponding to the
-coefficients in the model. If the variance-covariance matrix is not
-available (for example, if the model was fitted with `hessian = FALSE`),
-the function returns `NULL` with a warning.
+A symmetric matrix with rows and columns named as the coefficients. All
+entries are `NA` when the Hessian is not positive definite. For a model
+fitted with `hessian = FALSE` in
+[`gkw_control`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md)
+the value is `NULL`, with a warning.
 
 ## Details
 
-The variance-covariance matrix is estimated based on the observed
-information matrix, which is derived from the second derivatives of the
-log-likelihood function with respect to the model parameters. For
-`gkwreg` objects, this matrix is typically computed using the TMB
-(Template Model Builder) automatic differentiation framework during
-model fitting.
-
-The diagonal elements of the variance-covariance matrix correspond to
-the squared standard errors of the parameter estimates, while the
-off-diagonal elements represent the covariances between pairs of
-parameters.
+The matrix is the inverse of the Hessian of the negative log-likelihood
+at the estimates, computed by automatic differentiation when the model
+is fitted.
 
 ## See also
 
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
-[`confint`](https://rdrr.io/r/stats/confint.html),
+[`confint.gkwreg`](https://evandeilton.github.io/gkwreg/reference/confint.gkwreg.md),
 [`summary.gkwreg`](https://evandeilton.github.io/gkwreg/reference/summary.gkwreg.md)
+
+## Examples
+
+``` r
+data(GasolineYield)
+fit <- gkwreg(yield ~ temp | temp, data = GasolineYield, family = "kw")
+vcov(fit)
+#>                   alpha:(Intercept)    alpha:temp beta:(Intercept)
+#> alpha:(Intercept)       0.465758449 -1.339481e-03      2.042731443
+#> alpha:temp             -0.001339481  4.031173e-06     -0.005777579
+#> beta:(Intercept)        2.042731443 -5.777579e-03      9.821269221
+#> beta:temp              -0.005794495  1.706989e-05     -0.027536937
+#>                       beta:temp
+#> alpha:(Intercept) -5.794495e-03
+#> alpha:temp         1.706989e-05
+#> beta:(Intercept)  -2.753694e-02
+#> beta:temp          8.006433e-05
+```

@@ -1,4 +1,4 @@
-# Residuals of a Generalized Kumaraswamy Regression Model
+# Residuals of a generalized Kumaraswamy regression model
 
 Computes response, quantile, Cox-Snell or Pearson residuals of a fitted
 `"gkwreg"` model.
@@ -33,7 +33,8 @@ residuals(
 
 ## Value
 
-A numeric vector with one residual per observation of the fit.
+A numeric vector with one residual per observation of the fit; `NA`,
+with a warning, where the residual cannot be computed.
 
 ## Details
 
@@ -80,7 +81,6 @@ Dunn, P. K., & Smyth, G. K. (1996). Randomized Quantile Residuals.
 ## Examples
 
 ``` r
-# \donttest{
 data(FoodExpenditure)
 fit <- gkwreg(I(food / income) ~ income + persons | persons,
   data = FoodExpenditure, family = "kw"
@@ -92,5 +92,4 @@ r <- residuals(fit, type = "quantile")
 qqnorm(r)
 qqline(r)
 
-# }
 ```

@@ -1,7 +1,6 @@
-# Get Call from GKw Regression Model
+# Call of a generalized Kumaraswamy regression model
 
-Extracts the call that was used to fit a Generalized Kumaraswamy
-regression model.
+Returns the call that fitted a `"gkwreg"` model.
 
 ## Usage
 
@@ -14,11 +13,12 @@ getCall(x, ...)
 
 - x:
 
-  An object of class `"gkwreg"`.
+  An object of class `"gkwreg"`, the result of
+  [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
 
 - ...:
 
-  Currently not used.
+  Not used.
 
 ## Value
 
@@ -29,18 +29,12 @@ The matched call.
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
 [`update.gkwreg`](https://evandeilton.github.io/gkwreg/reference/update.gkwreg.md)
 
-## Author
-
-Lopes, J. E.
-
 ## Examples
 
 ``` r
-# \donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 getCall(fit)
 #> gkwreg(formula = yield ~ batch + temp, data = GasolineYield, 
 #>     family = "kw")
-# }
 ```

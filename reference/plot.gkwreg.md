@@ -1,4 +1,4 @@
-# Diagnostic Plots for Generalized Kumaraswamy Regression Models
+# Diagnostic plots for generalized Kumaraswamy regression models
 
 Draws up to four diagnostic panels for a fitted `"gkwreg"` model:
 residuals against the observation index and against the linear
@@ -154,7 +154,8 @@ instead, invisibly, a list with
 ## Details
 
 The residuals are `residuals(x, type = type)` and the fitted means are
-`fitted(x)`.
+`fitted(x)`. Observations without a finite residual are left out of the
+panels, with a warning; the call is an error when no residual is finite.
 
 **Panel 1** shows the residuals against the observation index, with a
 horizontal line at zero and a
@@ -200,7 +201,6 @@ Dunn, P. K., & Smyth, G. K. (1996). Randomized Quantile Residuals.
 ## Examples
 
 ``` r
-# \donttest{
 data(FoodExpenditure)
 fit <- gkwreg(I(food / income) ~ income + persons | persons,
   data = FoodExpenditure, family = "kw"
@@ -236,5 +236,4 @@ head(diag$data)
 #> 4 2.0049239
 #> 5 2.1739369
 #> 6 1.6647771
-# }
 ```

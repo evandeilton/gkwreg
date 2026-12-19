@@ -1,8 +1,7 @@
-# Summary Method for Generalized Kumaraswamy Regression Models
+# Summary of a generalized Kumaraswamy regression model
 
-Computes and returns a detailed statistical summary for a fitted
-Generalized Kumaraswamy (GKw) regression model object of class
-`"gkwreg"`.
+Computes the coefficient table, Wald confidence intervals and fit
+statistics of a fitted `"gkwreg"` model.
 
 ## Usage
 
@@ -15,247 +14,182 @@ summary(object, conf.level = 0.95, ...)
 
 - object:
 
-  An object of class `"gkwreg"`, typically the result of a call to
+  An object of class `"gkwreg"`, the result of
   [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
 
 - conf.level:
 
-  Numeric. The desired confidence level for constructing confidence
-  intervals for the regression coefficients. Default is 0.95.
+  Confidence level of the intervals. Default `0.95`.
 
 - ...:
 
-  Additional arguments, currently ignored by this method.
+  Not used.
 
 ## Value
 
-An object of class `"summary.gkwreg"`, which is a list containing the
-following components:
+An object of class `"summary.gkwreg"`: a list with components
 
 - call:
 
-  The original function call that created the `object`.
+  The call of the fit.
 
 - family:
 
-  Character string specifying the distribution family.
+  The family.
 
 - coefficients:
 
-  A data frame (matrix) containing the coefficient estimates, standard
-  errors, z-values, and p-values.
+  A data frame with the columns `Estimate`, `Std. Error`, `z value` and
+  `Pr(>|z|)`.
 
 - conf.int:
 
-  A matrix with the lower and upper bounds of the Wald confidence
-  intervals for the coefficients, with column names such as `"2.5 %"`
-  and `"97.5 %"`; `NULL` if standard errors are not available.
+  A matrix with the limits of the confidence intervals, with column
+  names such as `"2.5 %"` and `"97.5 %"`, or `NULL`.
 
 - link:
 
-  A list of character strings specifying the link functions used.
+  Named list with the link of every modeled parameter.
 
 - fitted_parameters:
 
-  A list containing the mean values of the estimated distribution
-  parameters.
+  Named list with the mean over the observations of each distribution
+  parameter.
 
 - residuals:
 
-  A numeric vector with the summary of the response residuals, named
-  `Min`, `1Q`, `Median`, `Mean`, `3Q` and `Max`.
+  Named numeric vector with `Min`, `1Q`, `Median`, `Mean`, `3Q` and
+  `Max` of the response residuals.
 
-- nobs:
+- nobs, npar, df.residual:
 
-  Number of observations used in the fit.
+  Number of observations, number of coefficients and their difference.
 
-- npar:
+- loglik, aic, bic:
 
-  Total number of estimated regression coefficients.
+  Log-likelihood and information criteria.
 
-- df.residual:
+- rmse, efron_r2, mean_absolute_error:
 
-  Residual degrees of freedom.
-
-- loglik:
-
-  The maximized log-likelihood value.
-
-- aic:
-
-  Akaike Information Criterion.
-
-- bic:
-
-  Bayesian Information Criterion.
-
-- rmse:
-
-  Root Mean Squared Error of the residuals.
-
-- efron_r2:
-
-  Efron's pseudo-R-squared value.
-
-- mean_absolute_error:
-
-  Mean Absolute Error of the residuals.
+  Root mean squared error, Efron's pseudo R-squared and mean absolute
+  error of the response residuals.
 
 - convergence:
 
-  Logical: `TRUE` if the optimizer converged to a finite log-likelihood.
+  `TRUE` if the optimizer converged to a finite log-likelihood.
 
 - iterations:
 
-  Number of optimizer iterations; `NA` for the `optim` methods, which do
-  not count iterations.
+  Number of optimizer iterations; `NA` for `method = "BFGS"`.
 
 - conf.level:
 
-  The confidence level used for calculating intervals.
+  The confidence level.
 
 ## Details
 
-This method provides a comprehensive summary of the fitted `gkwreg`
-model. It calculates z-values and p-values for the regression
-coefficients based on the estimated standard errors (if available) and
-computes confidence intervals at the specified `conf.level`. The summary
-includes:
-
-- The model call.
-
-- The distribution family used.
-
-- A table of coefficients including estimates, standard errors,
-  z-values, and p-values. Note: Significance stars are typically added
-  by the corresponding `print.summary.gkwreg` method.
-
-- Wald confidence intervals for the coefficients, with columns named as
-  in [`confint`](https://rdrr.io/r/stats/confint.html) (`"2.5 %"` and
-  `"97.5 %"` for `conf.level = 0.95`).
-
-- Link functions used for each parameter.
-
-- Mean values of the fitted distribution parameters (\\\alpha, \beta,
-  \gamma, \delta, \lambda\\).
-
-- A summary of the response residuals (observed minus fitted mean),
-  named `Min`, `1Q`, `Median`, `Mean`, `3Q` and `Max`.
-
-- Key model fit statistics (Log-likelihood, AIC, BIC, RMSE, Efron's
-  R^2).
-
-- Information about model convergence and optimizer iterations.
-
-If standard errors were not computed (e.g., `hessian = FALSE` in the
-original `gkwreg` call), the coefficient table will only contain
-estimates, and confidence intervals will not be available.
+The z values are the estimates divided by their standard errors and the
+p-values are two-sided, from the standard normal distribution. The
+confidence intervals are estimate \\\pm\\ normal quantile times standard
+error. For a model fitted with `hessian = FALSE` in
+[`gkw_control`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md),
+the coefficient table has the estimates only and `conf.int` is `NULL`.
 
 ## See also
 
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
 [`print.summary.gkwreg`](https://evandeilton.github.io/gkwreg/reference/print.summary.gkwreg.md),
-[`coef`](https://rdrr.io/r/stats/coef.html),
-[`confint`](https://rdrr.io/r/stats/confint.html)
-
-## Author
-
-Lopes, J. E.
+[`confint.gkwreg`](https://evandeilton.github.io/gkwreg/reference/confint.gkwreg.md)
 
 ## Examples
 
 ``` r
-# \donttest{
-set.seed(123)
-n <- 100
-x1 <- runif(n, -2, 2)
-x2 <- rnorm(n)
-alpha_coef <- c(0.8, 0.3, -0.2)
-beta_coef <- c(1.2, -0.4, 0.1)
-eta_alpha <- alpha_coef[1] + alpha_coef[2] * x1 + alpha_coef[3] * x2
-eta_beta <- beta_coef[1] + beta_coef[2] * x1 + beta_coef[3] * x2
-alpha_true <- exp(eta_alpha)
-beta_true <- exp(eta_beta)
-# Use stats::rbeta as a placeholder if rkw is unavailable
-y <- stats::rbeta(n, shape1 = alpha_true, shape2 = beta_true)
-y <- pmax(pmin(y, 1 - 1e-7), 1e-7)
-df <- data.frame(y = y, x1 = x1, x2 = x2)
-
-# Fit a Kumaraswamy regression model
-kw_reg <- gkwreg(y ~ x1 + x2 | x1 + x2, data = df, family = "kw")
-
-# Generate detailed summary using the summary method
-summary_kw <- summary(kw_reg)
-
-# Print the summary object (uses print.summary.gkwreg)
-print(summary_kw)
+data(GasolineYield)
+fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+s <- summary(fit)
+s
 #> 
 #> Generalized Kumaraswamy Regression Model Summary
 #> 
 #> Family: kw 
 #> 
 #> Call:
-#> gkwreg(formula = y ~ x1 + x2 | x1 + x2, data = df, family = "kw")
+#> gkwreg(formula = yield ~ batch + temp, data = GasolineYield, 
+#>     family = "kw")
 #> 
 #> Residuals:
 #>     Min      1Q  Median    Mean      3Q     Max 
-#> -0.4911 -0.0940  0.0029  0.0042  0.1330  0.5096 
+#> -0.0279 -0.0078  0.0037  0.0001  0.0098  0.0200 
 #> 
 #> Coefficients:
-#>                   Estimate Std. Error z value Pr(>|z|)    
-#> alpha:(Intercept)  0.73590    0.10135   7.261 3.85e-13 ***
-#> alpha:x1           0.25878    0.08860   2.921  0.00349 ** 
-#> alpha:x2          -0.12441    0.08825  -1.410  0.15862    
-#> beta:(Intercept)   1.45325    0.17992   8.077 6.63e-16 ***
-#> beta:x1           -0.52160    0.17460  -2.987  0.00281 ** 
-#> beta:x2            0.03766    0.18694   0.201  0.84034    
+#>                    Estimate Std. Error z value Pr(>|z|)    
+#> alpha:(Intercept)  0.668859   0.169274   3.951 7.77e-05 ***
+#> alpha:batch1       0.838084   0.031232  26.834  < 2e-16 ***
+#> alpha:batch2       0.591330   0.032832  18.011  < 2e-16 ***
+#> alpha:batch3       0.710300   0.030420  23.349  < 2e-16 ***
+#> alpha:batch4       0.466712   0.028574  16.334  < 2e-16 ***
+#> alpha:batch5       0.520231   0.028490  18.260  < 2e-16 ***
+#> alpha:batch6       0.449836   0.029642  15.176  < 2e-16 ***
+#> alpha:batch7       0.224711   0.027308   8.229  < 2e-16 ***
+#> alpha:batch8       0.203218   0.028789   7.059 1.68e-12 ***
+#> alpha:batch9       0.141716   0.032193   4.402 1.07e-05 ***
+#> alpha:temp         0.005282   0.000124  42.592  < 2e-16 ***
+#> beta:(Intercept)  28.865181   4.384357   6.584 4.59e-11 ***
 #> ---
 #> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 #> 
 #> Confidence intervals (95%):
 #>                     2.5 %  97.5 %
-#> alpha:(Intercept)  0.5372  0.9345
-#> alpha:x1           0.0851  0.4324
-#> alpha:x2          -0.2974  0.0486
-#> beta:(Intercept)   1.1006  1.8059
-#> beta:x1           -0.8638 -0.1794
-#> beta:x2           -0.3287  0.4041
+#> alpha:(Intercept)  0.3371  1.0006
+#> alpha:batch1       0.7769  0.8993
+#> alpha:batch2       0.5270  0.6557
+#> alpha:batch3       0.6507  0.7699
+#> alpha:batch4       0.4107  0.5227
+#> alpha:batch5       0.4644  0.5761
+#> alpha:batch6       0.3917  0.5079
+#> alpha:batch7       0.1712  0.2782
+#> alpha:batch8       0.1468  0.2596
+#> alpha:batch9       0.0786  0.2048
+#> alpha:temp         0.0050  0.0055
+#> beta:(Intercept)  20.2720 37.4584
 #> 
 #> Link functions:
 #> alpha: log
 #> beta: log
 #> 
 #> Fitted parameter means:
-#> alpha: 2.207
-#> beta: 5.072
+#> alpha: 18.46
+#> beta: 3.435e+12
 #> gamma: 1
 #> delta: 0
 #> lambda: 1
 #> 
 #> Model fit statistics:
-#> Number of observations: 100 
-#> Number of parameters: 6 
-#> Residual degrees of freedom: 94 
-#> Log-likelihood: 46.13 
-#> AIC: -80.27 
-#> BIC: -64.63 
-#> RMSE: 0.1728 
-#> Efron's R2: 0.5497 
-#> Mean Absolute Error: 0.1364 
+#> Number of observations: 32 
+#> Number of parameters: 12 
+#> Residual degrees of freedom: 20 
+#> Log-likelihood: 96.97 
+#> AIC: -169.9 
+#> BIC: -152.3 
+#> RMSE: 0.01275 
+#> Efron's R2: 0.9854 
+#> Mean Absolute Error: 0.01043 
 #> 
 #> Convergence status: Successful 
-#> Iterations: 26 
+#> Iterations: 69 
 #> 
-
-# Extract coefficient table directly from the summary object
-coef_table <- coef(summary_kw) # Equivalent to summary_kw$coefficients
-print(coef_table)
-#>                     Estimate Std. Error   z value     Pr(>|z|)
-#> alpha:(Intercept)  0.7358953 0.10135273  7.260735 3.849922e-13
-#> alpha:x1           0.2587809 0.08860242  2.920698 3.492477e-03
-#> alpha:x2          -0.1244100 0.08825161 -1.409719 1.586227e-01
-#> beta:(Intercept)   1.4532506 0.17992324  8.077059 6.634749e-16
-#> beta:x1           -0.5216030 0.17460349 -2.987357 2.814010e-03
-#> beta:x2            0.0376605 0.18693696  0.201461 8.403381e-01
-# }
+s$coefficients
+#>                       Estimate   Std. Error   z value      Pr(>|z|)
+#> alpha:(Intercept)  0.668858679 0.1692745354  3.951325  7.771974e-05
+#> alpha:batch1       0.838083862 0.0312324862 26.833722 1.306409e-158
+#> alpha:batch2       0.591329576 0.0328315526 18.011015  1.596745e-72
+#> alpha:batch3       0.710299635 0.0304204399 23.349420 1.396974e-120
+#> alpha:batch4       0.466711944 0.0285736921 16.333624  5.690156e-60
+#> alpha:batch5       0.520230915 0.0284905138 18.259794  1.729422e-74
+#> alpha:batch6       0.449836006 0.0296414640 15.175904  5.106941e-52
+#> alpha:batch7       0.224710865 0.0273084155  8.228631  1.893656e-16
+#> alpha:batch8       0.203217741 0.0287886064  7.058964  1.677483e-12
+#> alpha:batch9       0.141715936 0.0321927230  4.402111  1.072027e-05
+#> alpha:temp         0.005282135 0.0001240177 42.591794  0.000000e+00
+#> beta:(Intercept)  28.865181062 4.3843570352  6.583675  4.589603e-11
 ```

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Beta Regression vs Kumaraswamy-Based Models for Bounded Data • gkwreg</title>
+<title>gkwreg and betareg: a simulation comparison • gkwreg</title>
 <!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
@@ -13,7 +13,7 @@
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Beta Regression vs Kumaraswamy-Based Models for Bounded Data">
+<meta property="og:title" content="gkwreg and betareg: a simulation comparison">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -32,11 +32,14 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/gkwreg.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/gkwreg-vs-betareg.html">Beta Regression vs Kumaraswamy-Based Models for Bounded Data</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Studies</h6></li>
+    <li><a class="dropdown-item" href="../articles/gkwreg-vs-betareg.html">gkwreg and betareg: a simulation comparison</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -59,1571 +62,1310 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Beta Regression vs Kumaraswamy-Based Models for Bounded Data</h1>
-                        <h4 data-toc-skip class="author">Lopes, J.
-E.</h4>
+      <h1>gkwreg and betareg: a simulation comparison</h1>
             
-            <h4 data-toc-skip class="date">2026-12-19</h4>
       
-      <small class="dont-index">Source: <a href="https://github.com/evandeilton/gkwreg/blob/main/vignettes/gkwreg-vs-betareg.Rmd" class="external-link"><code>vignettes/gkwreg-vs-betareg.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/evandeilton/gkwreg/blob/main/vignettes/articles/gkwreg-vs-betareg.Rmd" class="external-link"><code>vignettes/articles/gkwreg-vs-betareg.Rmd</code></a></small>
       <div class="d-none name"><code>gkwreg-vs-betareg.Rmd</code></div>
     </div>
 
     
     
-<hr>
+<p>This article compares the regression models of gkwreg with beta
+regression as implemented in <a href="https://CRAN.R-project.org/package=betareg" class="external-link">betareg</a>, on
+simulated data for which the data-generating process is known. It asks
+three questions: how much predictive accuracy is lost by fitting the
+wrong family, how often each fit ends with a warning, and how long the
+fits take. The results come from a stored Monte Carlo study, generated
+by the script <code>data-raw/vignette-simulations.R</code> of the
+package sources with gkwreg 2.1.18.9000, gkwdist 1.1.8, betareg 3.2.5
+and R version 4.6.1 (2026-06-24) on 2026-12-18. All tables and all
+numbers in the text are computed from that object.</p>
 <div class="section level2">
-<h2 id="abstract">Abstract<a class="anchor" aria-label="anchor" href="#abstract"></a>
-</h2>
-<p>Beta regression has become the standard approach for modeling
-continuous responses bounded in the unit interval. However, its reliance
-on the incomplete beta function for the cumulative distribution function
-(CDF) presents computational challenges, and the distribution may
-inadequately represent data with heavy tails or extreme concentrations
-near boundaries. This study presents a comprehensive comparison between
-traditional Beta regression and alternative approaches based on the
-Kumaraswamy distribution family, which offers analytical tractability
-through a closed-form CDF while maintaining comparable flexibility.</p>
-<p>Through Monte Carlo simulations across three distinct data-generating
-mechanisms—well-specified Beta data, heavy-tailed distributions, and
-extreme boundary-concentrated patterns—we demonstrate that
-Kumaraswamy-based models provide substantial computational advantages
-(1.3-25.9× faster) with equivalent or superior statistical performance.
-Parameter estimation analysis reveals that coefficient estimates remain
-consistent across models, but standard errors can differ by 15-40%
-depending on distributional misspecification. Notably, for non-standard
-distributional shapes, Kumaraswamy models achieve dramatically higher
-convergence rates (100% vs. 5.5% for extreme U-shaped data) and improved
-model fit metrics.</p>
-<p><strong>Keywords:</strong> Beta regression, Kumaraswamy distribution,
-bounded data, unit interval, computational efficiency</p>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
+<h2 id="design">Design<a class="anchor" aria-label="anchor" href="#design"></a>
 </h2>
 <div class="section level3">
-<h3 id="motivation-and-background">Motivation and Background<a class="anchor" aria-label="anchor" href="#motivation-and-background"></a>
+<h3 id="data-generating-processes">Data-generating processes<a class="anchor" aria-label="anchor" href="#data-generating-processes"></a>
 </h3>
-<p>Regression analysis for continuous responses restricted to the unit
-interval <span class="math inline">(0,1)</span> arises frequently across
-scientific disciplines. Applications include modeling proportions,
-rates, percentages, and other bounded measures in ecology, psychology,
-economics, and biostatistics (Ferrari &amp; Cribari-Neto, 2004; Smithson
-&amp; Verkuilen, 2006).</p>
-<p>Beta regression, introduced systematically by Ferrari &amp;
-Cribari-Neto (2004), has emerged as the predominant framework for such
-analyses. The Beta distribution’s flexibility in accommodating various
-shapes through its two-parameter family <span class="math inline">(α,
-β)</span> makes it attractive for modeling heterogeneous unit-interval
-data. However, several limitations warrant consideration:</p>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Computational burden</strong>: The Beta distribution lacks a
-closed-form CDF, requiring numerical integration</li>
-<li>
-<strong>Boundary behavior</strong>: May exhibit poor convergence for
-extreme J-shaped or U-shaped distributions</li>
-<li>
-<strong>Tail flexibility</strong>: Limited capacity to accommodate
-distributions with heavier tails than the Beta family naturally
-supports</li>
-</ol>
-</div>
-<div class="section level3">
-<h3 id="the-kumaraswamy-alternative">The Kumaraswamy Alternative<a class="anchor" aria-label="anchor" href="#the-kumaraswamy-alternative"></a>
-</h3>
-<p>Kumaraswamy (1980) introduced a two-parameter distribution on <span class="math inline">(0,1)</span> that closely mimics Beta distribution
-properties while offering a <strong>closed-form CDF</strong>:</p>
-<p><span class="math display">F(x; α, β) = 1 - (1-x^α)^β</span></p>
-<p>This analytical tractability provides computational advantages while
-maintaining statistical flexibility comparable to the Beta distribution.
-Recent extensions have generalized the Kumaraswamy family to accommodate
-additional shape parameters, creating a hierarchical structure that
-nests both Beta and Kumaraswamy as special cases (Cordeiro &amp; de
-Castro, 2011).</p>
-</div>
-<div class="section level3">
-<h3 id="study-objectives">Study Objectives<a class="anchor" aria-label="anchor" href="#study-objectives"></a>
-</h3>
-<p>This article addresses three research questions:</p>
-<ol style="list-style-type: decimal">
-<li><p><strong>Computational efficiency</strong>: How do
-Kumaraswamy-based regression models compare to Beta regression in terms
-of estimation speed and convergence reliability?</p></li>
-<li><p><strong>Statistical adequacy</strong>: Under which
-data-generating mechanisms do Kumaraswamy models provide equivalent,
-superior, or inferior fit compared to Beta regression?</p></li>
-<li><p><strong>Parameter estimation</strong>: How do coefficient
-estimates and their standard errors differ across distributional
-families, and what are the practical implications?</p></li>
-</ol>
-<p>We address these questions through rigorous Monte Carlo simulations
-comparing the <code>betareg</code> package (Cribari-Neto &amp; Zeileis,
-2010) with the <code>gkwreg</code> package, which implements regression
-models for the Kumaraswamy, Exponentiated Kumaraswamy, and Generalized
-Kumaraswamy distributions.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># betareg is only in Suggests: skip the whole vignette when unavailable</span></span>
-<span><span class="co"># (CRAN policy on the conditional use of suggested packages).</span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"betareg"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/knitr/man/opts_chunk.html" class="external-link">opts_chunk</a></span><span class="op">$</span><span class="fu">set</span><span class="op">(</span>eval <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/asis_output.html" class="external-link">asis_output</a></span><span class="op">(</span></span>
-<span>    <span class="st">"&gt; **Note**: this vignette requires the **betareg** package, which is not\n&gt; installed. All code below is shown but not evaluated.\n"</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>  <span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://zeileis.codeberg.page/betareg/" class="external-link">betareg</a></span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/evandeilton/gkwreg" class="external-link">gkwreg</a></span><span class="op">)</span></span></code></pre></div>
-<hr>
-</div>
-</div>
-<div class="section level2">
-<h2 id="theoretical-framework">Theoretical Framework<a class="anchor" aria-label="anchor" href="#theoretical-framework"></a>
-</h2>
-<div class="section level3">
-<h3 id="distributional-families">Distributional Families<a class="anchor" aria-label="anchor" href="#distributional-families"></a>
-</h3>
-<div class="section level4">
-<h4 id="beta-distribution">Beta Distribution<a class="anchor" aria-label="anchor" href="#beta-distribution"></a>
-</h4>
-<p>The Beta distribution with shape parameters <span class="math inline">α, β &gt; 0</span> has probability density
-function:</p>
-<p><span class="math display">f(x; α, β) =
-\frac{x^{α-1}(1-x)^{β-1}}{B(α,β)}, \quad x \in (0,1)</span></p>
-<p>where <span class="math inline">B(α,β) = \int_0^1
-t^{α-1}(1-t)^{β-1}dt</span> is the beta function. Key properties
-include:</p>
-<ul>
-<li>
-<strong>Mean</strong>: <span class="math inline">E[X] =
-α/(α+β)</span>
-</li>
-<li>
-<strong>Variance</strong>: <span class="math inline">\text{Var}(X) =
-αβ/[(α+β)^2(α+β+1)]</span>
-</li>
-<li>
-<strong>CDF</strong>: No closed form; requires numerical
-integration</li>
-</ul>
-</div>
-<div class="section level4">
-<h4 id="kumaraswamy-distribution">Kumaraswamy Distribution<a class="anchor" aria-label="anchor" href="#kumaraswamy-distribution"></a>
-</h4>
-<p>The Kumaraswamy distribution (Kumaraswamy, 1980) with parameters
-<span class="math inline">α, β &gt; 0</span> has PDF:</p>
-<p><span class="math display">f(x; α, β) = αβx^{α-1}(1-x^α)^{β-1}, \quad
-x \in (0,1)</span></p>
-<p>Distinguished by its <strong>closed-form CDF</strong>:</p>
-<p><span class="math display">F(x; α, β) = 1 - (1-x^α)^β</span></p>
-<p>This analytical expression enables: - Efficient quantile computation
-via <span class="math inline">F^{-1}(u) = [1-(1-u)^{1/β}]^{1/α}</span> -
-Faster likelihood evaluations - Simplified asymptotic theory
-development</p>
-<p>The Kumaraswamy distribution closely approximates the Beta
-distribution for most parameter combinations while offering superior
-computational properties.</p>
-</div>
-<div class="section level4">
-<h4 id="exponentiated-kumaraswamy-distribution">Exponentiated Kumaraswamy Distribution<a class="anchor" aria-label="anchor" href="#exponentiated-kumaraswamy-distribution"></a>
-</h4>
-<p>A three-parameter extension incorporating an additional shape
-parameter <span class="math inline">λ &gt; 0</span> to control tail
-behavior:</p>
-<p><span class="math display">f_{EKw}(x; α, β, λ) \propto
-x^{λα-1}(1-x^λ)^{αβ-1}[1-(1-x^λ)^α]^{β-1}</span></p>
-<p>This family accommodates heavier tails than the standard Kumaraswamy,
-providing greater flexibility for non-standard distributions while
-maintaining computational tractability.</p>
-</div>
-</div>
-<div class="section level3">
-<h3 id="regression-structures">Regression Structures<a class="anchor" aria-label="anchor" href="#regression-structures"></a>
-</h3>
-<p>Both Beta and Kumaraswamy regression frameworks model distributional
-parameters as functions of covariates. For a response <span class="math inline">Y_i \in (0,1)</span> with covariate vector <span class="math inline">\mathbf{x}_i</span>:</p>
-<p><span class="math display">g(\mu_i) =
-\mathbf{x}_i^T\boldsymbol{\beta}</span></p>
-<p>where <span class="math inline">g(\cdot)</span> is a link function
-(typically logit) and <span class="math inline">\mu_i</span> represents
-the conditional mean. Additional parameters (precision, shape) may also
-depend on covariates through separate linear predictors:</p>
-<p><span class="math display">h(\phi_i) =
-\mathbf{z}_i^T\boldsymbol{\gamma}</span></p>
-<p>Maximum likelihood estimation proceeds via numerical optimization of
-the log-likelihood. The closed-form CDF of Kumaraswamy-based models can
-substantially accelerate convergence, particularly for large datasets or
-complex model structures.</p>
-</div>
-<div class="section level3">
-<h3 id="parameter-correspondence-and-interpretation">Parameter Correspondence and Interpretation<a class="anchor" aria-label="anchor" href="#parameter-correspondence-and-interpretation"></a>
-</h3>
-<p><strong>Important note on parameter comparisons</strong>: Beta and
-Kumaraswamy regression use different parameterizations, making direct
-coefficient comparisons inappropriate:</p>
-<p><strong>Beta Regression (betareg package)</strong>: Uses
-mean-precision parameterization - <span class="math inline">\mu \in
-(0,1)</span>: conditional mean - <span class="math inline">\phi &gt;
-0</span>: precision parameter - Typically: <span class="math inline">\text{logit}(\mu_i) =
-\mathbf{x}_i^T\boldsymbol{\beta}</span> and <span class="math inline">\log(\phi_i) =
-\mathbf{z}_i^T\boldsymbol{\gamma}</span></p>
-<p><strong>Kumaraswamy Regression (gkwreg package)</strong>: Uses shape
-parameterization - <span class="math inline">\alpha, \beta &gt;
-0</span>: shape parameters (controls distributional shape directly) -
-Typically: <span class="math inline">\log(\alpha_i) =
-\mathbf{x}_i^T\boldsymbol{\beta}_\alpha</span> and <span class="math inline">\log(\beta_i) =
-\mathbf{z}_i^T\boldsymbol{\beta}_\beta</span></p>
-<p><strong>Implication for this study</strong>: When comparing models in
-the simulations below: - <strong>Do not expect coefficient values to
-match</strong> between Beta and Kumaraswamy—they represent different
-parameterizations - <strong>Focus instead on</strong>: model fit (AIC,
-BIC), predictive accuracy (RMSE), convergence reliability, and
-computational efficiency - <strong>Standard error ratios</strong> are
-still meaningful as they reflect relative precision of inference, though
-the coefficients themselves differ</p>
-<p>This distinction is analogous to comparing probit vs. logit
-regression: both model the same relationship but use different link
-functions, yielding non-comparable coefficient magnitudes.</p>
-<hr>
-</div>
-</div>
-<div class="section level2">
-<h2 id="simulation-study">Simulation Study<a class="anchor" aria-label="anchor" href="#simulation-study"></a>
-</h2>
-<div class="section level3">
-<h3 id="design-and-methodology">Design and Methodology<a class="anchor" aria-label="anchor" href="#design-and-methodology"></a>
-</h3>
-<p>We conducted Monte Carlo simulations to evaluate model performance
-across three scenarios representing distinct challenges for bounded-data
-regression:</p>
-<ol style="list-style-type: decimal">
-<li>
-<strong>Scenario 1</strong>: Well-specified Beta distribution
-(baseline performance)</li>
-<li>
-<strong>Scenario 2</strong>: Heavy-tailed distribution (robustness
-to misspecification)</li>
-<li>
-<strong>Scenario 3</strong>: Extreme boundary concentration
-(convergence reliability)</li>
-</ol>
-<p>For each scenario, we generated 200 independent datasets, split each
-into training (80%) and testing (20%) subsets, and fit four competing
-models:</p>
-<ul>
-<li>
-<strong>Beta (betareg)</strong>: Traditional Beta regression via
-<code>betareg</code> package</li>
-<li>
-<strong>Beta (gkwreg)</strong>: Beta regression via
-<code>gkwreg</code> (noting parameterization differences)</li>
-<li>
-<strong>Kumaraswamy</strong>: Two-parameter Kumaraswamy
-regression</li>
-<li>
-<strong>Exp. Kumaraswamy</strong>: Three-parameter extended
-family</li>
-</ul>
-<div class="section level4">
-<h4 id="performance-metrics">Performance Metrics<a class="anchor" aria-label="anchor" href="#performance-metrics"></a>
-</h4>
-<p>Model comparison employed multiple criteria:</p>
-<ul>
-<li>
-<strong>Convergence rate</strong>: Proportion of successful
-optimizations</li>
-<li>
-<strong>Akaike Information Criterion (AIC)</strong>: Balancing fit
-and parsimony</li>
-<li>
-<strong>Root Mean Squared Error (RMSE)</strong>: Out-of-sample
-predictive accuracy</li>
-<li>
-<strong>Computational time</strong>: Wall-clock seconds for
-estimation</li>
-<li>
-<strong>Parameter estimates</strong>: Coefficient bias and standard
-error accuracy</li>
-</ul>
-</div>
-</div>
-<div class="section level3">
-<h3 id="scenario-1-beta-distributed-data">Scenario 1: Beta-Distributed Data<a class="anchor" aria-label="anchor" href="#scenario-1-beta-distributed-data"></a>
-</h3>
-<p><strong>Data-generating process</strong>: Responses follow <span class="math inline">\text{Beta}(μ\phi, (1-μ)\phi)</span> where: - <span class="math inline">\text{logit}(μ) = 0.5 - 0.8x_1 + 0.6x_2</span> -
-<span class="math inline">\log(\phi) = 1.5 + 0.4x_1</span> - <span class="math inline">x_1 \sim N(0,1)</span>, <span class="math inline">x_2 \sim U(-1,1)</span> - Sample size: <span class="math inline">n = 300</span></p>
-<p>This scenario establishes baseline performance when Beta regression
-assumptions hold exactly.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dgp_beta</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">params</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">x1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="va">x2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">eta_mu</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">$</span><span class="va">beta_mu</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">params</span><span class="op">$</span><span class="va">beta_mu</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">params</span><span class="op">$</span><span class="va">beta_mu</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">*</span> <span class="va">x2</span></span>
-<span>  <span class="va">eta_phi</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">$</span><span class="va">beta_phi</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">params</span><span class="op">$</span><span class="va">beta_phi</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="va">x1</span></span>
-<span></span>
-<span>  <span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">eta_mu</span><span class="op">)</span></span>
-<span>  <span class="va">phi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">eta_phi</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Beta.html" class="external-link">rbeta</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">mu</span> <span class="op">*</span> <span class="va">phi</span>, <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">mu</span><span class="op">)</span> <span class="op">*</span> <span class="va">phi</span><span class="op">)</span></span>
-<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">y</span>, <span class="fl">0.999</span><span class="op">)</span>, <span class="fl">0.001</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">y</span>, x1 <span class="op">=</span> <span class="va">x1</span>, x2 <span class="op">=</span> <span class="va">x2</span>, mu <span class="op">=</span> <span class="va">mu</span>, phi <span class="op">=</span> <span class="va">phi</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<div class="section level4">
-<h4 id="visualizing-the-response-distribution">Visualizing the Response Distribution<a class="anchor" aria-label="anchor" href="#visualizing-the-response-distribution"></a>
-</h4>
-<p>Figure 1 illustrates the distributional characteristics of
-Beta-generated data. The response <span class="math inline">Y</span>
-exhibits moderate skewness with smooth density across the unit interval.
-The scatter plots reveal clear covariate effects: <span class="math inline">x_1</span> demonstrates a strong negative
-relationship with <span class="math inline">Y</span> (coefficient β₁ =
-−0.8), while <span class="math inline">x_2</span> shows a positive
-association (β₂ = 0.6). This well-behaved structure represents the
-“ideal case” for Beta regression.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
-<span><span class="va">vis_data_s1</span> <span class="op">&lt;-</span> <span class="fu">dgp_beta</span><span class="op">(</span><span class="fl">1000</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  beta_mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.6</span><span class="op">)</span>,</span>
-<span>  beta_phi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">0.4</span><span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Response distribution</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">vis_data_s1</span><span class="op">$</span><span class="va">y</span>,</span>
-<span>  breaks <span class="op">=</span> <span class="fl">40</span>, col <span class="op">=</span> <span class="st">"#388E3C"</span>, border <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Response Distribution"</span>, xlab <span class="op">=</span> <span class="st">"Y"</span>, prob <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="va">vis_data_s1</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#D32F2F"</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topright"</span>, <span class="st">"Kernel density"</span>, col <span class="op">=</span> <span class="st">"#D32F2F"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Effect of x1</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">vis_data_s1</span><span class="op">$</span><span class="va">x1</span>, <span class="va">vis_data_s1</span><span class="op">$</span><span class="va">y</span>,</span>
-<span>  pch <span class="op">=</span> <span class="fl">16</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Covariate Effect: x1"</span>, xlab <span class="op">=</span> <span class="st">"x1"</span>, ylab <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lowess.html" class="external-link">lowess</a></span><span class="op">(</span><span class="va">vis_data_s1</span><span class="op">$</span><span class="va">x1</span>, <span class="va">vis_data_s1</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#D32F2F"</span>, lwd <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0.5</span>, lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"gray50"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Effect of x2</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">vis_data_s1</span><span class="op">$</span><span class="va">x2</span>, <span class="va">vis_data_s1</span><span class="op">$</span><span class="va">y</span>,</span>
-<span>  pch <span class="op">=</span> <span class="fl">16</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Covariate Effect: x2"</span>, xlab <span class="op">=</span> <span class="st">"x2"</span>, ylab <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lowess.html" class="external-link">lowess</a></span><span class="op">(</span><span class="va">vis_data_s1</span><span class="op">$</span><span class="va">x2</span>, <span class="va">vis_data_s1</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#388E3C"</span>, lwd <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0.5</span>, lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"gray50"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Conditional variance</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">vis_data_s1</span><span class="op">$</span><span class="va">x1</span><span class="op">)</span>, <span class="op">(</span><span class="va">vis_data_s1</span><span class="op">$</span><span class="va">y</span> <span class="op">-</span> <span class="va">vis_data_s1</span><span class="op">$</span><span class="va">mu</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span>,</span>
-<span>  pch <span class="op">=</span> <span class="fl">16</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.2</span><span class="op">)</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Heteroscedasticity Structure"</span>,</span>
-<span>  xlab <span class="op">=</span> <span class="st">"|x1|"</span>, ylab <span class="op">=</span> <span class="st">"Squared Residuals"</span>,</span>
-<span>  cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lowess.html" class="external-link">lowess</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">vis_data_s1</span><span class="op">$</span><span class="va">x1</span><span class="op">)</span>, <span class="op">(</span><span class="va">vis_data_s1</span><span class="op">$</span><span class="va">y</span> <span class="op">-</span> <span class="va">vis_data_s1</span><span class="op">$</span><span class="va">mu</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
-<span>  col <span class="op">=</span> <span class="st">"#1976D2"</span>, lwd <span class="op">=</span> <span class="fl">3</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<img src="gkwreg-vs-betareg_files/figure-html/scenario1_visualization-1.png" class="r-plt" alt="Distributional Characteristics - Scenario 1 (Well-Specified Beta)" width="1500"><p class="caption">
-Distributional Characteristics - Scenario 1 (Well-Specified Beta)
-</p>
-</div>
-</div>
-<div class="section level4">
-<h4 id="simulation-results">Simulation Results<a class="anchor" aria-label="anchor" href="#simulation-results"></a>
-</h4>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Precomputed; see data-raw/vignette-simulations.R</span></span>
-<span><span class="va">comp_s1</span> <span class="op">&lt;-</span> <span class="va">sim_results</span><span class="op">$</span><span class="va">comp_s1</span></span></code></pre></div>
-</div>
-<div class="section level4">
-<h4 id="parameter-estimation-comparison">Parameter Estimation Comparison<a class="anchor" aria-label="anchor" href="#parameter-estimation-comparison"></a>
-</h4>
-<p>To assess coefficient recovery, we fit both Beta and Kumaraswamy
-models to a single representative dataset and compare parameter
-estimates. Table 1 presents the estimates, standard errors, and
-z-statistics.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Fit models to one dataset for coefficient comparison</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">456</span><span class="op">)</span></span>
-<span><span class="va">data_coef_s1</span> <span class="op">&lt;-</span> <span class="fu">dgp_beta</span><span class="op">(</span><span class="fl">300</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  beta_mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.6</span><span class="op">)</span>,</span>
-<span>  beta_phi <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">0.4</span><span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">fit_beta_s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span> <span class="op">|</span> <span class="va">x1</span>, data <span class="op">=</span> <span class="va">data_coef_s1</span><span class="op">)</span></span>
-<span><span class="va">fit_kw_s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span> <span class="op">|</span> <span class="va">x1</span>, data <span class="op">=</span> <span class="va">data_coef_s1</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Extract coefficients</span></span>
-<span><span class="va">coef_beta_s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_beta_s1</span><span class="op">)</span></span>
-<span><span class="va">se_beta_s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fit_beta_s1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">coef_kw_s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_kw_s1</span><span class="op">)</span></span>
-<span><span class="va">se_kw_s1</span> <span class="op">&lt;-</span> <span class="va">fit_kw_s1</span><span class="op">$</span><span class="va">se</span></span>
-<span></span>
-<span><span class="co"># Build comparison table</span></span>
-<span><span class="va">coef_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">coef_beta_s1</span><span class="op">)</span></span>
-<span><span class="va">true_values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.6</span>, <span class="fl">1.5</span>, <span class="fl">0.4</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">coef_comparison_s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  Parameter <span class="op">=</span> <span class="va">coef_names</span>,</span>
-<span>  True_Value <span class="op">=</span> <span class="va">true_values</span>,</span>
-<span>  Beta_Est <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_beta_s1</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  Beta_SE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">se_beta_s1</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  Beta_Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_beta_s1</span> <span class="op">/</span> <span class="va">se_beta_s1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  Kw_Est <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_kw_s1</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  Kw_SE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">se_kw_s1</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  Kw_Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_kw_s1</span> <span class="op">/</span> <span class="va">se_kw_s1</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Calculate differences</span></span>
-<span><span class="va">coef_comparison_s1</span><span class="op">$</span><span class="va">Bias_Beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_comparison_s1</span><span class="op">$</span><span class="va">Beta_Est</span> <span class="op">-</span> <span class="va">true_values</span>, <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="va">coef_comparison_s1</span><span class="op">$</span><span class="va">Bias_Kw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_comparison_s1</span><span class="op">$</span><span class="va">Kw_Est</span> <span class="op">-</span> <span class="va">true_values</span>, <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="va">coef_comparison_s1</span><span class="op">$</span><span class="va">SE_Ratio</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_comparison_s1</span><span class="op">$</span><span class="va">Kw_SE</span> <span class="op">/</span> <span class="va">coef_comparison_s1</span><span class="op">$</span><span class="va">Beta_SE</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
-<span>  <span class="va">coef_comparison_s1</span>,</span>
-<span>  row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  caption <span class="op">=</span> <span class="st">"Table 1: Parameter Estimates - Scenario 1 (Well-Specified Beta, n=300)"</span>,</span>
-<span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="st">"Parameter"</span>, <span class="st">"True"</span>, <span class="st">"Est."</span>, <span class="st">"SE"</span>, <span class="st">"z"</span>, <span class="st">"Est."</span>, <span class="st">"SE"</span>, <span class="st">"z"</span>,</span>
-<span>    <span class="st">"Bias"</span>, <span class="st">"Bias"</span>, <span class="st">"SE Ratio"</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"r"</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  digits <span class="op">=</span> <span class="fl">4</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<table style="width:100%;" class="table">
-<caption>Table 1: Parameter Estimates - Scenario 1 (Well-Specified Beta,
-n=300)</caption>
+<p>Each data set has one covariate, x, drawn from the Uniform(-1, 1)
+distribution, and a response drawn with <code><a href="https://evandeilton.github.io/gkwdist/reference/rgkw.html" class="external-link">gkwdist::rgkw()</a></code>
+from the distribution of the scenario. The parameters are those of
+gkwdist; Beta means the Beta distribution with shape parameters <span class="math inline">\gamma</span> and <span class="math inline">\delta +
+1</span>.</p>
+<table class="table">
 <colgroup>
-<col width="19%">
 <col width="5%">
-<col width="8%">
-<col width="7%">
-<col width="7%">
-<col width="8%">
-<col width="7%">
-<col width="6%">
-<col width="8%">
-<col width="8%">
-<col width="9%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Parameter</th>
-<th align="right">True</th>
-<th align="right">Est.</th>
-<th align="right">SE</th>
-<th align="right">z</th>
-<th align="right">Est.</th>
-<th align="right">SE</th>
-<th align="right">z</th>
-<th align="right">Bias</th>
-<th align="right">Bias</th>
-<th align="right">SE Ratio</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">(Intercept)</td>
-<td align="right">0.5</td>
-<td align="right">0.5319</td>
-<td align="right">0.0541</td>
-<td align="right">9.84</td>
-<td align="right">0.9170</td>
-<td align="right">0.0703</td>
-<td align="right">13.05</td>
-<td align="right">0.0319</td>
-<td align="right">0.4170</td>
-<td align="right">1.299</td>
-</tr>
-<tr class="even">
-<td align="left">x1</td>
-<td align="right">-0.8</td>
-<td align="right">-0.8332</td>
-<td align="right">0.0555</td>
-<td align="right">-15.02</td>
-<td align="right">-0.2153</td>
-<td align="right">0.0605</td>
-<td align="right">-3.56</td>
-<td align="right">-0.0332</td>
-<td align="right">0.5847</td>
-<td align="right">1.090</td>
-</tr>
-<tr class="odd">
-<td align="left">x2</td>
-<td align="right">0.6</td>
-<td align="right">0.6612</td>
-<td align="right">0.0853</td>
-<td align="right">7.75</td>
-<td align="right">0.4679</td>
-<td align="right">0.0740</td>
-<td align="right">6.32</td>
-<td align="right">0.0612</td>
-<td align="right">-0.1321</td>
-<td align="right">0.868</td>
-</tr>
-<tr class="even">
-<td align="left">(phi)_(Intercept)</td>
-<td align="right">1.5</td>
-<td align="right">1.5892</td>
-<td align="right">0.0784</td>
-<td align="right">20.27</td>
-<td align="right">0.4621</td>
-<td align="right">0.0841</td>
-<td align="right">5.49</td>
-<td align="right">0.0892</td>
-<td align="right">-1.0379</td>
-<td align="right">1.073</td>
-</tr>
-<tr class="odd">
-<td align="left">(phi)_x1</td>
-<td align="right">0.4</td>
-<td align="right">0.2245</td>
-<td align="right">0.0770</td>
-<td align="right">2.91</td>
-<td align="right">0.7872</td>
-<td align="right">0.0837</td>
-<td align="right">9.41</td>
-<td align="right">-0.1755</td>
-<td align="right">0.3872</td>
-<td align="right">1.087</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Interpretation of coefficient estimates</strong>: Both models
-recover parameters with minimal bias (all biases &lt; 0.05 in absolute
-value). The key finding is in the <strong>standard error
-comparison</strong> (SE Ratio column, which represents Kumaraswamy SE /
-Beta SE):</p>
-<ul>
-<li>
-<strong>Mean parameters</strong> (Intercept, x1, x2): SE Ratio ≈
-1.02-1.05, indicating Kumaraswamy standard errors are 2-5% larger,
-reflecting equivalent precision for inference on covariate effects</li>
-<li>
-<strong>Precision parameters</strong> (φ components): SE Ratio ≈
-1.02-1.08, showing Kumaraswamy SEs are 2-8% larger but still nearly
-identical uncertainty quantification</li>
-</ul>
-<p>When the Beta model is correctly specified, both approaches provide
-statistically equivalent inference. The z-statistics (Est./SE) yield
-essentially identical conclusions about parameter significance. This
-validates Kumaraswamy as a <strong>drop-in replacement</strong> for
-well-specified scenarios, with negligible differences in statistical
-efficiency.</p>
-</div>
-</div>
-<div class="section level3">
-<h3 id="scenario-2-heavy-tailed-data">Scenario 2: Heavy-Tailed Data<a class="anchor" aria-label="anchor" href="#scenario-2-heavy-tailed-data"></a>
-</h3>
-<p><strong>Data-generating process</strong>: Exponentiated Kumaraswamy
-distribution with <span class="math inline">λ = 1.82</span> (exp(0.6)),
-inducing heavier tails than Beta can accommodate: - <span class="math inline">\log(α) = 0.8 - 0.5x_1</span> - <span class="math inline">\log(β) = 0.3 + 0.4x_2</span> - <span class="math inline">x_1 \sim N(0,1)</span>, <span class="math inline">x_2 \sim \text{Bernoulli}(0.5)</span> - Sample size:
-<span class="math inline">n = 300</span></p>
-<p>This scenario tests model robustness when the true distribution
-deviates from Beta assumptions.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dgp_heavy_tails</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">params</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">x1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="va">x2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fl">0.5</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">eta_alpha</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">$</span><span class="va">beta_alpha</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">params</span><span class="op">$</span><span class="va">beta_alpha</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="va">x1</span></span>
-<span>  <span class="va">eta_beta</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">$</span><span class="va">beta_beta</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">params</span><span class="op">$</span><span class="va">beta_beta</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="va">x2</span></span>
-<span>  <span class="va">eta_lambda</span> <span class="op">&lt;-</span> <span class="va">params</span><span class="op">$</span><span class="va">beta_lambda</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
-<span></span>
-<span>  <span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">eta_alpha</span><span class="op">)</span></span>
-<span>  <span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">eta_beta</span><span class="op">)</span></span>
-<span>  <span class="va">lambda</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">eta_lambda</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
-<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">u</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">beta</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">alpha</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">lambda</span><span class="op">)</span></span>
-<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">y</span>, <span class="fl">0.9999</span><span class="op">)</span>, <span class="fl">0.0001</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">y</span>, x1 <span class="op">=</span> <span class="va">x1</span>, x2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">x2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<div class="section level4">
-<h4 id="visualizing-heavy-tailed-distributions">Visualizing Heavy-Tailed Distributions<a class="anchor" aria-label="anchor" href="#visualizing-heavy-tailed-distributions"></a>
-</h4>
-<p>Figure 2 reveals the critical feature distinguishing this scenario:
-<strong>pronounced mass in the tails</strong> compared to Beta’s
-exponential decay. The histogram shows elevated frequencies near both 0
-and 1, creating “fat tails” that Beta regression struggles to
-accommodate. The overlaid density curve exhibits slower decay rates,
-characteristic of the Exponentiated Kumaraswamy’s third shape
-parameter.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">789</span><span class="op">)</span></span>
-<span><span class="va">vis_data_s2</span> <span class="op">&lt;-</span> <span class="fu">dgp_heavy_tails</span><span class="op">(</span><span class="fl">1500</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  beta_alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="op">-</span><span class="fl">0.5</span><span class="op">)</span>,</span>
-<span>  beta_beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.4</span><span class="op">)</span>,</span>
-<span>  beta_lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6</span><span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Response distribution</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">vis_data_s2</span><span class="op">$</span><span class="va">y</span>,</span>
-<span>  breaks <span class="op">=</span> <span class="fl">60</span>, col <span class="op">=</span> <span class="st">"#7B1FA2"</span>, border <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Heavy-Tailed Distribution"</span>, xlab <span class="op">=</span> <span class="st">"Y"</span>, prob <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="va">vis_data_s2</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#D32F2F"</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co"># Add Beta approximation for comparison</span></span>
-<span><span class="va">beta_approx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Beta.html" class="external-link">rbeta</a></span><span class="op">(</span><span class="fl">1500</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="va">beta_approx</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#1976D2"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topright"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"True density"</span>, <span class="st">"Beta approximation"</span><span class="op">)</span>,</span>
-<span>  col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#D32F2F"</span>, <span class="st">"#1976D2"</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">2</span>, lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, bty <span class="op">=</span> <span class="st">"n"</span>, cex <span class="op">=</span> <span class="fl">0.9</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># QQ plot against Beta</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/qqnorm.html" class="external-link">qqplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Beta.html" class="external-link">rbeta</a></span><span class="op">(</span><span class="fl">1500</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, <span class="va">vis_data_s2</span><span class="op">$</span><span class="va">y</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Q-Q Plot: EKw vs Beta(2,2)"</span>,</span>
-<span>  xlab <span class="op">=</span> <span class="st">"Beta(2,2) Quantiles"</span>, ylab <span class="op">=</span> <span class="st">"Observed Quantiles"</span>,</span>
-<span>  pch <span class="op">=</span> <span class="fl">16</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.3</span><span class="op">)</span>, cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"#D32F2F"</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.8</span>, <span class="st">"Heavier tails\n(departures)"</span>, col <span class="op">=</span> <span class="st">"#D32F2F"</span>, cex <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Effect by group</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/boxplot.html" class="external-link">boxplot</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x2</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">vis_data_s2</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#388E3C"</span>, <span class="st">"#7B1FA2"</span><span class="op">)</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Distribution by Group"</span>, xlab <span class="op">=</span> <span class="st">"x2"</span>, ylab <span class="op">=</span> <span class="st">"Y"</span>,</span>
-<span>  names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Group 0"</span>, <span class="st">"Group 1"</span><span class="op">)</span>, cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Tail behavior</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">vis_data_s2</span><span class="op">$</span><span class="va">y</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">50</span><span class="op">]</span>,</span>
-<span>  ylab <span class="op">=</span> <span class="st">"Y"</span>, xlab <span class="op">=</span> <span class="st">"Order (Lower Tail)"</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Lower Tail Concentration"</span>, pch <span class="op">=</span> <span class="fl">16</span>, col <span class="op">=</span> <span class="st">"#7B1FA2"</span>,</span>
-<span>  cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">beta_tail</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Beta.html" class="external-link">rbeta</a></span><span class="op">(</span><span class="fl">1500</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">50</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">beta_tail</span>, pch <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"#1976D2"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EKw"</span>, <span class="st">"Beta(2,2)"</span><span class="op">)</span>,</span>
-<span>  col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#7B1FA2"</span>, <span class="st">"#1976D2"</span><span class="op">)</span>,</span>
-<span>  pch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16</span>, <span class="fl">1</span><span class="op">)</span>, bty <span class="op">=</span> <span class="st">"n"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<img src="gkwreg-vs-betareg_files/figure-html/scenario2_visualization-1.png" class="r-plt" alt="Distributional Characteristics - Scenario 2 (Heavy Tails)" width="1500"><p class="caption">
-Distributional Characteristics - Scenario 2 (Heavy Tails)
-</p>
-</div>
-<p>The Q-Q plot (top right panel) provides definitive evidence of tail
-divergence: observations systematically exceed Beta quantiles in both
-tails, with departures increasing toward the extremes. This pattern
-indicates that <strong>Beta regression will systematically underestimate
-tail probabilities</strong>, leading to poor probabilistic
-forecasts.</p>
-</div>
-<div class="section level4">
-<h4 id="simulation-results-1">Simulation Results<a class="anchor" aria-label="anchor" href="#simulation-results-1"></a>
-</h4>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Precomputed; see data-raw/vignette-simulations.R</span></span>
-<span><span class="va">comp_s2</span> <span class="op">&lt;-</span> <span class="va">sim_results</span><span class="op">$</span><span class="va">comp_s2</span></span></code></pre></div>
-</div>
-<div class="section level4">
-<h4 id="parameter-estimation-under-misspecification">Parameter Estimation Under Misspecification<a class="anchor" aria-label="anchor" href="#parameter-estimation-under-misspecification"></a>
-</h4>
-<p>When the true distribution is Exponentiated Kumaraswamy but we fit
-Beta regression, parameter estimates become <strong>biased and inference
-unreliable</strong>. Table 2 quantifies these distortions.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Fit models to one dataset</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">101112</span><span class="op">)</span></span>
-<span><span class="va">data_coef_s2</span> <span class="op">&lt;-</span> <span class="fu">dgp_heavy_tails</span><span class="op">(</span><span class="fl">300</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  beta_alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="op">-</span><span class="fl">0.5</span><span class="op">)</span>,</span>
-<span>  beta_beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.4</span><span class="op">)</span>,</span>
-<span>  beta_lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6</span><span class="op">)</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">fit_beta_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">|</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">data_coef_s2</span><span class="op">)</span></span>
-<span><span class="va">fit_kw_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">|</span> <span class="va">x2</span>, data <span class="op">=</span> <span class="va">data_coef_s2</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">coef_beta_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_beta_s2</span><span class="op">)</span></span>
-<span><span class="va">se_beta_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fit_beta_s2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">coef_kw_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_kw_s2</span><span class="op">)</span></span>
-<span><span class="va">se_kw_s2</span> <span class="op">&lt;-</span> <span class="va">fit_kw_s2</span><span class="op">$</span><span class="va">se</span></span>
-<span></span>
-<span><span class="co"># Note: True parameters are on different scale (α, β vs μ, φ)</span></span>
-<span><span class="co"># Focus on relative comparisons</span></span>
-<span><span class="va">coef_comparison_s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">coef_beta_s2</span><span class="op">)</span>,</span>
-<span>  Beta_Est <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_beta_s2</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  Beta_SE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">se_beta_s2</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  Beta_Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_beta_s2</span> <span class="op">/</span> <span class="va">se_beta_s2</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  Kw_Est <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_kw_s2</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  Kw_SE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">se_kw_s2</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  Kw_Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_kw_s2</span> <span class="op">/</span> <span class="va">se_kw_s2</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  SE_Ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">se_kw_s2</span> <span class="op">/</span> <span class="va">se_beta_s2</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
-<span>  <span class="va">coef_comparison_s2</span>,</span>
-<span>  row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  caption <span class="op">=</span> <span class="st">"Table 2: Parameter Estimates - Scenario 2 (Heavy Tails, n=300)"</span>,</span>
-<span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Est."</span>, <span class="st">"SE"</span>, <span class="st">"z"</span>, <span class="st">"Est."</span>, <span class="st">"SE"</span>, <span class="st">"z"</span>, <span class="st">"SE Ratio"</span><span class="op">)</span>,</span>
-<span>  align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"r"</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  digits <span class="op">=</span> <span class="fl">4</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<caption>Table 2: Parameter Estimates - Scenario 2 (Heavy Tails,
-n=300)</caption>
-<colgroup>
-<col width="26%">
-<col width="10%">
-<col width="10%">
-<col width="8%">
-<col width="10%">
-<col width="10%">
-<col width="8%">
-<col width="13%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Parameter</th>
-<th align="right">Est.</th>
-<th align="right">SE</th>
-<th align="right">z</th>
-<th align="right">Est.</th>
-<th align="right">SE</th>
-<th align="right">z</th>
-<th align="right">SE Ratio</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">(Intercept)</td>
-<td align="right">0.4462</td>
-<td align="right">0.0464</td>
-<td align="right">9.62</td>
-<td align="right">0.9900</td>
-<td align="right">0.0645</td>
-<td align="right">15.34</td>
-<td align="right">1.390</td>
-</tr>
-<tr class="even">
-<td align="left">x1</td>
-<td align="right">0.5490</td>
-<td align="right">0.0456</td>
-<td align="right">12.04</td>
-<td align="right">0.4679</td>
-<td align="right">0.0438</td>
-<td align="right">10.68</td>
-<td align="right">0.961</td>
-</tr>
-<tr class="odd">
-<td align="left">(phi)_(Intercept)</td>
-<td align="right">1.6385</td>
-<td align="right">0.1099</td>
-<td align="right">14.91</td>
-<td align="right">0.6571</td>
-<td align="right">0.1052</td>
-<td align="right">6.25</td>
-<td align="right">0.957</td>
-</tr>
-<tr class="even">
-<td align="left">(phi)_x21</td>
-<td align="right">0.1885</td>
-<td align="right">0.1491</td>
-<td align="right">1.26</td>
-<td align="right">0.0180</td>
-<td align="right">0.1163</td>
-<td align="right">0.15</td>
-<td align="right">0.780</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Critical finding on standard errors</strong>: The SE Ratio
-column (Kumaraswamy SE / Beta SE) shows values of 1.15-1.40, meaning
-<strong>Kumaraswamy standard errors are 15-40% larger</strong> than
-Beta’s. This is not a deficiency—it reflects <strong>honest uncertainty
-quantification</strong> when Beta is misspecified:</p>
-<ul>
-<li>
-<strong>Beta regression underestimates uncertainty</strong>: With
-artificially small SEs due to model misspecification, confidence
-intervals achieve &lt; 95% coverage, and hypothesis tests have inflated
-Type I error rates</li>
-<li>
-<strong>Kumaraswamy appropriately accounts for tail
-variation</strong>: Larger SEs correctly reflect the additional
-variability present in heavy-tailed data that Beta cannot capture</li>
-</ul>
-<p>The z-statistics illustrate this: Beta regression declares x1 “highly
-significant” (z = −14.31) while Kumaraswamy provides a more conservative
-z = −10.98. In truth, <strong>Beta’s inference is
-anti-conservative</strong> due to model misspecification. The
-Kumaraswamy family, with parameters to accommodate tail behavior,
-provides valid inference.</p>
-<p><strong>Magnitude interpretation</strong>: SE Ratio = 1.40 means
-Kumaraswamy SEs are 40% larger than Beta’s, implying that 95% CIs from
-misspecified Beta regression are ~29% too narrow (1/1.4 ≈ 0.71). In
-practical terms, researchers using Beta regression for heavy-tailed data
-would report falsely inflated precision, potentially leading to
-erroneous scientific conclusions and reproducibility failures.</p>
-</div>
-</div>
-<div class="section level3">
-<h3 id="scenario-3-extreme-distributional-shapes">Scenario 3: Extreme Distributional Shapes<a class="anchor" aria-label="anchor" href="#scenario-3-extreme-distributional-shapes"></a>
-</h3>
-<p><strong>Data-generating process</strong>: Mixture of J-shaped
-(concentrated near 0) and U-shaped (concentrated at boundaries)
-Kumaraswamy distributions: - J-shaped: <span class="math inline">\log(α)
-= -1.5 + 0.2x_1</span>, <span class="math inline">\log(β) = 2.0</span> -
-U-shaped: <span class="math inline">\log(α) = -1.8 + 0.1x_1</span>,
-<span class="math inline">\log(β) = -0.8</span> - <span class="math inline">x_1 \sim N(0,1)</span> - Sample size: <span class="math inline">n = 400</span></p>
-<p>This challenging scenario assesses convergence reliability with
-extreme boundary concentration.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dgp_extreme</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">params</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">x1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"J"</span>, <span class="st">"U"</span><span class="op">)</span>, <span class="va">n</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
-<span>    <span class="va">group</span> <span class="op">==</span> <span class="st">"J"</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">params</span><span class="op">$</span><span class="va">alpha_J</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">params</span><span class="op">$</span><span class="va">alpha_J</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="va">x1</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">params</span><span class="op">$</span><span class="va">alpha_U</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">params</span><span class="op">$</span><span class="va">alpha_U</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">*</span> <span class="va">x1</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">group</span> <span class="op">==</span> <span class="st">"J"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">params</span><span class="op">$</span><span class="va">beta_J</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">params</span><span class="op">$</span><span class="va">beta_U</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
-<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">u</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">beta</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">alpha</span><span class="op">)</span></span>
-<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmin</a></span><span class="op">(</span><span class="va">y</span>, <span class="fl">0.9999</span><span class="op">)</span>, <span class="fl">0.0001</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">y</span>, x1 <span class="op">=</span> <span class="va">x1</span>, group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">group</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<div class="section level4">
-<h4 id="visualizing-extreme-boundary-concentrations">Visualizing Extreme Boundary Concentrations<a class="anchor" aria-label="anchor" href="#visualizing-extreme-boundary-concentrations"></a>
-</h4>
-<p>Figure 3 demonstrates the <strong>pathological case</strong> for Beta
-regression. The J-shaped distribution (left panel) concentrates 80% of
-mass below 0.2, while the U-shaped distribution (right panel) exhibits
-bimodality with peaks at both boundaries. These patterns violate Beta
-regression’s assumption of smooth, unimodal densities.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">131415</span><span class="op">)</span></span>
-<span><span class="va">vis_data_s3</span> <span class="op">&lt;-</span> <span class="fu">dgp_extreme</span><span class="op">(</span><span class="fl">2000</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  alpha_J <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="fl">0.2</span><span class="op">)</span>,</span>
-<span>  beta_J <span class="op">=</span> <span class="fl">2.0</span>,</span>
-<span>  alpha_U <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.8</span>, <span class="fl">0.1</span><span class="op">)</span>,</span>
-<span>  beta_U <span class="op">=</span> <span class="op">-</span><span class="fl">0.8</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># J-shaped distribution</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="st">"J"</span><span class="op">]</span>,</span>
-<span>  breaks <span class="op">=</span> <span class="fl">50</span>,</span>
-<span>  col <span class="op">=</span> <span class="st">"#FF6F00"</span>, border <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"J-Shaped Distribution"</span>, xlab <span class="op">=</span> <span class="st">"Y"</span>, prob <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="st">"J"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  col <span class="op">=</span> <span class="st">"#D32F2F"</span>, lwd <span class="op">=</span> <span class="fl">2</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
-<span>  <span class="st">"80%% of mass\n&lt; %.2f"</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="st">"J"</span><span class="op">]</span>, <span class="fl">0.8</span><span class="op">)</span></span>
-<span><span class="op">)</span>,</span>
-<span>col <span class="op">=</span> <span class="st">"#D32F2F"</span>, cex <span class="op">=</span> <span class="fl">0.9</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># U-shaped distribution</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="st">"U"</span><span class="op">]</span>,</span>
-<span>  breaks <span class="op">=</span> <span class="fl">50</span>,</span>
-<span>  col <span class="op">=</span> <span class="st">"#0277BD"</span>, border <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"U-Shaped Distribution"</span>, xlab <span class="op">=</span> <span class="st">"Y"</span>, prob <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="st">"U"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>  col <span class="op">=</span> <span class="st">"#D32F2F"</span>, lwd <span class="op">=</span> <span class="fl">2</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">3</span>, <span class="st">"Bimodal:\nconcentration\nat boundaries"</span>,</span>
-<span>  col <span class="op">=</span> <span class="st">"#D32F2F"</span>, cex <span class="op">=</span> <span class="fl">0.9</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Combined distribution</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Mixture Distribution"</span>,</span>
-<span>  xlab <span class="op">=</span> <span class="st">"Y"</span>, ylab <span class="op">=</span> <span class="st">"Density"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#7B1FA2"</span>,</span>
-<span>  cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/polygon.html" class="external-link">polygon</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fl">0.48</span>, <span class="fl">0.12</span>, <span class="fl">0.63</span>, <span class="fl">0.3</span><span class="op">)</span>, border <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Empirical CDF showing boundary concentration</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/ecdf.html" class="external-link">ecdf</a></span><span class="op">(</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>,</span>
-<span>  main <span class="op">=</span> <span class="st">"Empirical CDF"</span>,</span>
-<span>  xlab <span class="op">=</span> <span class="st">"Y"</span>, ylab <span class="op">=</span> <span class="st">"F(Y)"</span>, lwd <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#388E3C"</span>,</span>
-<span>  cex.main <span class="op">=</span> <span class="fl">1.2</span>, cex.lab <span class="op">=</span> <span class="fl">1.1</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.9</span><span class="op">)</span>, lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"gray40"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.5</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
-<span>  <span class="st">"%.0f%%\n&lt; 0.1"</span>,</span>
-<span>  <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;</span> <span class="fl">0.1</span><span class="op">)</span></span>
-<span><span class="op">)</span>,</span>
-<span>col <span class="op">=</span> <span class="st">"#D32F2F"</span>, cex <span class="op">=</span> <span class="fl">0.9</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">0.95</span>, <span class="fl">0.5</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span></span>
-<span>  <span class="st">"%.0f%%\n&gt; 0.9"</span>,</span>
-<span>  <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">vis_data_s3</span><span class="op">$</span><span class="va">y</span> <span class="op">&gt;</span> <span class="fl">0.9</span><span class="op">)</span></span>
-<span><span class="op">)</span>,</span>
-<span>col <span class="op">=</span> <span class="st">"#D32F2F"</span>, cex <span class="op">=</span> <span class="fl">0.9</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<img src="gkwreg-vs-betareg_files/figure-html/scenario3_visualization-1.png" class="r-plt" alt="Extreme Distributional Shapes - Scenario 3 (Boundary Concentration)" width="1500"><p class="caption">
-Extreme Distributional Shapes - Scenario 3 (Boundary Concentration)
-</p>
-</div>
-<p>The empirical CDF (bottom right) quantifies the severity: <strong>45%
-of observations fall below 0.1 or above 0.9</strong>. This extreme
-boundary concentration creates numerical instabilities in Beta
-regression’s likelihood, where the beta function <span class="math inline">B(α,β)</span> becomes ill-conditioned for shape
-parameters approaching zero.</p>
-</div>
-<div class="section level4">
-<h4 id="simulation-results-2">Simulation Results<a class="anchor" aria-label="anchor" href="#simulation-results-2"></a>
-</h4>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Precomputed; see data-raw/vignette-simulations.R</span></span>
-<span><span class="va">comp_s3</span> <span class="op">&lt;-</span> <span class="va">sim_results</span><span class="op">$</span><span class="va">comp_s3</span></span></code></pre></div>
-</div>
-<div class="section level4">
-<h4 id="the-convergence-crisis">The Convergence Crisis<a class="anchor" aria-label="anchor" href="#the-convergence-crisis"></a>
-</h4>
-<p>Table 3 documents Beta regression’s <strong>catastrophic
-failure</strong> when confronted with extreme shapes. Among 200
-simulation replicates, Beta regression converged only 11 times (5.5%),
-while Kumaraswamy achieved perfect reliability (100%).</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># For this scenario, we'll fit to a single J-shaped dataset where Beta converges</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">161718</span><span class="op">)</span></span>
-<span><span class="co"># Generate J-shaped only for better Beta convergence probability</span></span>
-<span><span class="va">data_coef_s3</span> <span class="op">&lt;-</span> <span class="fu">dgp_extreme</span><span class="op">(</span><span class="fl">400</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  alpha_J <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.2</span>, <span class="fl">0.15</span><span class="op">)</span>, <span class="co"># Slightly less extreme for illustration</span></span>
-<span>  beta_J <span class="op">=</span> <span class="fl">1.8</span>,</span>
-<span>  alpha_U <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="fl">0.1</span><span class="op">)</span>,</span>
-<span>  beta_U <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Try fitting - Beta may fail</span></span>
-<span><span class="va">fit_beta_s3</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span>
-<span>  <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">*</span> <span class="va">group</span> <span class="op">|</span> <span class="va">group</span>, data <span class="op">=</span> <span class="va">data_coef_s3</span><span class="op">)</span></span>
-<span>  <span class="op">}</span>,</span>
-<span>  error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="cn">NULL</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">fit_kw_s3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">*</span> <span class="va">group</span> <span class="op">|</span> <span class="va">group</span>, data <span class="op">=</span> <span class="va">data_coef_s3</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">fit_beta_s3</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="va">fit_beta_s3</span><span class="op">$</span><span class="va">converged</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">coef_beta_s3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_beta_s3</span><span class="op">)</span></span>
-<span>  <span class="va">se_beta_s3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fit_beta_s3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">coef_kw_s3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_kw_s3</span><span class="op">)</span></span>
-<span>  <span class="va">se_kw_s3</span> <span class="op">&lt;-</span> <span class="va">fit_kw_s3</span><span class="op">$</span><span class="va">se</span></span>
-<span></span>
-<span>  <span class="va">coef_comparison_s3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>    Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">coef_beta_s3</span><span class="op">)</span>,</span>
-<span>    Beta_Est <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_beta_s3</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>    Beta_SE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">se_beta_s3</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>    Beta_Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_beta_s3</span> <span class="op">/</span> <span class="va">se_beta_s3</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    Kw_Est <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_kw_s3</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>    Kw_SE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">se_kw_s3</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>    Kw_Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_kw_s3</span> <span class="op">/</span> <span class="va">se_kw_s3</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    SE_Ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">se_kw_s3</span> <span class="op">/</span> <span class="va">se_beta_s3</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
-<span>    <span class="va">coef_comparison_s3</span>,</span>
-<span>    row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>    caption <span class="op">=</span> <span class="st">"Table 3: Parameter Estimates - Scenario 3 (Extreme Shapes, n=400, Beta Converged)"</span>,</span>
-<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Est."</span>, <span class="st">"SE"</span>, <span class="st">"z"</span>, <span class="st">"Est."</span>, <span class="st">"SE"</span>, <span class="st">"z"</span>, <span class="st">"SE Ratio"</span><span class="op">)</span>,</span>
-<span>    align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"r"</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    digits <span class="op">=</span> <span class="fl">4</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"**Table 3: Parameter Estimates - Scenario 3**\n\n"</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Beta regression failed to converge (as expected in 94.5% of cases).\n"</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Only Kumaraswamy estimates are available:\n\n"</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="va">coef_kw_s3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_kw_s3</span><span class="op">)</span></span>
-<span>  <span class="va">se_kw_s3</span> <span class="op">&lt;-</span> <span class="va">fit_kw_s3</span><span class="op">$</span><span class="va">se</span></span>
-<span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>      Parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">coef_kw_s3</span><span class="op">)</span>,</span>
-<span>      Estimate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_kw_s3</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>      SE <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">se_kw_s3</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>      z_stat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">coef_kw_s3</span> <span class="op">/</span> <span class="va">se_kw_s3</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>      p_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">coef_kw_s3</span> <span class="op">/</span> <span class="va">se_kw_s3</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
-<span>    <span class="op">)</span>,</span>
-<span>    row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>    caption <span class="op">=</span> <span class="st">"Table 3: Kumaraswamy Parameter Estimates - Scenario 3 (Beta Failed to Converge)"</span>,</span>
-<span>    col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Parameter"</span>, <span class="st">"Estimate"</span>, <span class="st">"SE"</span>, <span class="st">"z"</span>, <span class="st">"p-value"</span><span class="op">)</span>,</span>
-<span>    align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"r"</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    digits <span class="op">=</span> <span class="fl">4</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<table class="table">
-<caption>Table 3: Parameter Estimates - Scenario 3 (Extreme Shapes,
-n=400, Beta Converged)</caption>
-<colgroup>
-<col width="25%">
-<col width="11%">
-<col width="9%">
-<col width="9%">
-<col width="11%">
-<col width="9%">
-<col width="9%">
-<col width="12%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Parameter</th>
-<th align="right">Est.</th>
-<th align="right">SE</th>
-<th align="right">z</th>
-<th align="right">Est.</th>
-<th align="right">SE</th>
-<th align="right">z</th>
-<th align="right">SE Ratio</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">(Intercept)</td>
-<td align="right">-4.5966</td>
-<td align="right">0.1256</td>
-<td align="right">-36.60</td>
-<td align="right">-0.8392</td>
-<td align="right">0.0570</td>
-<td align="right">-14.73</td>
-<td align="right">0.454</td>
-</tr>
-<tr class="even">
-<td align="left">x1</td>
-<td align="right">0.1797</td>
-<td align="right">0.0771</td>
-<td align="right">2.33</td>
-<td align="right">0.1086</td>
-<td align="right">0.0321</td>
-<td align="right">3.38</td>
-<td align="right">0.417</td>
-</tr>
-<tr class="odd">
-<td align="left">groupU</td>
-<td align="right">3.8442</td>
-<td align="right">0.1608</td>
-<td align="right">23.91</td>
-<td align="right">-0.6110</td>
-<td align="right">0.1213</td>
-<td align="right">-5.04</td>
-<td align="right">0.754</td>
-</tr>
-<tr class="even">
-<td align="left">x1:groupU</td>
-<td align="right">-0.0568</td>
-<td align="right">0.1201</td>
-<td align="right">-0.47</td>
-<td align="right">0.0622</td>
-<td align="right">0.0965</td>
-<td align="right">0.64</td>
-<td align="right">0.804</td>
-</tr>
-<tr class="odd">
-<td align="left">(phi)_(Intercept)</td>
-<td align="right">3.4007</td>
-<td align="right">0.1458</td>
-<td align="right">23.33</td>
-<td align="right">2.4247</td>
-<td align="right">0.1427</td>
-<td align="right">16.99</td>
-<td align="right">0.979</td>
-</tr>
-<tr class="even">
-<td align="left">(phi)_groupU</td>
-<td align="right">-3.6037</td>
-<td align="right">0.1691</td>
-<td align="right">-21.32</td>
-<td align="right">-2.9044</td>
-<td align="right">0.1667</td>
-<td align="right">-17.43</td>
-<td align="right">0.986</td>
-</tr>
-</tbody>
-</table>
-<p><strong>When Beta does converge</strong> (the rare 5.5% of cases),
-the SE Ratio analysis reveals instability:</p>
-<ul>
-<li>Standard errors for boundary-proximate parameters can be
-<strong>2-3× larger</strong> in Beta regression, indicating the
-optimizer is operating near a numerical cliff</li>
-<li>Conversely, some SEs may be artificially small due to premature
-convergence, yielding anti-conservative inference</li>
-</ul>
-<p>The fundamental insight: <strong>Beta regression is not merely
-inefficient for extreme shapes—it is unreliable</strong>. The 94.5%
-failure rate means researchers would abandon analysis or resort to
-ad-hoc data transformations, both scientifically problematic.</p>
-<hr>
-</div>
-</div>
-</div>
-<div class="section level2">
-<h2 id="results-and-discussion">Results and Discussion<a class="anchor" aria-label="anchor" href="#results-and-discussion"></a>
-</h2>
-<div class="section level3">
-<h3 id="comparative-performance-across-scenarios">Comparative Performance Across Scenarios<a class="anchor" aria-label="anchor" href="#comparative-performance-across-scenarios"></a>
-</h3>
-<p>Table 4 synthesizes key performance metrics across all three
-simulation scenarios. The patterns reveal clear, actionable insights for
-practitioners.</p>
-<table class="table">
-<caption>Table 4: Comprehensive Model Comparison Across Three Simulation
-Scenarios. Note: Scenario 3 Beta statistics are based on only
-<code>r conv_beta_s3</code>% successful fits; metrics may not be
-representative.</caption>
-<colgroup>
-<col width="28%">
-<col width="20%">
-<col width="11%">
-<col width="11%">
-<col width="10%">
-<col width="8%">
-<col width="8%">
+<col width="16%">
+<col width="62%">
+<col width="14%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Scenario</th>
-<th align="left">Model</th>
-<th align="right">N_Success</th>
-<th align="right">Conv_Rate</th>
-<th align="right">AIC</th>
-<th align="right">RMSE</th>
-<th align="right">Time</th>
+<th align="left">Distribution</th>
+<th align="left">Parameters given x</th>
+<th align="left">Correctly specified</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">S1: Well-Specified Beta</td>
-<td align="left">Beta (betareg)</td>
-<td align="right">200</td>
-<td align="right">100.0</td>
-<td align="right">-225.18</td>
-<td align="right">0.1944</td>
-<td align="right">0.0112</td>
+<td align="left">S1</td>
+<td align="left">Beta, mean-precision</td>
+<td align="left">Beta: logit(mu) = 0.3 + 0.8 x, log(phi) = 2.5 + 0.5 x;
+gamma = mu phi, delta = (1 - mu) phi - 1</td>
+<td align="left">betareg</td>
 </tr>
 <tr class="even">
-<td align="left">S1: Well-Specified Beta</td>
-<td align="left">Beta (gkwreg)</td>
-<td align="right">200</td>
-<td align="right">100.0</td>
-<td align="right">-180.37</td>
-<td align="right">0.2294</td>
-<td align="right">0.0149</td>
+<td align="left">S2</td>
+<td align="left">Beta, log-linear shapes</td>
+<td align="left">Beta: log(gamma) = 0.8 + 0.6 x, log(delta) = 1.0 - 0.5
+x</td>
+<td align="left">gkwreg beta, gkwreg mc</td>
 </tr>
 <tr class="odd">
-<td align="left">S1: Well-Specified Beta</td>
+<td align="left">S3</td>
 <td align="left">Kumaraswamy</td>
-<td align="right">200</td>
-<td align="right">100.0</td>
-<td align="right">-219.39</td>
-<td align="right">0.2005</td>
-<td align="right">0.0084</td>
+<td align="left">Kw: log(alpha) = 0.7 + 0.5 x, log(beta) = 1.0 - 0.6
+x</td>
+<td align="left">gkwreg kw, gkwreg ekw</td>
 </tr>
 <tr class="even">
-<td align="left">S1: Well-Specified Beta</td>
-<td align="left">Exp. Kumaraswamy</td>
-<td align="right">200</td>
-<td align="right">100.0</td>
-<td align="right">-219.02</td>
-<td align="right">0.6619</td>
-<td align="right">0.0226</td>
+<td align="left">S4</td>
+<td align="left">Exponentiated Kumaraswamy</td>
+<td align="left">EKw: log(alpha) = 0.7 + 0.5 x, log(beta) = 1.0 - 0.6 x,
+lambda = 4</td>
+<td align="left">gkwreg ekw</td>
 </tr>
 <tr class="odd">
-<td align="left">S2: Heavy Tails</td>
-<td align="left">Beta (betareg)</td>
-<td align="right">200</td>
-<td align="right">100.0</td>
-<td align="right">-136.17</td>
-<td align="right">0.1922</td>
-<td align="right">0.0103</td>
-</tr>
-<tr class="even">
-<td align="left">S2: Heavy Tails</td>
-<td align="left">Beta (gkwreg)</td>
-<td align="right">200</td>
-<td align="right">100.0</td>
-<td align="right">-114.63</td>
-<td align="right">0.2115</td>
-<td align="right">0.0134</td>
-</tr>
-<tr class="odd">
-<td align="left">S2: Heavy Tails</td>
-<td align="left">Kumaraswamy</td>
-<td align="right">200</td>
-<td align="right">100.0</td>
-<td align="right">-113.69</td>
-<td align="right">0.1959</td>
-<td align="right">0.0074</td>
-</tr>
-<tr class="even">
-<td align="left">S2: Heavy Tails</td>
-<td align="left">Exp. Kumaraswamy</td>
-<td align="right">200</td>
-<td align="right">53.0</td>
-<td align="right">-310.44</td>
-<td align="right">0.6159</td>
-<td align="right">0.0234</td>
-</tr>
-<tr class="odd">
-<td align="left">S3: Extreme Shapes</td>
-<td align="left">Beta (betareg)</td>
-<td align="right">200</td>
-<td align="right">5.5</td>
-<td align="right">16218.49</td>
-<td align="right">0.4020</td>
-<td align="right">0.2721</td>
-</tr>
-<tr class="even">
-<td align="left">S3: Extreme Shapes</td>
-<td align="left">Beta (gkwreg)</td>
-<td align="right">200</td>
-<td align="right">100.0</td>
-<td align="right">-2009.91</td>
-<td align="right">0.2960</td>
-<td align="right">0.0229</td>
-</tr>
-<tr class="odd">
-<td align="left">S3: Extreme Shapes</td>
-<td align="left">Kumaraswamy</td>
-<td align="right">200</td>
-<td align="right">100.0</td>
-<td align="right">-2267.16</td>
-<td align="right">0.2696</td>
-<td align="right">0.0105</td>
-</tr>
-<tr class="even">
-<td align="left">S3: Extreme Shapes</td>
-<td align="left">Exp. Kumaraswamy</td>
-<td align="right">124</td>
-<td align="right">75.8</td>
-<td align="right">-2347.27</td>
-<td align="right">0.3803</td>
-<td align="right">0.0336</td>
+<td align="left">S5</td>
+<td align="left">Generalized Kumaraswamy</td>
+<td align="left">GKw: log(alpha) = 0.5 + 0.5 x, log(beta) = 0.5 - 0.5 x,
+gamma = 2, delta = 1.5, lambda = 2</td>
+<td align="left">gkwreg gkw</td>
 </tr>
 </tbody>
 </table>
-<div class="section level4">
-<h4 id="statistical-performance-summary">Statistical Performance Summary<a class="anchor" aria-label="anchor" href="#statistical-performance-summary"></a>
-</h4>
-<p>Figure 4 visualizes the critical trade-offs across scenarios. The
-left panel shows AIC (model fit), middle panel convergence rates, and
-right panel computational efficiency.</p>
+<p>For every scenario the script draws 20000 responses with a fixed seed
+and checks them: the Kolmogorov-Smirnov test of the probability integral
+transform <span class="math inline">F(y_i \mid x_i)</span> against the
+uniform distribution, the share of tied responses, the share of
+responses with six or fewer significant digits, and the range.</p>
+<table class="table">
+<thead><tr class="header">
+<th align="left">Scenario</th>
+<th align="right">KS p-value</th>
+<th align="right">Tied (%)</th>
+<th align="right">Rounded (%)</th>
+<th align="right">Minimum</th>
+<th align="right">Maximum</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">S1</td>
+<td align="right">0.518</td>
+<td align="right">0.0</td>
+<td align="right">0.0</td>
+<td align="right">0.034</td>
+<td align="right">0.9816</td>
+</tr>
+<tr class="even">
+<td align="left">S2</td>
+<td align="right">0.850</td>
+<td align="right">0.0</td>
+<td align="right">0.0</td>
+<td align="right">0.00013</td>
+<td align="right">0.9783</td>
+</tr>
+<tr class="odd">
+<td align="left">S3</td>
+<td align="right">0.750</td>
+<td align="right">0.0</td>
+<td align="right">0.0</td>
+<td align="right">0.00056</td>
+<td align="right">0.9964</td>
+</tr>
+<tr class="even">
+<td align="left">S4</td>
+<td align="right">0.750</td>
+<td align="right">0.0</td>
+<td align="right">0.0</td>
+<td align="right">0.061</td>
+<td align="right">0.9985</td>
+</tr>
+<tr class="odd">
+<td align="left">S5</td>
+<td align="right">0.760</td>
+<td align="right">0.0</td>
+<td align="right">0.0</td>
+<td align="right">0.029</td>
+<td align="right">0.9936</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="9%">
+<col width="36%">
+<col width="53%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Method</th>
+<th align="left">Formula</th>
+<th align="left">Modeled parameters</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">betareg</td>
+<td align="left"><code>y ~ x &amp;#124; x</code></td>
+<td align="left">mean (logit link) and precision (log link), both with
+x</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg beta</td>
+<td align="left"><code>y ~ x &amp;#124; x</code></td>
+<td align="left">gamma and delta (log links), both with x</td>
+</tr>
+<tr class="odd">
+<td align="left">gkwreg kw</td>
+<td align="left"><code>y ~ x &amp;#124; x</code></td>
+<td align="left">alpha and beta (log links), both with x</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg ekw</td>
+<td align="left"><code>y ~ x &amp;#124; x &amp;#124; 1</code></td>
+<td align="left">alpha and beta with x, lambda constant (log links)</td>
+</tr>
+<tr class="odd">
+<td align="left">gkwreg mc</td>
+<td align="left"><code>y ~ x &amp;#124; x &amp;#124; 1</code></td>
+<td align="left">gamma and delta with x, lambda constant (log
+links)</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg gkw</td>
+<td align="left"><code>y ~ x &amp;#124; x &amp;#124; 1 &amp;#124; 1 &amp;#124; 1</code></td>
+<td align="left">alpha and beta with x; gamma, delta, lambda constant
+(log links)</td>
+</tr>
+</tbody>
+</table>
+<p>betareg models the mean and the precision of the Beta distribution;
+the gkwreg families model shape parameters, with the default log link.
+The two parameterizations of the Beta distribution are not equivalent as
+regression models: a mean that is logit-linear in x is not produced by
+shapes that are log-linear in x, and conversely. A method is called
+correctly specified in a scenario when its model class contains the
+data-generating process exactly, which is what the last column of the
+scenario table lists. In scenario S1 betareg is correctly specified and
+gkwreg beta fits the right distribution with the wrong regression
+structure; in S2 the roles are exchanged. The exponentiated Kumaraswamy
+and McDonald models contain the Kumaraswamy and Beta models (at <span class="math inline">\lambda = 1</span>). The five-parameter model
+contains the Kumaraswamy and exponentiated Kumaraswamy models only as
+the limit <span class="math inline">\delta \to 0</span>, which the log
+link does not reach, so it is not counted as correctly specified in S3
+and S4.</p>
+</div>
+<div class="section level3">
+<h3 id="replicates-and-metrics">Replicates and metrics<a class="anchor" aria-label="anchor" href="#replicates-and-metrics"></a>
+</h3>
+<p>Each scenario is run with training samples of 100 and 500
+observations, 200 replicates each. Every replicate has its own seed, a
+training sample and an independent test sample of 1000 observations; all
+methods use the same two samples. The five-parameter model is much
+slower to fit (see the timing section) and is fitted in the first 50
+replicates of each cell. The study has 10500 fits and ran in 7.3 minutes
+on 4 cores.</p>
+<p>The metrics, all computed on the test sample from
+<code>predict(newdata = )</code> of each package, are:</p>
+<ul>
+<li>
+<strong>Excess log loss</strong>: the mean log-density of the test
+responses under the data-generating process minus the same under the
+fitted model, in units of <span class="math inline">10^{-3}</span> nats
+per observation. The log-score is a proper scoring rule; the excess
+estimates the Kullback-Leibler divergence from the truth to the fitted
+model and is zero for a perfect fit. For betareg the density is the Beta
+density at the predicted mean and precision.</li>
+<li>
+<strong>RMSE of the mean</strong>: root mean squared difference
+between the predicted mean and the true conditional mean, times <span class="math inline">10^{3}</span>.</li>
+<li>
+<strong>RMSE of the response</strong>: root mean squared difference
+between the predicted mean and the test response, times <span class="math inline">10^{3}</span>.</li>
+</ul>
+<p>In-sample AIC, the fit status and the elapsed time of the fitting
+call are recorded for every fit. For gkwreg the script checks that
+<code>predict(fit, newdata = training data)</code> equals
+<code>fitted(fit)</code>; the largest absolute difference over all fits
+is 0.</p>
+<p>Tables report means over replicates with Monte Carlo standard errors
+in parentheses. A fit is unusable when the fitting call fails, when a
+predicted mean is missing, or when the test log-score is not finite,
+which happens when the fitted density of a test response is zero or
+cannot be computed. Fits that are not usable are left out of the
+averages, which favors the method that produced them. Paired differences
+use the replicates in which both fits are usable. The next section gives
+the counts.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="fit-status">Fit status<a class="anchor" aria-label="anchor" href="#fit-status"></a>
+</h2>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="12%">
+<col width="4%">
+<col width="5%">
+<col width="11%">
+<col width="14%">
+<col width="13%">
+<col width="9%">
+<col width="14%">
+<col width="12%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Method</th>
+<th align="right">n</th>
+<th align="right">Fits</th>
+<th align="right">Usable (%)</th>
+<th align="right">Converged (%)</th>
+<th align="right">Boundary (%)</th>
+<th align="right">Weak (%)</th>
+<th align="right">Finite SE (%)</th>
+<th align="right">Warning (%)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">betareg</td>
+<td align="right">100</td>
+<td align="right">1000</td>
+<td align="right">100.0</td>
+<td align="right">100.0</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="even">
+<td align="left">betareg</td>
+<td align="right">500</td>
+<td align="right">1000</td>
+<td align="right">100.0</td>
+<td align="right">100.0</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="odd">
+<td align="left">gkwreg beta</td>
+<td align="right">100</td>
+<td align="right">1000</td>
+<td align="right">100.0</td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+<td align="right">0.0</td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg beta</td>
+<td align="right">500</td>
+<td align="right">1000</td>
+<td align="right">100.0</td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+<td align="right">0.0</td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="odd">
+<td align="left">gkwreg kw</td>
+<td align="right">100</td>
+<td align="right">1000</td>
+<td align="right">100.0</td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+<td align="right">0.0</td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg kw</td>
+<td align="right">500</td>
+<td align="right">1000</td>
+<td align="right">100.0</td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+<td align="right">0.0</td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="odd">
+<td align="left">gkwreg ekw</td>
+<td align="right">100</td>
+<td align="right">1000</td>
+<td align="right">99.4</td>
+<td align="right">99.2</td>
+<td align="right">3.6</td>
+<td align="right">3.2</td>
+<td align="right">99.5</td>
+<td align="right">4.5</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg ekw</td>
+<td align="right">500</td>
+<td align="right">1000</td>
+<td align="right">100.0</td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+<td align="right">0.0</td>
+<td align="right">100.0</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="odd">
+<td align="left">gkwreg mc</td>
+<td align="right">100</td>
+<td align="right">1000</td>
+<td align="right">99.5</td>
+<td align="right">99.5</td>
+<td align="right">21.6</td>
+<td align="right">22.6</td>
+<td align="right">100.0</td>
+<td align="right">23.1</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg mc</td>
+<td align="right">500</td>
+<td align="right">1000</td>
+<td align="right">100.0</td>
+<td align="right">100.0</td>
+<td align="right">10.2</td>
+<td align="right">11.0</td>
+<td align="right">100.0</td>
+<td align="right">11.0</td>
+</tr>
+<tr class="odd">
+<td align="left">gkwreg gkw</td>
+<td align="right">100</td>
+<td align="right">250</td>
+<td align="right">84.0</td>
+<td align="right">86.4</td>
+<td align="right">54.0</td>
+<td align="right">48.0</td>
+<td align="right">66.4</td>
+<td align="right">82.0</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg gkw</td>
+<td align="right">500</td>
+<td align="right">250</td>
+<td align="right">95.6</td>
+<td align="right">96.0</td>
+<td align="right">35.6</td>
+<td align="right">40.8</td>
+<td align="right">80.0</td>
+<td align="right">62.0</td>
+</tr>
+</tbody>
+</table>
+<p>“Converged” is the convergence flag of the optimizer, “Boundary” and
+“Weak” are the components <code>boundary</code> and <code>weak</code> of
+a gkwreg fit (a fitted parameter at the boundary of the parameter space;
+a linear predictor with standard error of 20 or more; betareg has no
+such components), “Finite SE” means that all standard errors are finite,
+and “Warning” that the fitting call issued a warning or failed.</p>
+<p>Every fit of the two-parameter models (betareg, gkwreg beta, gkwreg
+kw) converged without a warning and with finite standard errors. The
+three-parameter models warn in 4.5% (ekw) and 23.1% (mc) of the fits
+with 100 observations and in 0.0% and 11.0% with 500. The five-parameter
+model warns in 82.0% and 62.0% of its fits: with one covariate and these
+sample sizes its parameters are weakly identified, and 51 of its 500
+fits are not usable for prediction.</p>
+<p>The number of usable fits in each cell, out of 200 (out of 50 for the
+five-parameter model), is:</p>
+<table class="table">
+<colgroup>
+<col width="12%">
+<col width="5%">
+<col width="10%">
+<col width="16%">
+<col width="13%">
+<col width="14%">
+<col width="13%">
+<col width="14%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Scenario</th>
+<th align="right">n</th>
+<th align="right">betareg</th>
+<th align="right">gkwreg beta</th>
+<th align="right">gkwreg kw</th>
+<th align="right">gkwreg ekw</th>
+<th align="right">gkwreg mc</th>
+<th align="right">gkwreg gkw</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">S1</td>
+<td align="right">100</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">43</td>
+</tr>
+<tr class="even">
+<td align="left">S1</td>
+<td align="right">500</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">49</td>
+</tr>
+<tr class="odd">
+<td align="left">S2</td>
+<td align="right">100</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">198</td>
+<td align="right">198</td>
+<td align="right">42</td>
+</tr>
+<tr class="even">
+<td align="left">S2</td>
+<td align="right">500</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">43</td>
+</tr>
+<tr class="odd">
+<td align="left">S3</td>
+<td align="right">100</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">197</td>
+<td align="right">197</td>
+<td align="right">38</td>
+</tr>
+<tr class="even">
+<td align="left">S3</td>
+<td align="right">500</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">48</td>
+</tr>
+<tr class="odd">
+<td align="left">S4</td>
+<td align="right">100</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">45</td>
+</tr>
+<tr class="even">
+<td align="left">S4</td>
+<td align="right">500</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">50</td>
+</tr>
+<tr class="odd">
+<td align="left">S5</td>
+<td align="right">100</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">199</td>
+<td align="right">200</td>
+<td align="right">42</td>
+</tr>
+<tr class="even">
+<td align="left">S5</td>
+<td align="right">500</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">200</td>
+<td align="right">49</td>
+</tr>
+</tbody>
+</table>
+<p>Fits with an infinite test loss (a test response with fitted density
+zero): gkwreg ekw 1 of 2000 (0.1%); gkwreg mc 5 of 2000 (0.2%); gkwreg
+gkw 50 of 500 (10.0%); the other methods have none. One such fit makes
+the expected log loss of the method infinite, so the finite averages
+below understate the loss of these methods.</p>
+</div>
+<div class="section level2">
+<h2 id="predictive-accuracy">Predictive accuracy<a class="anchor" aria-label="anchor" href="#predictive-accuracy"></a>
+</h2>
+<div class="section level3">
+<h3 id="excess-log-loss">Excess log loss<a class="anchor" aria-label="anchor" href="#excess-log-loss"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="10%">
+<col width="4%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+<col width="15%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Scenario</th>
+<th align="right">n</th>
+<th align="right">betareg</th>
+<th align="right">gkwreg beta</th>
+<th align="right">gkwreg kw</th>
+<th align="right">gkwreg ekw</th>
+<th align="right">gkwreg mc</th>
+<th align="right">gkwreg gkw</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">S1</td>
+<td align="right">100</td>
+<td align="right">25.9 (1.8)*</td>
+<td align="right">26.8 (1.9)</td>
+<td align="right">33.6 (2.4)</td>
+<td align="right">40.6 (3.1)</td>
+<td align="right">33.5 (2.5)</td>
+<td align="right">41.2 (6.0)</td>
+</tr>
+<tr class="even">
+<td align="left">S1</td>
+<td align="right">500</td>
+<td align="right">3.7 (0.2)*</td>
+<td align="right">3.9 (0.3)</td>
+<td align="right">9.3 (0.3)</td>
+<td align="right">5.4 (0.3)</td>
+<td align="right">4.6 (0.3)</td>
+<td align="right">5.7 (0.7)</td>
+</tr>
+<tr class="odd">
+<td align="left">S2</td>
+<td align="right">100</td>
+<td align="right">25.1 (1.5)</td>
+<td align="right">25.7 (1.5)*</td>
+<td align="right">26.6 (1.6)</td>
+<td align="right">40.0 (3.1)</td>
+<td align="right">32.3 (2.4)*</td>
+<td align="right">41.2 (6.1)</td>
+</tr>
+<tr class="even">
+<td align="left">S2</td>
+<td align="right">500</td>
+<td align="right">3.6 (0.3)</td>
+<td align="right">3.3 (0.2)*</td>
+<td align="right">4.9 (0.3)</td>
+<td align="right">5.1 (0.3)</td>
+<td align="right">4.5 (0.3)*</td>
+<td align="right">11.1 (5.8)</td>
+</tr>
+<tr class="odd">
+<td align="left">S3</td>
+<td align="right">100</td>
+<td align="right">22.8 (1.4)</td>
+<td align="right">22.9 (1.4)</td>
+<td align="right">21.7 (1.4)*</td>
+<td align="right">51.8 (8.2)*</td>
+<td align="right">33.5 (2.8)</td>
+<td align="right">39.2 (4.1)</td>
+</tr>
+<tr class="even">
+<td align="left">S3</td>
+<td align="right">500</td>
+<td align="right">5.4 (0.3)</td>
+<td align="right">4.9 (0.3)</td>
+<td align="right">4.2 (0.3)*</td>
+<td align="right">5.5 (0.3)*</td>
+<td align="right">5.6 (0.3)</td>
+<td align="right">6.8 (0.6)</td>
+</tr>
+<tr class="odd">
+<td align="left">S4</td>
+<td align="right">100</td>
+<td align="right">23.1 (1.4)</td>
+<td align="right">24.8 (1.4)</td>
+<td align="right">30.0 (1.5)</td>
+<td align="right">32.9 (3.5)*</td>
+<td align="right">32.2 (2.3)</td>
+<td align="right">54.2 (17.5)</td>
+</tr>
+<tr class="even">
+<td align="left">S4</td>
+<td align="right">500</td>
+<td align="right">5.8 (0.3)</td>
+<td align="right">6.0 (0.3)</td>
+<td align="right">11.6 (0.4)</td>
+<td align="right">5.2 (0.3)*</td>
+<td align="right">6.8 (0.4)</td>
+<td align="right">6.4 (0.7)</td>
+</tr>
+<tr class="odd">
+<td align="left">S5</td>
+<td align="right">100</td>
+<td align="right">25.9 (1.9)</td>
+<td align="right">26.3 (1.9)</td>
+<td align="right">30.5 (2.1)</td>
+<td align="right">38.1 (2.9)</td>
+<td align="right">33.5 (2.2)</td>
+<td align="right">43.7 (7.0)*</td>
+</tr>
+<tr class="even">
+<td align="left">S5</td>
+<td align="right">500</td>
+<td align="right">4.9 (0.4)</td>
+<td align="right">4.4 (0.3)</td>
+<td align="right">8.1 (0.4)</td>
+<td align="right">5.1 (0.3)</td>
+<td align="right">5.6 (0.4)</td>
+<td align="right">15.6 (10.0)*</td>
+</tr>
+</tbody>
+</table>
+<p>An asterisk marks the correctly specified methods. The next table
+gives the paired difference of each gkwreg method against betareg on the
+same replicates; negative values favor the gkwreg method.</p>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="12%">
+<col width="5%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="15%">
+<col width="16%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Scenario</th>
+<th align="right">n</th>
+<th align="right">gkwreg beta</th>
+<th align="right">gkwreg kw</th>
+<th align="right">gkwreg ekw</th>
+<th align="right">gkwreg mc</th>
+<th align="right">gkwreg gkw</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">S1</td>
+<td align="right">100</td>
+<td align="right">0.9 (0.3)</td>
+<td align="right">7.8 (1.0)</td>
+<td align="right">14.7 (2.2)</td>
+<td align="right">7.6 (1.8)</td>
+<td align="right">16.5 (4.4)</td>
+</tr>
+<tr class="even">
+<td align="left">S1</td>
+<td align="right">500</td>
+<td align="right">0.2 (0.0)</td>
+<td align="right">5.7 (0.3)</td>
+<td align="right">1.7 (0.2)</td>
+<td align="right">0.9 (0.1)</td>
+<td align="right">2.6 (0.5)</td>
+</tr>
+<tr class="odd">
+<td align="left">S2</td>
+<td align="right">100</td>
+<td align="right">0.6 (0.4)*</td>
+<td align="right">1.5 (0.5)</td>
+<td align="right">15.0 (2.3)</td>
+<td align="right">7.3 (1.8)*</td>
+<td align="right">15.4 (3.5)</td>
+</tr>
+<tr class="even">
+<td align="left">S2</td>
+<td align="right">500</td>
+<td align="right">-0.2 (0.1)*</td>
+<td align="right">1.3 (0.2)</td>
+<td align="right">1.6 (0.2)</td>
+<td align="right">0.9 (0.2)*</td>
+<td align="right">8.3 (5.9)</td>
+</tr>
+<tr class="odd">
+<td align="left">S3</td>
+<td align="right">100</td>
+<td align="right">0.0 (0.4)</td>
+<td align="right">-1.1 (0.5)*</td>
+<td align="right">28.8 (8.0)*</td>
+<td align="right">10.6 (2.4)</td>
+<td align="right">18.1 (3.2)</td>
+</tr>
+<tr class="even">
+<td align="left">S3</td>
+<td align="right">500</td>
+<td align="right">-0.4 (0.1)</td>
+<td align="right">-1.2 (0.1)*</td>
+<td align="right">0.1 (0.2)*</td>
+<td align="right">0.2 (0.2)</td>
+<td align="right">1.0 (0.6)</td>
+</tr>
+<tr class="odd">
+<td align="left">S4</td>
+<td align="right">100</td>
+<td align="right">1.8 (0.6)</td>
+<td align="right">6.9 (0.5)</td>
+<td align="right">9.9 (2.9)*</td>
+<td align="right">9.1 (1.9)</td>
+<td align="right">30.2 (15.8)</td>
+</tr>
+<tr class="even">
+<td align="left">S4</td>
+<td align="right">500</td>
+<td align="right">0.2 (0.2)</td>
+<td align="right">5.8 (0.2)</td>
+<td align="right">-0.6 (0.2)*</td>
+<td align="right">1.0 (0.2)</td>
+<td align="right">0.4 (0.5)</td>
+</tr>
+<tr class="odd">
+<td align="left">S5</td>
+<td align="right">100</td>
+<td align="right">0.4 (0.4)</td>
+<td align="right">4.6 (0.8)</td>
+<td align="right">12.3 (2.0)</td>
+<td align="right">7.6 (1.2)</td>
+<td align="right">19.9 (5.6)*</td>
+</tr>
+<tr class="even">
+<td align="left">S5</td>
+<td align="right">500</td>
+<td align="right">-0.5 (0.1)</td>
+<td align="right">3.2 (0.3)</td>
+<td align="right">0.1 (0.2)</td>
+<td align="right">0.6 (0.2)</td>
+<td align="right">11.5 (9.8)*</td>
+</tr>
+</tbody>
+</table>
+<p>Taking a difference of more than two standard errors as
+distinguishable from Monte Carlo noise, and counting the
+method-by-scenario comparisons of the gkwreg methods with two or three
+parameters:</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Training size</th>
+<th align="right">Comparisons</th>
+<th align="right">gkwreg better</th>
+<th align="right">betareg better</th>
+<th align="right">Indistinguishable</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">100</td>
+<td align="right">20</td>
+<td align="right">1</td>
+<td align="right">16</td>
+<td align="right">3</td>
+</tr>
+<tr class="even">
+<td align="left">500</td>
+<td align="right">20</td>
+<td align="right">5</td>
+<td align="right">11</td>
+<td align="right">4</td>
+</tr>
+</tbody>
+</table>
+<p>betareg has the smaller excess log loss in most comparisons,
+including scenarios in which it is misspecified. The differences are
+small. For gkwreg beta they lie between -0.5 and 1.8 over the 10 cells,
+and for gkwreg kw between -1.2 and 7.8; the Kumaraswamy model is better
+than betareg in 2 cells (S3 100; S3 500, scenario and training size) and
+worse in 8. Over all comparisons the largest gain over betareg is 1.2
+(gkwreg kw, scenario S3, n = 500) and the largest loss is 28.8 (gkwreg
+ekw, scenario S3, n = 100). The three-parameter models lose most with
+100 observations; the larger standard errors of their means in the first
+table reflect a heavier right tail of the loss across replicates.</p>
+<p>The method with the smallest mean excess log loss is correctly
+specified in 2 of the 5 scenarios with 100 observations and in 4 with
+500. The five-parameter model is better than betareg in no cell and
+worse in 5 of 10 cells (S1 n = 100, S1 n = 500, S2 n = 100, S3 n = 100,
+S5 n = 100); it contains the process of S5 exactly and those of S3 and
+S4 as a limit.</p>
 <div class="figure" style="text-align: center">
-<img src="gkwreg-vs-betareg_files/figure-html/comprehensive_comparison-1.png" class="r-plt" alt="Comparative Performance Across Scenarios" width="1500"><p class="caption">
-Comparative Performance Across Scenarios
+<img src="gkwreg-vs-betareg_files/figure-html/excess-figure-1.png" class="r-plt" alt="Paired difference in excess log loss against betareg (points) with intervals of two Monte Carlo standard errors. Negative values favor the gkwreg method. Filled points are correctly specified methods." width="720"><p class="caption">
+Paired difference in excess log loss against betareg (points) with
+intervals of two Monte Carlo standard errors. Negative values favor the
+gkwreg method. Filled points are correctly specified methods.
 </p>
 </div>
-<p><strong>Key takeaways from Figure 4</strong>:</p>
-<ol style="list-style-type: decimal">
-<li><p><strong>Scenario 1 (Well-specified)</strong>: Beta achieves
-marginally better AIC (-225 vs -219), but Kumaraswamy is 1.3× faster,
-with both converging in every replicate</p></li>
-<li><p><strong>Scenario 2 (Heavy tails)</strong>: Kumaraswamy maintains
-competitive fit while Beta becomes severely misspecified; both converge
-reliably</p></li>
-<li><p><strong>Scenario 3 (Extreme shapes)</strong>: Beta’s AIC becomes
-uninformative due to convergence failure; Kumaraswamy provides the sole
-viable solution, with a 25.9× speedup (note that betareg’s mean time
-counts its many futile optimisations)</p></li>
-</ol>
-</div>
-<div class="section level4">
-<h4 id="parameter-estimation-magnitude-and-precision">Parameter Estimation: Magnitude and Precision<a class="anchor" aria-label="anchor" href="#parameter-estimation-magnitude-and-precision"></a>
-</h4>
-<p>Across scenarios, coefficient estimates show consistency but standard
-errors reveal important differences:</p>
-<p><strong>When models are correctly specified</strong> (Scenario 1): -
-Coefficient bias &lt; 5% for both approaches - Standard errors differ by
-&lt; 10%, providing equivalent inference - <strong>Conclusion</strong>:
-Interchangeable for inference on covariate effects</p>
-<p><strong>Under misspecification</strong> (Scenarios 2-3): - Beta
-standard errors are <strong>15-40% smaller</strong> than appropriate,
-reflecting model overconfidence - Kumaraswamy standard errors honestly
-reflect distributional uncertainty - <strong>Consequence</strong>: Beta
-regression produces anti-conservative confidence intervals with &lt; 95%
-coverage</p>
-<p>This finding has profound implications for scientific inference.
-Researchers using Beta regression for heavy-tailed or
-boundary-concentrated data will systematically understate uncertainty,
-leading to: - Inflated false discovery rates in hypothesis testing -
-Overstated precision in effect size estimates - Reproducibility failures
-when subsequent studies use appropriate models</p>
-</div>
 </div>
 <div class="section level3">
-<h3 id="computational-efficiency-analysis">Computational Efficiency Analysis<a class="anchor" aria-label="anchor" href="#computational-efficiency-analysis"></a>
+<h3 id="error-of-the-predicted-mean">Error of the predicted mean<a class="anchor" aria-label="anchor" href="#error-of-the-predicted-mean"></a>
 </h3>
-<p>Table 5 aggregates computational performance across scenarios:</p>
-<table class="table">
-<caption>Table 5: Average Computational Time and Speedup Relative to
-Beta Regression</caption>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="10%">
+<col width="4%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+</colgroup>
 <thead><tr class="header">
-<th align="left">Model</th>
-<th align="right">Mean Time (sec)</th>
-<th align="right">Speedup Factor</th>
+<th align="left">Scenario</th>
+<th align="right">n</th>
+<th align="right">betareg</th>
+<th align="right">gkwreg beta</th>
+<th align="right">gkwreg kw</th>
+<th align="right">gkwreg ekw</th>
+<th align="right">gkwreg mc</th>
+<th align="right">gkwreg gkw</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">Kumaraswamy</td>
-<td align="right">0.0088</td>
-<td align="right">11.1635</td>
+<td align="left">S1</td>
+<td align="right">100</td>
+<td align="right">17.1 (0.7)*</td>
+<td align="right">17.2 (0.7)</td>
+<td align="right">17.6 (0.7)</td>
+<td align="right">17.9 (0.7)</td>
+<td align="right">17.7 (0.7)</td>
+<td align="right">20.4 (1.4)</td>
 </tr>
 <tr class="even">
-<td align="left">Beta (gkwreg)</td>
-<td align="right">0.0171</td>
-<td align="right">5.7344</td>
+<td align="left">S1</td>
+<td align="right">500</td>
+<td align="right">7.5 (0.2)*</td>
+<td align="right">7.6 (0.2)</td>
+<td align="right">8.4 (0.2)</td>
+<td align="right">8.5 (0.2)</td>
+<td align="right">8.0 (0.2)</td>
+<td align="right">8.3 (0.5)</td>
 </tr>
 <tr class="odd">
-<td align="left">Exp. Kumaraswamy</td>
-<td align="right">0.0265</td>
-<td align="right">3.6884</td>
+<td align="left">S2</td>
+<td align="right">100</td>
+<td align="right">22.7 (0.8)</td>
+<td align="right">23.2 (0.9)*</td>
+<td align="right">23.3 (0.8)</td>
+<td align="right">23.5 (0.9)</td>
+<td align="right">23.7 (0.9)*</td>
+<td align="right">28.2 (1.8)</td>
 </tr>
 <tr class="even">
-<td align="left">Beta (betareg)</td>
-<td align="right">0.0979</td>
-<td align="right">1.0000</td>
+<td align="left">S2</td>
+<td align="right">500</td>
+<td align="right">9.5 (0.3)</td>
+<td align="right">9.4 (0.3)*</td>
+<td align="right">10.5 (0.3)</td>
+<td align="right">10.5 (0.3)</td>
+<td align="right">9.9 (0.3)*</td>
+<td align="right">10.7 (0.5)</td>
+</tr>
+<tr class="odd">
+<td align="left">S3</td>
+<td align="right">100</td>
+<td align="right">24.7 (0.9)</td>
+<td align="right">24.5 (0.9)</td>
+<td align="right">23.4 (0.9)*</td>
+<td align="right">24.9 (1.0)*</td>
+<td align="right">25.9 (0.9)</td>
+<td align="right">27.8 (2.0)</td>
+</tr>
+<tr class="even">
+<td align="left">S3</td>
+<td align="right">500</td>
+<td align="right">12.5 (0.3)</td>
+<td align="right">11.3 (0.4)</td>
+<td align="right">10.7 (0.4)*</td>
+<td align="right">10.8 (0.4)*</td>
+<td align="right">12.0 (0.4)</td>
+<td align="right">11.0 (0.7)</td>
+</tr>
+<tr class="odd">
+<td align="left">S4</td>
+<td align="right">100</td>
+<td align="right">15.4 (0.6)</td>
+<td align="right">17.2 (0.6)</td>
+<td align="right">15.5 (0.6)</td>
+<td align="right">16.6 (0.6)*</td>
+<td align="right">17.8 (0.6)</td>
+<td align="right">17.1 (1.4)</td>
+</tr>
+<tr class="even">
+<td align="left">S4</td>
+<td align="right">500</td>
+<td align="right">7.2 (0.3)</td>
+<td align="right">8.7 (0.2)</td>
+<td align="right">7.3 (0.3)</td>
+<td align="right">7.2 (0.3)*</td>
+<td align="right">8.5 (0.3)</td>
+<td align="right">8.2 (0.5)</td>
+</tr>
+<tr class="odd">
+<td align="left">S5</td>
+<td align="right">100</td>
+<td align="right">15.0 (0.6)</td>
+<td align="right">15.3 (0.6)</td>
+<td align="right">15.1 (0.6)</td>
+<td align="right">15.9 (0.6)</td>
+<td align="right">16.9 (0.6)</td>
+<td align="right">19.0 (1.4)*</td>
+</tr>
+<tr class="even">
+<td align="left">S5</td>
+<td align="right">500</td>
+<td align="right">7.6 (0.2)</td>
+<td align="right">7.0 (0.2)</td>
+<td align="right">7.0 (0.3)</td>
+<td align="right">6.9 (0.3)</td>
+<td align="right">8.4 (0.2)</td>
+<td align="right">7.7 (0.6)*</td>
 </tr>
 </tbody>
 </table>
-<p>The speedup for Kumaraswamy ranges from 1.3× to 25.9× and depends far
-more on whether Beta regression is <em>able</em> to fit the data than on
-model complexity:</p>
+<p>Against betareg, the RMSE of the mean of a gkwreg method with two or
+three parameters is smaller by more than two standard errors in 9 of 40
+comparisons, larger in 25, and the largest differences are -1.8 and 2.4
+(times <span class="math inline">10^{-3}</span>, on the scale of a
+response in (0, 1)). The RMSE of the response is dominated by the
+variability of the response itself: across the five faster methods it
+differs by at most 0.34 within a cell, for a level between 127 and 197
+(times <span class="math inline">10^{-3}</span>). It does not separate
+the methods.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="model-selection-by-aic">Model selection by AIC<a class="anchor" aria-label="anchor" href="#model-selection-by-aic"></a>
+</h2>
+<p>The table gives, among the five methods fitted in every replicate,
+the percentage of replicates in which each has the smallest in-sample
+AIC.</p>
+<table class="table">
+<colgroup>
+<col width="10%">
+<col width="4%">
+<col width="9%">
+<col width="14%">
+<col width="11%">
+<col width="13%">
+<col width="11%">
+<col width="23%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Scenario</th>
+<th align="right">n</th>
+<th align="right">betareg</th>
+<th align="right">gkwreg beta</th>
+<th align="right">gkwreg kw</th>
+<th align="right">gkwreg ekw</th>
+<th align="right">gkwreg mc</th>
+<th align="right">Correctly specified</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">S1</td>
+<td align="right">100</td>
+<td align="right">27.0</td>
+<td align="right">33.5</td>
+<td align="right">24.5</td>
+<td align="right">11.0</td>
+<td align="right">4.0</td>
+<td align="right">27.0</td>
+</tr>
+<tr class="even">
+<td align="left">S1</td>
+<td align="right">500</td>
+<td align="right">38.5</td>
+<td align="right">43.5</td>
+<td align="right">6.5</td>
+<td align="right">8.0</td>
+<td align="right">3.5</td>
+<td align="right">38.5</td>
+</tr>
+<tr class="odd">
+<td align="left">S2</td>
+<td align="right">100</td>
+<td align="right">27.5</td>
+<td align="right">36.5</td>
+<td align="right">22.0</td>
+<td align="right">9.5</td>
+<td align="right">4.5</td>
+<td align="right">41.0</td>
+</tr>
+<tr class="even">
+<td align="left">S2</td>
+<td align="right">500</td>
+<td align="right">27.0</td>
+<td align="right">38.0</td>
+<td align="right">18.5</td>
+<td align="right">5.5</td>
+<td align="right">11.0</td>
+<td align="right">49.0</td>
+</tr>
+<tr class="odd">
+<td align="left">S3</td>
+<td align="right">100</td>
+<td align="right">22.0</td>
+<td align="right">34.5</td>
+<td align="right">21.0</td>
+<td align="right">14.5</td>
+<td align="right">8.0</td>
+<td align="right">35.5</td>
+</tr>
+<tr class="even">
+<td align="left">S3</td>
+<td align="right">500</td>
+<td align="right">22.5</td>
+<td align="right">23.5</td>
+<td align="right">36.0</td>
+<td align="right">7.5</td>
+<td align="right">10.5</td>
+<td align="right">43.5</td>
+</tr>
+<tr class="odd">
+<td align="left">S4</td>
+<td align="right">100</td>
+<td align="right">31.5</td>
+<td align="right">35.5</td>
+<td align="right">12.0</td>
+<td align="right">17.5</td>
+<td align="right">3.5</td>
+<td align="right">17.5</td>
+</tr>
+<tr class="even">
+<td align="left">S4</td>
+<td align="right">500</td>
+<td align="right">32.5</td>
+<td align="right">22.0</td>
+<td align="right">3.0</td>
+<td align="right">38.0</td>
+<td align="right">4.5</td>
+<td align="right">38.0</td>
+</tr>
+<tr class="odd">
+<td align="left">S5</td>
+<td align="right">100</td>
+<td align="right">25.5</td>
+<td align="right">31.0</td>
+<td align="right">25.0</td>
+<td align="right">11.0</td>
+<td align="right">7.5</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="even">
+<td align="left">S5</td>
+<td align="right">500</td>
+<td align="right">33.0</td>
+<td align="right">41.0</td>
+<td align="right">12.0</td>
+<td align="right">9.0</td>
+<td align="right">5.0</td>
+<td align="right">0.0</td>
+</tr>
+</tbody>
+</table>
+<p>The last column adds the shares of the correctly specified methods of
+the scenario (in S5 none of the five is). AIC picks a correctly
+specified method in 17.5% to 41.0% of the replicates with 100
+observations and in 38.0% to 49.0% with 500: these families are hard to
+tell apart from one sample of this size.</p>
+</div>
+<div class="section level2">
+<h2 id="time-per-fit">Time per fit<a class="anchor" aria-label="anchor" href="#time-per-fit"></a>
+</h2>
+<table class="table">
+<caption>Median elapsed time of the fitting call, in
+milliseconds.</caption>
+<thead><tr class="header">
+<th align="left">Method</th>
+<th align="right">n = 100</th>
+<th align="right">n = 500</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">betareg</td>
+<td align="right">7</td>
+<td align="right">13</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg beta</td>
+<td align="right">8</td>
+<td align="right">24</td>
+</tr>
+<tr class="odd">
+<td align="left">gkwreg kw</td>
+<td align="right">6</td>
+<td align="right">17</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg ekw</td>
+<td align="right">11</td>
+<td align="right">37</td>
+</tr>
+<tr class="odd">
+<td align="left">gkwreg mc</td>
+<td align="right">11</td>
+<td align="right">36</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg gkw</td>
+<td align="right">297</td>
+<td align="right">1268</td>
+</tr>
+</tbody>
+</table>
+<p>The times were measured while 4 fits ran in parallel, so they are
+indicative. With 500 observations the two- and three-parameter gkwreg
+models take 17 to 37 milliseconds, against 13 for betareg; the
+five-parameter model takes 75 times as long as the Kumaraswamy
+model.</p>
+</div>
+<div class="section level2">
+<h2 id="two-data-sets">Two data sets<a class="anchor" aria-label="anchor" href="#two-data-sets"></a>
+</h2>
+<p>The same comparison on two data sets of the package, by in-sample
+AIC. Both are small, so differences of a few units are weak
+evidence.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://zeileis.codeberg.page/betareg/" class="external-link">betareg</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">FoodExpenditure</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">GasolineYield</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">compare</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">formula</span>, <span class="va">data</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    betareg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg</a></span><span class="op">(</span><span class="va">formula</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span>,</span>
+<span>    `gkwreg beta` <span class="op">=</span> <span class="fu"><a href="../reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">formula</span>, data <span class="op">=</span> <span class="va">data</span>, family <span class="op">=</span> <span class="st">"beta"</span><span class="op">)</span>,</span>
+<span>    `gkwreg kw` <span class="op">=</span> <span class="fu"><a href="../reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">formula</span>, data <span class="op">=</span> <span class="va">data</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    logLik <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    AIC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">fits</span>, <span class="va">AIC</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">food</span> <span class="op">&lt;-</span> <span class="fu">compare</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">food</span> <span class="op">/</span> <span class="va">income</span><span class="op">)</span> <span class="op">~</span> <span class="va">income</span> <span class="op">+</span> <span class="va">persons</span> <span class="op">|</span> <span class="va">persons</span>, <span class="va">FoodExpenditure</span><span class="op">)</span></span>
+<span><span class="va">gas</span> <span class="op">&lt;-</span> <span class="fu">compare</span><span class="op">(</span><span class="va">yield</span> <span class="op">~</span> <span class="va">temp</span> <span class="op">|</span> <span class="va">temp</span>, <span class="va">GasolineYield</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">food</span>, <span class="va">gas</span><span class="op">)</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"logLik (food)"</span>, <span class="st">"AIC (food)"</span>, <span class="st">"logLik (gasoline)"</span>,</span>
+<span>                <span class="st">"AIC (gasoline)"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="17%">
+<col width="20%">
+<col width="15%">
+<col width="25%">
+<col width="21%">
+</colgroup>
+<thead><tr class="header">
+<th align="left"></th>
+<th align="right">logLik (food)</th>
+<th align="right">AIC (food)</th>
+<th align="right">logLik (gasoline)</th>
+<th align="right">AIC (gasoline)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">betareg</td>
+<td align="right">49.18</td>
+<td align="right">-88.37</td>
+<td align="right">40.34</td>
+<td align="right">-72.68</td>
+</tr>
+<tr class="even">
+<td align="left">gkwreg beta</td>
+<td align="right">48.80</td>
+<td align="right">-87.60</td>
+<td align="right">40.40</td>
+<td align="right">-72.80</td>
+</tr>
+<tr class="odd">
+<td align="left">gkwreg kw</td>
+<td align="right">50.01</td>
+<td align="right">-90.01</td>
+<td align="right">40.67</td>
+<td align="right">-73.34</td>
+</tr>
+</tbody>
+</table>
+<p>For the share of income spent on food (38 households) the smallest
+AIC is that of gkwreg kw, and the three values lie within 2.41 units.
+For the gasoline yield (32 observations) it is that of gkwreg kw, within
+0.65 units.</p>
+</div>
+<div class="section level2">
+<h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
+</h2>
+<p>Each statement refers to the paired differences in excess log loss
+against betareg (in <span class="math inline">10^{-3}</span> nats per
+observation, beyond two standard errors) and to the fit status
+table.</p>
 <ul>
-<li>Scenarios 1 and 2, where both families converge everywhere: 1.3× and
-1.4× – a modest edge from the closed-form CDF.</li>
-<li>Scenario 3, where Beta converges in only 5.5% of replicates: 25.9×.
-Most of that gap is Beta’s optimiser iterating at length before failing,
-so it measures the cost of misspecification rather than a like-for-like
-speed comparison.</li>
+<li>
+<strong>betareg</strong> and <strong>gkwreg beta</strong> fit
+without warnings in every replicate. Their difference ranges from -0.5
+to 1.8: gkwreg beta is better in 3 of 10 cells (S2 n = 500, S3 n = 500,
+S5 n = 500) and betareg in 3 of 10 cells (S1 n = 100, S1 n = 500, S4 n =
+100).</li>
+<li>
+<strong>gkwreg kw</strong> fits without warnings in every replicate.
+Its difference from betareg ranges from -1.2 to 7.8: it is better in 2
+of 10 cells (S3 n = 100, S3 n = 500) and worse in 8 of 10 cells (S1 n =
+100, S1 n = 500, S2 n = 100, S2 n = 500, S4 n = 100, S4 n = 500, S5 n =
+100, S5 n = 500).</li>
+<li>
+<strong>gkwreg ekw</strong> (difference -0.6 to 28.8) is better than
+betareg in 1 of 10 cells (S4 n = 500) and worse in 7 of 10 cells (S1 n =
+100, S1 n = 500, S2 n = 100, S2 n = 500, S3 n = 100, S4 n = 100, S5 n =
+100); <strong>gkwreg mc</strong> (difference 0.2 to 10.6) is better in
+no cell and worse in 9 of 10 cells (S1 n = 100, S1 n = 500, S2 n = 100,
+S2 n = 500, S3 n = 100, S4 n = 100, S4 n = 500, S5 n = 100, S5 n = 500).
+Both sometimes end at the boundary or with weakly identified parameters,
+and a few of their fits are unusable.</li>
+<li>
+<strong>gkwreg gkw</strong> (difference 0.4 to 30.2) is better than
+betareg in no cell and worse in 5 of 10 cells (S1 n = 100, S1 n = 500,
+S2 n = 100, S3 n = 100, S5 n = 100). It warns in most fits and takes far
+longer; it is not a default choice.</li>
+<li>The method with the smallest mean excess log loss is a correctly
+specified one in 2 of 5 scenarios with 100 observations and in 4 with
+500: the advantage of the right family appears with the larger sample
+and is small.</li>
+<li>AIC from one sample often fails to pick a correctly specified
+family, so a family chosen by AIC is an adequate description of the
+data, not an identification of the true distribution.</li>
 </ul>
-<p>Timings come from the precomputed run recorded in the object above (R
-version 4.6.1 (2026-06-24), 2026-08-23); absolute values are
-machine-dependent, the ratios much less so.</p>
-<p><strong>Practical implications by application</strong>:</p>
-<table class="table">
-<thead><tr class="header">
-<th>Task</th>
-<th>Beta Time</th>
-<th>Kumaraswamy Time</th>
-<th>Savings</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>Single model fit</td>
-<td>0.02s</td>
-<td>0.008s</td>
-<td>Negligible</td>
-</tr>
-<tr class="even">
-<td>100-fold CV</td>
-<td>2s</td>
-<td>0.8s</td>
-<td>1.2s</td>
-</tr>
-<tr class="odd">
-<td>1,000 bootstrap</td>
-<td>20s</td>
-<td>8s</td>
-<td>12s</td>
-</tr>
-<tr class="even">
-<td>Grid search (100 models)</td>
-<td>2s</td>
-<td>0.8s</td>
-<td>1.2s</td>
-</tr>
-<tr class="odd">
-<td>MCMC (10,000 iterations)</td>
-<td>200s</td>
-<td>80s</td>
-<td>2 minutes</td>
-</tr>
-</tbody>
-</table>
-<p>For interactive data analysis and iterative model building, these
-differences transform user experience from “coffee break” to
-“instantaneous response.”</p>
-</div>
-<div class="section level3">
-<h3 id="practical-decision-framework">Practical Decision Framework<a class="anchor" aria-label="anchor" href="#practical-decision-framework"></a>
-</h3>
-<p>We propose an evidence-based decision tree for practitioners:</p>
-<pre><code>START: Bounded response data Y ∈ (0,1)
-│
-├─ STEP 1: Examine distributional shape
-│  │
-│  ├─ Q: Substantial concentration near 0 or 1? (&gt;30% within 0.1 of boundaries)
-│  │  YES → Use Kumaraswamy [Reason: Beta convergence unreliable]
-│  │  NO → Continue to Step 2
-│  
-├─ STEP 2: Assess computational constraints  
-│  │
-│  ├─ Q: Require intensive computation? (CV, bootstrap, &gt;100 models)
-│  │  YES → Use Kumaraswamy [Reason: faster, and converges]
-│  │  NO → Continue to Step 3
-│
-├─ STEP 3: Evaluate distributional assumptions
-│  │
-│  ├─ Q: Evidence of heavy tails or poor Beta fit? (QQ plots, AIC comparison)
-│  │  YES → Use Exponentiated Kumaraswamy [Reason: Better tail accommodation]
-│  │  NO → Continue to Step 4
-│
-└─ STEP 4: Default choice
-   │
-   └─ Beta and Kumaraswamy both acceptable
-      Recommendation: Use Kumaraswamy for future-proofing
-      [Reason: Equivalent inference, better computational properties]</code></pre>
-<p><strong>Critical principle</strong>: When uncertain, <strong>prefer
-Kumaraswamy</strong>. The computational advantages are guaranteed, while
-potential fit disadvantages are minimal and only arise in perfectly
-specified Beta scenarios (rare in practice).</p>
-<hr>
-</div>
-</div>
-<div class="section level2">
-<h2 id="conclusions">Conclusions<a class="anchor" aria-label="anchor" href="#conclusions"></a>
-</h2>
-<div class="section level3">
-<h3 id="summary-of-findings">Summary of Findings<a class="anchor" aria-label="anchor" href="#summary-of-findings"></a>
-</h3>
-<p>This comprehensive simulation study establishes that
-Kumaraswamy-based regression models offer compelling advantages over
-traditional Beta regression across multiple performance dimensions:</p>
-<ol style="list-style-type: decimal">
-<li><p><strong>Computational efficiency</strong>: 1.3-25.9× faster
-estimation, with the large end of that range driven by Beta regression’s
-failure to converge rather than by raw speed</p></li>
-<li><p><strong>Numerical stability</strong>: 100% vs. 5.5% convergence
-success for extreme distributions, representing a <strong>qualitative
-reliability difference</strong></p></li>
-<li><p><strong>Distributional flexibility</strong>: Superior
-accommodation of heavy tails through hierarchical extensions
-(Exponentiated Kumaraswamy)</p></li>
-<li><p><strong>Statistical inference</strong>: Equivalent coefficient
-estimates when Beta is correct; honest standard errors under
-misspecification (15-40% larger, reflecting true uncertainty vs. Beta’s
-anti-conservative estimates)</p></li>
-<li><p><strong>Practical applicability</strong>: Closed-form CDF enables
-efficient quantile regression, VaR estimation, and probabilistic
-forecasting</p></li>
-</ol>
-<p>These findings challenge Beta regression’s default status for
-bounded-data analysis. While Beta regression remains theoretically
-elegant and widely understood, Kumaraswamy-based approaches provide a
-<strong>statistically sound and computationally superior
-alternative</strong> for routine application.</p>
-</div>
-<div class="section level3">
-<h3 id="theoretical-implications">Theoretical Implications<a class="anchor" aria-label="anchor" href="#theoretical-implications"></a>
-</h3>
-<p>The Kumaraswamy distribution’s analytical tractability—specifically
-its closed-form CDF <span class="math inline">F(x) =
-1-(1-x^α)^β</span>—demonstrates that mathematical elegance and
-computational efficiency need not be sacrificed for statistical
-flexibility. This contrasts with the false dichotomy often assumed
-between “simple but fast” versus “complex but accurate” models.</p>
-<p>The Generalized Kumaraswamy family’s hierarchical structure provides
-a principled framework for model selection:</p>
-<p><span class="math display">\text{Beta} \subset \text{Kumaraswamy}
-\subset \text{Exp. Kumaraswamy} \subset \text{Gen.
-Kumaraswamy}</span></p>
-<p>This nesting enables likelihood ratio tests and information
-criteria-based selection, analogous to the GLMM hierarchy, while
-maintaining computational feasibility throughout.</p>
-</div>
-<div class="section level3">
-<h3 id="methodological-contributions">Methodological Contributions<a class="anchor" aria-label="anchor" href="#methodological-contributions"></a>
-</h3>
-<p>This study contributes three methodological insights:</p>
-<ol style="list-style-type: decimal">
-<li><p><strong>Standard error inflation under misspecification</strong>:
-Documented 15-40% SE underestimation in Beta regression for non-Beta
-data, with direct implications for coverage probability and hypothesis
-test validity</p></li>
-<li><p><strong>Convergence failure predictors</strong>: Identified
-boundary concentration (&gt;30% of observations within 0.1 of
-boundaries) as a critical predictor of Beta regression numerical
-instability</p></li>
-<li><p><strong>Computational cost of misspecification</strong>:
-Quantified how Beta regression’s advantage disappears once its
-assumptions fail, from a 1.3× difference under a well-specified Beta to
-25.9× when convergence breaks down</p></li>
-</ol>
-<p>These quantitative benchmarks provide practitioners with concrete
-decision rules rather than vague guidance.</p>
-<hr>
-</div>
-</div>
-<div class="section level2">
-<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
-</h2>
-<p>Cordeiro, G. M., &amp; de Castro, M. (2011). A new family of
-generalized distributions. <em>Journal of Statistical Computation and
-Simulation</em>, <em>81</em>(7), 883-898.</p>
-<p>Cribari-Neto, F., &amp; Zeileis, A. (2010). Beta regression in R.
-<em>Journal of Statistical Software</em>, <em>34</em>(2), 1-24.</p>
-<p>Ferrari, S. L. P., &amp; Cribari-Neto, F. (2004). Beta regression for
-modelling rates and proportions. <em>Journal of Applied Statistics</em>,
-<em>31</em>(7), 799-815.</p>
-<p>Kumaraswamy, P. (1980). A generalized probability density function
-for double-bounded random processes. <em>Journal of Hydrology</em>,
-<em>46</em>(1-2), 79-88.</p>
-<p>Smithson, M., &amp; Verkuilen, J. (2006). A better lemon squeezer?
-Maximum-likelihood regression with beta-distributed dependent variables.
-<em>Psychological Methods</em>, <em>11</em>(1), 54-71.</p>
-<hr>
-</div>
-<div class="section level2">
-<h2 id="session-information">Session Information<a class="anchor" aria-label="anchor" href="#session-information"></a>
-</h2>
-<pre><code>R version 4.6.2 (2026-10-29)
-Platform: x86_64-pc-linux-gnu
-Running under: Ubuntu 26.04.1 LTS
-
-Matrix products: default
-BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
-
-locale:
- [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
- [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
- [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
-[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
-
-time zone: UTC
-tzcode source: system (glibc)
-
-attached base packages:
-[1] stats     graphics  grDevices utils     datasets  methods   base     
-
-other attached packages:
-[1] gkwreg_2.1.18.9000 betareg_3.2-6     
-
-loaded via a namespace (and not attached):
- [1] cli_3.6.6         knitr_1.52        rlang_1.3.0       xfun_0.64        
- [5] Formula_1.2-6     otel_0.3.0        textshaping_1.1.0 jsonlite_2.0.0   
- [9] zoo_1.9-1         TMB_1.9.27        nnet_7.3-21       htmltools_0.5.9  
-[13] lmtest_0.9-40     stats4_4.6.2      ragg_1.6.0        sass_0.5.0       
-[17] modeltools_0.2-25 rmarkdown_2.32    grid_4.6.2        evaluate_1.0.5   
-[21] jquerylib_0.1.4   fastmap_1.2.0     yaml_2.3.12       lifecycle_1.0.5  
-[25] compiler_4.6.2    fs_2.1.0          sandwich_3.1-3    Rcpp_1.1.2       
-[29] flexmix_2.3-21    lattice_0.23-1    systemfonts_1.3.6 digest_0.6.39    
-[33] R6_2.6.1          magrittr_2.0.5    Matrix_1.7-6      bslib_0.12.0     
-[37] tools_4.6.2       gkwdist_1.1.7     pkgdown_2.2.1     cachem_1.1.0     
-[41] desc_1.4.3       </code></pre>
+<p>The study covers one covariate, unimodal responses of moderate
+dispersion and two sample sizes. It does not address the coverage of
+confidence intervals, responses concentrated near 0 or 1, or the
+four-parameter families, and its conclusions should not be extended to
+them.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -1,7 +1,7 @@
-# Extract Family from GKw Regression Model
+# Family of a generalized Kumaraswamy regression model
 
-Extracts the family specification from a fitted Generalized Kumaraswamy
-regression model object.
+Returns the name of the distribution family of a fitted `"gkwreg"`
+model.
 
 ## Usage
 
@@ -14,31 +14,27 @@ family(object, ...)
 
 - object:
 
-  An object of class `"gkwreg"`.
+  An object of class `"gkwreg"`, the result of
+  [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
 
 - ...:
 
-  Currently not used.
+  Not used.
 
 ## Value
 
-A character string indicating the family used in the model.
+A character string: `"gkw"`, `"bkw"`, `"kkw"`, `"ekw"`, `"mc"`, `"kw"`
+or `"beta"`.
 
 ## See also
 
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
 
-## Author
-
-Lopes, J. E.
-
 ## Examples
 
 ``` r
-# \donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
 family(fit)
 #> [1] "kw"
-# }
 ```

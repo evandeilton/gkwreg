@@ -1,7 +1,6 @@
-# Extract Model Frame from GKw Regression Model
+# Model frame of a generalized Kumaraswamy regression model
 
-Extracts the model frame from a fitted Generalized Kumaraswamy
-regression model object.
+Returns the model frame of a fitted `"gkwreg"` model.
 
 ## Usage
 
@@ -14,11 +13,12 @@ model.frame(formula, ...)
 
 - formula:
 
-  An object of class `"gkwreg"`.
+  An object of class `"gkwreg"`, the result of
+  [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
 
 - ...:
 
-  Currently not used.
+  Not used.
 
 ## Value
 
@@ -31,14 +31,9 @@ with `model = FALSE`.
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
 [`model.matrix.gkwreg`](https://evandeilton.github.io/gkwreg/reference/model.matrix.gkwreg.md)
 
-## Author
-
-Lopes, J. E.
-
 ## Examples
 
 ``` r
-# \donttest{
 data(GasolineYield)
 fit <- gkwreg(yield ~ batch | temp, data = GasolineYield, family = "kw")
 head(model.frame(fit))
@@ -49,5 +44,4 @@ head(model.frame(fit))
 #> 4 0.457     1  407
 #> 5 0.080     2  218
 #> 6 0.131     2  273
-# }
 ```

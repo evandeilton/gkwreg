@@ -1,4 +1,4 @@
-# Predictions from a Generalized Kumaraswamy Regression Model
+# Predictions from a generalized Kumaraswamy regression model
 
 Computes means, variances, distribution parameters, linear predictors,
 densities, probabilities and quantiles of the response from a fitted
@@ -115,12 +115,15 @@ predict(
 ## Details
 
 Each modeled parameter is the inverse link of its linear predictor,
-\\\theta\_{ij} = g_j^{-1}(x\_{ij}^\top \beta_j)\\, bounded below by
-\\10^{-10}\\; parameters not modeled by the family are fixed (\\\gamma =
-1\\, \\\delta = 0\\, \\\lambda = 1\\ for `"kw"`, for example). New data
-are processed with the terms, factor levels and contrasts of the fit, so
-that terms such as [`poly()`](https://rdrr.io/r/stats/poly.html) use the
-basis of the fit. A factor level absent from the fit is an error.
+\\\theta\_{ij} = g_j^{-1}(x\_{ij}^\top b_j)\\; parameters not modeled by
+the family are fixed (\\\gamma = 1\\, \\\delta = 0\\, \\\lambda = 1\\
+for `"kw"`, for example). New data are processed with the terms, factor
+levels and contrasts of the fit, so that terms such as
+[`poly()`](https://rdrr.io/r/stats/poly.html) use the basis of the fit.
+A factor level absent from the fit is an error. A row whose parameters
+are outside the parameter space (a value that is not finite or not
+positive, as after overflow of an inverse link) gives `NA` with a
+warning for every type that depends on the distribution.
 
 With \\F\\ the distribution function of the response given the
 parameters, the mean and the variance are \$\$E(Y) = \int_0^1 \\1 -
@@ -150,7 +153,6 @@ the predicted parameters.
 ## Examples
 
 ``` r
-# \donttest{
 data(FoodExpenditure)
 fit <- gkwreg(I(food / income) ~ income + persons | persons,
   data = FoodExpenditure, family = "kw"
@@ -178,5 +180,4 @@ predict(fit, new, type = "probability", at = 0.3)
 #>            0.3
 #> [1,] 0.6241271
 #> [2,] 0.4907733
-# }
 ```

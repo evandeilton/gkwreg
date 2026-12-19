@@ -1,9 +1,7 @@
-# Analysis of Deviance for GKw Regression Models
+# Analysis of deviance for generalized Kumaraswamy regression models
 
-Computes an analysis of deviance table for one or more fitted
-Generalized Kumaraswamy (GKw) regression model objects. When multiple
-models are provided, likelihood ratio tests are performed to compare
-nested models.
+Returns the deviance of one fitted `"gkwreg"` model or compares two or
+more nested models by likelihood ratio tests.
 
 ## Usage
 
@@ -16,75 +14,89 @@ anova(object, ..., test = c("Chisq", "none"))
 
 - object:
 
-  An object of class `"gkwreg"`, typically obtained from
+  An object of class `"gkwreg"`, the result of
   [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md).
 
 - ...:
 
-  Additional objects of class `"gkwreg"` for model comparison. Models
-  must be nested and fitted to the same dataset.
+  Further `"gkwreg"` objects, fitted to the same response.
 
 - test:
 
-  A character string specifying the test statistic to use. Currently
-  only `"Chisq"` (default) is supported, which performs likelihood ratio
-  tests. Can also be `"none"` for no tests.
+  Character string: `"Chisq"` (default) adds the p-values of the
+  likelihood ratio tests, `"none"` omits them.
 
 ## Value
 
-An object of class `c("anova.gkwreg", "anova", "data.frame")`, with the
-following columns:
+An object of class `c("anova.gkwreg", "anova", "data.frame")` with one
+row per model and the columns
 
 - `Resid. Df`:
 
-  Residual degrees of freedom
+  Number of observations minus number of coefficients.
 
 - `Resid. Dev`:
 
-  Residual deviance (-2 × log-likelihood)
+  Deviance.
 
 - `Df`:
 
-  Change in degrees of freedom (for model comparisons)
+  Difference in the number of coefficients from the previous row
+  (several models only).
 
 - `Deviance`:
 
-  Change in deviance (for model comparisons)
+  Likelihood ratio statistic against the previous row (several models
+  only).
 
 - `Pr(>Chi)`:
 
-  P-value from the chi-squared test (if `test = "Chisq"`)
+  P-value (several models and `test = "Chisq"` only).
 
 ## Details
 
-When a single model is provided, the function returns a table showing
-the residual degrees of freedom and deviance.
+The deviance of a model is \\-2\\ times its maximized log-likelihood.
+The heading of the table gives the formula and the family of each model.
 
-When multiple models are provided, the function compares them using
-likelihood ratio tests (LRT). Models are automatically ordered by their
-complexity (degrees of freedom). The LRT statistic is computed as:
-\$\$LRT = 2(\ell_1 - \ell_0)\$\$ where \\\ell_1\\ is the log-likelihood
-of the more complex model and \\\ell_0\\ is the log-likelihood of the
-simpler (nested) model. Under the null hypothesis that the simpler model
-is adequate, the LRT statistic follows a chi-squared distribution with
-degrees of freedom equal to the difference in the number of parameters
-between the models.
+With several models, the rows are ordered by the number of coefficients
+and each model is compared with the one before it. The statistic is
+\$\$LR = 2(\ell_1 - \ell_0),\$\$ with \\\ell_0\\ and \\\ell_1\\ the
+log-likelihoods of the smaller and of the larger model, referred to the
+chi-squared distribution with degrees of freedom equal to the difference
+in the number of coefficients.
 
-**Important**: This method assumes that the models being compared are
-nested (i.e., one model is a special case of the other) and fitted to
-the same data. Comparing non-nested models or models fitted to different
-datasets will produce unreliable results. Use
-[`AIC`](https://rdrr.io/r/stats/AIC.html) or
-[`BIC`](https://rdrr.io/r/stats/AIC.html) for comparing non-nested
-models.
+All models must have the same number of observations and, where the fits
+store them, exactly equal response values; otherwise the call is an
+error.
 
-The deviance is defined as \\-2 \times \text{log-likelihood}\\. For
-models fitted by maximum likelihood, smaller (more negative) deviances
-indicate better fit. Note that deviance can be negative when the
-log-likelihood is positive, which occurs when density values exceed 1
-(common in continuous distributions on bounded intervals). What matters
-for inference is the *change* in deviance between models, which should
-be positive when the more complex model fits better.
+Two models are taken as nested when
+
+- the modeled parameters of the family of the smaller model are among
+  those of the larger model. Every family fixes the parameters it does
+  not model at \\\alpha = 1\\, \\\beta = 1\\, \\\gamma = 1\\, \\\delta =
+  0\\ and \\\lambda = 1\\, which gives the relations kw in ekw in kkw in
+  gkw, kw in bkw in gkw, beta in mc in gkw and beta in bkw;
+
+- each parameter modeled by both has the same link and link scale, and
+  the columns of its design matrix in the smaller model lie in the
+  column space of its design matrix in the larger model (without stored
+  model frames or design matrices, the term labels and intercepts are
+  compared);
+
+- a bounded link of a parameter modeled only by the larger model has a
+  scale above the value the smaller family fixes.
+
+A comparison gives a warning and `NA` results in three cases: models
+with the same number of coefficients (`Deviance` and p-value `NA`);
+models that are not nested by the rules above (p-value `NA`); and a
+log-likelihood that decreases by more than \\10^{-6}\\ from the smaller
+to the larger model, which means that the models are not nested or that
+a fit did not reach its maximum (`Deviance` and p-value `NA`). A
+decrease of at most \\10^{-6}\\ gives a statistic of 0.
+
+A family that fixes \\\delta = 0\\ (kw, ekw) lies on the boundary of the
+parameter space of a family that models \\\delta\\; the chi-squared
+reference distribution is then conservative.
 
 ## References
 
@@ -93,35 +105,22 @@ ratio for testing composite hypotheses. *The Annals of Mathematical
 Statistics*, **9**(1), 60–62.
 [doi:10.1214/aoms/1177732360](https://doi.org/10.1214/aoms/1177732360)
 
-Pawitan, Y. (2001). *In All Likelihood: Statistical Modelling and
-Inference Using Likelihood*. Oxford University Press.
-
 ## See also
 
-[`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
-[`logLik.gkwreg`](https://evandeilton.github.io/gkwreg/reference/logLik.gkwreg.md),
+[`lrtest`](https://evandeilton.github.io/gkwreg/reference/lrtest.md),
 [`AIC.gkwreg`](https://evandeilton.github.io/gkwreg/reference/AIC.gkwreg.md),
-[`BIC.gkwreg`](https://evandeilton.github.io/gkwreg/reference/BIC.gkwreg.md),
-[`lrtest`](https://evandeilton.github.io/gkwreg/reference/lrtest.md)
-
-## Author
-
-Lopes, J. E.
+[`logLik.gkwreg`](https://evandeilton.github.io/gkwreg/reference/logLik.gkwreg.md),
+[`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
 
 ## Examples
 
 ``` r
-# \donttest{
-# Load example data
 data(GasolineYield)
+fit1 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
+fit2 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
+fit3 <- gkwreg(yield ~ temp, data = GasolineYield, family = "ekw")
 
-# Fit a series of nested models
-fit1 <- gkwreg(yield ~ 1, data = GasolineYield, family = "kw")
-fit2 <- gkwreg(yield ~ temp, data = GasolineYield, family = "kw")
-fit3 <- gkwreg(yield ~ batch + temp, data = GasolineYield, family = "kw")
-
-# ANOVA table for single model
-anova(fit3)
+anova(fit2)
 #> Analysis of Deviance Table
 #> 
 #> Model: gkwreg(formula = yield ~ batch + temp, data = GasolineYield, 
@@ -129,48 +128,28 @@ anova(fit3)
 #> 
 #>   Resid. Df Resid. Dev
 #> 1  20.00000 -193.93605
-
-# Compare nested models using likelihood ratio tests
-anova(fit1, fit2, fit3)
+anova(fit1, fit2)
 #> Analysis of Deviance Table
 #> 
-#> Model 1: yield ~ 1
-#> Model 2: yield ~ temp
-#> Model 3: yield ~ batch + temp
+#> Model 1: yield ~ temp, family = "kw"
+#> Model 2: yield ~ batch + temp, family = "kw"
 #> 
 #>      Resid. Df Resid. Dev Df  Deviance Pr(>Chi)    
-#> fit1  30.00000  -57.02258                          
-#> fit2  29.00000  -80.90259  1  23.88001  < 1e-04 ***
-#> fit3  20.00000 -193.93605  9 113.03346  < 1e-04 ***
-#> ---
-#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-#> Model 1 vs 2: Adding temperature is highly significant (p < 0.001)
-#> Model 2 vs 3: Adding batch is highly significant (p < 0.001)
-
-# Compare two models
-anova(fit2, fit3, test = "Chisq")
-#> Analysis of Deviance Table
-#> 
-#> Model 1: yield ~ temp
-#> Model 2: yield ~ batch + temp
-#> 
-#>      Resid. Df Resid. Dev Df  Deviance Pr(>Chi)    
-#> fit2  29.00000  -80.90259                          
-#> fit3  20.00000 -193.93605  9 113.03346  < 1e-04 ***
+#> fit1  29.00000  -80.90259                          
+#> fit2  20.00000 -193.93605  9 113.03346  < 1e-04 ***
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-# Suppress test statistics
-anova(fit1, fit2, fit3, test = "none")
+# Nested families: kw against ekw
+anova(fit1, fit3)
 #> Analysis of Deviance Table
 #> 
-#> Model 1: yield ~ 1
-#> Model 2: yield ~ temp
-#> Model 3: yield ~ batch + temp
+#> Model 1: yield ~ temp, family = "kw"
+#> Model 2: yield ~ temp, family = "ekw"
 #> 
-#>      Resid. Df Resid. Dev Df  Deviance
-#> fit1  30.00000  -57.02258             
-#> fit2  29.00000  -80.90259  1  23.88001
-#> fit3  20.00000 -193.93605  9 113.03346
-# }
+#>      Resid. Df Resid. Dev Df Deviance Pr(>Chi)  
+#> fit1  29.00000  -80.90259                       
+#> fit3  28.00000  -80.92918  1  0.02659  0.87046  
+#> ---
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
