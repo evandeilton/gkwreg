@@ -1,6 +1,5 @@
 # Diagnostic plots of fitted gkwreg models
 
-skip_on_cran()
 
 # Kumaraswamy data and fit shared by the tests
 plot_data <- local({

@@ -1,6 +1,6 @@
 utils::globalVariables(c(
   "log", "log_scale",
-  "::", ":::", ".gkwreg_env", "get_tmb_info", "x", "Theoretical", "Empirical",
+  "::", ":::", "x", "Theoretical", "Empirical",
   "value", "loglik", "model_label", "metric", "y", "Type", "Deviation", "object",
   "p_empirical", "p_theoretical", "statistic", "type", "Residual", "Family",
   "Value", "Criterion", "Parameter", "dbeta_", "dbkw", "dekw", "dgkw", "dkkw",
@@ -12,6 +12,13 @@ utils::globalVariables(c(
 ## usethis namespace: start
 #' @import graphics
 #' @import gkwdist
+#' @importFrom utils globalVariables
+#' @useDynLib gkwreg, .registration = TRUE
 ## usethis namespace: end
 NULL
 
+
+# Unload the compiled model with the namespace
+.onUnload <- function(libpath) {
+  library.dynam.unload("gkwreg", libpath)
+}

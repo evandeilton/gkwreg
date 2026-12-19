@@ -322,31 +322,6 @@ dgp_extreme <- function(n, params) {
   data.frame(y = y, x1 = x1, group = factor(group))
 }
 
-# --- warm up the TMB models -------------------------------------------------
-#
-# gkwreg compiles each TMB family to a shared library on first use, which costs
-# roughly 30 seconds per family. `safe_fit()` times the fitting call, so without
-# this warm-up that compilation lands inside replicate 1 and is then averaged
-# over all replicates: at 200 replicates it inflates every reported gkwreg
-# timing by ~0.15s, which is an order of magnitude more than a fit actually
-# takes. Compiling here, outside the timed loops, makes the reported times
-# measure estimation rather than compilation.
-
-message("Warming up TMB models (compilation is not part of the timings) ...")
-local({
-  set.seed(1)
-  n <- 200
-  x1 <- rnorm(n)
-  x2 <- runif(n, -1, 1)
-  mu <- plogis(0.5 - 0.8 * x1 + 0.6 * x2)
-  phi <- exp(1.5 + 0.4 * x1)
-  y <- pmax(pmin(rbeta(n, mu * phi, (1 - mu) * phi), 0.999), 0.001)
-  warm <- data.frame(y = y, x1 = x1, x2 = x2)
-  for (fam in c("beta", "kw", "ekw")) {
-    invisible(gkwreg(y ~ x1 + x2 | x1, data = warm, family = fam))
-  }
-})
-
 # --- run the study ----------------------------------------------------------
 
 N_SIM <- 200

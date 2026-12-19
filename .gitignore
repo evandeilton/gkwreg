@@ -12,3 +12,6 @@ vignettes/*_cache/
 vignettes/*_files/
 .Rd2*.tex
 Thumbs.db
+src/*.o
+src/*.so
+src/*.dll

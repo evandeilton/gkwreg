@@ -56,54 +56,43 @@
 #'       efficient alternative to Beta with closed-form CDF.}
 #'     \item{\code{"beta"}}{Beta distribution. Two parameters: \eqn{\gamma, \delta}
 #'       (fixes \eqn{\alpha = 1, \beta = 1, \lambda = 1}). Standard choice for
-#'       proportions and rates, corresponds to shape1 = \eqn{\gamma},
-#'       shape2 = \eqn{\delta}.}
+#'       proportions and rates; the Beta distribution with
+#'       shape1 = \eqn{\gamma} and shape2 = \eqn{\delta + 1}.}
 #'   }
 #'   See Details for guidance on family selection.
 #'
-#' @param link Link function(s) for the distributional parameters. Can be specified as:
-#'   \itemize{
-#'     \item \strong{Single character string}: Same link for all relevant parameters.
-#'       Example: \code{link = "log"} applies log link to all parameters.
-#'     \item \strong{Named list}: Parameter-specific links for fine control.
-#'       Example: \code{link = list(alpha = "log", beta = "log", delta = "logit")}
-#'       Parameters not named in the list keep their default link.
-#'   }
+#' @param link Link function(s) of the modeled parameters, all of which are
+#'   positive. Either \code{NULL} (default), one link name for every modeled
+#'   parameter (\code{link = "log"}), or a named list for some of them, such
+#'   as \code{link = list(delta = "logit")}; parameters not named keep the
+#'   default. The default is \code{"log"} for \eqn{\alpha}, \eqn{\beta},
+#'   \eqn{\gamma}, \eqn{\delta} and \eqn{\lambda}.
 #'
-#'   \strong{Default links} (used if \code{link = NULL}):
-#'   \itemize{
-#'     \item \code{"log"} for \eqn{\alpha, \beta, \gamma, \lambda} (positive parameters)
-#'     \item \code{"logit"} for \eqn{\delta} (parameter in (0, 1))
+#'   With linear predictor \eqn{\eta} and upper bound \eqn{s}
+#'   (\code{link_scale}), the parameter \eqn{\theta} is:
+#'   \tabular{lll}{
+#'     \strong{Link} \tab \strong{Parameter} \tab \strong{Range} \cr
+#'     \code{"log"} \tab \eqn{\theta = \exp(\eta)} \tab \eqn{(0, \infty)} \cr
+#'     \code{"logit"} \tab \eqn{\theta = s / (1 + \exp(-\eta))} \tab
+#'       \eqn{(0, s)} \cr
+#'     \code{"probit"} \tab \eqn{\theta = s \, \Phi(\eta)} \tab
+#'       \eqn{(0, s)} \cr
+#'     \code{"cauchy"} \tab \eqn{\theta = s \, (1/2 + \arctan(\eta) / \pi)}
+#'       \tab \eqn{(0, s)} \cr
+#'     \code{"cloglog"} \tab \eqn{\theta = s \, (1 - \exp(-\exp(\eta)))} \tab
+#'       \eqn{(0, s)}
 #'   }
+#'   Any other link name is an error.
 #'
-#'   \strong{Available link functions:}
-#'   \describe{
-#'     \item{\code{"log"}}{Logarithmic link. Maps \eqn{(0, \infty) \to (-\infty, \infty)}.
-#'       Ensures positivity. Most common for shape parameters.}
-#'     \item{\code{"logit"}}{Logistic link. Maps \eqn{(0, 1) \to (-\infty, \infty)}.
-#'       Standard for probability-type parameters like \eqn{\delta}.}
-#'     \item{\code{"probit"}}{Probit link using normal CDF. Maps \eqn{(0, 1) \to (-\infty, \infty)}.
-#'       Alternative to logit, symmetric tails.}
-#'     \item{\code{"cloglog"}}{Complementary log-log. Maps \eqn{(0, 1) \to (-\infty, \infty)}.
-#'       Asymmetric, useful for skewed probabilities.}
-#'     \item{\code{"cauchy"}}{Cauchy link using Cauchy CDF. Maps \eqn{(0, 1) \to (-\infty, \infty)}.
-#'       Heavy-tailed alternative to probit.}
-#'     \item{\code{"identity"}}{Identity link (no transformation). Use with caution;
-#'       does not guarantee parameter constraints.}
-#'     \item{\code{"sqrt"}}{Square root link. Maps \eqn{x \to \sqrt{x}}.
-#'       Variance-stabilizing for some contexts.}
-#'     \item{\code{"inverse"}}{Inverse link. Maps \eqn{x \to 1/x}.
-#'       Useful for rate-type parameters.}
-#'     \item{\code{"inverse-square"}}{Inverse squared link. Maps \eqn{x \to 1/x^2}.}
-#'   }
-#'
-#' @param link_scale Scale of the bounded links (\code{"logit"},
-#'   \code{"probit"}, \code{"cloglog"}, \code{"cauchy"}): the upper bound of
-#'   the parameter, which then lies in (0, \code{link_scale}); the default is
-#'   10. The other links do not use it (default 1). Either a single positive
-#'   number for all modeled parameters or a named list such as
-#'   \code{link_scale = list(delta = 20)}; parameters not named keep their
-#'   default.
+#' @param link_scale Upper bound \eqn{s} of a parameter with a bounded link
+#'   (\code{"logit"}, \code{"probit"}, \code{"cauchy"}, \code{"cloglog"}),
+#'   which then lies in (0, \code{link_scale}); the default is 10. Either a
+#'   single positive number for all parameters with a bounded link or a named
+#'   list such as \code{link_scale = list(delta = 20)}; parameters not named
+#'   keep the default. The \code{"log"} link has no scale: naming a parameter
+#'   with the log link, or giving a single number when no parameter has a
+#'   bounded link, is an error, and the stored scale of a parameter with the
+#'   log link is \code{NA}.
 #'
 #' @param subset An optional expression, evaluated in \code{data}, that selects
 #'   the observations used in the fit (e.g., \code{subset = x1 > 0}).
@@ -195,9 +184,9 @@
 #'   \item{\code{se}}{Numeric vector: standard errors of coefficients.
 #'     Only present if \code{control$hessian = TRUE}. \code{NULL} otherwise.}
 #' }
-#' If the standard errors cannot be computed, \code{se} and \code{vcov} are
-#' filled with \code{NA} and a warning is issued. A warning is also issued when
-#' the Hessian is not positive definite or a standard error is not finite.
+#' If the standard errors cannot be computed or the Hessian is not positive
+#' definite, \code{se} and \code{vcov} are filled with \code{NA} and a warning
+#' is issued.
 #'
 #' \strong{Model Fit Statistics:}
 #' \describe{
@@ -228,6 +217,17 @@
 #'     convergence and the log-likelihood is finite, \code{FALSE} otherwise.
 #'     A fit with \code{convergence = FALSE} is returned with a warning}
 #'   \item{\code{message}}{Character: convergence message from optimizer}
+#'   \item{\code{boundary}}{Logical: \code{TRUE} if a fitted value of a
+#'     modeled parameter is at the boundary of the parameter space: below
+#'     \eqn{10^{-6}} under any link; above \eqn{10^{6}} under the log link
+#'     (\eqn{10^{30}} for \eqn{\beta}, which is large in regular fits with a
+#'     large \eqn{\alpha}); above \code{link_scale} \eqn{(1 - 10^{-6})} under
+#'     a bounded link. Such a fit is returned with a warning}
+#'   \item{\code{weak}}{Named logical, one value per modeled parameter:
+#'     \code{TRUE} if the standard error of its linear predictor is 20 or
+#'     more for some observation, so that the data leave the parameter
+#'     undetermined; \code{NA} when the standard errors are not available.
+#'     A fit with a \code{TRUE} value is returned with a warning}
 #'   \item{\code{iterations}}{Integer: number of optimizer iterations for
 #'     \code{method = "nlminb"}; \code{NA} for \code{method = "BFGS"},
 #'     because \code{optim} does not count iterations}
@@ -314,24 +314,26 @@
 #'
 #' \strong{3. Family Characteristics:}
 #' \itemize{
-#'   \item \strong{Beta}: Traditional choice, well-understood, good for symmetric
-#'     or moderately skewed data
-#'   \item \strong{Kumaraswamy (kw)}: Computationally efficient alternative to Beta,
-#'     closed-form CDF, similar flexibility
-#'   \item \strong{Exponentiated Kumaraswamy (ekw)}: Adds flexibility for extreme
-#'     values and heavy tails
-#'   \item \strong{Beta-Kumaraswamy (bkw)}, \strong{Kumaraswamy-Kumaraswamy (kkw)}:
-#'     Four-parameter alternatives when three parameters insufficient
-#'   \item \strong{McDonald (mc)}: Beta generalization via power parameter, useful
-#'     for J-shaped distributions
-#'   \item \strong{Kumaraswamy-Kumaraswamy (kkw)}: Most flexible, use only when
-#'     simpler families inadequate. It extends kw
-#'   \item \strong{Generalized Kumaraswamy (gkw)}: Most flexible, use only when
-#'     simpler families inadequate
+#'   \item \strong{Beta (beta)}: two parameters, \eqn{\gamma} and
+#'     \eqn{\delta}; fixes \eqn{\alpha = \beta = \lambda = 1}
+#'   \item \strong{Kumaraswamy (kw)}: two parameters, \eqn{\alpha} and
+#'     \eqn{\beta}; fixes \eqn{\gamma = 1}, \eqn{\delta = 0},
+#'     \eqn{\lambda = 1}; closed-form distribution and quantile functions
+#'   \item \strong{Exponentiated Kumaraswamy (ekw)}: adds \eqn{\lambda} to kw;
+#'     fixes \eqn{\gamma = 1}, \eqn{\delta = 0}
+#'   \item \strong{McDonald (mc)}: adds \eqn{\lambda} to beta; fixes
+#'     \eqn{\alpha = \beta = 1}
+#'   \item \strong{Kumaraswamy-Kumaraswamy (kkw)}: adds \eqn{\delta} to ekw;
+#'     fixes \eqn{\gamma = 1}
+#'   \item \strong{Beta-Kumaraswamy (bkw)}: adds \eqn{\gamma} and
+#'     \eqn{\delta} to kw; fixes \eqn{\lambda = 1}
+#'   \item \strong{Generalized Kumaraswamy (gkw)}: all five parameters
 #' }
 #'
-#' \strong{4. Avoid Overfitting:} More different parameters better model. Use cross-validation
-#' or hold-out validation to assess predictive performance.
+#' \strong{4. Avoid Overfitting:} A family with more parameters has a
+#' log-likelihood at least as high, which alone is not evidence of a better
+#' model. Compare families with information criteria or with predictive
+#' performance on held-out data.
 #' }
 #'
 #' \subsection{Formula Specification}{
@@ -367,24 +369,13 @@
 #'
 #' \subsection{Link Functions and Scales}{
 #'
-#' Link functions map the range of distributional parameters to the real line,
-#' ensuring parameter constraints are satisfied during optimization.
-#'
-#' \strong{Choosing Links:}
-#' \itemize{
-#'   \item \strong{Defaults are usually best}: The automatic choices
-#'     (log for shape parameters, logit for delta) work well in most cases
-#'   \item \strong{Alternative links}: Consider if you have theoretical reasons
-#'     (e.g., probit for latent variable interpretation) or convergence issues
-#'   \item \strong{Identity link}: Avoid unless you have constraints elsewhere;
-#'     can lead to invalid parameter values during optimization
-#' }
-#'
-#' \strong{Link Scales:}
-#' Under a bounded link (logit, probit, cloglog, cauchy) the parameter is
+#' Every distribution parameter is positive and the default link of all of
+#' them is the log link, under which the parameter is unbounded. Under a
+#' bounded link (logit, probit, cauchy, cloglog) the parameter is
 #' \code{link_scale} times the inverse link of the linear predictor, so it
-#' lies in (0, \code{link_scale}). The default is 10; the other links do not
-#' use the scale.
+#' lies in (0, \code{link_scale}); the default bound is 10. A bounded link
+#' restricts the model: an estimate close to \code{link_scale} indicates
+#' that the bound is too small for the data.
 #' }
 #'
 #' \subsection{Optimization and Convergence}{
@@ -392,7 +383,36 @@
 #' The negative log-likelihood is minimized with \code{\link[stats]{nlminb}}
 #' (default) or with the BFGS method of \code{\link[stats]{optim}}, both using
 #' the gradient computed by automatic differentiation; see
-#' \code{\link{gkw_control}}. If convergence issues occur:
+#' \code{\link{gkw_control}}. The responses are used as given: the
+#' log-likelihood is evaluated at every value in (0, 1), however close to
+#' 0 or 1.
+#'
+#' Without user-supplied starting values, the coefficients of the families
+#' \code{"kw"}, \code{"beta"}, \code{"ekw"} and \code{"mc"} start at zero.
+#' For \code{"gkw"}, \code{"kkw"} and \code{"bkw"} the log-likelihood can have
+#' several local maxima and nearly flat directions, so the fit starts from
+#' several points and keeps the solution with the highest log-likelihood:
+#' zero; zero with \eqn{\delta} at 1 and at \eqn{e^2}; the estimates of
+#' the nested families (\code{"kw"} and \code{"ekw"} for \code{"kkw"}, with
+#' \eqn{\delta = 0.01} in place of their \eqn{\delta = 0}; \code{"kw"} and
+#' \code{"beta"} for \code{"bkw"}; \code{"kkw"} and \code{"bkw"} for
+#' \code{"gkw"}); and a nested estimate with \eqn{\delta} below 0.001, moved
+#' to \eqn{\delta = 1}. When every formula part has an intercept and the
+#' links can represent the values that a nested family fixes, the
+#' log-likelihood of a \code{"gkw"} fit is not below those of the
+#' \code{"kkw"} and \code{"bkw"} fits with the same linear predictors for the
+#' shared parameters, links and control settings, and that of a
+#' \code{"bkw"} fit not below that of the \code{"beta"} fit. A solution
+#' found this way need not be the global maximum.
+#'
+#' A warning reports each of the following: the optimizer did not converge;
+#' the Hessian is not positive definite; a fitted parameter is at the
+#' boundary of the parameter space (component \code{boundary}); the standard
+#' error of a linear predictor is 20 or more (component \code{weak}). The
+#' last two indicate that the data do not determine all parameters of the
+#' family and that a nested family may be adequate.
+#'
+#' If convergence issues occur:
 #'
 #' \strong{1. Check Data:}
 #' \itemize{
@@ -483,7 +503,9 @@
 #'
 #' \strong{Performance Tips:}
 #' \itemize{
-#'   \item GKw family: Most computationally expensive (~2-5x slower than kw/beta)
+#'   \item The \code{"gkw"}, \code{"kkw"} and \code{"bkw"} fits start from
+#'     several points, include the fits of their nested families and take the
+#'     longest
 #'   \item Beta/Kw families: Fastest, use when adequate
 #'   \item Large datasets (n > 10,000): Consider sampling for exploratory analysis
 #'   \item TMB uses automatic differentiation: Fast gradient/Hessian computation
@@ -698,21 +720,23 @@
 #'
 #' # SECTION 5: Link Functions and Scales
 #'
-#' # Example 5.1: Custom link functions
+#' # Example 5.1: A bounded link for one parameter
+#' # alpha in (0, 10), beta with the default log link
 #' fit_links <- gkwreg(
 #'   yield ~ batch + temp,
 #'   data = GasolineYield,
 #'   family = "kw",
-#'   link = list(alpha = "sqrt", beta = "log")
+#'   link = list(alpha = "logit")
 #' )
 #'
-#' # Example 5.2: Custom link scales
-#' # Smaller scale = steeper response curve
+#' # Example 5.2: Upper bound of a bounded link
+#' # alpha in (0, 50)
 #' fit_scale <- gkwreg(
 #'   yield ~ batch + temp,
 #'   data = GasolineYield,
 #'   family = "kw",
-#'   link_scale = list(alpha = 5, beta = 15)
+#'   link = list(alpha = "logit"),
+#'   link_scale = list(alpha = 50)
 #' )
 #'
 #' # Example 5.3: Uniform link for all parameters
@@ -846,7 +870,7 @@
 #' alpha <- exp(0.5 + 0.3 * x)
 #' beta <- exp(1.0 - 0.2 * x)
 #' gamma <- exp(0.7 + 0.4 * x)
-#' delta <- plogis(0.0 + 0.5 * x) # logit scale
+#' delta <- exp(-0.5 + 0.5 * x)
 #' lambda <- exp(-0.3 + 0.2 * x)
 #'
 #' # Generate from GKw
@@ -1041,30 +1065,19 @@ gkwreg <- function(formula,
     )
   }
 
-  # Extract control parameters for easier access
   method <- control$method
-  use_nlminb <- (method == "nlminb")
   silent <- control$silent
 
   # PARAMETERS & LINKS
 
-  # Get parameter information for the specified family
+  # Modeled and fixed parameters of the family
   param_info <- .get_family_param_info(family)
   param_names <- param_info$names
   fixed_params <- param_info$fixed
-  param_positions <- param_info$positions
 
-  # Process link functions
-  link_list <- .process_link(link, param_names, fixed_params)
-
-  # Process link scales
-  link_scale_list <- .process_link_scale(
-    link_scale, link_list,
-    param_names, fixed_params
-  )
-
-  # Convert link strings to integers for TMB
-  link_ints <- .convert_links_to_int(link_list)
+  # Link and link scale of every modeled parameter
+  link_list <- .process_link(link, param_names)
+  link_scale_list <- .process_link_scale(link_scale, link_list)
 
   # MODEL FRAME & DESIGN MATRICES
 
@@ -1115,129 +1128,52 @@ gkwreg <- function(formula,
     contrasts = contrasts
   )
 
-  # TMB PREPARATION
+  # USER STARTING VALUES
 
-  # Prepare TMB data with correct matrices based on family
-  tmb_data <- .prepare_tmb_data(
-    model_data, param_names, link_ints, link_scale_list, y_var,
-    param_positions
-  )
-
-  # Prepare TMB parameters in the correct structure for the family
-  tmb_params <- .prepare_tmb_params(model_data, param_names, param_positions)
-
-  # User starting values: one finite value per design column of a modeled
-  # parameter
-  for (param_name in names(control$start)) {
-    if (!param_name %in% param_names) {
-      stop("'start' names '", param_name, "', which is not a modeled ",
-        "parameter of family '", family, "' (",
-        paste(param_names, collapse = ", "), ")",
-        call. = FALSE
-      )
-    }
-    user_start <- control$start[[param_name]]
-    tmb_param_name <- paste0("beta", param_positions[[param_name]])
-    expected_length <- length(tmb_params[[tmb_param_name]])
-    if (!is.numeric(user_start) || length(user_start) != expected_length ||
-      any(!is.finite(user_start))) {
-      stop("'start$", param_name, "' must have ", expected_length,
-        " finite numeric value(s)",
-        call. = FALSE
-      )
-    }
-    tmb_params[[tmb_param_name]] <- as.numeric(user_start)
-  }
-
-  # TMB MODEL COMPILATION
-
-  # Determine TMB model name based on family
-  if (family == "beta") {
-    dll_name <- "gkwbetareg"
-  } else {
-    dll_name <- paste0(family, "reg")
-  }
-
-  if (!silent) {
-    message("Using TMB model: ", dll_name)
-  }
-
-  # Check and compile TMB model if needed
-  .check_and_compile_TMB_code(dll_name, verbose = !silent)
-
-  # Create TMB object
-  obj <- TMB::MakeADFun(
-    data = tmb_data,
-    parameters = tmb_params,
-    DLL = dll_name,
-    silent = silent
-  )
-
-  # OPTIMIZATION
-
-  if (use_nlminb) {
-    # Use nlminb optimizer
-    if (!silent) message("Optimizing with nlminb...")
-
-    opt <- tryCatch(
-      stats::nlminb(
-        start = obj$par,
-        objective = obj$fn,
-        gradient = obj$gr,
-        control = .optimizer_control(control)
-      ),
-      error = function(e) {
-        stop("Optimization with nlminb failed: ", e$message, call. = FALSE)
-      }
-    )
-
-    # Extract results at the optimizer's solution
-    fit_result <- list(
-      coefficients = opt$par,
-      loglik = -opt$objective,
-      convergence = (opt$convergence == 0),
-      message = opt$message,
-      iterations = opt$iterations,
-      evaluations = opt$evaluations
-    )
-  } else {
-    # Use optim with specified method
-    if (!silent) {
-      message("Optimizing with optim (method = ", method, ")...")
-    }
-
-    opt <- tryCatch(
-      stats::optim(
-        par = obj$par,
-        fn = obj$fn,
-        gr = obj$gr,
-        method = method,
-        control = .optimizer_control(control)
-      ),
-      error = function(e) {
-        stop("Optimization with optim (", method, ") failed: ",
-          e$message,
+  # One finite value per design column of a modeled parameter; parameters
+  # not named start at zero
+  start <- NULL
+  if (!is.null(control$start)) {
+    start <- lapply(model_data$matrices, function(X) rep(0, ncol(X)))
+    for (param_name in names(control$start)) {
+      if (!param_name %in% param_names) {
+        stop("'start' names '", param_name, "', which is not a modeled ",
+          "parameter of family '", family, "' (",
+          paste(param_names, collapse = ", "), ")",
           call. = FALSE
         )
       }
-    )
-
-    # Extract results; optim() counts evaluations, not iterations
-    fit_result <- list(
-      coefficients = opt$par,
-      loglik = -opt$value,
-      convergence = (opt$convergence == 0),
-      message = if (opt$convergence == 0) {
-        "Successful convergence"
-      } else if (opt$convergence == 1) {
-        "iteration limit reached without convergence"
-      } else {
-        paste0("Optimization failed (code ", opt$convergence, ")")
-      },
-      iterations = NA_integer_,
-      evaluations = opt$counts
-    )
+      user_start <- control$start[[param_name]]
+      expected_length <- length(start[[param_name]])
+      if (!is.numeric(user_start) || length(user_start) != expected_length ||
+        any(!is.finite(user_start))) {
+        stop("'start$", param_name, "' must have ", expected_length,
+          " finite numeric value(s)",
+          call. = FALSE
+        )
+      }
+      start[[param_name]] <- as.numeric(user_start)
+    }
+    start <- unlist(start, use.names = FALSE)
   }
+
+  # OPTIMIZATION
+
+  # Negative log-likelihood and its gradient
+  obj <- .gkw_tmb_object(
+    family, model_data$matrices, y_var, link_list, link_scale_list, silent
+  )
+
+  if (!silent) message("Optimizing with ", method, "...")
+  fit_result <- if (is.null(start)) {
+    .gkw_fit(
+      obj, family, model_data$matrices, y_var, link_list, link_scale_list,
+      control
+    )
+  } else {
+    .gkw_optimize(obj, start, control)
+  }
+  fit_result$loglik <- -fit_result$objective
 
   # A fit without a finite log-likelihood is not a converged fit
   if (!is.finite(fit_result$loglik)) {
@@ -1270,15 +1206,23 @@ gkwreg <- function(formula,
     # A failed sdreport() gives NA standard errors of the usual dimensions
     sd_result <- tryCatch(
       {
-        # sdreport() warnings are covered by the fit-status warning below
+        # The Hessian of the negative log-likelihood comes from automatic
+        # differentiation; sdreport() warnings are covered by the fit-status
+        # warning below
         sd_report <- suppressWarnings(TMB::sdreport(obj,
-          par.fixed = opt$par,
-          getJointPrecision = TRUE
+          par.fixed = fit_result$coefficients,
+          hessian.fixed = obj$he(fit_result$coefficients)
         ))
+        # Covariance of the coefficients: the inverse Hessian, made exactly
+        # symmetric. A Hessian that is not positive definite has no inverse
+        # that is a covariance matrix: the result is NA.
+        vcov <- as.matrix(sd_report$cov.fixed)
+        pd_hess <- isTRUE(sd_report$pdHess) && all(is.finite(vcov))
+        vcov <- if (pd_hess) (vcov + t(vcov)) / 2 else vcov * NA_real_
         list(
-          se = as.vector(sd_report$sd),
-          vcov = as.matrix(sd_report$cov),
-          pd_hess = isTRUE(sd_report$pdHess)
+          se = suppressWarnings(sqrt(diag(vcov))),
+          vcov = vcov,
+          pd_hess = pd_hess
         )
       },
       error = function(e) {
@@ -1303,12 +1247,10 @@ gkwreg <- function(formula,
     rownames(fit_result$vcov) <- coef_names
     colnames(fit_result$vcov) <- coef_names
 
-    # Standard errors from a Hessian that is not positive definite are unusable
-    if (!is.na(sd_result$pd_hess) &&
-      (!sd_result$pd_hess || any(!is.finite(fit_result$se)))) {
+    if (isFALSE(sd_result$pd_hess)) {
       warning(
-        "Hessian is not positive definite or some standard errors are not ",
-        "finite.\n  Standard errors and tests based on them are unreliable.",
+        "The Hessian is not positive definite: standard errors are not ",
+        "available.",
         call. = FALSE
       )
     }
@@ -1332,6 +1274,36 @@ gkwreg <- function(formula,
     as.vector(param_matrix[, p])
   })
   names(parameter_vectors) <- paste0(colnames(param_matrix), "Vec")
+
+  # FIT STATUS: PARAMETERS AT THE BOUNDARY
+
+  at_boundary <- .gkw_at_boundary(
+    param_matrix[, param_names, drop = FALSE], link_list, link_scale_list
+  )
+  if (length(at_boundary) > 0L) {
+    warning(
+      "Estimates at the boundary of the parameter space (",
+      paste(at_boundary, collapse = ", "), ").\n",
+      "  Estimates and inference may be unreliable.",
+      call. = FALSE
+    )
+  }
+
+  # FIT STATUS: WEAKLY IDENTIFIED PARAMETERS
+
+  # Largest standard error of each linear predictor; NA without a covariance
+  predictor_se <- .gkw_predictor_se(model_data$matrices, fit_result$vcov)
+  weak <- predictor_se >= .gkw_weak_se
+  if (any(weak, na.rm = TRUE)) {
+    warning(
+      "Weakly identified parameters (",
+      paste(names(weak)[which(weak)], collapse = ", "),
+      "): the standard error of the linear predictor is ", .gkw_weak_se,
+      " or more.\n",
+      "  Estimates and standard errors of these parameters are unreliable.",
+      call. = FALSE
+    )
+  }
 
   # Parameter means over the observations
   fitted_parameters <- lapply(parameter_vectors, mean)
@@ -1395,6 +1367,8 @@ gkwreg <- function(formula,
     se = fit_result$se,
     convergence = fit_result$convergence,
     message = fit_result$message,
+    boundary = length(at_boundary) > 0L,
+    weak = weak,
     iterations = fit_result$iterations,
     evaluations = fit_result$evaluations,
     rmse = rmse,
@@ -1419,54 +1393,346 @@ gkwreg <- function(formula,
 }
 
 
-#' Prepare TMB Parameters for GKw Regression
+# A fitted parameter below `lower` or above its `upper` value is at the
+# boundary of the parameter space; under a bounded link the upper limit is
+# the link scale. beta grows as y^(-alpha) and is large in regular fits with
+# a large alpha, so its limit is wider.
+.gkw_boundary <- list(
+  lower = 1e-6,
+  upper = c(alpha = 1e6, beta = 1e30, gamma = 1e6, delta = 1e6, lambda = 1e6)
+)
+
+
+#' Modeled Parameters at the Boundary of the Parameter Space
 #'
-#' @param model_data List of model data.
-#' @param param_names Names of the modeled parameters.
-#' @param param_positions Parameter position mapping for the family.
-#' @return A list with TMB parameters.
+#' @param params Matrix of fitted per-observation values, one named column
+#'   per modeled parameter.
+#' @param link,link_scale Named lists with the link and link scale of every
+#'   modeled parameter.
+#' @return Names of the parameters with a value that is not finite, below
+#'   \code{.gkw_boundary$lower}, above its \code{.gkw_boundary$upper} or,
+#'   under a bounded link, within a relative \code{.gkw_boundary$lower} of
+#'   the link scale.
 #' @noRd
-.prepare_tmb_params <- function(model_data, param_names, param_positions) {
-  params <- list()
-
-  # Coefficients start at zero, so eta = 0 for every observation
-  for (param in param_names) {
-    params[[paste0("beta", param_positions[[param]])]] <-
-      rep(0, ncol(model_data$matrices[[param]]))
-  }
-
-  return(params)
+.gkw_at_boundary <- function(params, link, link_scale) {
+  outside <- vapply(colnames(params), function(p) {
+    upper <- if (link[[p]] %in% .gkw_bounded_links) {
+      link_scale[[p]] * (1 - .gkw_boundary$lower)
+    } else {
+      .gkw_boundary$upper[[p]]
+    }
+    value <- params[, p]
+    !all(is.finite(value) & value >= .gkw_boundary$lower & value <= upper)
+  }, logical(1))
+  colnames(params)[outside]
 }
 
 
-#' Prepare TMB Data for GKw Regression
+# A linear predictor with a standard error of this size or more leaves the
+# parameter undetermined on the scale of the link
+.gkw_weak_se <- 20
+
+
+#' Largest Standard Error of Each Linear Predictor
 #'
-#' @param model_data List of model data.
-#' @param param_names Names of the modeled parameters.
-#' @param link_ints List of link function integers.
-#' @param link_scale_list List of link scale values.
-#' @param y Response variable.
-#' @param param_positions Parameter position mapping for the family.
-#' @return A list with TMB data.
+#' @param X Named list with one design matrix per modeled parameter.
+#' @param vcov Covariance matrix of the coefficients, ordered as the columns
+#'   of the matrices in \code{X}; \code{NULL} or with \code{NA} when it is
+#'   not available.
+#' @return Named numeric vector with, per parameter, the maximum over the
+#'   observations of sqrt(x' V x), V being the block of \code{vcov} of that
+#'   parameter; \code{NA} without a covariance matrix.
 #' @noRd
-.prepare_tmb_data <- function(model_data, param_names, link_ints, link_scale_list, y, param_positions) {
-  # Initialize TMB data
-  tmb_data <- list(
-    y = y,
-    # The template evaluates the likelihood only; fitted means come from R
-    useMeanCache = 0,
-    calcFitted = 0,
-    userChunkSize = 100
-  )
+.gkw_predictor_se <- function(X, vcov) {
+  out <- stats::setNames(rep(NA_real_, length(X)), names(X))
+  if (is.null(vcov) || anyNA(vcov)) {
+    return(out)
+  }
+  owner <- rep(names(X), vapply(X, ncol, 1L))
+  for (p in names(X)) {
+    V <- vcov[owner == p, owner == p, drop = FALSE]
+    # diag(X V X') without forming the n x n matrix
+    out[[p]] <- sqrt(max(rowSums((X[[p]] %*% V) * X[[p]])))
+  }
+  out
+}
 
-  # Design matrix, link type and link scale of each modeled parameter
-  for (param in param_names) {
-    tmb_pos <- param_positions[[param]]
 
-    tmb_data[[paste0("X", tmb_pos)]] <- model_data$matrices[[param]]
-    tmb_data[[paste0("link_type", tmb_pos)]] <- link_ints[[param]]
-    tmb_data[[paste0("scale", tmb_pos)]] <- link_scale_list[[param]]
+#' TMB Object of a GKw Regression
+#'
+#' @param family Family name.
+#' @param X Named list with one design matrix per modeled parameter.
+#' @param y Response vector.
+#' @param link,link_scale Named lists with the link and link scale of every
+#'   modeled parameter.
+#' @param silent Logical; passed to \code{TMB::MakeADFun}.
+#' @return The object returned by \code{TMB::MakeADFun}: \code{fn} is the
+#'   negative log-likelihood and \code{gr} its gradient, as functions of the
+#'   coefficients of the modeled parameters in the order alpha, beta, gamma,
+#'   delta, lambda.
+#' @noRd
+.gkw_tmb_object <- function(family, X, y, link, link_scale, silent = TRUE) {
+  info <- .get_family_param_info(family)
+  all_params <- c("alpha", "beta", "gamma", "delta", "lambda")
+
+  data <- list(y = y, link = rep(.gkw_links[["log"]], 5L), scale = rep(1, 5L))
+  parameters <- list()
+  map <- list()
+
+  for (k in seq_along(all_params)) {
+    p <- all_params[k]
+    coef_name <- paste0("beta", k)
+    if (p %in% info$names) {
+      data[[paste0("X", k)]] <- X[[p]]
+      data$link[k] <- .gkw_links[[link[[p]]]]
+      if (link[[p]] %in% .gkw_bounded_links) data$scale[k] <- link_scale[[p]]
+      parameters[[coef_name]] <- rep(0, ncol(X[[p]]))
+    } else {
+      # A parameter fixed by the family is constant: log link, linear
+      # predictor log(value) (-Inf for delta = 0), coefficient not estimated
+      data[[paste0("X", k)]] <- matrix(1, length(y), 1L)
+      parameters[[coef_name]] <- log(info$fixed[[p]])
+      map[[coef_name]] <- factor(NA)
+    }
   }
 
-  return(tmb_data)
+  TMB::MakeADFun(
+    data = data, parameters = parameters, map = map, DLL = "gkwreg",
+    silent = silent
+  )
+}
+
+
+#' Minimize the Negative Log-Likelihood
+#'
+#' @param obj Object from \code{.gkw_tmb_object()}.
+#' @param start Starting coefficient vector.
+#' @param control An object of class \code{"gkw_control"}.
+#' @return A list with \code{coefficients}, \code{objective} (the minimized
+#'   negative log-likelihood), \code{convergence} (logical), \code{message},
+#'   \code{iterations} and \code{evaluations}.
+#' @noRd
+.gkw_optimize <- function(obj, start, control) {
+  # A step into a region where the objective is not finite is rejected by
+  # the optimizer; its warnings are covered by the fit-status warnings
+  if (control$method == "nlminb") {
+    opt <- tryCatch(
+      suppressWarnings(stats::nlminb(
+        start = start,
+        objective = obj$fn,
+        gradient = obj$gr,
+        control = .optimizer_control(control)
+      )),
+      error = function(e) {
+        stop("Optimization with nlminb failed: ", e$message, call. = FALSE)
+      }
+    )
+
+    list(
+      coefficients = opt$par,
+      objective = opt$objective,
+      convergence = (opt$convergence == 0),
+      message = opt$message,
+      iterations = opt$iterations,
+      evaluations = opt$evaluations
+    )
+  } else {
+    opt <- tryCatch(
+      suppressWarnings(stats::optim(
+        par = start,
+        fn = obj$fn,
+        gr = obj$gr,
+        method = control$method,
+        control = .optimizer_control(control)
+      )),
+      error = function(e) {
+        stop("Optimization with optim (", control$method, ") failed: ",
+          e$message,
+          call. = FALSE
+        )
+      }
+    )
+
+    # optim() counts evaluations, not iterations
+    list(
+      coefficients = opt$par,
+      objective = opt$value,
+      convergence = (opt$convergence == 0),
+      message = if (opt$convergence == 0) {
+        "Successful convergence"
+      } else if (opt$convergence == 1) {
+        "iteration limit reached without convergence"
+      } else {
+        paste0("Optimization failed (code ", opt$convergence, ")")
+      },
+      iterations = NA_integer_,
+      evaluations = opt$counts
+    )
+  }
+}
+
+
+# Families nested in gkw, kkw and bkw whose estimates are starting points
+.gkw_nested <- list(
+  kkw = c("kw", "ekw"),
+  bkw = c("kw", "beta"),
+  gkw = c("kkw", "bkw")
+)
+
+# delta = 0 (kw, ekw) is the limit of the families with delta > 0; an
+# estimate with delta = 0 enters the larger family at this value
+.gkw_delta_start <- 0.01
+
+# Values of delta at the starting points that differ from zero only in delta
+.gkw_delta_values <- c(1, exp(2))
+
+# A nested estimate with delta below this value, where the log-likelihood is
+# nearly flat in delta, is also a starting point with delta moved to 1
+.gkw_delta_small <- 1e-3
+
+
+#' Coefficients That Make a Parameter Constant
+#'
+#' @param X Design matrix of the parameter.
+#' @param eta Value of the linear predictor.
+#' @return Coefficient vector b with X b = eta, or \code{NULL} when
+#'   \code{eta} is not finite or the columns of \code{X} do not span the
+#'   constant.
+#' @noRd
+.gkw_constant <- function(X, eta) {
+  if (!is.finite(eta)) {
+    return(NULL)
+  }
+  target <- rep(eta, nrow(X))
+  b <- unname(qr.coef(qr(X), target))
+  if (anyNA(b) || max(abs(drop(X %*% b) - target)) > 1e-8 * max(1, abs(eta))) {
+    return(NULL)
+  }
+  b
+}
+
+
+#' Fit a GKw Regression from the Default Starting Points
+#'
+#' Families without nested families in \code{.gkw_nested} are minimized from
+#' zero. For gkw, kkw and bkw the negative log-likelihood is minimized from
+#' zero, from zero with delta constant at each value of
+#' \code{.gkw_delta_values} that its link and design can represent, from the
+#' estimate of each nested family written in the coefficients of
+#' \code{family} and, for a nested estimate with delta below
+#' \code{.gkw_delta_small}, from the same point with delta constant at 1. The
+#' solution with the smallest objective is returned; its log-likelihood is
+#' not below that of a nested family whose estimate is a point of
+#' \code{family}.
+#'
+#' @param obj Object from \code{.gkw_tmb_object()} for \code{family}.
+#' @param family,X,y,link,link_scale As in \code{.gkw_tmb_object()}.
+#' @param control An object of class \code{"gkw_control"}.
+#' @param fits Environment holding the fits of nested families by name, so
+#'   that each family is fitted once.
+#' @return The result of \code{.gkw_optimize()} with the smallest objective.
+#' @noRd
+.gkw_fit <- function(obj, family, X, y, link, link_scale, control,
+                     fits = new.env()) {
+  if (is.null(.gkw_nested[[family]])) {
+    return(.gkw_optimize(obj, obj$par, control))
+  }
+
+  best <- NULL
+  failure <- NULL
+  # Minimize from `start` and keep the solution with the smallest objective;
+  # a start that is NULL or already used, or a run that fails, is skipped
+  used <- list()
+  try_start <- function(start) {
+    if (is.null(start)) {
+      return(invisible())
+    }
+    key <- round(start, 8)
+    if (any(vapply(used, identical, logical(1), key))) {
+      return(invisible())
+    }
+    used[[length(used) + 1L]] <<- key
+    run <- tryCatch(.gkw_optimize(obj, start, control), error = function(e) e)
+    if (inherits(run, "error")) {
+      failure <<- run
+    } else if (is.null(best) || !is.finite(best$objective) ||
+      isTRUE(run$objective < best$objective)) {
+      best <<- run
+    }
+  }
+
+  owner <- rep(names(X), vapply(X, ncol, 1L))
+  # `start` with delta constant at `value`
+  with_delta <- function(start, value) {
+    b <- .gkw_constant(X$delta, .link_fun(value, link$delta, link_scale$delta))
+    if (is.null(b)) {
+      return(NULL)
+    }
+    start[owner == "delta"] <- b
+    start
+  }
+
+  zero <- unname(obj$par)
+  try_start(zero)
+  for (value in .gkw_delta_values) try_start(with_delta(zero, value))
+
+  for (nested in .gkw_nested[[family]]) {
+    # A nested fit that fails, or whose fixed values are outside the range
+    # of a link, gives no starting point
+    start <- tryCatch(
+      .gkw_nested_start(nested, X, y, link, link_scale, control, fits),
+      error = function(e) NULL
+    )
+    if (is.null(start)) next
+    try_start(start)
+    delta <- .inv_link(
+      drop(X$delta %*% start[owner == "delta"]), link$delta, link_scale$delta
+    )
+    if (all(delta < .gkw_delta_small)) try_start(with_delta(start, 1))
+  }
+
+  if (is.null(best)) stop(failure)
+  best
+}
+
+
+#' Estimate of a Nested Family in the Coefficients of a Larger One
+#'
+#' @param nested Name of the nested family.
+#' @param X,y,link,link_scale Design matrices, response, links and link
+#'   scales of the larger family.
+#' @param control An object of class \code{"gkw_control"}.
+#' @param fits Environment holding the fits of nested families by name.
+#' @return Coefficient vector of the larger family: the nested estimate for
+#'   the shared parameters and, for each other parameter, the coefficients
+#'   that make it constant at the value the nested family fixes.
+#' @noRd
+.gkw_nested_start <- function(nested, X, y, link, link_scale, control, fits) {
+  info <- .get_family_param_info(nested)
+  shared <- info$names
+
+  if (is.null(fits[[nested]])) {
+    nested_obj <- .gkw_tmb_object(
+      nested, X[shared], y, link[shared], link_scale[shared]
+    )
+    fits[[nested]] <- .gkw_fit(
+      nested_obj, nested, X[shared], y, link[shared], link_scale[shared],
+      control, fits
+    )
+  }
+  estimate <- fits[[nested]]$coefficients
+  owner <- rep(shared, vapply(X[shared], ncol, 1L))
+
+  unlist(lapply(names(X), function(p) {
+    if (p %in% shared) {
+      return(unname(estimate[owner == p]))
+    }
+    value <- info$fixed[[p]]
+    if (value == 0) value <- .gkw_delta_start
+    b <- .gkw_constant(X[[p]], .link_fun(value, link[[p]], link_scale[[p]]))
+    if (is.null(b)) {
+      stop("the fixed value is not a point of the larger family")
+    }
+    b
+  }), use.names = FALSE)
 }

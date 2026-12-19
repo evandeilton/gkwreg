@@ -3,9 +3,6 @@
 # Description: Comprehensive tests for the gkwreg() function covering
 #              basic functionality, different families, edge cases, and error handling
 
-# Skip on CRAN to reduce check time (tests take ~10min)
-skip_on_cran()
-
 library(testthat)
 library(gkwreg)
 library(gkwdist)
@@ -101,11 +98,11 @@ test_that("Test 9: Named list of link functions works for different parameters",
 
   fit <- gkwreg(y ~ x1,
     data = data, family = "kw",
-    link = list(alpha = "log", beta = "sqrt")
+    link = list(alpha = "log", beta = "logit")
   )
 
   expect_equal(fit$link$alpha, "log")
-  expect_equal(fit$link$beta, "sqrt")
+  expect_equal(fit$link$beta, "logit")
 })
 
 test_that("Test 10: Custom link scales are properly stored", {
@@ -114,6 +111,7 @@ test_that("Test 10: Custom link scales are properly stored", {
 
   fit <- gkwreg(y ~ x1,
     data = data, family = "kw",
+    link = list(alpha = "logit", beta = "probit"),
     link_scale = list(alpha = 5, beta = 15)
   )
 
@@ -355,7 +353,9 @@ test_that("KKw family (Kumaraswamy-Kumaraswamy) fits correctly", {
   # Test alternative four-parameter family
   data <- setup_test_data()
 
-  fit <- gkwreg(y ~ 1, data = data, family = "kkw")
+  # The kw data leave delta and lambda weakly identified: status warnings
+  # are expected
+  fit <- suppressWarnings(gkwreg(y ~ 1, data = data, family = "kkw"))
 
   expect_equal(fit$family, "kkw")
   expect_equal(length(coef(fit)), 4) # alpha, beta, delta, lambda
@@ -620,16 +620,30 @@ test_that("Probit link functions work correctly", {
   expect_true(fit$convergence)
 })
 
-test_that("Sqrt link function works", {
-  # Test sqrt link
+test_that("links other than log, logit, probit, cauchy and cloglog are errors", {
+  data <- setup_test_data()
+
+  for (bad in c("identity", "sqrt", "inverse", "inverse-square")) {
+    expect_error(
+      gkwreg(y ~ x1, data = data, family = "kw", link = bad),
+      "Supported links: log, logit, probit, cauchy, cloglog"
+    )
+    expect_error(
+      gkwreg(y ~ x1, data = data, family = "kw", link = list(alpha = bad)),
+      "Supported links: log, logit, probit, cauchy, cloglog"
+    )
+  }
+})
+
+test_that("Cauchy link function works", {
   data <- setup_test_data()
 
   fit <- gkwreg(y ~ x1,
     data = data, family = "kw",
-    link = list(alpha = "sqrt", beta = "log")
+    link = list(alpha = "cauchy")
   )
 
-  expect_equal(fit$link$alpha, "sqrt")
+  expect_equal(fit$link$alpha, "cauchy")
   expect_true(fit$convergence)
 })
 
@@ -733,7 +747,7 @@ test_that("a Hessian that is not positive definite warns", {
   data <- setup_test_data()
   local_mocked_bindings(
     sdreport = function(...) {
-      list(sd = c(NaN, 1, 1), cov = matrix(NaN, 3, 3), pdHess = FALSE)
+      list(cov.fixed = matrix(NaN, 3, 3), pdHess = FALSE)
     },
     .package = "TMB"
   )
@@ -820,20 +834,20 @@ test_that("iterations and evaluations are stored separately", {
 test_that("a partial link list keeps the default links of the other parameters", {
   data <- setup_test_data()
 
-  fit_kw <- suppressWarnings(gkwreg(y ~ x1,
+  fit_kw <- gkwreg(y ~ x1,
     data = data, family = "kw",
-    link = list(beta = "sqrt")
-  ))
-  expect_identical(fit_kw$link, list(alpha = "log", beta = "sqrt"))
-  expect_named(fit_kw$link_scale, c("alpha", "beta"))
+    link = list(beta = "logit")
+  )
+  expect_identical(fit_kw$link, list(alpha = "log", beta = "logit"))
+  expect_identical(fit_kw$link_scale, list(alpha = NA_real_, beta = 10))
 
-  # delta keeps its default logit link with scale 10
+  # delta keeps its default log link, which has no scale
   fit_beta <- gkwreg(y ~ x1,
     data = data, family = "beta",
     link = list(gamma = "log")
   )
-  expect_identical(fit_beta$link, list(gamma = "log", delta = "logit"))
-  expect_identical(fit_beta$link_scale, list(gamma = 1, delta = 10))
+  expect_identical(fit_beta$link, list(gamma = "log", delta = "log"))
+  expect_identical(fit_beta$link_scale, list(gamma = NA_real_, delta = NA_real_))
 
   # Same fit as with the default links spelled out
   fit_default <- gkwreg(y ~ x1, data = data, family = "beta")
@@ -845,8 +859,208 @@ test_that("a partial link_scale list keeps the default scales of the other param
 
   fit <- gkwreg(y ~ x1,
     data = data, family = "beta",
-    link_scale = list(delta = 5)
+    link = "logit", link_scale = list(delta = 5)
   )
-  expect_identical(fit$link_scale, list(gamma = 1, delta = 5))
-  expect_identical(fit$link, list(gamma = "log", delta = "logit"))
+  expect_identical(fit$link_scale, list(gamma = 10, delta = 5))
+  expect_identical(fit$link, list(gamma = "logit", delta = "logit"))
+
+  # One number applies to every parameter with a bounded link
+  fit_one <- gkwreg(y ~ x1,
+    data = data, family = "beta",
+    link = list(delta = "probit"), link_scale = 7
+  )
+  expect_identical(fit_one$link_scale, list(gamma = NA_real_, delta = 7))
+})
+
+test_that("link_scale is validated against the links", {
+  data <- setup_test_data()
+
+  # The log link has no scale
+  expect_error(
+    gkwreg(y ~ x1, data = data, family = "beta", link_scale = list(delta = 5)),
+    "delta uses the log link"
+  )
+  expect_error(
+    gkwreg(y ~ x1, data = data, family = "kw", link_scale = 5),
+    "no parameter has one"
+  )
+  expect_error(
+    gkwreg(y ~ x1,
+      data = data, family = "kw",
+      link = "logit", link_scale = list(alpha = -1)
+    ),
+    "positive finite"
+  )
+  expect_error(
+    gkwreg(y ~ x1,
+      data = data, family = "kw",
+      link = "logit", link_scale = list(gamma = 2)
+    ),
+    "must name modeled parameters"
+  )
+})
+
+test_that("an indefinite Hessian warns and gives NA standard errors", {
+  data <- setup_test_data()
+
+  # One iteration from a point far from the maximum, where the negative
+  # log-likelihood is not convex
+  warnings <- character()
+  fit <- withCallingHandlers(
+    gkwreg(y ~ x1 | x1,
+      data = data, family = "kw",
+      control = gkw_control(
+        start = list(alpha = c(-3, 0), beta = c(3, 0)), maxit = 1
+      )
+    ),
+    warning = function(w) {
+      warnings <<- c(warnings, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  hessian <- fit$tmb_object$he(unname(coef(fit)))
+  expect_lt(min(eigen(hessian, symmetric = TRUE)$values), -1)
+
+  expect_identical(sum(grepl("not positive definite", warnings)), 1L)
+  expect_identical(sum(grepl("Optimizer did not converge", warnings)), 1L)
+  expect_length(warnings, 2L)
+  expect_true(all(is.na(fit$se)))
+  expect_true(all(is.na(vcov(fit))))
+  expect_identical(dim(vcov(fit)), c(4L, 4L))
+  expect_identical(names(fit$se), names(coef(fit)))
+})
+
+test_that("non-finite objective evaluations give no optimizer warnings", {
+  data <- setup_test_data()
+  evaluations <- 0L
+  real_object <- .gkw_tmb_object
+  # The objective is NaN at its third to sixth evaluations
+  local_mocked_bindings(
+    .gkw_tmb_object = function(...) {
+      obj <- real_object(...)
+      fn <- obj$fn
+      obj$fn <- function(par) {
+        evaluations <<- evaluations + 1L
+        if (evaluations %in% 3:6) NaN else fn(par)
+      }
+      obj
+    }
+  )
+
+  for (method in c("nlminb", "BFGS")) {
+    evaluations <- 0L
+    expect_no_warning(
+      fit <- gkwreg(y ~ x1 | x1,
+        data = data, family = "kw",
+        control = gkw_control(method = method, hessian = FALSE)
+      )
+    )
+    expect_gt(evaluations, 6L)
+    expect_true(fit$convergence)
+  }
+})
+
+test_that("a fitted parameter at the boundary warns once and is stored", {
+  # alpha = 5 in the data, bounded above by 2 in the model; one iteration
+  # from a linear predictor of 30, where alpha is within 1e-12 of its bound
+  set.seed(11)
+  bounded <- data.frame(y = rkw(300, alpha = 5, beta = 2))
+  for (method in c("nlminb", "BFGS")) {
+    warnings <- character()
+    fit <- withCallingHandlers(
+      gkwreg(y ~ 1,
+        data = bounded, family = "kw",
+        link = list(alpha = "logit"), link_scale = list(alpha = 2),
+        control = gkw_control(
+          method = method, start = list(alpha = 30), maxit = 1,
+          hessian = FALSE
+        )
+      ),
+      warning = function(w) {
+        warnings <<- c(warnings, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_gt(fit$fitted_parameters$alpha, 2 * (1 - 1e-9))
+    expect_identical(
+      sum(grepl("boundary of the parameter space \\(alpha\\)", warnings)), 1L
+    )
+    expect_true(fit$boundary)
+  }
+
+  # An interior fit has no boundary status
+  interior <- gkwreg(y ~ x1, data = setup_test_data(), family = "kw")
+  expect_false(interior$boundary)
+})
+
+test_that("the boundary is 1e-6, 1e6 (1e30 for beta) and a bounded link's scale", {
+  link <- list(alpha = "log", beta = "log", delta = "logit")
+  scale <- list(alpha = NA_real_, beta = NA_real_, delta = 10)
+  at <- function(alpha, beta, delta) {
+    .gkw_at_boundary(
+      cbind(alpha = alpha, beta = beta, delta = delta), link, scale
+    )
+  }
+  expect_identical(
+    at(c(1e-6, 1e6), c(1e-6, 1e30), c(1e-6, 10 * (1 - 1e-6))), character()
+  )
+  expect_identical(at(c(1, 0.9e-6), 1, 5), "alpha")
+  expect_identical(at(c(1, 1.1e6), 1, 5), "alpha")
+  expect_identical(at(1, c(1e17, 1.1e30), 5), "beta")
+  expect_identical(at(1, 1, 10 * (1 - 1e-7)), "delta")
+  expect_identical(at(1, 1, 1e-7), "delta")
+  expect_identical(at(Inf, NA, NaN), c("alpha", "beta", "delta"))
+})
+
+test_that("a large standard error of a linear predictor warns and is stored", {
+  data <- setup_test_data()
+
+  # A regular fit: no warning, no weak parameter
+  expect_no_warning(fit <- gkwreg(y ~ x1, data = data, family = "kw"))
+  expect_identical(fit$weak, c(alpha = FALSE, beta = FALSE))
+
+  # Without a covariance matrix the status is NA
+  no_hessian <- gkwreg(y ~ x1,
+    data = data, family = "kw", control = gkw_control(hessian = FALSE)
+  )
+  expect_identical(no_hessian$weak, c(alpha = NA, beta = NA))
+
+  # A covariance matrix with a standard error of 30 for the beta intercept
+  local_mocked_bindings(
+    sdreport = function(...) {
+      list(cov.fixed = diag(c(1e-4, 1e-4, 900)), pdHess = TRUE)
+    },
+    .package = "TMB"
+  )
+  warnings <- character()
+  weak_fit <- withCallingHandlers(
+    gkwreg(y ~ x1, data = data, family = "kw"),
+    warning = function(w) {
+      warnings <<- c(warnings, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_length(warnings, 1L)
+  expect_match(warnings, "Weakly identified parameters \\(beta\\)")
+  expect_identical(weak_fit$weak, c(alpha = FALSE, beta = TRUE))
+})
+
+test_that("the standard error of a linear predictor is sqrt(x' V x)", {
+  X <- list(
+    alpha = cbind(1, c(0, 2, -1)), beta = matrix(1, 3, 1)
+  )
+  V <- matrix(0, 3, 3)
+  V[1:2, 1:2] <- c(4, 1, 1, 9)
+  V[3, 3] <- 0.25
+  # x' V x at x = (1, 2): 4 + 2 * 2 * 1 + 4 * 9 = 44
+  expect_equal(
+    .gkw_predictor_se(X, V), c(alpha = sqrt(44), beta = 0.5),
+    tolerance = 1e-14
+  )
+  expect_identical(
+    .gkw_predictor_se(X, NULL), c(alpha = NA_real_, beta = NA_real_)
+  )
+  expect_identical(
+    .gkw_predictor_se(X, V * NA), c(alpha = NA_real_, beta = NA_real_)
+  )
 })

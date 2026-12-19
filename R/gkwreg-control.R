@@ -15,10 +15,14 @@
 #'   each with one finite value per column of that parameter's design matrix.
 #'   Parameters not named start at zero. A name that is not a modeled
 #'   parameter of the family or a vector of the wrong length is an error in
-#'   \code{gkwreg}. If \code{NULL} (default), all coefficients start at zero.
+#'   \code{gkwreg}. If \code{NULL} (default), the coefficients start at zero;
+#'   \code{"gkw"}, \code{"kkw"} and \code{"bkw"} are also started from
+#'   further points (see the Details of \code{\link{gkwreg}}). With
+#'   \code{start}, the given point is the only starting point.
 #'
 #' @param hessian Logical. If \code{TRUE} (default), standard errors and the
-#'   variance-covariance matrix are computed with \code{\link[TMB]{sdreport}}.
+#'   variance-covariance matrix are computed with \code{\link[TMB]{sdreport}}
+#'   from the Hessian obtained by automatic differentiation.
 #'   If \code{FALSE}, they are not computed.
 #'
 #' @param maxit Positive integer. Maximum number of optimizer iterations.

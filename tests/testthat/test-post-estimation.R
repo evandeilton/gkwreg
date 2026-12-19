@@ -3,8 +3,6 @@
 # family, and moments by adaptive quadrature of the density; see
 # helper-oracle.R.
 
-# Each family compiles its TMB template at first use (about 30 s each).
-skip_on_cran()
 
 # Relative tolerance of means and variances against the integrals of the
 # density (observed: 2e-11 at most).
@@ -156,44 +154,36 @@ for (fam in c("kw", "beta", "ekw", "mc", "kkw", "bkw", "gkw")) {
   })
 }
 
-test_that("inverse links equal the template for every link and family", {
-  links <- c(
-    "log", "logit", "probit", "cauchy", "cloglog", "identity", "sqrt",
-    "inverse", "inverse-square"
-  )
-  sim <- oracle_sim("kw", n = 60)
-  # Linear predictors on both sides of zero, beyond +/- 30 and near zero
-  slopes <- list(c(0.3, 1), c(-2, 40), c(5, -60), c(1e-7, 1e-6))
-
-  for (fam in c("kw", "beta", "ekw", "mc", "kkw", "bkw", "gkw")) {
-    fit <- suppressWarnings(
-      gkwreg(y ~ x, data = sim, family = fam, control = gkw_control(hessian = FALSE))
+test_that("inverse links follow their definitions and stay in range", {
+  # Linear predictors on both sides of zero, far out and near zero
+  eta <- c(-30, -5, -1, -1e-7, 0, 1e-7, 1, 5, 30)
+  scale <- 7.5
+  reference <- list(
+    log = exp(eta),
+    logit = scale / (1 + exp(-eta)),
+    probit = scale * stats::pnorm(eta),
+    cauchy = scale * ifelse(eta < 0, atan(-1 / eta), pi / 2 + atan(eta)) / pi,
+    # 1 - exp(-u) with u = exp(eta), by its series where u is small
+    cloglog = scale * ifelse(
+      eta < -5,
+      exp(eta) * (1 - exp(eta) / 2 + exp(eta)^2 / 6 - exp(eta)^3 / 24),
+      1 - exp(-exp(eta))
     )
-    env <- fit$tmb_object$env
-    first <- fit$param_names[1L]
-    for (k in seq_along(links)) {
-      # Same template with the link and scale of its first parameter replaced
-      tmb_data <- env$data
-      attr(tmb_data, "check.passed") <- NULL
-      tmb_data$link_type1 <- k
-      tmb_data$scale1 <- 7.5
-      obj <- TMB::MakeADFun(tmb_data, env$parameters, DLL = env$DLL, silent = TRUE)
-      for (b in slopes) {
-        par <- obj$par
-        par[1:2] <- b
-        template <- suppressWarnings(obj$report(par))[[paste0(first, "Vec")]]
-        ours <- .inv_link(b[1] + b[2] * sim$x, links[k], 7.5, fam)
-        expect_identical(is.nan(ours), is.nan(template))
-        ok <- !is.nan(template)
-        # Equal, or different at the level of rounding; the bound is absolute
-        # below 1 because the cloglog link subtracts from 1
-        expect_true(all(
-          ours[ok] == template[ok] |
-            abs(ours[ok] - template[ok]) <= 1e-13 * pmax(abs(template[ok]), 1)
-        ))
-      }
-    }
+  )
+
+  for (link in names(reference)) {
+    value <- .inv_link(eta, link, scale)
+    expect_lt(max(abs(value / reference[[link]] - 1)), 1e-13)
+    # Positive at every linear predictor; at most the upper bound
+    expect_true(all(value > 0))
+    if (link != "log") expect_true(all(value <= scale))
+    # The link inverts the inverse link
+    moderate <- abs(eta) <= 1
+    back <- .link_fun(value[moderate], link, scale)
+    expect_lt(max(abs(back - eta[moderate])), 1e-10)
   }
+
+  expect_error(.inv_link(0, "sqrt"), "Unsupported link")
 })
 
 test_that("parameters follow non-default links and link scales", {
@@ -526,4 +516,27 @@ test_that("moments hold for extreme parameter values", {
   # Non-finite parameter rows give NA
   bad <- rbind(rows[9, ], c(NA, 1, 1, 0, 1))
   expect_identical(is.na(.gkw_moments(bad, "gkw")$mean), c(FALSE, TRUE))
+})
+
+# Rows with a large gamma and a small lambda go to the adaptive integration,
+# whose split points come from a bounded number of evaluations of the
+# distribution function. Reference: trapezoidal rule for int_0^1 S(y) dy.
+test_that("moments of rows with extreme parameters are computed", {
+  rows <- cbind(
+    alpha = c(7831.6039684428933, 13227.5515317809095),
+    beta = 5.3725849616169057e+29, gamma = 752959604.14919746,
+    delta = 0.22786677696201452, lambda = 2.5243687955966137e-13
+  )
+  got <- suppressWarnings(.gkw_moments(rows, "gkw"))
+  y <- seq(0, 1, length.out = 200001)
+  for (i in 1:2) {
+    surv <- suppressWarnings(gkwdist::pgkw(y, rows[i, 1], rows[i, 2],
+      rows[i, 3], rows[i, 4], rows[i, 5],
+      lower.tail = FALSE
+    ))
+    ref <- (sum(surv) - (surv[1] + surv[length(surv)]) / 2) * (y[2] - y[1])
+    expect_lt(abs(got$mean[i] - ref), 1e-8)
+    # The variance is a positive value or NA
+    expect_true(is.na(got$variance[i]) || got$variance[i] > 0)
+  }
 })
