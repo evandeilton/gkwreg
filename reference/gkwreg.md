@@ -204,11 +204,14 @@ An object of class `"gkwreg"`: a list with components
 - `convergence`:
 
   `TRUE` if the optimizer reported convergence and the log-likelihood is
-  finite.
+  finite. For `"kw"`, `"beta"`, `"ekw"` and `"mc"` fits with the search
+  of ‘Details’, also if the derivatives of the log-likelihood confirm a
+  maximum.
 
 - `message`:
 
-  Message of the optimizer.
+  Message of the optimizer, followed by `"; maximum confirmed"` in the
+  latter case.
 
 - `boundary`:
 
@@ -224,13 +227,13 @@ An object of class `"gkwreg"`: a list with components
 
 - `iterations`:
 
-  Number of optimizer iterations for `method = "nlminb"`; `NA` for
-  `method = "BFGS"`.
+  Number of optimizer iterations, in the run that gave the estimates,
+  for `method = "nlminb"`; `NA` for `method = "BFGS"`.
 
 - `evaluations`:
 
   Named integer vector with the numbers of objective function and
-  gradient evaluations (`function`, `gradient`).
+  gradient evaluations in that run (`function`, `gradient`).
 
 - `rmse`:
 
@@ -379,21 +382,34 @@ zero puts the parameter in the middle of its range, so the fit also
 starts from the point with the bounded parameters at 1, where the bound
 and the design allow it, and, for these four families, from the
 estimates under the log link. The solution with the highest
-log-likelihood is kept. For `"gkw"`, `"kkw"` and `"bkw"` the
-log-likelihood can have several local maxima and nearly flat directions,
-so the fit starts from several points and keeps the solution with the
-highest log-likelihood: zero and, with bounded links, the bounded
-parameters at 1; the same points with \\\delta\\ at 1 and at \\e^2\\;
-the estimates of the nested families (`"kw"` and `"ekw"` for `"kkw"`,
-with \\\delta = 0.01\\ in place of their \\\delta = 0\\; `"kw"` and
-`"beta"` for `"bkw"`; `"kkw"` and `"bkw"` for `"gkw"`); and a nested
-estimate with \\\delta\\ below 0.001, moved to \\\delta = 1\\. When
-every formula part has an intercept and the links can represent the
-values that a nested family fixes, the log-likelihood of a `"gkw"` fit
-is not below those of the `"kkw"` and `"bkw"` fits with the same linear
-predictors for the shared parameters, links and control settings, and
-that of a `"bkw"` fit not below that of the `"beta"` fit. A solution
-found this way need not be the global maximum.
+log-likelihood is kept.
+
+The log-likelihood of `"kw"`, `"beta"`, `"ekw"` and `"mc"` can also have
+several local maxima, so a search with closed-form derivatives follows.
+It starts from zero, from the bounded parameters at 1, from fits with
+the covariates of one parameter at a time and, for `"ekw"` and `"mc"`,
+from the `"kw"` and `"beta"` estimates. If it finds a maximum with a
+log-likelihood higher by more than 0.01, the optimizer starts again from
+that point. Solutions with weakly identified parameters (`weak`) are not
+used, and a solution without standard errors does not replace one that
+has them. There is no search when `maxit` in `control` is below 150.
+
+For `"gkw"`, `"kkw"` and `"bkw"` the log-likelihood can have several
+local maxima and nearly flat directions, so the fit starts from several
+points and keeps the solution with the highest log-likelihood: zero and,
+with bounded links, the bounded parameters at 1; the same points with
+\\\delta\\ at 1 and at \\e^2\\; the estimates of the nested families
+(`"kw"` and `"ekw"` for `"kkw"`, with \\\delta = 0.01\\ in place of
+their \\\delta = 0\\; `"kw"` and `"beta"` for `"bkw"`; `"kkw"` and
+`"bkw"` for `"gkw"`); and a nested estimate with \\\delta\\ below 0.001,
+moved to \\\delta = 1\\. When every formula part has an intercept and
+the links can represent the values that a nested family fixes, the
+log-likelihood of a `"gkw"` fit is not below those of the `"kkw"` and
+`"bkw"` fits with the same linear predictors for the shared parameters,
+links and control settings. A `"kw"`, `"beta"`, `"ekw"` or `"mc"` fit
+can have a higher log-likelihood than the fit of a larger family;
+`start` in `control` then gives the larger family a better starting
+point. A solution found this way need not be the global maximum.
 
 ### Warnings
 

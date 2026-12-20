@@ -37,9 +37,8 @@ print(x, ...)
   column of that parameter's design matrix. Parameters not named start
   at zero. A name that is not a modeled parameter of the family or a
   vector of the wrong length is an error in `gkwreg`. If `NULL`
-  (default), the coefficients start at zero; models with a bounded link
-  and the families `"gkw"`, `"kkw"` and `"bkw"` are also started from
-  further points (see the Details of
+  (default), the fit starts at zero and at further points (see the
+  Details of
   [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)).
   With `start`, the given point is the only starting point.
 
@@ -55,7 +54,10 @@ print(x, ...)
 
   Positive integer. Maximum number of optimizer iterations. Default 500.
   Passed to `nlminb` as `iter.max` (with `eval.max = 4 * maxit`) and to
-  `optim` as `maxit`.
+  `optim` as `maxit`. With a value below 150, the families `"kw"`,
+  `"beta"`, `"ekw"` and `"mc"` are fitted without the search for a
+  better maximum (see the Details of
+  [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)).
 
 - reltol:
 
@@ -89,7 +91,9 @@ An object of class `"gkw_control"`: a list with the validated components
 ## Details
 
 A fit that stops at `maxit` iterations is returned with a warning and
-`convergence = FALSE`.
+`convergence = FALSE`, unless the point is confirmed as a maximum (see
+`convergence` in the Value of
+[`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)).
 
 ## See also
 

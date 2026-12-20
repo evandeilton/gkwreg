@@ -82,11 +82,9 @@ coefficients, one numeric vector per modeled parameter
 each with one finite value per column of that parameter's design matrix.
 Parameters not named start at zero. A name that is not a modeled
 parameter of the family or a vector of the wrong length is an error in
-<code>gkwreg</code>. If <code>NULL</code> (default), the coefficients start at zero;
-models with a bounded link and the families <code>"gkw"</code>, <code>"kkw"</code>
-and <code>"bkw"</code> are also started from further points (see the Details of
-<code><a href="gkwreg.html">gkwreg</a></code>). With <code>start</code>, the given point is the only
-starting point.</p></dd>
+<code>gkwreg</code>. If <code>NULL</code> (default), the fit starts at zero and at
+further points (see the Details of <code><a href="gkwreg.html">gkwreg</a></code>). With
+<code>start</code>, the given point is the only starting point.</p></dd>
 
 
 <dt id="arg-hessian">hessian<a class="anchor" aria-label="anchor" href="#arg-hessian"></a></dt>
@@ -99,7 +97,10 @@ If <code>FALSE</code>, they are not computed.</p></dd>
 <dt id="arg-maxit">maxit<a class="anchor" aria-label="anchor" href="#arg-maxit"></a></dt>
 <dd><p>Positive integer. Maximum number of optimizer iterations.
 Default 500. Passed to <code>nlminb</code> as <code>iter.max</code> (with
-<code>eval.max = 4 * maxit</code>) and to <code>optim</code> as <code>maxit</code>.</p></dd>
+<code>eval.max = 4 * maxit</code>) and to <code>optim</code> as <code>maxit</code>. With a
+value below 150, the families <code>"kw"</code>, <code>"beta"</code>, <code>"ekw"</code> and
+<code>"mc"</code> are fitted without the search for a better maximum (see the
+Details of <code><a href="gkwreg.html">gkwreg</a></code>).</p></dd>
 
 
 <dt id="arg-reltol">reltol<a class="anchor" aria-label="anchor" href="#arg-reltol"></a></dt>
@@ -136,7 +137,8 @@ components <code>method</code>, <code>start</code>, <code>hessian</code>, <code>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>A fit that stops at <code>maxit</code> iterations is returned with a warning and
-<code>convergence = FALSE</code>.</p>
+<code>convergence = FALSE</code>, unless the point is confirmed as a maximum (see
+<code>convergence</code> in the Value of <code><a href="gkwreg.html">gkwreg</a></code>).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -409,7 +409,7 @@ cross-validation and the bootstrap above.
 [`gkw_control()`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md)
 sets the optimizer, its limits and its starting values. Two optimizers
 that reach the same log-likelihood are a simple check of convergence.
-Both start from the same point, so agreement does not exclude a local
+Both start from the same points, so agreement does not exclude a local
 maximum:
 
 ``` r
@@ -443,10 +443,11 @@ lrtest(small, larger)
 #> LRT = 21.993, df = 1, p-value = 2.736e-06
 ```
 
-The families `"bkw"`, `"kkw"` and `"gkw"`, and all models with a bounded
-link, try several starting points by default because the optimizer can
-stop at a local maximum. With `start` only the given point is used, so
-compare the result with the default fit.
+By default,
+[`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
+tries several starting points because the optimizer can stop at a local
+maximum. With `start` only the given point is used, so compare the
+result with the default fit.
 
 A fit that reaches `maxit` is returned with a warning and
 `convergence = FALSE`:

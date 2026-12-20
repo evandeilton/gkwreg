@@ -16,6 +16,9 @@ changes”.
 - `family = "gkw"` is fitted by maximum likelihood, without a penalty.
 - `gkw`, `kkw` and `bkw` fits start from several points, including the
   fits of their nested families, and keep the best one.
+- `kw`, `beta`, `ekw` and `mc` fits are checked against a search for a
+  better maximum with closed-form derivatives. Some estimates change,
+  always to a higher log-likelihood.
 - Fits with a bounded link also start from several points, so the
   optimizer is less likely to stop far from the solution, above all when
   `link_scale` is large.
