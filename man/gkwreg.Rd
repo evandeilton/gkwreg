@@ -117,8 +117,12 @@ when the Hessian is not positive definite; \code{NULL} with
 \item{\code{se}}{Standard errors of the coefficients; \code{NA} and
 \code{NULL} as for \code{vcov}.}
 \item{\code{convergence}}{\code{TRUE} if the optimizer reported
-convergence and the log-likelihood is finite.}
-\item{\code{message}}{Message of the optimizer.}
+convergence and the log-likelihood is finite. For \code{"kw"},
+\code{"beta"}, \code{"ekw"} and \code{"mc"} fits with the search of
+\sQuote{Details}, also if the derivatives of the log-likelihood
+confirm a maximum.}
+\item{\code{message}}{Message of the optimizer, followed by
+\code{"; maximum confirmed"} in the latter case.}
 \item{\code{boundary}}{\code{TRUE} if a fitted value of a modeled
 parameter is below \eqn{10^{-6}}; above \eqn{10^{6}} under the log link
 (\eqn{10^{30}} for \eqn{\beta}); or above \code{link_scale}
@@ -126,11 +130,12 @@ parameter is below \eqn{10^{-6}}; above \eqn{10^{6}} under the log link
 \item{\code{weak}}{Named logical, one value per modeled parameter:
 \code{TRUE} if the standard error of its linear predictor is 20 or more
 for some observation; \code{NA} when standard errors are not available.}
-\item{\code{iterations}}{Number of optimizer iterations for
-\code{method = "nlminb"}; \code{NA} for \code{method = "BFGS"}.}
+\item{\code{iterations}}{Number of optimizer iterations, in the run that
+gave the estimates, for \code{method = "nlminb"}; \code{NA} for
+\code{method = "BFGS"}.}
 \item{\code{evaluations}}{Named integer vector with the numbers of
-objective function and gradient evaluations (\code{function},
-\code{gradient}).}
+objective function and gradient evaluations in that run
+(\code{function}, \code{gradient}).}
 \item{\code{rmse}}{Root mean squared error of the response residuals.
 This, \code{efron_r2} and \code{mean_absolute_error} are \code{NA}
 when a fitted mean is \code{NA}.}
@@ -246,6 +251,18 @@ the fit also starts from the point with the bounded parameters at 1, where
 the bound and the design allow it, and, for these four families, from the
 estimates under the log link. The solution with the highest log-likelihood
 is kept.
+
+The log-likelihood of \code{"kw"}, \code{"beta"}, \code{"ekw"} and
+\code{"mc"} can also have several local maxima, so a search with
+closed-form derivatives follows. It starts from zero, from the bounded
+parameters at 1, from fits with the covariates of one parameter at a time
+and, for \code{"ekw"} and \code{"mc"}, from the \code{"kw"} and
+\code{"beta"} estimates. If it finds a maximum with a log-likelihood higher
+by more than 0.01, the optimizer starts again from that point. Solutions
+with weakly identified parameters (\code{weak}) are not used, and a solution
+without standard errors does not replace one that has them.
+There is no search when \code{maxit} in \code{control} is below 150.
+
 For \code{"gkw"}, \code{"kkw"} and \code{"bkw"} the log-likelihood can have
 several local maxima and nearly flat directions, so the fit starts from
 several points and keeps the solution with the highest log-likelihood:
@@ -259,9 +276,11 @@ to \eqn{\delta = 1}. When every formula part has an intercept and the
 links can represent the values that a nested family fixes, the
 log-likelihood of a \code{"gkw"} fit is not below those of the
 \code{"kkw"} and \code{"bkw"} fits with the same linear predictors for the
-shared parameters, links and control settings, and that of a
-\code{"bkw"} fit not below that of the \code{"beta"} fit. A solution
-found this way need not be the global maximum.
+shared parameters, links and control settings. A \code{"kw"},
+\code{"beta"}, \code{"ekw"} or \code{"mc"} fit can have a higher
+log-likelihood than the fit of a larger family; \code{start} in
+\code{control} then gives the larger family a better starting point. A
+solution found this way need not be the global maximum.
 }
 
 \subsection{Warnings}{

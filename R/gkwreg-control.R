@@ -15,11 +15,9 @@
 #'   each with one finite value per column of that parameter's design matrix.
 #'   Parameters not named start at zero. A name that is not a modeled
 #'   parameter of the family or a vector of the wrong length is an error in
-#'   \code{gkwreg}. If \code{NULL} (default), the coefficients start at zero;
-#'   models with a bounded link and the families \code{"gkw"}, \code{"kkw"}
-#'   and \code{"bkw"} are also started from further points (see the Details of
-#'   \code{\link{gkwreg}}). With \code{start}, the given point is the only
-#'   starting point.
+#'   \code{gkwreg}. If \code{NULL} (default), the fit starts at zero and at
+#'   further points (see the Details of \code{\link{gkwreg}}). With
+#'   \code{start}, the given point is the only starting point.
 #'
 #' @param hessian Logical. If \code{TRUE} (default), standard errors and the
 #'   variance-covariance matrix are computed with \code{\link[TMB]{sdreport}}
@@ -28,7 +26,10 @@
 #'
 #' @param maxit Positive integer. Maximum number of optimizer iterations.
 #'   Default 500. Passed to \code{nlminb} as \code{iter.max} (with
-#'   \code{eval.max = 4 * maxit}) and to \code{optim} as \code{maxit}.
+#'   \code{eval.max = 4 * maxit}) and to \code{optim} as \code{maxit}. With a
+#'   value below 150, the families \code{"kw"}, \code{"beta"}, \code{"ekw"} and
+#'   \code{"mc"} are fitted without the search for a better maximum (see the
+#'   Details of \code{\link{gkwreg}}).
 #'
 #' @param reltol Relative convergence tolerance on the objective function: a
 #'   single number above \code{.Machine$double.eps} and at most 0.1. Default
@@ -47,7 +48,8 @@
 #'
 #' @details
 #' A fit that stops at \code{maxit} iterations is returned with a warning and
-#' \code{convergence = FALSE}.
+#' \code{convergence = FALSE}, unless the point is confirmed as a maximum (see
+#' \code{convergence} in the Value of \code{\link{gkwreg}}).
 #'
 #' @examples
 #' # Default settings
