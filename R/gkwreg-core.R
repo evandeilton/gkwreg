@@ -149,15 +149,19 @@
 #' \eqn{\delta = 0.01} in place of their \eqn{\delta = 0}; \code{"kw"} and
 #' \code{"beta"} for \code{"bkw"}; \code{"kkw"} and \code{"bkw"} for
 #' \code{"gkw"}); and a nested estimate with \eqn{\delta} below 0.001, moved
-#' to \eqn{\delta = 1}. When every formula part has an intercept and the
-#' links can represent the values that a nested family fixes, the
-#' log-likelihood of a \code{"gkw"} fit is not below those of the
-#' \code{"kkw"} and \code{"bkw"} fits with the same linear predictors for the
-#' shared parameters, links and control settings. A \code{"kw"},
-#' \code{"beta"}, \code{"ekw"} or \code{"mc"} fit can have a higher
-#' log-likelihood than the fit of a larger family; \code{start} in
-#' \code{control} then gives the larger family a better starting point. A
-#' solution found this way need not be the global maximum.
+#' to \eqn{\delta = 1}.
+#'
+#' Last, the fit is compared with the fits of its nested families. If one of
+#' them has a higher log-likelihood, the optimizer starts again from its
+#' estimates and the solution with the higher log-likelihood is kept, even
+#' without standard errors. The log-likelihood of a fit is then not below that
+#' of a nested family, up to numerical error, when both fits have the same
+#' linear predictors for the shared parameters, links and control settings,
+#' every formula part has an intercept, the links can represent the values that
+#' the nested family fixes, and \code{control} has no \code{start} and a
+#' \code{maxit} of at least 150. The optimizer can still fail next to a limit
+#' of the parameter space, and a solution found this way need not be the global
+#' maximum.
 #' }
 #'
 #' \subsection{Warnings}{
@@ -476,21 +480,21 @@ gkwreg <- function(formula,
 
   if (!silent) message("Optimizing with ", method, "...")
   fit_result <- if (is.null(start)) {
+    fits <- new.env()
     fit <- .gkw_fit(
       obj, family, model_data$matrices, y_var, link_list, link_scale_list,
-      control
+      control, fits
     )
     # A smaller iteration limit of the user also rules out the search
-    if (is.null(.gkw_nested[[family]]) &&
-      control$maxit >= .gkw_search_control$maxit) {
-      fit <- .gkw_improve(
+    if (control$maxit >= .gkw_search_control$maxit) {
+      fit <- .gkw_finish(
         fit, obj, family, model_data$matrices, y_var, link_list,
-        link_scale_list, control
+        link_scale_list, control, fits
       )
     }
     fit
   } else {
-    .gkw_optimize(obj, start, control)
+    .gkw_optimize_retry(obj, start, control)
   }
   fit_result$loglik <- -fit_result$objective
 
@@ -961,9 +965,24 @@ gkwreg <- function(formula,
   gkw = c("kkw", "bkw")
 )
 
+# Nested families whose fits bound the log-likelihood of each family from below.
+# A family nested in one of them, such as kw in ekw for kkw, is not repeated.
+.gkw_order <- list(
+  ekw = "kw", mc = "beta", kkw = "ekw", bkw = c("kw", "beta"),
+  gkw = c("kkw", "bkw", "mc")
+)
+
 # delta = 0 (kw, ekw) is the limit of the families with delta > 0; an
 # estimate with delta = 0 enters the larger family at this value
 .gkw_delta_start <- 0.01
+
+# So close to the limit that the log-likelihood at the start is that of the
+# nested fit up to `.gkw_lrt_tol`; a smaller value costs standard errors, as
+# the log-likelihood is then flat in delta
+.gkw_delta_limit <- 1e-8
+
+# Fields of the TMB object that depend on the points it was evaluated at
+.gkw_tmb_state <- c("last.par", "last.par.best", "value.best")
 
 # Values of delta at the starting points that differ from zero only in delta
 .gkw_delta_values <- c(1, exp(2))
@@ -1213,7 +1232,7 @@ gkwreg <- function(formula,
       }
       if (!is.null(best) && better(best$objective)) {
         # The state of the TMB object belongs to the fit that is returned
-        state <- mget(c("last.par", "last.par.best", "value.best"), obj$env)
+        state <- mget(.gkw_tmb_state, obj$env)
         accepted <- FALSE
         on.exit(if (!accepted) list2env(state, obj$env), add = TRUE)
         again <- .gkw_optimize(obj, design$to_x(best$par), control)
@@ -1234,6 +1253,139 @@ gkwreg <- function(formula,
 }
 
 
+#' Run the Optimizer, and Again after an Error
+#'
+#' The gradient of the TMB objective can be \code{NaN} where the objective is
+#' finite, for example when delta underflows, and \code{nlminb} then stops with
+#' an error. \code{.gkw_optimize_guarded()} gives the objective as \code{Inf}
+#' at such points, so the optimizer rejects the step;
+#' \code{.gkw_optimize_retry()} uses it only after an error.
+#'
+#' @param obj,start,control As in \code{.gkw_optimize()}.
+#' @return The result of \code{.gkw_optimize()}.
+#' @noRd
+.gkw_optimize_retry <- function(obj, start, control) {
+  state <- mget(.gkw_tmb_state, obj$env)
+  tryCatch(
+    .gkw_optimize(obj, start, control),
+    error = function(e) {
+      # The run that failed may have visited a point that is now rejected
+      list2env(state, obj$env)
+      .gkw_optimize_guarded(obj, start, control)
+    }
+  )
+}
+
+.gkw_optimize_guarded <- function(obj, start, control) {
+  guarded <- list(
+    fn = function(b) {
+      state <- mget(.gkw_tmb_state, obj$env)
+      value <- obj$fn(b)
+      if (is.finite(value) && !all(is.finite(obj$gr(b)))) {
+        # A rejected point is not the best point of the TMB object
+        list2env(state, obj$env)
+        value <- Inf
+      }
+      value
+    },
+    gr = obj$gr
+  )
+  .gkw_optimize(guarded, start, control)
+}
+
+
+#' Finish a Fit from the Default Starting Points
+#'
+#' Applies \code{.gkw_improve()} to kw, beta, ekw and mc fits, and then
+#' \code{.gkw_raise()} with the finished fit of each nested family in
+#' \code{.gkw_order}.
+#'
+#' @param fit Result of \code{.gkw_fit()}.
+#' @param obj,family,X,y,link,link_scale,control As in \code{.gkw_fit()}.
+#' @param fits Environment with the results of \code{.gkw_fit()} by family.
+#' @param final Environment with the finished fits by family, so that each
+#'   family is finished once. It is separate from \code{fits}, which holds the
+#'   starting points of \code{.gkw_fit()}.
+#' @return \code{fit}, or a fit with a higher log-likelihood.
+#' @noRd
+.gkw_finish <- function(fit, obj, family, X, y, link, link_scale, control,
+                        fits = new.env(), final = new.env()) {
+  if (is.null(.gkw_nested[[family]])) {
+    fit <- .gkw_improve(fit, obj, family, X, y, link, link_scale, control)
+  }
+  for (nested in .gkw_order[[family]]) {
+    # A failure in a nested family leaves the fit as it is
+    fit <- tryCatch(
+      {
+        if (is.null(final[[nested]])) {
+          # This value stays if the nested fit fails
+          final[[nested]] <- list(objective = NA_real_)
+          shared <- .get_family_param_info(nested)$names
+          nested_obj <- .gkw_tmb_object(
+            nested, X[shared], y, link[shared], link_scale[shared]
+          )
+          if (is.null(fits[[nested]])) {
+            fits[[nested]] <- .gkw_fit(
+              nested_obj, nested, X[shared], y, link[shared],
+              link_scale[shared], control, fits
+            )
+          }
+          final[[nested]] <- .gkw_finish(
+            fits[[nested]], nested_obj, nested, X[shared], y, link[shared],
+            link_scale[shared], control, fits, final
+          )
+        }
+        .gkw_raise(fit, obj, nested, X, y, link, link_scale, control, final)
+      },
+      error = function(e) fit
+    )
+  }
+  fit
+}
+
+
+#' Raise a Fit That Is below the Fit of a Nested Family
+#'
+#' A nested fit with a higher log-likelihood shows that \code{fit} is not the
+#' maximum, so the optimizer starts again from the nested estimate and the
+#' solution with the higher log-likelihood is kept, with or without standard
+#' errors.
+#'
+#' @param fit,obj,X,y,link,link_scale,control As in \code{.gkw_finish()}.
+#' @param nested Name of the nested family.
+#' @param final Environment with the finished fit of \code{nested}.
+#' @return \code{fit}, or the fit from the nested estimate.
+#' @noRd
+.gkw_raise <- function(fit, obj, nested, X, y, link, link_scale, control,
+                       final) {
+  bound <- final[[nested]]$objective
+  is_below <- function() {
+    is.finite(bound) &&
+      (!is.finite(fit$objective) || fit$objective > bound + .gkw_lrt_tol)
+  }
+
+  # The state of the TMB object belongs to the fit that is returned
+  state <- mget(.gkw_tmb_state, obj$env)
+  on.exit(list2env(state, obj$env))
+  for (delta in c(.gkw_delta_start, .gkw_delta_limit)) {
+    if (!is_below()) break
+    start <- .gkw_nested_start(
+      nested, X, y, link, link_scale, control, final, delta
+    )
+    run <- tryCatch(
+      .gkw_optimize_retry(obj, start, control),
+      error = function(e) list(objective = NA_real_)
+    )
+    if (is.finite(run$objective) &&
+      (!is.finite(fit$objective) || run$objective < fit$objective)) {
+      fit <- run
+      state <- mget(.gkw_tmb_state, obj$env)
+    }
+  }
+  fit
+}
+
+
 #' Fit a GKw Regression from the Default Starting Points
 #'
 #' Families without nested families in \code{.gkw_nested} are minimized from
@@ -1244,9 +1396,8 @@ gkwreg <- function(formula,
 #' can represent, from the estimate of each nested family written in the
 #' coefficients of \code{family} and, for a nested estimate with delta below
 #' \code{.gkw_delta_small}, from the same point with delta constant at 1. The
-#' solution with the smallest objective is returned; its log-likelihood is
-#' not below that of a nested family whose estimate is a point of
-#' \code{family}.
+#' solution with the smallest objective is returned. If every run fails,
+#' \code{.gkw_optimize_guarded()} starts from zero.
 #'
 #' @param obj Object from \code{.gkw_tmb_object()} for \code{family}.
 #' @param family,X,y,link,link_scale As in \code{.gkw_tmb_object()}.
@@ -1259,11 +1410,10 @@ gkwreg <- function(formula,
                      fits = new.env()) {
   bounded <- names(X)[unlist(link[names(X)]) != "log"]
   if (is.null(.gkw_nested[[family]]) && length(bounded) == 0L) {
-    return(.gkw_optimize(obj, obj$par, control))
+    return(.gkw_optimize_retry(obj, obj$par, control))
   }
 
   best <- NULL
-  failure <- NULL
   # Minimize from `start` and keep the solution with the smallest objective;
   # a start that is NULL or already used, or a run that fails, is skipped
   used <- list()
@@ -1276,11 +1426,12 @@ gkwreg <- function(formula,
       return(invisible())
     }
     used[[length(used) + 1L]] <<- key
-    run <- tryCatch(.gkw_optimize(obj, start, control), error = function(e) e)
-    if (inherits(run, "error")) {
-      failure <<- run
-    } else if (is.null(best) || !is.finite(best$objective) ||
-      isTRUE(run$objective < best$objective)) {
+    run <- tryCatch(
+      .gkw_optimize(obj, start, control),
+      error = function(e) NULL
+    )
+    if (!is.null(run) && (is.null(best) || !is.finite(best$objective) ||
+      isTRUE(run$objective < best$objective))) {
       best <<- run
     }
   }
@@ -1307,7 +1458,7 @@ gkwreg <- function(formula,
       .gkw_log_start(family, X, y, link, link_scale, bounded, control),
       error = function(e) NULL
     ))
-    if (is.null(best)) stop(failure)
+    if (is.null(best)) best <- .gkw_optimize_guarded(obj, zero, control)
     return(best)
   }
 
@@ -1331,7 +1482,7 @@ gkwreg <- function(formula,
     if (all(delta < .gkw_delta_small)) try_start(with_delta(start, 1))
   }
 
-  if (is.null(best)) stop(failure)
+  if (is.null(best)) best <- .gkw_optimize_guarded(obj, zero, control)
   best
 }
 
@@ -1398,11 +1549,13 @@ gkwreg <- function(formula,
 #'   scales of the larger family.
 #' @param control An object of class \code{"gkw_control"}.
 #' @param fits Environment holding the fits of nested families by name.
+#' @param delta Value of delta for a nested family with delta = 0.
 #' @return Coefficient vector of the larger family: the nested estimate for
 #'   the shared parameters and, for each other parameter, the coefficients
 #'   that make it constant at the value the nested family fixes.
 #' @noRd
-.gkw_nested_start <- function(nested, X, y, link, link_scale, control, fits) {
+.gkw_nested_start <- function(nested, X, y, link, link_scale, control, fits,
+                              delta = .gkw_delta_start) {
   info <- .get_family_param_info(nested)
   shared <- info$names
 
@@ -1423,7 +1576,7 @@ gkwreg <- function(formula,
       return(unname(estimate[owner == p]))
     }
     value <- info$fixed[[p]]
-    if (value == 0) value <- .gkw_delta_start
+    if (value == 0) value <- delta
     b <- .gkw_constant(X[[p]], .link_fun(value, link[[p]], link_scale[[p]]))
     if (is.null(b)) {
       stop("the fixed value is not a point of the larger family")

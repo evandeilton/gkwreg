@@ -41,9 +41,9 @@ If \code{FALSE}, they are not computed.}
 \item{maxit}{Positive integer. Maximum number of optimizer iterations.
 Default 500. Passed to \code{nlminb} as \code{iter.max} (with
 \code{eval.max = 4 * maxit}) and to \code{optim} as \code{maxit}. With a
-value below 150, the families \code{"kw"}, \code{"beta"}, \code{"ekw"} and
-\code{"mc"} are fitted without the search for a better maximum (see the
-Details of \code{\link{gkwreg}}).}
+value below 150, there is no search for a better maximum and no comparison
+with the fits of nested families (see the Details of
+\code{\link{gkwreg}}).}
 
 \item{reltol}{Relative convergence tolerance on the objective function: a
 single number above \code{.Machine$double.eps} and at most 0.1. Default
