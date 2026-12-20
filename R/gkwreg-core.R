@@ -128,6 +128,18 @@
 #' the bound and the design allow it, and, for these four families, from the
 #' estimates under the log link. The solution with the highest log-likelihood
 #' is kept.
+#'
+#' The log-likelihood of \code{"kw"}, \code{"beta"}, \code{"ekw"} and
+#' \code{"mc"} can also have several local maxima, so a search with
+#' closed-form derivatives follows. It starts from zero, from the bounded
+#' parameters at 1, from fits with the covariates of one parameter at a time
+#' and, for \code{"ekw"} and \code{"mc"}, from the \code{"kw"} and
+#' \code{"beta"} estimates. If it finds a maximum with a log-likelihood higher
+#' by more than 0.01, the optimizer starts again from that point. Solutions
+#' with weakly identified parameters (\code{weak}) are not used, and a solution
+#' without standard errors does not replace one that has them.
+#' There is no search when \code{maxit} in \code{control} is below 150.
+#'
 #' For \code{"gkw"}, \code{"kkw"} and \code{"bkw"} the log-likelihood can have
 #' several local maxima and nearly flat directions, so the fit starts from
 #' several points and keeps the solution with the highest log-likelihood:
@@ -141,9 +153,11 @@
 #' links can represent the values that a nested family fixes, the
 #' log-likelihood of a \code{"gkw"} fit is not below those of the
 #' \code{"kkw"} and \code{"bkw"} fits with the same linear predictors for the
-#' shared parameters, links and control settings, and that of a
-#' \code{"bkw"} fit not below that of the \code{"beta"} fit. A solution
-#' found this way need not be the global maximum.
+#' shared parameters, links and control settings. A \code{"kw"},
+#' \code{"beta"}, \code{"ekw"} or \code{"mc"} fit can have a higher
+#' log-likelihood than the fit of a larger family; \code{start} in
+#' \code{control} then gives the larger family a better starting point. A
+#' solution found this way need not be the global maximum.
 #' }
 #'
 #' \subsection{Warnings}{
@@ -195,8 +209,12 @@
 #'   \item{\code{se}}{Standard errors of the coefficients; \code{NA} and
 #'     \code{NULL} as for \code{vcov}.}
 #'   \item{\code{convergence}}{\code{TRUE} if the optimizer reported
-#'     convergence and the log-likelihood is finite.}
-#'   \item{\code{message}}{Message of the optimizer.}
+#'     convergence and the log-likelihood is finite. For \code{"kw"},
+#'     \code{"beta"}, \code{"ekw"} and \code{"mc"} fits with the search of
+#'     \sQuote{Details}, also if the derivatives of the log-likelihood
+#'     confirm a maximum.}
+#'   \item{\code{message}}{Message of the optimizer, followed by
+#'     \code{"; maximum confirmed"} in the latter case.}
 #'   \item{\code{boundary}}{\code{TRUE} if a fitted value of a modeled
 #'     parameter is below \eqn{10^{-6}}; above \eqn{10^{6}} under the log link
 #'     (\eqn{10^{30}} for \eqn{\beta}); or above \code{link_scale}
@@ -204,11 +222,12 @@
 #'   \item{\code{weak}}{Named logical, one value per modeled parameter:
 #'     \code{TRUE} if the standard error of its linear predictor is 20 or more
 #'     for some observation; \code{NA} when standard errors are not available.}
-#'   \item{\code{iterations}}{Number of optimizer iterations for
-#'     \code{method = "nlminb"}; \code{NA} for \code{method = "BFGS"}.}
+#'   \item{\code{iterations}}{Number of optimizer iterations, in the run that
+#'     gave the estimates, for \code{method = "nlminb"}; \code{NA} for
+#'     \code{method = "BFGS"}.}
 #'   \item{\code{evaluations}}{Named integer vector with the numbers of
-#'     objective function and gradient evaluations (\code{function},
-#'     \code{gradient}).}
+#'     objective function and gradient evaluations in that run
+#'     (\code{function}, \code{gradient}).}
 #'   \item{\code{rmse}}{Root mean squared error of the response residuals.
 #'     This, \code{efron_r2} and \code{mean_absolute_error} are \code{NA}
 #'     when a fitted mean is \code{NA}.}
@@ -457,10 +476,19 @@ gkwreg <- function(formula,
 
   if (!silent) message("Optimizing with ", method, "...")
   fit_result <- if (is.null(start)) {
-    .gkw_fit(
+    fit <- .gkw_fit(
       obj, family, model_data$matrices, y_var, link_list, link_scale_list,
       control
     )
+    # A smaller iteration limit of the user also rules out the search
+    if (is.null(.gkw_nested[[family]]) &&
+      control$maxit >= .gkw_search_control$maxit) {
+      fit <- .gkw_improve(
+        fit, obj, family, model_data$matrices, y_var, link_list,
+        link_scale_list, control
+      )
+    }
+    fit
   } else {
     .gkw_optimize(obj, start, control)
   }
@@ -963,6 +991,246 @@ gkwreg <- function(formula,
     return(NULL)
   }
   b
+}
+
+
+# Limits of the closed-form search. A solution is a regular maximum if, with
+# orthonormal covariates, the smallest eigenvalue of the Hessian is above
+# `eigenvalue`, the gain expected from one more Newton step is below `gain` and
+# the standard error of every linear predictor is below `.gkw_weak_se`.
+# It replaces the fit if its log-likelihood is higher by more than `margin`.
+.gkw_search_control <- list(
+  maxit = 150L, eigenvalue = 1e-6, gain = 1e-6, margin = 0.01
+)
+
+
+#' Is a Point a Regular Maximum of the Log-Likelihood?
+#'
+#' @param nll Function from \code{.gkw_closed_form()} for the designs \code{Z}.
+#' @param Z Designs from \code{.gkw_orthonormal()}.
+#' @param b Coefficients.
+#' @return \code{TRUE} if \code{b} meets \code{.gkw_search_control}. At a limit
+#'   of the parameter space the log-likelihood is flat and the result is
+#'   \code{FALSE}.
+#' @noRd
+.gkw_is_regular <- function(nll, Z, b) {
+  at <- nll(b, 2L)
+  if (!all(is.finite(unlist(at)))) {
+    return(FALSE)
+  }
+  eig <- eigen(at$hessian, symmetric = TRUE)
+  if (min(eig$values) <= .gkw_search_control$eigenvalue) {
+    return(FALSE)
+  }
+  step <- drop(crossprod(eig$vectors, at$gradient))
+  if (sum(step^2 / eig$values) / 2 >= .gkw_search_control$gain) {
+    return(FALSE)
+  }
+  # Next to a limit of the parameter space a small gain can still go with a
+  # long step; the standard errors of the linear predictors bound the step
+  covariance <- eig$vectors %*% (t(eig$vectors) / eig$values)
+  isTRUE(max(.gkw_predictor_se(Z, covariance)) < .gkw_weak_se)
+}
+
+
+#' Orthonormal Columns of the Design Matrices
+#'
+#' @param X List of design matrices of full column rank.
+#' @return List with \code{Z}, the designs with orthogonal columns of mean
+#'   square 1 and the same column spaces, and the functions \code{to_z} and
+#'   \code{to_x}, which turn coefficients of \code{X} into coefficients of
+#'   \code{Z} and back.
+#' @noRd
+.gkw_orthonormal <- function(X) {
+  decomposition <- lapply(X, qr)
+  n <- nrow(X[[1L]])
+  size <- vapply(X, ncol, 1L)
+  if (any(vapply(decomposition, function(d) d$rank, 1L) < size)) {
+    stop("a design matrix is numerically rank deficient")
+  }
+  Z <- lapply(decomposition, function(d) qr.Q(d) * sqrt(n))
+  owner <- rep(names(X), size)
+  # X b = Z u with u = R b / sqrt(n)
+  to_z <- function(b) {
+    unlist(lapply(names(X), function(p) {
+      drop(qr.R(decomposition[[p]]) %*% b[owner == p]) / sqrt(n)
+    }), use.names = FALSE)
+  }
+  to_x <- function(u) {
+    unlist(lapply(names(X), function(p) {
+      backsolve(qr.R(decomposition[[p]]), u[owner == p]) * sqrt(n)
+    }), use.names = FALSE)
+  }
+  list(Z = Z, to_z = to_z, to_x = to_x)
+}
+
+
+#' Closed-Form Search for the Maxima of the Log-Likelihood
+#'
+#' Newton iterations with \code{nlminb} on \code{.gkw_closed_form()} from zero;
+#' from \code{.gkw_unit_start()} with bounded links; from the models with the
+#' covariates of one parameter only, each started at the constant model; and,
+#' for ekw and mc, from the best kw and beta solutions at lambda = 1.
+#'
+#' @param family,y,link,link_scale As in \code{.gkw_tmb_object()}; kw, beta, ekw
+#'   or mc.
+#' @param Z Designs from \code{.gkw_orthonormal()}.
+#' @param maxit Maximum number of iterations of each run.
+#' @return List of solutions in increasing order of the objective, each with
+#'   \code{par}, \code{objective} and \code{regular}.
+#' @noRd
+.gkw_search <- function(family, Z, y, link, link_scale, maxit) {
+  # Newton iterations for the designs `D`; NULL if there is no finite solution
+  minimize <- function(D, start) {
+    if (is.null(start)) {
+      return(NULL)
+    }
+    nll <- .gkw_closed_form(family, D, y, link, link_scale)
+    opt <- tryCatch(
+      suppressWarnings(stats::nlminb(
+        start,
+        objective = function(b) nll(b, 0L)$value,
+        gradient = function(b) nll(b, 1L)$gradient,
+        hessian = function(b) nll(b, 2L)$hessian,
+        control = list(iter.max = maxit, eval.max = 2L * maxit)
+      )),
+      error = function(e) NULL
+    )
+    if (is.null(opt) || !is.finite(opt$objective)) {
+      return(NULL)
+    }
+    list(
+      par = opt$par, objective = opt$objective,
+      regular = .gkw_is_regular(nll, D, opt$par)
+    )
+  }
+  # Coefficients of `from` written for the designs `to`, which are equal or
+  # replace an intercept by a full design; NULL if the constant is not there
+  expand <- function(b, from, to) {
+    owner <- rep(names(from), vapply(from, ncol, 1L))
+    b <- lapply(names(to), function(p) {
+      if (identical(from[[p]], to[[p]])) {
+        b[owner == p]
+      } else {
+        .gkw_constant(to[[p]], b[owner == p])
+      }
+    })
+    if (any(vapply(b, is.null, NA))) NULL else unlist(b)
+  }
+
+  bounded <- names(Z)[unlist(link[names(Z)]) != "log"]
+  solutions <- list(minimize(Z, numeric(sum(vapply(Z, ncol, 1L)))))
+  if (length(bounded) > 0L) {
+    solutions <- c(solutions, list(
+      minimize(Z, .gkw_unit_start(Z, link, link_scale, bounded))
+    ))
+  }
+
+  # Covariates of one parameter at a time
+  varying <- names(Z)[vapply(Z, ncol, 1L) > 1L]
+  constant <- lapply(Z, function(z) matrix(1, nrow(z), 1L))
+  base <- if (length(varying) > 0L) {
+    minimize(constant, .gkw_unit_start(constant, link, link_scale, bounded))
+  }
+  if (!is.null(base)) {
+    for (p in varying) {
+      partial <- constant
+      partial[[p]] <- Z[[p]]
+      run <- minimize(partial, expand(base$par, constant, partial))
+      if (!is.null(run)) {
+        solutions <- c(solutions, list(
+          minimize(Z, expand(run$par, partial, Z))
+        ))
+      }
+    }
+  }
+
+  # The nested family without lambda
+  nested <- switch(family, ekw = "kw", mc = "beta")
+  if (!is.null(nested)) {
+    shared <- .get_family_param_info(nested)$names
+    inner <- .gkw_search(
+      nested, Z[shared], y, link[shared], link_scale[shared], maxit
+    )
+    lambda <- .gkw_constant(
+      Z$lambda, .link_fun(1, link$lambda, link_scale$lambda)
+    )
+    if (length(inner) > 0L && !is.null(lambda)) {
+      solutions <- c(solutions, list(
+        minimize(Z, c(inner[[1L]]$par, lambda))
+      ))
+    }
+  }
+
+  solutions <- solutions[!vapply(solutions, is.null, NA)]
+  solutions[order(vapply(solutions, function(s) s$objective, 0))]
+}
+
+
+#' Replace a Fit by a Better Regular Maximum
+#'
+#' The closed-form search only gives the starting point: the estimates come
+#' from the TMB objective and the optimizer of \code{control}.
+#'
+#' @param fit Result of \code{.gkw_fit()} for kw, beta, ekw or mc.
+#' @param obj,family,X,y,link,link_scale,control As in \code{.gkw_fit()}.
+#' @return \code{fit}, or the fit from the best regular maximum of
+#'   \code{.gkw_search()} if it ends at a regular maximum with a
+#'   log-likelihood higher by more than the margin of
+#'   \code{.gkw_search_control} and no standard errors are lost.
+#'   \code{convergence} is also \code{TRUE} at a regular maximum where the
+#'   optimizer does not report it.
+#' @noRd
+.gkw_improve <- function(fit, obj, family, X, y, link, link_scale, control) {
+  # Any failure of the search leaves the fit as it is
+  tryCatch(
+    {
+      design <- .gkw_orthonormal(X)
+      solutions <- .gkw_search(
+        family, design$Z, y, link, link_scale, .gkw_search_control$maxit
+      )
+      regular <- vapply(solutions, function(s) s$regular, NA)
+      best <- if (any(regular)) solutions[[which(regular)[1L]]]
+      better <- function(objective) {
+        is.finite(objective) && (!is.finite(fit$objective) ||
+          objective < fit$objective - .gkw_search_control$margin)
+      }
+      nll <- .gkw_closed_form(family, design$Z, y, link, link_scale)
+      is_maximum <- function(run) {
+        is.finite(run$objective) &&
+          .gkw_is_regular(nll, design$Z, design$to_z(run$coefficients))
+      }
+      # Can the TMB Hessian be inverted to a covariance matrix?
+      has_se <- function(run) {
+        tryCatch(
+          {
+            hessian <- obj$he(run$coefficients)
+            variance <- diag(solve(hessian))
+            is.matrix(chol(hessian)) && all(is.finite(variance) & variance > 0)
+          },
+          error = function(e) FALSE
+        )
+      }
+      if (!is.null(best) && better(best$objective)) {
+        # The state of the TMB object belongs to the fit that is returned
+        state <- mget(c("last.par", "last.par.best", "value.best"), obj$env)
+        accepted <- FALSE
+        on.exit(if (!accepted) list2env(state, obj$env), add = TRUE)
+        again <- .gkw_optimize(obj, design$to_x(best$par), control)
+        if (better(again$objective) && is_maximum(again) &&
+          (has_se(again) || !has_se(fit))) {
+          fit <- again
+          accepted <- TRUE
+        }
+      }
+      if (!fit$convergence && is_maximum(fit)) {
+        fit$convergence <- TRUE
+        fit$message <- paste0(fit$message, "; maximum confirmed")
+      }
+      fit
+    },
+    error = function(e) fit
+  )
 }
 
 

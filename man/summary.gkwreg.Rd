@@ -34,8 +34,8 @@ coefficients and their difference.}
 \item{loglik, aic, bic}{Log-likelihood and information criteria.}
 \item{rmse, efron_r2, mean_absolute_error}{Root mean squared error, Efron's
 pseudo R-squared and mean absolute error of the response residuals.}
-\item{convergence}{\code{TRUE} if the optimizer converged to a finite
-log-likelihood.}
+\item{convergence}{\code{TRUE} if the fit converged; see
+\code{\link{gkwreg}}.}
 \item{iterations}{Number of optimizer iterations; \code{NA} for
 \code{method = "BFGS"}.}
 \item{conf.level}{The confidence level.}

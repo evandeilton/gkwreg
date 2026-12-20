@@ -342,7 +342,7 @@ and the bootstrap above.
 
 `gkw_control()` sets the optimizer, its limits and its starting values. Two
 optimizers that reach the same log-likelihood are a simple check of convergence.
-Both start from the same point, so agreement does not exclude a local maximum:
+Both start from the same points, so agreement does not exclude a local maximum:
 
 ```{r control}
 bfgs <- update(loss, control = gkw_control(method = "BFGS"))
@@ -366,10 +366,9 @@ larger <- gkwreg(invest ~ grade + age | arrangement,
 lrtest(small, larger)
 ```
 
-The families `"bkw"`, `"kkw"` and `"gkw"`, and all models with a bounded link,
-try several starting points by default because the optimizer can stop at a local
-maximum. With `start` only the given point is used, so compare the result with
-the default fit.
+By default, `gkwreg()` tries several starting points because the optimizer can
+stop at a local maximum. With `start` only the given point is used, so compare
+the result with the default fit.
 
 A fit that reaches `maxit` is returned with a warning and
 `convergence = FALSE`:
