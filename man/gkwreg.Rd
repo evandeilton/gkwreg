@@ -272,15 +272,19 @@ the nested families (\code{"kw"} and \code{"ekw"} for \code{"kkw"}, with
 \eqn{\delta = 0.01} in place of their \eqn{\delta = 0}; \code{"kw"} and
 \code{"beta"} for \code{"bkw"}; \code{"kkw"} and \code{"bkw"} for
 \code{"gkw"}); and a nested estimate with \eqn{\delta} below 0.001, moved
-to \eqn{\delta = 1}. When every formula part has an intercept and the
-links can represent the values that a nested family fixes, the
-log-likelihood of a \code{"gkw"} fit is not below those of the
-\code{"kkw"} and \code{"bkw"} fits with the same linear predictors for the
-shared parameters, links and control settings. A \code{"kw"},
-\code{"beta"}, \code{"ekw"} or \code{"mc"} fit can have a higher
-log-likelihood than the fit of a larger family; \code{start} in
-\code{control} then gives the larger family a better starting point. A
-solution found this way need not be the global maximum.
+to \eqn{\delta = 1}.
+
+Last, the fit is compared with the fits of its nested families. If one of
+them has a higher log-likelihood, the optimizer starts again from its
+estimates and the solution with the higher log-likelihood is kept, even
+without standard errors. The log-likelihood of a fit is then not below that
+of a nested family, up to numerical error, when both fits have the same
+linear predictors for the shared parameters, links and control settings,
+every formula part has an intercept, the links can represent the values that
+the nested family fixes, and \code{control} has no \code{start} and a
+\code{maxit} of at least 150. The optimizer can still fail next to a limit
+of the parameter space, and a solution found this way need not be the global
+maximum.
 }
 
 \subsection{Warnings}{
