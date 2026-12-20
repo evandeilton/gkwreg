@@ -53,6 +53,8 @@
 <code>gkw</code>, <code>kkw</code> and <code>bkw</code> fits start from several points, including the fits of their nested families, and keep the best one.</li>
 <li>
 <code>kw</code>, <code>beta</code>, <code>ekw</code> and <code>mc</code> fits are checked against a search for a better maximum with closed-form derivatives. Some estimates change, always to a higher log-likelihood.</li>
+<li>A fit is compared with the fits of its nested families. If one of them has a higher log-likelihood, the fit starts again from its estimates, so <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> rarely gives <code>NA</code> for nested families.</li>
+<li>A fit whose optimizer stops with the error “NA/NaN gradient evaluation”, for example when a parameter underflows, is started again without the points that cause it.</li>
 <li>Fits with a bounded link also start from several points, so the optimizer is less likely to stop far from the solution, above all when <code>link_scale</code> is large.</li>
 <li>Standard errors use the Hessian from automatic differentiation; <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> is exactly symmetric.</li>
 <li>

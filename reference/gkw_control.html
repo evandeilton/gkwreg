@@ -98,9 +98,9 @@ If <code>FALSE</code>, they are not computed.</p></dd>
 <dd><p>Positive integer. Maximum number of optimizer iterations.
 Default 500. Passed to <code>nlminb</code> as <code>iter.max</code> (with
 <code>eval.max = 4 * maxit</code>) and to <code>optim</code> as <code>maxit</code>. With a
-value below 150, the families <code>"kw"</code>, <code>"beta"</code>, <code>"ekw"</code> and
-<code>"mc"</code> are fitted without the search for a better maximum (see the
-Details of <code><a href="gkwreg.html">gkwreg</a></code>).</p></dd>
+value below 150, there is no search for a better maximum and no comparison
+with the fits of nested families (see the Details of
+<code><a href="gkwreg.html">gkwreg</a></code>).</p></dd>
 
 
 <dt id="arg-reltol">reltol<a class="anchor" aria-label="anchor" href="#arg-reltol"></a></dt>

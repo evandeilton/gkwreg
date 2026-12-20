@@ -54,9 +54,9 @@ print(x, ...)
 
   Positive integer. Maximum number of optimizer iterations. Default 500.
   Passed to `nlminb` as `iter.max` (with `eval.max = 4 * maxit`) and to
-  `optim` as `maxit`. With a value below 150, the families `"kw"`,
-  `"beta"`, `"ekw"` and `"mc"` are fitted without the search for a
-  better maximum (see the Details of
+  `optim` as `maxit`. With a value below 150, there is no search for a
+  better maximum and no comparison with the fits of nested families (see
+  the Details of
   [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)).
 
 - reltol:

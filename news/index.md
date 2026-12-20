@@ -19,6 +19,13 @@ changes”.
 - `kw`, `beta`, `ekw` and `mc` fits are checked against a search for a
   better maximum with closed-form derivatives. Some estimates change,
   always to a higher log-likelihood.
+- A fit is compared with the fits of its nested families. If one of them
+  has a higher log-likelihood, the fit starts again from its estimates,
+  so [`anova()`](https://rdrr.io/r/stats/anova.html) rarely gives `NA`
+  for nested families.
+- A fit whose optimizer stops with the error “NA/NaN gradient
+  evaluation”, for example when a parameter underflows, is started again
+  without the points that cause it.
 - Fits with a bounded link also start from several points, so the
   optimizer is less likely to stop far from the solution, above all when
   `link_scale` is large.
