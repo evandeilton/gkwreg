@@ -68,6 +68,9 @@ changes”.
   against fitted values. A `seed` argument makes the envelope
   reproducible, and the state of the random number generator is
   unchanged.
+- A parameter that overflows or underflows in double precision, such as
+  `beta` = exp(800), still gives fitted values, predictions and
+  residuals: they are computed from the logarithms of the parameters.
 - Estimates outside the parameter space give `NA` fitted values,
   predictions and residuals with a warning.
 - [`model.matrix()`](https://rdrr.io/r/stats/model.matrix.html) has a
