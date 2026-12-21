@@ -405,7 +405,12 @@ double negative_loglik(const Model &model, const double *b, int order,
           scaled(log_delta, c.q);
       }
     }
-    nll -= c.base - gamma_W - delta_Z - beta.value;
+    // Row i adds w[i] times its log-density; no product without weights
+    if (model.w) {
+      nll -= model.w[i] * (c.base - gamma_W - delta_Z - beta.value);
+    } else {
+      nll -= c.base - gamma_W - delta_Z - beta.value;
+    }
     if (order < 1) continue;
 
     // Score in the log-parameters. The recursion from lambda back to alpha
@@ -417,7 +422,13 @@ double negative_loglik(const Model &model, const double *b, int order,
     g[2] = beta.gamma_1 - gamma_W;
     g[3] = beta.delta_1 - delta_Z;
     g[4] = 1. - L;
-    for (int k = 0; k < 5; k++) G[k * n + i] = g[k] * links[k][i].first;
+    if (model.w) {
+      for (int k = 0; k < 5; k++) {
+        G[k * n + i] = model.w[i] * (g[k] * links[k][i].first);
+      }
+    } else {
+      for (int k = 0; k < 5; k++) G[k * n + i] = g[k] * links[k][i].first;
+    }
     if (order < 2) continue;
 
     // Second derivatives in the log-parameters
@@ -452,6 +463,7 @@ double negative_loglik(const Model &model, const double *b, int order,
       for (int k = j; k < 5; k++) {
         double value = h[kPair[j][k]] * links[j][i].first * links[k][i].first;
         if (j == k) value += g[j] * links[j][i].second;
+        if (model.w) value *= model.w[i];
         H[kPair[j][k] * n + i] = value;
       }
     }
@@ -491,13 +503,15 @@ double negative_loglik(const Model &model, const double *b, int order,
 
 }  // namespace gkwreg
 
-// Arguments: y, the response; X, a list of five design matrices, NULL for a
+// Arguments: y, the response; w, the case weights or NULL; X, a list of five
+// design matrices, NULL for a
 // parameter fixed by the family; link and log_scale, the link codes and log
 // link scales; fixed, the log values of the fixed parameters; b, the
 // coefficients; order, 0 for the value, 1 for the gradient as well and 2 for
 // the Hessian as well. Returns a list with the value, gradient and Hessian.
-extern "C" SEXP gkw_likelihood(SEXP y, SEXP X, SEXP link, SEXP log_scale,
-                               SEXP fixed, SEXP b, SEXP order) {
+extern "C" SEXP gkw_likelihood(SEXP y, SEXP w, SEXP X, SEXP link,
+                               SEXP log_scale, SEXP fixed, SEXP b,
+                               SEXP order) {
   if (!Rf_isReal(y) || !Rf_isNewList(X) || Rf_length(X) != 5 ||
       !Rf_isInteger(link) || Rf_length(link) != 5 ||
       !Rf_isReal(log_scale) || Rf_length(log_scale) != 5 ||
@@ -518,6 +532,9 @@ extern "C" SEXP gkw_likelihood(SEXP y, SEXP X, SEXP link, SEXP log_scale,
     p += Rf_ncols(x);
   }
   if (Rf_length(b) != p) Rf_error("'b' must have length %d", p);
+  if (!Rf_isNull(w) && (!Rf_isReal(w) || Rf_length(w) != n)) {
+    Rf_error("'w' must be NULL or a double vector of length %d", n);
+  }
 
   SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
   SEXP value = Rf_allocVector(REALSXP, 1);
@@ -528,6 +545,7 @@ extern "C" SEXP gkw_likelihood(SEXP y, SEXP X, SEXP link, SEXP log_scale,
   try {
     gkwreg::Model model;
     model.n = n;
+    model.w = Rf_isNull(w) ? NULL : REAL(w);
     for (int i = 0; i < n; i++) {
       model.t.push_back(-std::log(REAL(y)[i]));
       model.log_t.push_back(std::log(model.t[i]));

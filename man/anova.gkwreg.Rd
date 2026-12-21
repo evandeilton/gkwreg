@@ -45,8 +45,9 @@ with \eqn{\ell_0} and \eqn{\ell_1} the log-likelihoods of the smaller and of
 the larger model, referred to the chi-squared distribution with degrees of
 freedom equal to the difference in the number of coefficients.
 
-All models must have the same number of observations and, where the fits
-store them, exactly equal response values; otherwise the call is an error.
+All models must have the same number of observations, the same case
+weights (no weights being weights of 1) and, where the fits store them,
+exactly equal response values; otherwise the call is an error.
 
 Two models are taken as nested when
 \itemize{
@@ -69,7 +70,8 @@ models that are not nested by the rules above (p-value \code{NA}); and a
 log-likelihood that decreases by more than \eqn{10^{-6}} from the smaller to
 the larger model, which means that the models are not nested or that a fit
 did not reach its maximum (\code{Deviance} and p-value \code{NA}). A decrease
-of at most \eqn{10^{-6}} gives a statistic of 0.
+of at most \eqn{10^{-6}} gives a statistic of 0. With case weights, these
+limits are multiplied by the mean of the positive weights.
 
 A family that fixes \eqn{\delta = 0} (kw, ekw) lies on the boundary of the
 parameter space of a family that models \eqn{\delta}; the chi-squared

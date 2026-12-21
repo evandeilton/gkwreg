@@ -17,7 +17,7 @@ An integer.
 }
 \description{
 Returns the number of observations used in the fit of a \code{"gkwreg"}
-model.
+model: with case weights, those with positive weight.
 }
 \examples{
 data(GasolineYield)

@@ -266,10 +266,6 @@ test_that("gkwreg() rejects arguments it does not have", {
   w <- rep(1, nrow(data))
 
   expect_error(
-    gkwreg(y_kw ~ x1, data = data, family = "kw", weights = w),
-    "unused argument"
-  )
-  expect_error(
     gkwreg(y_kw ~ x1, data = data, family = "kw", offset = w),
     "unused argument"
   )

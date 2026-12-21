@@ -11,11 +11,12 @@
 #' The log-likelihood is
 #' \eqn{\ell = \sum_{i=1}^n \log f(y_i; \alpha_i, \beta_i, \gamma_i, \delta_i,
 #' \lambda_i)}, with \eqn{f} the density given in \code{\link{gkwreg}}, at the
-#' estimated coefficients.
+#' estimated coefficients. With case weights \eqn{w_i}, each term is
+#' multiplied by \eqn{w_i}.
 #'
 #' @return An object of class \code{"logLik"}: the log-likelihood with the
 #'   attributes \code{df}, the number of estimated coefficients, and
-#'   \code{nobs}, the number of observations.
+#'   \code{nobs}, the number of observations with positive weight.
 #'
 #' @seealso \code{\link{gkwreg}}, \code{\link{AIC.gkwreg}},
 #'   \code{\link{BIC.gkwreg}}
@@ -182,7 +183,10 @@ AIC.gkwreg <- function(object, ..., k = 2) {
 #' @description
 #' Computes \eqn{-2\ell + p \log n} for one or more fitted models, with
 #' \eqn{\ell} the maximized log-likelihood, \eqn{p} the number of estimated
-#' coefficients and \eqn{n} the number of observations.
+#' coefficients and \eqn{n} the number of observations. With case weights,
+#' \eqn{n} is the number of observations with positive weight, as in
+#' \code{betareg}, so the value differs from that of the data with repeated
+#' observations.
 #'
 #' @param object An object of class \code{"gkwreg"}, the result of
 #'   \code{\link{gkwreg}}.

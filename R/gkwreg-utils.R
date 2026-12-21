@@ -216,9 +216,11 @@
 #'
 #' @param X Design matrix.
 #' @param param Name of the parameter the matrix belongs to.
+#' @param positive Logical; \code{TRUE} if \code{X} holds the rows with
+#'   positive weight only, which the error message then names.
 #' @return \code{NULL}, invisibly; an error if the matrix cannot be used.
 #' @noRd
-.check_design <- function(X, param) {
+.check_design <- function(X, param, positive = FALSE) {
   if (ncol(X) == 0L) {
     stop("The formula part for '", param, "' has no terms; use '1' for an ",
       "intercept-only part",
@@ -236,9 +238,10 @@
   qr_x <- qr(X, tol = 1e-7)
   if (qr_x$rank < ncol(X)) {
     aliased <- colnames(X)[qr_x$pivot[-seq_len(qr_x$rank)]]
-    stop("The design matrix for '", param, "' is rank deficient (rank ",
-      qr_x$rank, ", ", ncol(X), " columns). Remove constant or collinear ",
-      "terms: ", paste(aliased, collapse = ", "),
+    stop("The design matrix for '", param, "' is rank deficient ",
+      if (positive) "on the observations with positive weight ",
+      "(rank ", qr_x$rank, ", ", ncol(X), " columns). Remove constant or ",
+      "collinear terms: ", paste(aliased, collapse = ", "),
       call. = FALSE
     )
   }
@@ -320,6 +323,32 @@
   }
 
   stats::setNames(as.numeric(y), names(y))
+}
+
+
+#' Validate the Case Weights of a GKw Regression
+#'
+#' @param w Weights taken from the model frame, \code{NULL} without weights.
+#' @return The weights as a double vector, or \code{NULL}.
+#' @noRd
+.validate_weights <- function(w) {
+  if (is.null(w)) {
+    return(NULL)
+  }
+  if (!is.numeric(w) || !is.null(dim(w))) {
+    stop("'weights' must be a numeric vector", call. = FALSE)
+  }
+  w <- as.double(w)
+  if (any(!is.finite(w)) || any(w < 0)) {
+    stop("'weights' must be finite and non-negative", call. = FALSE)
+  }
+  if (!any(w > 0)) {
+    stop("At least one weight must be positive", call. = FALSE)
+  }
+  if (!is.finite(sum(w))) {
+    stop("'weights' are too large: their sum is not finite", call. = FALSE)
+  }
+  w
 }
 
 
@@ -907,4 +936,31 @@
     )
   }
   invisible(NULL)
+}
+
+
+#' Note on the Rows with Zero Weight for the Printed Number of Observations
+#'
+#' @param k Number of observations with zero weight.
+#' @return \code{" (k with zero weight)"} when \code{k > 0}, otherwise
+#'   \code{""}.
+#' @noRd
+.gkw_zero_weight_note <- function(k) {
+  if (isTRUE(k > 0)) sprintf(" (%d with zero weight)", as.integer(k)) else ""
+}
+
+
+#' Mean of the Positive Case Weights
+#'
+#' @param w Case weights, or \code{NULL}.
+#' @return The mean of the positive weights, computed without overflow; 1 for
+#'   \code{NULL}.
+#' @noRd
+.gkw_weight_scale <- function(w) {
+  if (is.null(w)) {
+    return(1)
+  }
+  w <- w[w > 0]
+  top <- max(w)
+  top * mean(w / top)
 }

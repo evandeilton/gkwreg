@@ -68,7 +68,7 @@ reference:
       - print.anova.gkwreg
       - lrtest
   - title: Model components
-    desc: Formula, family, model frame and refitting.
+    desc: Formula, family, model frame, weights and refitting.
     contents:
       - formula.gkwreg
       - terms.gkwreg
@@ -76,6 +76,7 @@ reference:
       - model.matrix.gkwreg
       - family.gkwreg
       - getCall.gkwreg
+      - weights.gkwreg
       - update.gkwreg
   - title: Datasets
     contents:

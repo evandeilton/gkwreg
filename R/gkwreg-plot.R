@@ -59,7 +59,8 @@
 #' The residuals are \code{residuals(x, type = type)} and the fitted means are
 #' \code{fitted(x)}. Observations without a finite residual are left out of
 #' the panels, with a warning; the call is an error when no residual is
-#' finite.
+#' finite. Observations with zero weight are left out of every panel; the
+#' others count once each, whatever their weight.
 #'
 #' \strong{Panel 1} shows the residuals against the observation index, with a
 #' horizontal line at zero and a \code{\link[stats]{lowess}} curve. Trends
@@ -97,8 +98,9 @@
 #' With \code{save_diagnostics = TRUE} the panels are drawn and the value is
 #' instead, invisibly, a list with
 #' \describe{
-#'   \item{\code{data}}{A data frame with one row per observation and the
-#'     columns \code{index}, \code{y} (observed response), \code{fitted}
+#'   \item{\code{data}}{A data frame with one row per observation with
+#'     positive weight and the columns \code{index} (row number in the fit),
+#'     \code{y} (observed response), \code{fitted}
 #'     (fitted mean) and \code{resid} (residual); \code{linpred} (linear
 #'     predictor of the first modeled parameter) when the fit stores its
 #'     model frame or design matrices; and, when panel 3 is requested,
@@ -302,18 +304,20 @@ plot.gkwreg <- function(x,
 #'   observation, \code{type}, \code{level} and \code{nsim}.
 #' @noRd
 .gkw_diagnostics <- function(x, which, type, nsim, level, seed) {
-  # Residuals that are not finite are reported once and left out
+  # Residuals that are not finite are reported once and left out; rows with
+  # zero weight are not part of the fit and are left out silently
   resid <- suppressWarnings(residuals(x, type = type))
-  ok <- is.finite(resid)
+  used <- if (is.null(x$weights)) rep(TRUE, length(resid)) else x$weights > 0
+  ok <- is.finite(resid) & used
   if (!any(ok)) {
     stop("No finite residuals to plot: the fitted parameters are outside ",
       "the parameter space",
       call. = FALSE
     )
   }
-  if (!all(ok)) {
-    warning(sum(!ok), " observation(s) without a finite residual are left ",
-      "out of the panels",
+  if (!all(ok[used])) {
+    warning(sum(!ok[used]), " observation(s) without a finite residual are ",
+      "left out of the panels",
       call. = FALSE
     )
   }
@@ -341,6 +345,10 @@ plot.gkwreg <- function(x,
       seed, pars$log_params[ok, , drop = FALSE]
     )
     data <- cbind(data, hn[rank, , drop = FALSE])
+    rownames(data) <- NULL
+  }
+  if (!all(used)) {
+    data <- data[used, , drop = FALSE]
     rownames(data) <- NULL
   }
 

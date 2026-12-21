@@ -15,7 +15,7 @@
 \value{
 An object of class \code{"logLik"}: the log-likelihood with the
 attributes \code{df}, the number of estimated coefficients, and
-\code{nobs}, the number of observations.
+\code{nobs}, the number of observations with positive weight.
 }
 \description{
 Returns the maximized log-likelihood of a fitted \code{"gkwreg"} model.
@@ -24,7 +24,8 @@ Returns the maximized log-likelihood of a fitted \code{"gkwreg"} model.
 The log-likelihood is
 \eqn{\ell = \sum_{i=1}^n \log f(y_i; \alpha_i, \beta_i, \gamma_i, \delta_i,
 \lambda_i)}, with \eqn{f} the density given in \code{\link{gkwreg}}, at the
-estimated coefficients.
+estimated coefficients. With case weights \eqn{w_i}, each term is
+multiplied by \eqn{w_i}.
 }
 \examples{
 data(GasolineYield)

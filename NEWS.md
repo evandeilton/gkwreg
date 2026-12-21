@@ -30,6 +30,9 @@ Code written for 2.x may need the edits listed under "Breaking changes".
 * `gkwreg()` builds one model frame for all formula parts, so `subset`,
   `na.action`, transformed responses such as `I(a / b)` and `.` work as in
   other modeling functions.
+* `gkwreg()` has a `weights` argument for case weights. Rows with zero weight
+  are left out of the fit but get fitted values and residuals. `weights()`
+  returns the weights.
 
 ## Fit status
 
@@ -80,8 +83,10 @@ Code written for 2.x may need the edits listed under "Breaking changes".
   `link_scale` applies to bounded links only.
 * Fitted means change for `ekw`, `mc`, `kkw`, `bkw` and `gkw`, and estimates,
   `logLik()` and `AIC()` change for `gkw`.
-* `gkwreg()` has no `weights`, `offset` or `...` arguments; an `offset()`
-  term is an error.
+* `gkwreg()` has no `offset` or `...` arguments; an `offset()` term is an
+  error.
+* `weights` gives case weights; in 2.x it was accepted and ignored. It now
+  comes after `na.action` in the arguments of `gkwreg()`, not after `subset`.
 * `gkw_control()` has the arguments `method` (`"nlminb"` or `"BFGS"`),
   `start`, `hessian`, `maxit`, `reltol` (default `1e-10`), `trace` and
   `silent`.
