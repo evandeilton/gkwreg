@@ -335,9 +335,10 @@ plot.gkwreg <- function(x,
     # rank of its |residual| among them; the others have none
     rank <- rep(NA_integer_, length(resid))
     rank[ok] <- order(order(abs(resid[ok])))
+    pars <- .gkw_params(x)
     hn <- .gkw_half_normal(
-      .gkw_params(x)$params[ok, , drop = FALSE], x$family, type, nsim, level,
-      seed
+      pars$params[ok, , drop = FALSE], x$family, type, nsim, level,
+      seed, pars$log_params[ok, , drop = FALSE]
     )
     data <- cbind(data, hn[rank, , drop = FALSE])
     rownames(data) <- NULL
@@ -356,11 +357,14 @@ plot.gkwreg <- function(x,
 #' @param level Pointwise coverage of the envelope.
 #' @param seed \code{NULL} or a seed for the simulation. The caller restores
 #'   the RNG state.
+#' @param log_params Logarithms of \code{params}, for rows outside the
+#'   range of a double.
 #' @return A data frame with one row per rank of the absolute residuals:
 #'   \code{hn_quantile}, \code{hn_lower}, \code{hn_median} and
 #'   \code{hn_upper}.
 #' @noRd
-.gkw_half_normal <- function(params, family, type, nsim, level, seed) {
+.gkw_half_normal <- function(params, family, type, nsim, level, seed,
+                             log_params = NULL) {
   n <- nrow(params)
   if (!is.null(seed)) set.seed(seed)
 
@@ -374,9 +378,12 @@ plot.gkwreg <- function(x,
     "cox-snell" = -log1p(-u),
     {
       # Column j of u is replaced by the residuals of simulation j
-      moments <- .gkw_moments(params, family, warn = character(0))
+      moments <- .gkw_moments(params, family,
+        warn = character(0),
+        log_params = log_params
+      )
       for (j in seq_len(nsim)) {
-        y <- .gkw_dist(gkwdist::qgkw, u[, j], params)
+        y <- .gkw_dist(gkwdist::qgkw, u[, j], params, log_params = log_params)
         u[, j] <- .gkw_residuals(y, params, family, type, moments)
       }
       u

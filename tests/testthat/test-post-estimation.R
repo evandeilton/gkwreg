@@ -629,23 +629,35 @@ test_that("rows outside the parameter space give missing moments and values", {
 
 # Fits with parameters outside the parameter space -------------------------
 
-# A kw fit whose stored state is recomputed at coefficients where beta
-# overflows: for every row, or for the rows with g = 1
+# A kw fit whose stored state is recomputed at other coefficients: with
+# "all", log(beta) = Inf for every row, which is outside the parameter
+# space; with "some", beta = exp(800) for the rows with g = 1, which
+# overflows a double but is computed from log(beta)
 outside_fit <- function(rows = c("all", "some")) {
   rows <- match.arg(rows)
   set.seed(42)
   d <- data.frame(x = runif(60), g = rep(0:1, 30))
   d$y <- gkwdist::rkw(60, alpha = exp(0.4 + 0.5 * d$x), beta = 2)
   fit <- gkwreg(y ~ x | g, data = d, family = "kw")
-  fit$coefficients[if (rows == "all") "beta:(Intercept)" else "beta:g"] <- 800
-  params <- .gkw_params(fit, eta = TRUE)$params
+  if (rows == "all") {
+    fit$coefficients["beta:(Intercept)"] <- Inf
+  } else {
+    fit$coefficients["beta:g"] <- 800
+  }
+  pars <- .gkw_params(fit, eta = TRUE)
+  params <- pars$params
   fit$parameter_vectors <- lapply(
     setNames(colnames(params), paste0(colnames(params), "Vec")),
     function(p) as.vector(params[, p])
   )
-  fit$fitted.values <- .gkw_moments(params, "kw", warn = character(0))$mean
+  fit$fitted.values <- .gkw_moments(params, "kw",
+    warn = character(0), log_params = pars$log_params
+  )$mean
   fit$residuals <- fit$y - fit$fitted.values
-  list(fit = fit, data = d, bad = !.gkw_valid_rows(params))
+  list(
+    fit = fit, data = d, bad = !.gkw_valid_rows(params),
+    log_params = pars$log_params
+  )
 }
 
 test_that("residual summaries are NA when a fitted mean is NA", {
@@ -691,45 +703,61 @@ test_that("every residual type is numeric and NA outside the parameter space", {
     expect_type(res, "double")
   }
 
+  # Rows where beta overflows are computed from log(beta). Their mean is
+  # about 1e-193, so the responses are far in the upper tail and the
+  # variance is below the smallest moment returned
   some <- outside_fit("some")
+  expect_identical(sum(some$bad), 30L)
   for (type in c("response", "quantile", "cox-snell")) {
-    expect_warning(
-      res <- residuals(some$fit, type = type),
-      "residual could not be computed for 30 observation"
-    )
-    expect_identical(is.na(res), some$bad)
+    expect_no_warning(res <- residuals(some$fit, type = type))
+    expect_false(anyNA(res))
   }
+  u <- .gkw_dist_log("p", some$fit$y[some$bad],
+    some$log_params[some$bad, , drop = FALSE],
+    lower.tail = FALSE, log.p = TRUE
+  )
+  expect_equal(
+    unname(residuals(some$fit, type = "cox-snell")[some$bad]), -unname(u)
+  )
   expect_warning(
-    expect_warning(
-      res <- residuals(some$fit, type = "pearson"), "mean .* 30 observation"
-    ),
-    "variance .* 30 observation"
+    res <- residuals(some$fit, type = "pearson"), "variance .* 30 observation"
   )
   expect_identical(is.na(res), some$bad)
 })
 
 test_that("predict warns once for rows outside the parameter space", {
-  some <- outside_fit("some")
-  fit <- some$fit
+  all <- outside_fit("all")
   for (type in c("density", "probability", "quantile")) {
     expect_warning(
-      p <- predict(fit, type = type, at = c(0.25, 0.5)),
-      paste(type, "of the response could not be computed for 30 observation")
+      p <- predict(all$fit, type = type, at = c(0.25, 0.5)),
+      paste(type, "of the response could not be computed for 60 observation")
     )
     expect_identical(dim(p), c(60L, 2L))
-    expect_identical(is.na(p[, 1]), some$bad)
-    expect_identical(is.na(p[, 2]), some$bad)
-
-    expect_warning(
-      p <- predict(fit, type = type, at = rep(0.5, 60)),
-      "30 observation"
-    )
-    expect_identical(is.na(p), some$bad)
+    expect_true(all(is.na(p)))
   }
   expect_warning(
-    m <- predict(fit, newdata = some$data), "mean .* 30 observation"
+    m <- predict(all$fit, newdata = all$data), "mean .* 60 observation"
   )
-  expect_identical(is.na(m), some$bad)
+  expect_true(all(is.na(m)))
+
+  # Rows where beta overflows are computed from log(beta)
+  some <- outside_fit("some")
+  fit <- some$fit
+  lp <- some$log_params
+  for (type in c("density", "probability", "quantile")) {
+    expect_no_warning(p <- predict(fit, type = type, at = c(0.25, 0.5)))
+    expect_identical(dim(p), c(60L, 2L))
+    expect_true(all(is.finite(p)))
+    kind <- substr(type, 1, 1)
+    expect_equal(
+      p[some$bad, 2], .gkw_dist_log(kind, rep(0.5, 30), lp[some$bad, ])
+    )
+    expect_no_warning(p <- predict(fit, type = type, at = rep(0.5, 60)))
+    expect_true(all(is.finite(p)))
+  }
+  expect_no_warning(m <- predict(fit, newdata = some$data))
+  expect_true(all(is.finite(m)))
+  expect_equal(m, predict(fit))
 
   # Parameters themselves are returned as computed
   expect_no_warning(b <- predict(fit, type = "beta"))
@@ -762,14 +790,34 @@ test_that("plot stops when no residual is finite", {
 
 test_that("plot leaves out observations without a finite residual", {
   some <- outside_fit("some")
-  fit <- some$fit
+  # Rows whose beta overflows have finite response residuals and envelopes
   pdf(NULL)
   on.exit(dev.off())
+  expect_no_warning(
+    diag <- plot(some$fit, type = "response", seed = 1, save_diagnostics = TRUE)
+  )
+  expect_true(all(is.finite(as.matrix(diag$data[, c(
+    "resid", "hn_quantile", "hn_lower", "hn_median", "hn_upper"
+  )]))))
 
+  # Rows outside the parameter space are left out: log(beta) = Inf for g = 1
+  fit <- some$fit
+  stored <- do.call(cbind, fit$parameter_vectors)
+  stored[some$bad, "betaVec"] <- Inf
+  fit$parameter_vectors <- lapply(
+    setNames(colnames(stored), colnames(stored)), function(p) stored[, p]
+  )
+  fit$fitted.values[some$bad] <- NA_real_
+  # Without the design, the stored parameters are used as they are
+  fit$model <- NULL
+  fit$x <- NULL
   for (type in c("quantile", "pearson", "cox-snell", "response")) {
     messages <- character()
     diag <- withCallingHandlers(
-      plot(fit, type = type, seed = 1, save_diagnostics = TRUE),
+      plot(fit,
+        which = c(1, 3, 4), type = type, seed = 1,
+        save_diagnostics = TRUE
+      ),
       warning = function(w) {
         messages <<- c(messages, conditionMessage(w))
         invokeRestart("muffleWarning")
@@ -796,8 +844,8 @@ test_that("plot leaves out observations without a finite residual", {
 
   skip_if_not_installed("ggplot2")
   expect_warning(
-    plots <- plot(fit, seed = 1, use_ggplot = TRUE),
+    plots <- plot(fit, which = c(1, 3, 4), seed = 1, use_ggplot = TRUE),
     "left out of the panels"
   )
-  expect_length(plots, 4L)
+  expect_length(plots, 3L)
 })

@@ -368,6 +368,49 @@
 }
 
 
+#' Logarithm of an Inverse Link
+#'
+#' @param eta Linear predictor.
+#' @param link,scale Link and link scale.
+#' @return \code{log(.inv_link(eta, link, scale))}, without overflow to
+#'   \code{Inf} or underflow to 0 of the parameter itself.
+#' @noRd
+.log_inv_link <- function(eta, link, scale = NA_real_) {
+  switch(link,
+    "log" = eta,
+    "logit" = log(scale) + stats::plogis(eta, log.p = TRUE),
+    "probit" = log(scale) + stats::pnorm(eta, log.p = TRUE),
+    "cauchy" = log(scale) + stats::pcauchy(eta, log.p = TRUE),
+    # log(1 - exp(-u)) with u = exp(eta); it is eta where u is below 1e-17
+    "cloglog" = log(scale) + ifelse(eta < -40, eta, log(-expm1(-exp(eta)))),
+    stop("Unsupported link function: ", link, call. = FALSE)
+  )
+}
+
+
+#' Rows Evaluated from the Logarithms of the Parameters
+#'
+#' @param params n x 5 matrix of alpha, beta, gamma, delta and lambda.
+#' @param log_params Their logarithms, or \code{NULL}.
+#' @return Logical vector: rows outside the range of a double whose
+#'   logarithms are all finite (\code{-Inf} allowed for delta = 0). Only
+#'   alpha, beta and lambda may overflow or underflow: gamma and delta are
+#'   used in natural scale, so gamma must be finite and positive and delta
+#'   finite.
+#' @noRd
+.gkw_on_log <- function(params, log_params) {
+  if (is.null(log_params)) {
+    return(rep(FALSE, nrow(params)))
+  }
+  finite <- is.finite(log_params)
+  finite[, 4L] <- finite[, 4L] | log_params[, 4L] == -Inf
+  shapes <- is.finite(params[, 3L]) & params[, 3L] > 0 &
+    is.finite(params[, 4L])
+  !.gkw_valid_rows(params) & rowSums(is.na(params)) == 0 &
+    rowSums(!finite) == 0 & shapes %in% TRUE
+}
+
+
 #' Per-Observation Parameters from Design Matrices
 #'
 #' @param X Named list with one design matrix per modeled parameter.
@@ -376,8 +419,9 @@
 #' @param link,link_scale Named lists with the link and link scale of every
 #'   modeled parameter.
 #' @return A list with \code{params}, the n x 5 matrix of alpha, beta, gamma,
-#'   delta and lambda, and \code{eta}, the matrix of linear predictors with one
-#'   column per modeled parameter.
+#'   delta and lambda; \code{log_params}, their logarithms, finite where a
+#'   parameter overflows or underflows; and \code{eta}, the matrix of linear
+#'   predictors with one column per modeled parameter.
 #' @noRd
 .gkw_param_matrix <- function(X, coefficients, family, link, link_scale) {
   info <- .get_family_param_info(family)
@@ -391,15 +435,18 @@
   for (p in names(info$fixed)) {
     params[, p] <- info$fixed[[p]]
   }
+  # delta = 0 gives -Inf, which the moments routine accepts
+  log_params <- log(params)
 
   # Coefficients belong to the parameter named before the first colon
   owner <- sub(":.*$", "", names(coefficients))
   for (p in info$names) {
     eta[, p] <- drop(X[[p]] %*% coefficients[owner == p])
     params[, p] <- .inv_link(eta[, p], link[[p]], link_scale[[p]])
+    log_params[, p] <- .log_inv_link(eta[, p], link[[p]], link_scale[[p]])
   }
 
-  list(params = params, eta = eta)
+  list(params = params, log_params = log_params, eta = eta)
 }
 
 
@@ -463,6 +510,7 @@
 #' @param na.action Function applied to the model frame of \code{newdata}.
 #' @param eta Logical; are the linear predictors needed?
 #' @return A list with \code{params}, the n x 5 parameter matrix,
+#'   \code{log_params}, their logarithms as in \code{.gkw_param_matrix()},
 #'   \code{eta}, the linear predictors (\code{NULL} unless computed), and
 #'   \code{na.action}, the rows removed from \code{newdata}, if any.
 #' @noRd
@@ -473,7 +521,14 @@
   if (is.null(newdata) && !eta && !is.null(object$parameter_vectors)) {
     params <- do.call(cbind, object$parameter_vectors)
     colnames(params) <- sub("Vec$", "", colnames(params))
-    return(list(params = params, eta = NULL, na.action = NULL))
+    # Parameters that overflow or underflow need the linear predictors
+    if (all(.gkw_valid_rows(params) | rowSums(is.na(params)) > 0) ||
+      (is.null(object$x) && is.null(object$model))) {
+      return(list(
+        params = params, log_params = log(params), eta = NULL,
+        na.action = NULL
+      ))
+    }
   }
 
   design <- .gkw_design(object, newdata, na.action)
@@ -519,19 +574,32 @@
 #' @param params n x 5 matrix of alpha, beta, gamma, delta and lambda.
 #' @param family Family name.
 #' @param warn Moments whose failure is reported with a warning.
+#' @param log_params Optional logarithms of \code{params}, as given by
+#'   \code{.gkw_param_matrix()}. Rows where a parameter overflows or
+#'   underflows are then integrated from them.
 #' @return A list with the vectors \code{mean} and \code{variance}; \code{NA}
 #'   for rows outside the parameter space and for moments that cannot be
 #'   computed.
 #' @noRd
-.gkw_moments <- function(params, family, warn = c("mean", "variance")) {
+.gkw_moments <- function(params, family, warn = c("mean", "variance"),
+                         log_params = NULL) {
   n <- nrow(params)
   mu <- variance <- rep(NA_real_, n)
   ok <- .gkw_valid_rows(params)
+  # A parameter that overflows or underflows in double precision is still a
+  # point of the parameter space if its logarithm is finite
+  on_log <- .gkw_on_log(params, log_params)
+  if (any(on_log)) {
+    integrated <- .Call(C_gkw_moments, log_params[on_log, , drop = FALSE])
+    mu[on_log] <- integrated[, 1L]
+    variance[on_log] <- integrated[, 2L]
+  }
   # Rows with estimates outside the parameter space are reported below;
   # rows with missing values are not
-  outside <- sum(!ok & rowSums(is.na(params)) == 0)
+  outside <- sum(!ok & !on_log & rowSums(is.na(params)) == 0)
+  failed <- function(v) outside + sum(is.na(v[on_log]))
   if (!any(ok)) {
-    .warn_moments(warn, c(mean = outside, variance = outside))
+    .warn_moments(warn, c(mean = failed(mu), variance = failed(variance)))
     return(list(mean = mu, variance = variance))
   }
   p <- params[ok, , drop = FALSE]
@@ -581,8 +649,8 @@
   variance[ok] <- moments[, 2L]
 
   .warn_moments(warn, c(
-    mean = outside + sum(is.na(mu[ok])),
-    variance = outside + sum(is.na(variance[ok]))
+    mean = failed(mu) + sum(is.na(mu[ok])),
+    variance = failed(variance) + sum(is.na(variance[ok]))
   ))
 
   list(mean = mu, variance = variance)
@@ -606,11 +674,14 @@
 #' @param params Matrix of alpha, beta, gamma, delta and lambda.
 #' @param what The quantity that is \code{NA} for those rows, as the subject
 #'   of the warning.
+#' @param log_params Optional logarithms of \code{params}; rows evaluated
+#'   from them are not reported.
 #' @return \code{NULL}, invisibly. Rows with a missing parameter are not
 #'   reported.
 #' @noRd
-.warn_outside <- function(params, what) {
-  outside <- sum(!.gkw_valid_rows(params) & rowSums(is.na(params)) == 0)
+.warn_outside <- function(params, what, log_params = NULL) {
+  outside <- sum(!.gkw_valid_rows(params) & rowSums(is.na(params)) == 0 &
+    !.gkw_on_log(params, log_params))
   if (outside > 0L) {
     warning("The ", what, " could not be computed for ",
       outside, " observation(s); NA returned",
@@ -627,10 +698,13 @@
 #' @param x Evaluation points, one per row of \code{params}.
 #' @param params Matrix of alpha, beta, gamma, delta and lambda.
 #' @param ... Further arguments of \code{fun}.
+#' @param log_params Optional logarithms of \code{params}, as given by
+#'   \code{.gkw_param_matrix()}. Rows where a parameter overflows or
+#'   underflows are then evaluated by \code{.gkw_dist_log()}.
 #' @return Numeric vector; \code{NA} where \code{x} is missing or the row
 #'   is outside the parameter space.
 #' @noRd
-.gkw_dist <- function(fun, x, params, ...) {
+.gkw_dist <- function(fun, x, params, ..., log_params = NULL) {
   out <- rep(NA_real_, nrow(params))
   ok <- .gkw_valid_rows(params) & !is.na(x)
   if (any(ok)) {
@@ -639,7 +713,180 @@
       params[ok, 4L], params[ok, 5L], ...
     )
   }
+  on_log <- .gkw_on_log(params, log_params) & !is.na(x)
+  if (any(on_log)) {
+    kind <- if (identical(fun, gkwdist::dgkw)) {
+      "d"
+    } else if (identical(fun, gkwdist::pgkw)) {
+      "p"
+    } else {
+      "q"
+    }
+    out[on_log] <- .gkw_dist_log(
+      kind, x[on_log], log_params[on_log, , drop = FALSE], ...
+    )
+  }
   out
+}
+
+
+#' Logarithm of phi(exp(lx)), where phi(x) = -log(1 - exp(-x))
+#'
+#' @param lx Logarithm of the argument; any value in [-Inf, Inf].
+#' @return \code{log(phi(exp(lx)))}, accurate where \code{exp(lx)}
+#'   overflows or underflows. phi is its own inverse.
+#' @noRd
+.log_phi_log <- function(lx) {
+  out <- lx
+  x <- exp(lx)
+  # phi(x) = -log(x) + x/2 + O(x^2) for small x, e^-x (1 + O(e^-x)) for
+  # large x
+  small <- !is.na(lx) & lx < -30
+  large <- !is.na(lx) & !small & x > 700
+  mid <- !is.na(lx) & !small & !large
+  out[small] <- log(-lx[small])
+  out[large] <- -x[large]
+  xm <- x[mid]
+  out[mid] <- log(ifelse(xm <= log(2), -log(-expm1(-xm)), -log1p(-exp(-xm))))
+  out
+}
+
+
+#' Logarithm of a Small Beta Quantile
+#'
+#' @param log_p Logarithm of the probability, below 1/2 in practice.
+#' @param a,b Shapes of the beta distribution.
+#' @param lbeta_ab \code{lbeta(a, b)}.
+#' @return \code{log(qbeta(exp(log_p), a, b))}, finite where the quantile
+#'   underflows. Starts from the leading term of I(u; a, b) = u^a /
+#'   (a B(a, b)) and takes Newton steps on log I as a function of log u.
+#' @noRd
+.log_beta_quantile <- function(log_p, a, b, lbeta_ab) {
+  t <- (log_p + log(a) + lbeta_ab) / a
+  for (i in 1:8) {
+    u <- exp(t)
+    # Below 1e-300 the leading term is exact to double precision
+    step <- !is.na(u) & u > 1e-300
+    if (!any(step)) break
+    log_i <- stats::pbeta(u[step], a[step], b[step], log.p = TRUE)
+    slope <- exp(stats::dbeta(u[step], a[step], b[step], log = TRUE) +
+      t[step] - log_i)
+    t[step] <- t[step] - (log_i - log_p[step]) / slope
+  }
+  t
+}
+
+
+#' Density, Distribution and Quantile Functions from Log-Parameters
+#'
+#' With T = -log y, x = alpha T, phi(x) = -log(1 - exp(-x)), A = phi(x),
+#' B = beta A, V = phi(B) and W = lambda V, exp(-W) follows a beta
+#' distribution with shapes gamma and delta + 1. Every step is taken on the
+#' log scale, so alpha, beta and lambda may be far outside the range of a
+#' double; gamma and delta must be inside it.
+#'
+#' @param kind \code{"d"}, \code{"p"} or \code{"q"}.
+#' @param x Evaluation points (quantiles or probabilities), one per row.
+#' @param log_params n x 5 matrix of the logarithms of alpha, beta, gamma,
+#'   delta and lambda.
+#' @param log,lower.tail,log.p As in \code{gkwdist::dgkw()},
+#'   \code{pgkw()} and \code{qgkw()}.
+#' @return Numeric vector.
+#' @noRd
+.gkw_dist_log <- function(kind, x, log_params, log = FALSE,
+                          lower.tail = TRUE, log.p = FALSE) {
+  la <- log_params[, 1L]
+  lb <- log_params[, 2L]
+  ll <- log_params[, 5L]
+  gamma <- exp(log_params[, 3L])
+  delta <- exp(log_params[, 4L])
+  lbeta_gd <- lbeta(gamma, delta + 1)
+
+  if (kind == "q") {
+    p <- if (log.p) exp(x) else x
+    if (!lower.tail) p <- 1 - p
+    p[!is.na(p) & (p < 0 | p > 1)] <- NA_real_
+    # exp(-W) is the beta quantile; W is taken from the nearer end
+    upper <- suppressWarnings(
+      stats::qbeta(p, delta + 1, gamma, lower.tail = FALSE)
+    )
+    lower <- suppressWarnings(stats::qbeta(p, gamma, delta + 1))
+    w <- ifelse(upper < 0.5, -log1p(-upper), -log(lower))
+    # qbeta() underflows or loses digits for small gamma: solve
+    # log I(u; gamma, delta + 1) = log p for log u instead
+    deep <- !is.na(w) & upper >= 0.5 & !(lower > 1e-280) & p > 0
+    if (any(deep)) {
+      w[deep] <- -.log_beta_quantile(
+        log(p[deep]), gamma[deep], delta[deep] + 1, lbeta_gd[deep]
+      )
+    }
+    # V = W / lambda, B = phi(V), A = B / beta, x = phi(A), T = x / alpha
+    lx <- .log_phi_log(.log_phi_log(log(w) - ll) - lb)
+    y <- exp(-exp(lx - la))
+    y[!is.na(p) & p == 0] <- 0
+    y[!is.na(p) & p == 1] <- 1
+    y[!is.na(x) & is.na(p)] <- NaN
+    return(y)
+  }
+
+  # Outside (0, 1) the density is 0 and the distribution function 0 or 1
+  inside <- !is.na(x) & x > 0 & x < 1
+  t <- -log(ifelse(inside, x, 0.5))
+  lx <- la + log(t)
+  lA <- .log_phi_log(lx)
+  lB <- lb + lA
+  lW <- ll + .log_phi_log(lB)
+  w <- exp(lW)
+
+  if (kind == "p") {
+    # F = P(U <= u) with u = exp(-W). Both tails come from u when u < 1/2
+    # and from 1 - u = -expm1(-W) otherwise, so that neither loses digits;
+    # leading terms of the beta tails where u or 1 - u underflows
+    near_zero <- w > log(2)
+    u <- exp(-w)
+    v <- -expm1(-w)
+    log_lower <- ifelse(near_zero,
+      ifelse(w > 700,
+        -gamma * w - log(gamma) - lbeta_gd,
+        stats::pbeta(u, gamma, delta + 1, log.p = TRUE)
+      ),
+      stats::pbeta(v, delta + 1, gamma, lower.tail = FALSE, log.p = TRUE)
+    )
+    # Where u is subnormal or 0, log(1 - F) comes from log F
+    log_upper <- ifelse(near_zero,
+      ifelse(w > 700,
+        ifelse(log_lower > -log(2),
+          log(-expm1(log_lower)), log1p(-exp(log_lower))
+        ),
+        stats::pbeta(u, gamma, delta + 1, lower.tail = FALSE, log.p = TRUE)
+      ),
+      ifelse(lW < -700,
+        (delta + 1) * lW - log(delta + 1) - lbeta_gd,
+        stats::pbeta(v, delta + 1, gamma, log.p = TRUE)
+      )
+    )
+    out <- if (lower.tail) log_lower else log_upper
+    out[!is.na(x) & x <= 0] <- if (lower.tail) -Inf else 0
+    out[!is.na(x) & x >= 1] <- if (lower.tail) 0 else -Inf
+    out[is.na(x)] <- NA_real_
+    return(if (log.p) out else exp(out))
+  }
+
+  # log f = log(alpha beta lambda) - x + T + A - B + V - gamma W - delta Z
+  #         - log B(gamma, delta + 1), with log(beta) - x + V regrouped as
+  #         log(B / (1 - e^-B)) - log(A e^x) to avoid cancellation
+  A <- exp(lA)
+  B <- exp(lB)
+  xx <- exp(lx)
+  g <- ifelse(lB < -20, B / 2, ifelse(B > 700, lB, lB - log(-expm1(-B))))
+  q <- exp(-xx)
+  h <- ifelse(xx > 1, log(-log1p(-q) / q), lA + xx)
+  h[xx > 700] <- 0
+  z_term <- ifelse(delta == 0, 0, delta * exp(.log_phi_log(lW)))
+  out <- la + ll + t + A - B - gamma * w - z_term - lbeta_gd + g - h
+  out[!inside] <- -Inf
+  out[is.na(x)] <- NA_real_
+  if (log) out else exp(out)
 }
 
 
