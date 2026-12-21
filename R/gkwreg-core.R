@@ -44,7 +44,8 @@
 #'   in \code{data} like the variables of \code{formula}. Observation
 #'   \eqn{i} contributes \eqn{w_i \log f(y_i)} to the log-likelihood.
 #'   Observations with zero weight are not used in the fit but have fitted
-#'   values and residuals. See \sQuote{Details}.
+#'   values and residuals. Without \code{weights}, every observation has
+#'   weight 1. See \sQuote{Details}.
 #' @param contrasts Optional named list of contrasts for the factors of the
 #'   model, as the \code{contrasts.arg} argument of
 #'   \code{\link[stats]{model.matrix}}.
