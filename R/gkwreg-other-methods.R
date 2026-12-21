@@ -496,3 +496,37 @@ family.gkwreg <- function(object, ...) {
 
   stop("family not found in model object", call. = FALSE)
 }
+
+
+#' @title Case weights of a generalized Kumaraswamy regression model
+#'
+#' @description
+#' Returns the case weights of a fitted \code{"gkwreg"} model.
+#'
+#' @param object An object of class \code{"gkwreg"}, the result of
+#'   \code{\link{gkwreg}}.
+#' @param ... Not used.
+#'
+#' @return The \code{weights} of the fit as a double vector, one value per
+#'   observation, zeros included; \code{NULL} for a fit without weights.
+#'
+#' @seealso \code{\link{gkwreg}}, \code{\link{nobs.gkwreg}}
+#'
+#' @examples
+#' data(GasolineYield)
+#' w <- rep(1:2, length.out = nrow(GasolineYield))
+#' fit <- gkwreg(yield ~ batch + temp,
+#'   data = GasolineYield, family = "kw",
+#'   weights = w
+#' )
+#' head(weights(fit))
+#'
+#' @importFrom stats weights
+#' @method weights gkwreg
+#' @export
+weights.gkwreg <- function(object, ...) {
+  if (!inherits(object, "gkwreg")) {
+    stop("'object' must be of class 'gkwreg'", call. = FALSE)
+  }
+  object$weights
+}

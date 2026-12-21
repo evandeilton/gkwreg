@@ -40,6 +40,12 @@
 #'   \code{\link[stats]{na.exclude}} drops the same rows as
 #'   \code{\link[stats]{na.omit}}; fitted values and residuals are not padded
 #'   with \code{NA}.
+#' @param weights An optional vector of non-negative case weights, evaluated
+#'   in \code{data} like the variables of \code{formula}. Observation
+#'   \eqn{i} contributes \eqn{w_i \log f(y_i)} to the log-likelihood.
+#'   Observations with zero weight are not used in the fit but have fitted
+#'   values and residuals. Without \code{weights}, every observation has
+#'   weight 1. See \sQuote{Details}.
 #' @param contrasts Optional named list of contrasts for the factors of the
 #'   model, as the \code{contrasts.arg} argument of
 #'   \code{\link[stats]{model.matrix}}.
@@ -164,6 +170,28 @@
 #' maximum.
 #' }
 #'
+#' \subsection{Weights}{
+#' The weights are case (frequency) weights: the fit maximizes
+#' \eqn{\sum_i w_i \log f(y_i)}, so an integer weight \eqn{m} gives the
+#' estimates, log-likelihood and standard errors of the data with that
+#' observation repeated \eqn{m} times. Non-integer weights are accepted and
+#' read the same way. Multiplying all weights by a constant does not change
+#' the estimates; it multiplies the log-likelihood by the constant and divides
+#' \code{vcov} by it. Missing weights follow \code{na.action}; negative or
+#' infinite weights are errors.
+#'
+#' Observations with zero weight are left out of the fit, and the design
+#' matrices must have full column rank on the other observations. They keep
+#' fitted values, predictions and residuals, which are then out-of-sample
+#' values. \code{nobs()} counts the observations with positive weight, as in
+#' \code{\link[stats]{glm}} and \code{betareg}; \code{df.residual} and
+#' \code{BIC()} use that count, so they differ from those of the data with
+#' repeated observations. Residuals are not multiplied by the weights.
+#'
+#' The standard errors are those of case weights. They are not valid for
+#' sampling (survey) weights, which need a sandwich estimator.
+#' }
+#'
 #' \subsection{Warnings}{
 #' A fit is returned with a warning in each of these cases: the optimizer did
 #' not converge (\code{convergence} is \code{FALSE}); the Hessian is not
@@ -188,7 +216,9 @@
 #'     warning, where the mean cannot be computed.}
 #'   \item{\code{residuals}}{Response residuals, observed minus fitted mean.}
 #'   \item{\code{fitted_parameters}}{Named list with the mean over the
-#'     observations of each of the five distribution parameters.}
+#'     observations of each of the five distribution parameters, weighted
+#'     and over the observations with positive weight when \code{weights}
+#'     is given.}
 #'   \item{\code{parameter_vectors}}{Named list with the per-observation
 #'     values of the five distribution parameters, \code{alphaVec},
 #'     \code{betaVec}, \code{gammaVec}, \code{deltaVec} and \code{lambdaVec};
@@ -200,12 +230,14 @@
 #'     the formula parts.}
 #'   \item{\code{fixed_params}}{Named list with the values of the parameters
 #'     the family fixes.}
-#'   \item{\code{loglik}}{Maximized log-likelihood.}
+#'   \item{\code{loglik}}{Maximized log-likelihood, weighted when
+#'     \code{weights} is given.}
 #'   \item{\code{aic}, \code{bic}}{Information criteria,
 #'     \code{-2 * loglik + 2 * npar} and \code{-2 * loglik + log(nobs) * npar}.}
 #'   \item{\code{deviance}}{\code{-2 * loglik}.}
 #'   \item{\code{df.residual}}{\code{nobs - npar}.}
-#'   \item{\code{nobs}}{Number of observations used in the fit.}
+#'   \item{\code{nobs}}{Number of observations used in the fit: those with
+#'     positive weight.}
 #'   \item{\code{npar}}{Number of estimated coefficients.}
 #'   \item{\code{vcov}}{Covariance matrix of the coefficients; all \code{NA}
 #'     when the Hessian is not positive definite; \code{NULL} with
@@ -234,7 +266,8 @@
 #'     (\code{function}, \code{gradient}).}
 #'   \item{\code{rmse}}{Root mean squared error of the response residuals.
 #'     This, \code{efron_r2} and \code{mean_absolute_error} are \code{NA}
-#'     when a fitted mean is \code{NA}.}
+#'     when a fitted mean is \code{NA}. With \code{weights}, the three are
+#'     weighted and use the observations with positive weight.}
 #'   \item{\code{efron_r2}}{Efron's pseudo R-squared, one minus the ratio of
 #'     the residual to the total sum of squares of the response.}
 #'   \item{\code{mean_absolute_error}}{Mean absolute response residual.}
@@ -246,7 +279,11 @@
 #'   \item{\code{contrasts}}{Named list with, per modeled parameter, the
 #'     contrasts of the factors in its formula part.}
 #'   \item{\code{tmb_object}}{The object returned by
-#'     \code{\link[TMB]{MakeADFun}}.}
+#'     \code{\link[TMB]{MakeADFun}}. With \code{weights}, its negative
+#'     log-likelihood is that of the observations with positive weight, with
+#'     the weights divided by their mean.}
+#'   \item{\code{weights}}{The weights as a double vector, one per
+#'     observation, if \code{weights} is supplied.}
 #'   \item{\code{y}}{The response, if \code{y = TRUE}.}
 #'   \item{\code{model}}{The model frame, if \code{model = TRUE}.}
 #'   \item{\code{x}}{Named list of design matrices, if \code{x = TRUE}.}
@@ -263,7 +300,8 @@
 #' \code{\link[=formula.gkwreg]{formula}}, \code{\link[=terms.gkwreg]{terms}},
 #' \code{\link[=model.frame.gkwreg]{model.frame}},
 #' \code{\link[=model.matrix.gkwreg]{model.matrix}},
-#' \code{\link[=family.gkwreg]{family}} and
+#' \code{\link[=family.gkwreg]{family}},
+#' \code{\link[=weights.gkwreg]{weights}} and
 #' \code{\link[=getCall.gkwreg]{getCall}}.
 #'
 #' @references
@@ -341,6 +379,7 @@ gkwreg <- function(formula,
                    link_scale = NULL,
                    subset,
                    na.action,
+                   weights,
                    contrasts = NULL,
                    control = gkw_control(),
                    model = TRUE,
@@ -413,7 +452,9 @@ gkwreg <- function(formula,
 
   # One model frame for all parts, so that data, subset and na.action act on
   # every variable of the model at once
-  mf <- call[c(1L, match(c("formula", "data", "subset", "na.action"), names(call), 0L))]
+  mf <- call[c(1L, match(
+    c("formula", "data", "subset", "na.action", "weights"), names(call), 0L
+  ))]
   mf$formula <- formula_obj
   mf$drop.unused.levels <- TRUE
   mf[[1L]] <- quote(stats::model.frame)
@@ -433,6 +474,9 @@ gkwreg <- function(formula,
   # Response in (0, 1)
   y_var <- .validate_response(stats::model.response(mf))
 
+  # Case weights, NULL without them
+  weights <- .validate_weights(stats::model.weights(mf))
+
   # One full-rank design matrix per modeled parameter
   model_data <- .extract_model_data(
     mf = mf,
@@ -441,6 +485,29 @@ gkwreg <- function(formula,
     param_names = param_names,
     contrasts = contrasts
   )
+
+  # Rows with zero weight have fitted values but are left out of the fit
+  positive <- if (is.null(weights)) rep(TRUE, length(y_var)) else weights > 0
+  X_fit <- model_data$matrices
+  y_fit <- y_var
+  if (!all(positive)) {
+    X_fit <- lapply(X_fit, function(X) X[positive, , drop = FALSE])
+    y_fit <- y_var[positive]
+    for (param in names(X_fit)) {
+      .check_design(X_fit[[param]], param, positive = TRUE)
+    }
+  }
+
+  # The fit uses the weights divided by their mean, so that the estimates and
+  # the thresholds of the search do not depend on the scale of the weights
+  weight_scale <- 1
+  w_fit <- NULL
+  if (!is.null(weights)) {
+    weight_scale <- .gkw_weight_scale(weights)
+    w_fit <- weights[positive] / weight_scale
+    # Equal weights give the unweighted fit
+    if (all(w_fit == 1)) w_fit <- NULL
+  }
 
   # USER STARTING VALUES
 
@@ -475,28 +542,33 @@ gkwreg <- function(formula,
 
   # Negative log-likelihood and its gradient
   obj <- .gkw_tmb_object(
-    family, model_data$matrices, y_var, link_list, link_scale_list, silent
+    family, X_fit, y_fit, link_list, link_scale_list, silent,
+    weights = w_fit
   )
 
   if (!silent) message("Optimizing with ", method, "...")
   fit_result <- if (is.null(start)) {
     fits <- new.env()
     fit <- .gkw_fit(
-      obj, family, model_data$matrices, y_var, link_list, link_scale_list,
-      control, fits
+      obj, family, X_fit, y_fit, link_list, link_scale_list,
+      control, fits,
+      weights = w_fit
     )
     # A smaller iteration limit of the user also rules out the search
     if (control$maxit >= .gkw_search_control$maxit) {
       fit <- .gkw_finish(
-        fit, obj, family, model_data$matrices, y_var, link_list,
-        link_scale_list, control, fits
+        fit, obj, family, X_fit, y_fit, link_list,
+        link_scale_list, control, fits,
+        weights = w_fit
       )
     }
     fit
   } else {
     .gkw_optimize_retry(obj, start, control)
   }
+  # Log-likelihood on the scale of the weights as given
   fit_result$loglik <- -fit_result$objective
+  if (weight_scale != 1) fit_result$loglik <- weight_scale * fit_result$loglik
 
   # A fit without a finite log-likelihood is not a converged fit
   if (!is.finite(fit_result$loglik)) {
@@ -540,6 +612,8 @@ gkwreg <- function(formula,
         # symmetric. A Hessian that is not positive definite has no inverse
         # that is a covariance matrix: the result is NA.
         vcov <- as.matrix(sd_report$cov.fixed)
+        # Back to the scale of the weights as given
+        if (weight_scale != 1) vcov <- vcov / weight_scale
         pd_hess <- isTRUE(sd_report$pdHess) && all(is.finite(vcov))
         vcov <- if (pd_hess) (vcov + t(vcov)) / 2 else vcov * NA_real_
         list(
@@ -601,8 +675,10 @@ gkwreg <- function(formula,
 
   # FIT STATUS: PARAMETERS AT THE BOUNDARY
 
+  # Fit status on the rows used in the fit
   at_boundary <- .gkw_at_boundary(
-    param_matrix[, param_names, drop = FALSE], link_list, link_scale_list
+    param_matrix[positive, param_names, drop = FALSE], link_list,
+    link_scale_list
   )
   if (length(at_boundary) > 0L) {
     warning(
@@ -616,7 +692,7 @@ gkwreg <- function(formula,
   # FIT STATUS: WEAKLY IDENTIFIED PARAMETERS
 
   # Largest standard error of each linear predictor; NA without a covariance
-  predictor_se <- .gkw_predictor_se(model_data$matrices, fit_result$vcov)
+  predictor_se <- .gkw_predictor_se(X_fit, fit_result$vcov)
   weak <- predictor_se >= .gkw_weak_se
   if (any(weak, na.rm = TRUE)) {
     warning(
@@ -629,8 +705,14 @@ gkwreg <- function(formula,
     )
   }
 
-  # Parameter means over the observations
-  fitted_parameters <- lapply(parameter_vectors, mean)
+  # Parameter means over the observations used in the fit
+  fitted_parameters <- if (is.null(weights)) {
+    lapply(parameter_vectors, mean)
+  } else if (is.null(w_fit)) {
+    lapply(parameter_vectors, function(v) mean(v[positive]))
+  } else {
+    lapply(parameter_vectors, function(v) sum(w_fit * v[positive]) / sum(w_fit))
+  }
   names(fitted_parameters) <- colnames(param_matrix)
 
   # Fitted means of the response
@@ -646,8 +728,8 @@ gkwreg <- function(formula,
   # Calculate residuals
   response_residuals <- y_var - fitted_values
 
-  # Sample size and parameter count
-  n_obs <- length(y_var)
+  # Sample size (rows with positive weight) and parameter count
+  n_obs <- sum(positive)
   npar <- length(fit_result$coefficients)
 
   # Information criteria
@@ -660,7 +742,11 @@ gkwreg <- function(formula,
   df.residual <- n_obs - npar
 
   # Summaries of the response residuals
-  fit_stats <- .gkw_fit_stats(y_var, fitted_values)
+  fit_stats <- if (is.null(weights)) {
+    .gkw_fit_stats(y_var, fitted_values)
+  } else {
+    .gkw_fit_stats(y_var[positive], fitted_values[positive], w_fit)
+  }
 
 
   # BUILD RESULT OBJECT
@@ -704,6 +790,9 @@ gkwreg <- function(formula,
     tmb_object = obj
   )
 
+  # Weights as given, zeros included
+  if (!is.null(weights)) result$weights <- weights
+
   # Add optional components
   if (x) result$x <- model_data$matrices
   if (y) result$y <- y_var
@@ -720,13 +809,25 @@ gkwreg <- function(formula,
 #'
 #' @param y Numeric vector of responses.
 #' @param fitted Numeric vector of fitted means.
+#' @param weights Positive case weights of the observations, or \code{NULL}.
 #' @return A list with \code{rmse}, \code{efron_r2} and
-#'   \code{mean_absolute_error}; all \code{NA} when a fitted mean is
-#'   \code{NA}, and \code{efron_r2} also for a constant response.
+#'   \code{mean_absolute_error}, weighted when \code{weights} is given; all
+#'   \code{NA} when a fitted mean is \code{NA}, and \code{efron_r2} also for a
+#'   constant response.
 #' @noRd
-.gkw_fit_stats <- function(y, fitted) {
+.gkw_fit_stats <- function(y, fitted, weights = NULL) {
   # A missing fitted mean leaves every summary undefined
   res <- y - fitted
+  if (!is.null(weights)) {
+    # Weighted means, so that integer weights give the replicated-row values
+    total <- sum(weights)
+    sst <- sum(weights * (y - sum(weights * y) / total)^2)
+    return(list(
+      rmse = sqrt(sum(weights * res^2) / total),
+      efron_r2 = if (sst > 0) 1 - sum(weights * res^2) / sst else NA_real_,
+      mean_absolute_error = sum(weights * abs(res)) / total
+    ))
+  }
   sst <- sum((y - mean(y))^2)
   list(
     rmse = sqrt(mean(res^2)),
@@ -813,15 +914,23 @@ gkwreg <- function(formula,
 #' @param link,link_scale Named lists with the link and link scale of every
 #'   modeled parameter.
 #' @param silent Logical; passed to \code{TMB::MakeADFun}.
+#' @param weights Positive case weights of the observations, or \code{NULL}
+#'   for an unweighted fit.
 #' @return The object returned by \code{TMB::MakeADFun}: \code{fn} is the
-#'   negative log-likelihood and \code{gr} its gradient, as functions of the
-#'   coefficients of the modeled parameters in the order alpha, beta, gamma,
-#'   delta, lambda.
+#'   negative log-likelihood, with row i multiplied by \code{weights[i]}, and
+#'   \code{gr} its gradient, as functions of the coefficients of the modeled
+#'   parameters in the order alpha, beta, gamma, delta, lambda.
 #' @noRd
-.gkw_tmb_object <- function(family, X, y, link, link_scale, silent = TRUE) {
+.gkw_tmb_object <- function(family, X, y, link, link_scale, silent = TRUE,
+                            weights = NULL) {
   info <- .get_family_param_info(family)
 
-  data <- list(y = y, link = rep(.gkw_links[["log"]], 5L), scale = rep(1, 5L))
+  # Without weights the template takes its unweighted branch
+  data <- list(
+    y = y, link = rep(.gkw_links[["log"]], 5L), scale = rep(1, 5L),
+    weighted = as.integer(!is.null(weights)),
+    w = if (is.null(weights)) numeric(0) else as.double(weights)
+  )
   parameters <- list()
   map <- list()
 
@@ -851,15 +960,15 @@ gkwreg <- function(formula,
 
 #' Closed-Form Negative Log-Likelihood of a GKw Regression
 #'
-#' @param family,X,y,link,link_scale As in \code{.gkw_tmb_object()}, whose
-#'   objective, gradient and Hessian have the same values.
+#' @param family,X,y,link,link_scale,weights As in \code{.gkw_tmb_object()},
+#'   whose objective, gradient and Hessian have the same values.
 #' @return A function of the coefficients \code{b}, in the order of
 #'   \code{.gkw_tmb_object()}, and of \code{order}: 0 for the value, 1 for
 #'   the gradient as well and 2 for the Hessian as well. It returns a list with
 #'   \code{value} (\code{Inf} when not finite), \code{gradient} and
 #'   \code{hessian}, computed in \code{src/likelihood.cpp}.
 #' @noRd
-.gkw_closed_form <- function(family, X, y, link, link_scale) {
+.gkw_closed_form <- function(family, X, y, link, link_scale, weights = NULL) {
   info <- .get_family_param_info(family)
   designs <- vector("list", 5L)
   codes <- rep(.gkw_links[["log"]], 5L)
@@ -881,10 +990,12 @@ gkwreg <- function(formula,
     }
   }
   y <- as.double(y)
+  # NULL keeps the unweighted loop of the compiled code
+  if (!is.null(weights)) weights <- as.double(weights)
 
   function(b, order = 2L) {
     out <- .Call(
-      C_gkw_likelihood, y, designs, codes, log_scale, fixed,
+      C_gkw_likelihood, y, weights, designs, codes, log_scale, fixed,
       as.double(b), as.integer(order)
     )
     names(out) <- c("value", "gradient", "hessian")
@@ -1059,19 +1170,31 @@ gkwreg <- function(formula,
 #' Orthonormal Columns of the Design Matrices
 #'
 #' @param X List of design matrices of full column rank.
+#' @param weights Positive case weights with mean 1, or \code{NULL}.
 #' @return List with \code{Z}, the designs with orthogonal columns of mean
 #'   square 1 and the same column spaces, and the functions \code{to_z} and
 #'   \code{to_x}, which turn coefficients of \code{X} into coefficients of
-#'   \code{Z} and back.
+#'   \code{Z} and back. With weights, orthogonality and mean square are those
+#'   of the weighted inner product.
 #' @noRd
-.gkw_orthonormal <- function(X) {
-  decomposition <- lapply(X, qr)
+.gkw_orthonormal <- function(X, weights = NULL) {
+  root <- if (!is.null(weights)) sqrt(weights)
+  decomposition <- lapply(X, function(x) qr(if (is.null(root)) x else root * x))
   n <- nrow(X[[1L]])
   size <- vapply(X, ncol, 1L)
   if (any(vapply(decomposition, function(d) d$rank, 1L) < size)) {
     stop("a design matrix is numerically rank deficient")
   }
-  Z <- lapply(decomposition, function(d) qr.Q(d) * sqrt(n))
+  Z <- if (is.null(root)) {
+    lapply(decomposition, function(d) qr.Q(d) * sqrt(n))
+  } else {
+    # Z = X R^-1 sqrt(n), so that Z' W Z = n I
+    lapply(names(X), function(p) {
+      R <- qr.R(decomposition[[p]])
+      t(backsolve(R, t(X[[p]]), transpose = TRUE)) * sqrt(n)
+    })
+  }
+  names(Z) <- names(X)
   owner <- rep(names(X), size)
   # X b = Z u with u = R b / sqrt(n)
   to_z <- function(b) {
@@ -1099,16 +1222,18 @@ gkwreg <- function(formula,
 #'   or mc.
 #' @param Z Designs from \code{.gkw_orthonormal()}.
 #' @param maxit Maximum number of iterations of each run.
+#' @param weights Case weights, as in \code{.gkw_tmb_object()}.
 #' @return List of solutions in increasing order of the objective, each with
 #'   \code{par}, \code{objective} and \code{regular}.
 #' @noRd
-.gkw_search <- function(family, Z, y, link, link_scale, maxit) {
+.gkw_search <- function(family, Z, y, link, link_scale, maxit,
+                        weights = NULL) {
   # Newton iterations for the designs `D`; NULL if there is no finite solution
   minimize <- function(D, start) {
     if (is.null(start)) {
       return(NULL)
     }
-    nll <- .gkw_closed_form(family, D, y, link, link_scale)
+    nll <- .gkw_closed_form(family, D, y, link, link_scale, weights)
     opt <- tryCatch(
       suppressWarnings(stats::nlminb(
         start,
@@ -1173,7 +1298,7 @@ gkwreg <- function(formula,
   if (!is.null(nested)) {
     shared <- .get_family_param_info(nested)$names
     inner <- .gkw_search(
-      nested, Z[shared], y, link[shared], link_scale[shared], maxit
+      nested, Z[shared], y, link[shared], link_scale[shared], maxit, weights
     )
     lambda <- .gkw_constant(
       Z$lambda, .link_fun(1, link$lambda, link_scale$lambda)
@@ -1196,7 +1321,8 @@ gkwreg <- function(formula,
 #' from the TMB objective and the optimizer of \code{control}.
 #'
 #' @param fit Result of \code{.gkw_fit()} for kw, beta, ekw or mc.
-#' @param obj,family,X,y,link,link_scale,control As in \code{.gkw_fit()}.
+#' @param obj,family,X,y,link,link_scale,control,weights As in
+#'   \code{.gkw_fit()}.
 #' @return \code{fit}, or the fit from the best regular maximum of
 #'   \code{.gkw_search()} if it ends at a regular maximum with a
 #'   log-likelihood higher by more than the margin of
@@ -1204,13 +1330,15 @@ gkwreg <- function(formula,
 #'   \code{convergence} is also \code{TRUE} at a regular maximum where the
 #'   optimizer does not report it.
 #' @noRd
-.gkw_improve <- function(fit, obj, family, X, y, link, link_scale, control) {
+.gkw_improve <- function(fit, obj, family, X, y, link, link_scale, control,
+                         weights = NULL) {
   # Any failure of the search leaves the fit as it is
   tryCatch(
     {
-      design <- .gkw_orthonormal(X)
+      design <- .gkw_orthonormal(X, weights)
       solutions <- .gkw_search(
-        family, design$Z, y, link, link_scale, .gkw_search_control$maxit
+        family, design$Z, y, link, link_scale, .gkw_search_control$maxit,
+        weights
       )
       regular <- vapply(solutions, function(s) s$regular, NA)
       best <- if (any(regular)) solutions[[which(regular)[1L]]]
@@ -1218,7 +1346,7 @@ gkwreg <- function(formula,
         is.finite(objective) && (!is.finite(fit$objective) ||
           objective < fit$objective - .gkw_search_control$margin)
       }
-      nll <- .gkw_closed_form(family, design$Z, y, link, link_scale)
+      nll <- .gkw_closed_form(family, design$Z, y, link, link_scale, weights)
       is_maximum <- function(run) {
         is.finite(run$objective) &&
           .gkw_is_regular(nll, design$Z, design$to_z(run$coefficients))
@@ -1310,12 +1438,15 @@ gkwreg <- function(formula,
 #' @param final Environment with the finished fits by family, so that each
 #'   family is finished once. It is separate from \code{fits}, which holds the
 #'   starting points of \code{.gkw_fit()}.
+#' @param weights Case weights, as in \code{.gkw_fit()}.
 #' @return \code{fit}, or a fit with a higher log-likelihood.
 #' @noRd
 .gkw_finish <- function(fit, obj, family, X, y, link, link_scale, control,
-                        fits = new.env(), final = new.env()) {
+                        fits = new.env(), final = new.env(), weights = NULL) {
   if (is.null(.gkw_nested[[family]])) {
-    fit <- .gkw_improve(fit, obj, family, X, y, link, link_scale, control)
+    fit <- .gkw_improve(
+      fit, obj, family, X, y, link, link_scale, control, weights
+    )
   }
   for (nested in .gkw_order[[family]]) {
     # A failure in a nested family leaves the fit as it is
@@ -1326,20 +1457,26 @@ gkwreg <- function(formula,
           final[[nested]] <- list(objective = NA_real_)
           shared <- .get_family_param_info(nested)$names
           nested_obj <- .gkw_tmb_object(
-            nested, X[shared], y, link[shared], link_scale[shared]
+            nested, X[shared], y, link[shared], link_scale[shared],
+            weights = weights
           )
           if (is.null(fits[[nested]])) {
             fits[[nested]] <- .gkw_fit(
               nested_obj, nested, X[shared], y, link[shared],
-              link_scale[shared], control, fits
+              link_scale[shared], control, fits,
+              weights = weights
             )
           }
           final[[nested]] <- .gkw_finish(
             fits[[nested]], nested_obj, nested, X[shared], y, link[shared],
-            link_scale[shared], control, fits, final
+            link_scale[shared], control, fits, final,
+            weights = weights
           )
         }
-        .gkw_raise(fit, obj, nested, X, y, link, link_scale, control, final)
+        .gkw_raise(
+          fit, obj, nested, X, y, link, link_scale, control, final,
+          weights = weights
+        )
       },
       error = function(e) fit
     )
@@ -1358,10 +1495,11 @@ gkwreg <- function(formula,
 #' @param fit,obj,X,y,link,link_scale,control As in \code{.gkw_finish()}.
 #' @param nested Name of the nested family.
 #' @param final Environment with the finished fit of \code{nested}.
+#' @param weights Case weights, as in \code{.gkw_fit()}.
 #' @return \code{fit}, or the fit from the nested estimate.
 #' @noRd
 .gkw_raise <- function(fit, obj, nested, X, y, link, link_scale, control,
-                       final) {
+                       final, weights = NULL) {
   bound <- final[[nested]]$objective
   is_below <- function() {
     is.finite(bound) &&
@@ -1374,7 +1512,8 @@ gkwreg <- function(formula,
   for (delta in c(.gkw_delta_start, .gkw_delta_limit)) {
     if (!is_below()) break
     start <- .gkw_nested_start(
-      nested, X, y, link, link_scale, control, final, delta
+      nested, X, y, link, link_scale, control, final, delta,
+      weights = weights
     )
     run <- tryCatch(
       .gkw_optimize_retry(obj, start, control),
@@ -1408,10 +1547,12 @@ gkwreg <- function(formula,
 #' @param control An object of class \code{"gkw_control"}.
 #' @param fits Environment holding the fits of nested families by name, so
 #'   that each family is fitted once.
+#' @param weights Positive case weights of the observations, the same as
+#'   those of \code{obj}, or \code{NULL}.
 #' @return The result of \code{.gkw_optimize()} with the smallest objective.
 #' @noRd
 .gkw_fit <- function(obj, family, X, y, link, link_scale, control,
-                     fits = new.env()) {
+                     fits = new.env(), weights = NULL) {
   bounded <- names(X)[unlist(link[names(X)]) != "log"]
   if (is.null(.gkw_nested[[family]]) && length(bounded) == 0L) {
     return(.gkw_optimize_retry(obj, obj$par, control))
@@ -1459,7 +1600,10 @@ gkwreg <- function(formula,
 
   if (is.null(.gkw_nested[[family]])) {
     try_start(tryCatch(
-      .gkw_log_start(family, X, y, link, link_scale, bounded, control),
+      .gkw_log_start(
+        family, X, y, link, link_scale, bounded, control,
+        weights = weights
+      ),
       error = function(e) NULL
     ))
     if (is.null(best)) best <- .gkw_optimize_guarded(obj, zero, control)
@@ -1475,7 +1619,10 @@ gkwreg <- function(formula,
     # A nested fit that fails, or whose fixed values are outside the range
     # of a link, gives no starting point
     start <- tryCatch(
-      .gkw_nested_start(nested, X, y, link, link_scale, control, fits),
+      .gkw_nested_start(
+        nested, X, y, link, link_scale, control, fits,
+        weights = weights
+      ),
       error = function(e) NULL
     )
     if (is.null(start)) next
@@ -1520,13 +1667,19 @@ gkwreg <- function(formula,
 #'
 #' @param family,X,y,link,link_scale,control As in \code{.gkw_fit()}.
 #' @param bounded Names of the parameters with a bounded link.
+#' @param weights Case weights, as in \code{.gkw_fit()}.
 #' @return Coefficient vector: the estimates under the log link and, for each
-#'   bounded parameter, the least-squares coefficients of its fitted values on
-#'   the scale of the link. \code{NULL} when that fit is not finite.
+#'   bounded parameter, the least-squares coefficients (weighted with
+#'   \code{weights}) of its fitted values on the scale of the link.
+#'   \code{NULL} when that fit is not finite.
 #' @noRd
-.gkw_log_start <- function(family, X, y, link, link_scale, bounded, control) {
+.gkw_log_start <- function(family, X, y, link, link_scale, bounded, control,
+                           weights = NULL) {
   log_link <- lapply(link, function(l) "log")
-  log_obj <- .gkw_tmb_object(family, X, y, log_link, link_scale)
+  log_obj <- .gkw_tmb_object(
+    family, X, y, log_link, link_scale,
+    weights = weights
+  )
   fit <- .gkw_optimize(log_obj, log_obj$par, control)
   if (!is.finite(fit$objective)) {
     return(NULL)
@@ -1540,7 +1693,12 @@ gkwreg <- function(formula,
     }
     limits <- .gkw_bound_range * link_scale[[p]]
     theta <- pmin(pmax(exp(drop(X[[p]] %*% b)), limits[1]), limits[2])
-    unname(qr.coef(qr(X[[p]]), .link_fun(theta, link[[p]], link_scale[[p]])))
+    target <- .link_fun(theta, link[[p]], link_scale[[p]])
+    if (is.null(weights)) {
+      return(unname(qr.coef(qr(X[[p]]), target)))
+    }
+    root <- sqrt(weights)
+    unname(qr.coef(qr(root * X[[p]]), root * target))
   }), use.names = FALSE)
   if (all(is.finite(start))) start else NULL
 }
@@ -1554,22 +1712,25 @@ gkwreg <- function(formula,
 #' @param control An object of class \code{"gkw_control"}.
 #' @param fits Environment holding the fits of nested families by name.
 #' @param delta Value of delta for a nested family with delta = 0.
+#' @param weights Case weights, as in \code{.gkw_fit()}.
 #' @return Coefficient vector of the larger family: the nested estimate for
 #'   the shared parameters and, for each other parameter, the coefficients
 #'   that make it constant at the value the nested family fixes.
 #' @noRd
 .gkw_nested_start <- function(nested, X, y, link, link_scale, control, fits,
-                              delta = .gkw_delta_start) {
+                              delta = .gkw_delta_start, weights = NULL) {
   info <- .get_family_param_info(nested)
   shared <- info$names
 
   if (is.null(fits[[nested]])) {
     nested_obj <- .gkw_tmb_object(
-      nested, X[shared], y, link[shared], link_scale[shared]
+      nested, X[shared], y, link[shared], link_scale[shared],
+      weights = weights
     )
     fits[[nested]] <- .gkw_fit(
       nested_obj, nested, X[shared], y, link[shared], link_scale[shared],
-      control, fits
+      control, fits,
+      weights = weights
     )
   }
   estimate <- fits[[nested]]$coefficients

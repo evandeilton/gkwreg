@@ -230,7 +230,7 @@ test_that("the bound is the finished fit of the nested family", {
       fit
     },
     .gkw_raise = function(fit, obj, nested, X, y, link, link_scale, control,
-                          final) {
+                          final, weights = NULL) {
       bound <<- final[[nested]]$objective
       fit
     }

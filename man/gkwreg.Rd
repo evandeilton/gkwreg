@@ -12,6 +12,7 @@ gkwreg(
   link_scale = NULL,
   subset,
   na.action,
+  weights,
   contrasts = NULL,
   control = gkw_control(),
   model = TRUE,
@@ -61,6 +62,13 @@ any formula part. Default \code{getOption("na.action")}.
 \code{\link[stats]{na.omit}}; fitted values and residuals are not padded
 with \code{NA}.}
 
+\item{weights}{An optional vector of non-negative case weights, evaluated
+in \code{data} like the variables of \code{formula}. Observation
+\eqn{i} contributes \eqn{w_i \log f(y_i)} to the log-likelihood.
+Observations with zero weight are not used in the fit but have fitted
+values and residuals. Without \code{weights}, every observation has
+weight 1. See \sQuote{Details}.}
+
 \item{contrasts}{Optional named list of contrasts for the factors of the
 model, as the \code{contrasts.arg} argument of
 \code{\link[stats]{model.matrix}}.}
@@ -92,7 +100,9 @@ observation (see \code{\link{predict.gkwreg}}); \code{NA}, with a
 warning, where the mean cannot be computed.}
 \item{\code{residuals}}{Response residuals, observed minus fitted mean.}
 \item{\code{fitted_parameters}}{Named list with the mean over the
-observations of each of the five distribution parameters.}
+observations of each of the five distribution parameters, weighted
+and over the observations with positive weight when \code{weights}
+is given.}
 \item{\code{parameter_vectors}}{Named list with the per-observation
 values of the five distribution parameters, \code{alphaVec},
 \code{betaVec}, \code{gammaVec}, \code{deltaVec} and \code{lambdaVec};
@@ -104,12 +114,14 @@ parameter; \code{NA} under the log link.}
 the formula parts.}
 \item{\code{fixed_params}}{Named list with the values of the parameters
 the family fixes.}
-\item{\code{loglik}}{Maximized log-likelihood.}
+\item{\code{loglik}}{Maximized log-likelihood, weighted when
+\code{weights} is given.}
 \item{\code{aic}, \code{bic}}{Information criteria,
 \code{-2 * loglik + 2 * npar} and \code{-2 * loglik + log(nobs) * npar}.}
 \item{\code{deviance}}{\code{-2 * loglik}.}
 \item{\code{df.residual}}{\code{nobs - npar}.}
-\item{\code{nobs}}{Number of observations used in the fit.}
+\item{\code{nobs}}{Number of observations used in the fit: those with
+positive weight.}
 \item{\code{npar}}{Number of estimated coefficients.}
 \item{\code{vcov}}{Covariance matrix of the coefficients; all \code{NA}
 when the Hessian is not positive definite; \code{NULL} with
@@ -138,7 +150,8 @@ objective function and gradient evaluations in that run
 (\code{function}, \code{gradient}).}
 \item{\code{rmse}}{Root mean squared error of the response residuals.
 This, \code{efron_r2} and \code{mean_absolute_error} are \code{NA}
-when a fitted mean is \code{NA}.}
+when a fitted mean is \code{NA}. With \code{weights}, the three are
+weighted and use the observations with positive weight.}
 \item{\code{efron_r2}}{Efron's pseudo R-squared, one minus the ratio of
 the residual to the total sum of squares of the response.}
 \item{\code{mean_absolute_error}}{Mean absolute response residual.}
@@ -150,7 +163,11 @@ the factors in its formula part.}
 \item{\code{contrasts}}{Named list with, per modeled parameter, the
 contrasts of the factors in its formula part.}
 \item{\code{tmb_object}}{The object returned by
-\code{\link[TMB]{MakeADFun}}.}
+\code{\link[TMB]{MakeADFun}}. With \code{weights}, its negative
+log-likelihood is that of the observations with positive weight, with
+the weights divided by their mean.}
+\item{\code{weights}}{The weights as a double vector, one per
+observation, if \code{weights} is supplied.}
 \item{\code{y}}{The response, if \code{y = TRUE}.}
 \item{\code{model}}{The model frame, if \code{model = TRUE}.}
 \item{\code{x}}{Named list of design matrices, if \code{x = TRUE}.}
@@ -167,7 +184,8 @@ The class has methods for \code{\link[=print.gkwreg]{print}},
 \code{\link[=formula.gkwreg]{formula}}, \code{\link[=terms.gkwreg]{terms}},
 \code{\link[=model.frame.gkwreg]{model.frame}},
 \code{\link[=model.matrix.gkwreg]{model.matrix}},
-\code{\link[=family.gkwreg]{family}} and
+\code{\link[=family.gkwreg]{family}},
+\code{\link[=weights.gkwreg]{weights}} and
 \code{\link[=getCall.gkwreg]{getCall}}.
 }
 \description{
@@ -285,6 +303,28 @@ the nested family fixes, and \code{control} has no \code{start} and a
 \code{maxit} of at least 150. The optimizer can still fail next to a limit
 of the parameter space, and a solution found this way need not be the global
 maximum.
+}
+
+\subsection{Weights}{
+The weights are case (frequency) weights: the fit maximizes
+\eqn{\sum_i w_i \log f(y_i)}, so an integer weight \eqn{m} gives the
+estimates, log-likelihood and standard errors of the data with that
+observation repeated \eqn{m} times. Non-integer weights are accepted and
+read the same way. Multiplying all weights by a constant does not change
+the estimates; it multiplies the log-likelihood by the constant and divides
+\code{vcov} by it. Missing weights follow \code{na.action}; negative or
+infinite weights are errors.
+
+Observations with zero weight are left out of the fit, and the design
+matrices must have full column rank on the other observations. They keep
+fitted values, predictions and residuals, which are then out-of-sample
+values. \code{nobs()} counts the observations with positive weight, as in
+\code{\link[stats]{glm}} and \code{betareg}; \code{df.residual} and
+\code{BIC()} use that count, so they differ from those of the data with
+repeated observations. Residuals are not multiplied by the weights.
+
+The standard errors are those of case weights. They are not valid for
+sampling (survey) weights, which need a sandwich estimator.
 }
 
 \subsection{Warnings}{

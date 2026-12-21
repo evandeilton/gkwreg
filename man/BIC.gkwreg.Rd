@@ -20,7 +20,10 @@ row per model, named after the arguments of the call, and the columns
 \description{
 Computes \eqn{-2\ell + p \log n} for one or more fitted models, with
 \eqn{\ell} the maximized log-likelihood, \eqn{p} the number of estimated
-coefficients and \eqn{n} the number of observations.
+coefficients and \eqn{n} the number of observations. With case weights,
+\eqn{n} is the number of observations with positive weight, as in
+\code{betareg}, so the value differs from that of the data with repeated
+observations.
 }
 \examples{
 data(GasolineYield)

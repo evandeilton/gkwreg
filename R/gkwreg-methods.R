@@ -44,9 +44,10 @@ print.gkwreg <- function(x, digits = max(3, getOption("digits") - 3), ...) {
   print(x$call)
   cat("\n")
 
-  # Response residuals (observed minus fitted mean)
+  # Response residuals (observed minus fitted mean) of the rows in the fit
   if (!is.null(x$residuals) && length(x$residuals) > 0) {
     resids <- x$residuals
+    if (!is.null(x$weights)) resids <- resids[x$weights > 0]
     if (length(resids) > 5) {
       # Five-number summary
       rq <- structure(quantile(resids, na.rm = TRUE), names = c("Min", "1Q", "Median", "3Q", "Max"))
@@ -81,8 +82,8 @@ print.gkwreg <- function(x, digits = max(3, getOption("digits") - 3), ...) {
 
   if (!is.null(nobs) && !is.null(df_residual)) {
     cat(sprintf(
-      "Number of observations: %d;  Residual degrees of freedom: %d\n",
-      nobs, df_residual
+      "Number of observations: %d%s;  Residual degrees of freedom: %d\n",
+      nobs, .gkw_zero_weight_note(sum(x$weights == 0)), df_residual
     ))
   }
 
@@ -300,18 +301,20 @@ summary.gkwreg <- function(object, conf.level = 0.95, ...) {
     conf_int <- NULL
   }
 
-  # Summarize residuals
+  # Summarize the residuals of the rows used in the fit
   if (!is.null(object$residuals)) {
-    res_quart <- stats::quantile(object$residuals, na.rm = TRUE, names = FALSE)
+    resids <- object$residuals
+    if (!is.null(object$weights)) resids <- resids[object$weights > 0]
+    res_quart <- stats::quantile(resids, na.rm = TRUE, names = FALSE)
     res_summary <- c(
       Min = res_quart[1],
       "1Q" = res_quart[2],
       Median = res_quart[3],
       # NA, as the quartiles, when no residual is available
-      Mean = if (all(is.na(object$residuals))) {
+      Mean = if (all(is.na(resids))) {
         NA_real_
       } else {
-        mean(object$residuals, na.rm = TRUE)
+        mean(resids, na.rm = TRUE)
       },
       "3Q" = res_quart[4],
       Max = res_quart[5]
@@ -330,6 +333,7 @@ summary.gkwreg <- function(object, conf.level = 0.95, ...) {
     fitted_parameters = object$fitted_parameters,
     residuals = res_summary,
     nobs = object$nobs,
+    zero_weights = sum(object$weights == 0),
     npar = object$npar,
     df.residual = object$df.residual,
     loglik = object$loglik,
@@ -414,7 +418,9 @@ print.summary.gkwreg <- function(x, digits = max(3, getOption("digits") - 3),
 
   # Display model fit statistics
   cat("\nModel fit statistics:\n")
-  cat("Number of observations:", x$nobs, "\n")
+  cat("Number of observations:",
+    paste0(x$nobs, .gkw_zero_weight_note(x$zero_weights)), "\n"
+  )
   cat("Number of parameters:", x$npar, "\n")
   cat("Residual degrees of freedom:", x$df.residual, "\n")
   cat("Log-likelihood:", format(x$loglik, digits = digits), "\n")
@@ -500,7 +506,7 @@ vcov.gkwreg <- function(object, complete = TRUE, ...) {
 #'
 #' @description
 #' Returns the number of observations used in the fit of a \code{"gkwreg"}
-#' model.
+#' model: with case weights, those with positive weight.
 #'
 #' @param object An object of class \code{"gkwreg"}, the result of
 #'   \code{\link{gkwreg}}.

@@ -187,6 +187,9 @@ Type objective_function<Type>::operator()() {
   // Link code and link scale of each parameter
   DATA_IVECTOR(link);
   DATA_VECTOR(scale);
+  // Case weights, used only when `weighted` is 1
+  DATA_INTEGER(weighted);
+  DATA_VECTOR(w);
 
   // Regression coefficients of each parameter
   PARAMETER_VECTOR(beta1);
@@ -197,7 +200,8 @@ Type objective_function<Type>::operator()() {
 
   int n = y.size();
   if (X1.rows() != n || X2.rows() != n || X3.rows() != n || X4.rows() != n ||
-      X5.rows() != n || link.size() != 5 || scale.size() != 5) {
+      X5.rows() != n || link.size() != 5 || scale.size() != 5 ||
+      (weighted && w.size() != n)) {
     Rf_error("the response, design matrices, links and scales do not conform");
   }
 
@@ -245,12 +249,22 @@ Type objective_function<Type>::operator()() {
 
     // Log-density of the formula at the top, with the factors
     // beta y^alpha / v taken together
-    nll -= log_lambda + log_alpha - log_y +
-      ratio_term +
-      beta_term +
-      gamma * lambda * log_v +
-      delta * log_z -
-      log_beta_fn(gamma, delta + Type(1));
+    if (weighted) {
+      // Row i adds w(i) times its log-density
+      nll -= w(i) * (log_lambda + log_alpha - log_y +
+        ratio_term +
+        beta_term +
+        gamma * lambda * log_v +
+        delta * log_z -
+        log_beta_fn(gamma, delta + Type(1)));
+    } else {
+      nll -= log_lambda + log_alpha - log_y +
+        ratio_term +
+        beta_term +
+        gamma * lambda * log_v +
+        delta * log_z -
+        log_beta_fn(gamma, delta + Type(1));
+    }
   }
 
   return nll;
@@ -261,13 +275,13 @@ Type objective_function<Type>::operator()() {
 extern "C" {
 
 SEXP gkw_moments(SEXP log_params);
-SEXP gkw_likelihood(SEXP y, SEXP X, SEXP link, SEXP log_scale, SEXP fixed,
-                    SEXP b, SEXP order);
+SEXP gkw_likelihood(SEXP y, SEXP w, SEXP X, SEXP link, SEXP log_scale,
+                    SEXP fixed, SEXP b, SEXP order);
 
 static const R_CallMethodDef call_entries[] = {
   TMB_CALLDEFS,
   {"C_gkw_moments", (DL_FUNC) &gkw_moments, 1},
-  {"C_gkw_likelihood", (DL_FUNC) &gkw_likelihood, 7},
+  {"C_gkw_likelihood", (DL_FUNC) &gkw_likelihood, 8},
   {NULL, NULL, 0}
 };
 

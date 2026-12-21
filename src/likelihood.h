@@ -16,6 +16,7 @@ struct Model {
   int link[5];                    // link codes of log_inv_link()
   double log_scale[5];            // log link scale of the bounded links
   double fixed[5];                // log value of a fixed parameter
+  const double *w;                // case weights, length n; NULL if unweighted
 
   int ncoef() const { return offset[5]; }
 };

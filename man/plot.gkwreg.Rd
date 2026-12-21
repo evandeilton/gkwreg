@@ -95,8 +95,9 @@ the list of \code{ggplot} objects of the requested panels, named
 With \code{save_diagnostics = TRUE} the panels are drawn and the value is
 instead, invisibly, a list with
 \describe{
-\item{\code{data}}{A data frame with one row per observation and the
-columns \code{index}, \code{y} (observed response), \code{fitted}
+\item{\code{data}}{A data frame with one row per observation with
+positive weight and the columns \code{index} (row number in the fit),
+\code{y} (observed response), \code{fitted}
 (fitted mean) and \code{resid} (residual); \code{linpred} (linear
 predictor of the first modeled parameter) when the fit stores its
 model frame or design matrices; and, when panel 3 is requested,
@@ -119,7 +120,8 @@ the observed response against the fitted mean.
 The residuals are \code{residuals(x, type = type)} and the fitted means are
 \code{fitted(x)}. Observations without a finite residual are left out of
 the panels, with a warning; the call is an error when no residual is
-finite.
+finite. Observations with zero weight are left out of every panel; the
+others count once each, whatever their weight.
 
 \strong{Panel 1} shows the residuals against the observation index, with a
 horizontal line at zero and a \code{\link[stats]{lowess}} curve. Trends

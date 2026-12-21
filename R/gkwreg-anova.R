@@ -21,8 +21,9 @@
 #' the larger model, referred to the chi-squared distribution with degrees of
 #' freedom equal to the difference in the number of coefficients.
 #'
-#' All models must have the same number of observations and, where the fits
-#' store them, exactly equal response values; otherwise the call is an error.
+#' All models must have the same number of observations, the same case
+#' weights (no weights being weights of 1) and, where the fits store them,
+#' exactly equal response values; otherwise the call is an error.
 #'
 #' Two models are taken as nested when
 #' \itemize{
@@ -45,7 +46,8 @@
 #' log-likelihood that decreases by more than \eqn{10^{-6}} from the smaller to
 #' the larger model, which means that the models are not nested or that a fit
 #' did not reach its maximum (\code{Deviance} and p-value \code{NA}). A decrease
-#' of at most \eqn{10^{-6}} gives a statistic of 0.
+#' of at most \eqn{10^{-6}} gives a statistic of 0. With case weights, these
+#' limits are multiplied by the mean of the positive weights.
 #'
 #' A family that fixes \eqn{\delta = 0} (kw, ekw) lies on the boundary of the
 #' parameter space of a family that models \eqn{\delta}; the chi-squared
@@ -187,8 +189,9 @@ anova.gkwreg <- function(object, ..., test = c("Chisq", "none")) {
 
 #' Check that Models Are Fitted to the Same Response
 #'
-#' Stops when the numbers of observations differ or when the stored responses
-#' are not exactly equal; a likelihood ratio needs the same response values.
+#' Stops when the numbers of observations differ, when the stored responses
+#' are not exactly equal or when the case weights differ (no weights being
+#' weights of 1); a likelihood ratio needs the same weighted data.
 #'
 #' @param models List of \code{gkwreg} objects.
 #' @return \code{NULL}, invisibly.
@@ -209,6 +212,16 @@ anova.gkwreg <- function(object, ..., test = c("Chisq", "none")) {
       stop("models are not all fitted to the same response values",
         call. = FALSE
       )
+    }
+  }
+
+  weights <- lapply(models, function(m) {
+    w <- m$weights
+    if (is.null(w)) rep(1, length(m$fitted.values)) else w
+  })
+  for (w in weights[-1L]) {
+    if (length(w) != length(weights[[1L]]) || !all(w == weights[[1L]])) {
+      stop("models are not all fitted with the same weights", call. = FALSE)
     }
   }
   invisible(NULL)
@@ -329,7 +342,8 @@ anova.gkwreg <- function(object, ..., test = c("Chisq", "none")) {
     return(list(df = df, statistic = 2 * ll_diff, p.value = NA_real_))
   }
 
-  if (ll_diff < -.gkw_lrt_tol) {
+  # The tolerance is per unit of the mean weight
+  if (ll_diff / .gkw_weight_scale(large$weights) < -.gkw_lrt_tol) {
     warning("the log-likelihood of ", pair, " decreases as parameters are ",
       "added: the models are not nested or a fit did not reach its maximum; ",
       "no test is computed",

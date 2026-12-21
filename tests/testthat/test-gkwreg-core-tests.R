@@ -302,14 +302,10 @@ test_that("Subset argument filters data correctly", {
   expect_true(fit$nobs > 0)
 })
 
-test_that("weights and offset are not arguments of gkwreg()", {
+test_that("offset is not an argument of gkwreg()", {
   data <- setup_test_data()
   w <- rep(1, nrow(data))
 
-  expect_error(
-    gkwreg(y ~ x1, data = data, family = "kw", weights = w),
-    "unused argument"
-  )
   expect_error(
     gkwreg(y ~ x1, data = data, family = "kw", offset = w),
     "unused argument"
