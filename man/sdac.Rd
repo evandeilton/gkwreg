@@ -10,21 +10,35 @@ A data frame with 239 observations on 5 variables:
 \item{age}{integer. Age in years, from 18 to 71.}
 \item{gender}{factor with levels \code{F} (71 patients) and \code{M} (168
 patients).}
-\item{rcd}{numeric. Recovery rate of CD34+ cells, from 0.40 to 0.99.}
+\item{rcd}{numeric. Recovery rate: viable CD34+ cells after thawing
+over viable CD34+ cells before freezing, from 0.40 to 0.99. Two rates
+equal to 1 are recorded as 0.99.}
 \item{ageadj}{numeric. Adjusted age, \code{pmax(age - 40, 0)}.}
-\item{chemo}{numeric. Chemotherapy indicator, 0 (130 patients) or 1
-(109 patients).}
+\item{chemo}{numeric. Chemotherapy protocol: 0 for a 1-day protocol
+(130 patients), 1 for a 3-day protocol (109 patients). Patients
+mobilized with G-CSF only or other treatments are grouped by the
+number of days of treatment.}
 }
 }
 \source{
-Zhang, Qiu and Shi (2016).
+Zhang, Qiu and Shi (2016). The data frame is a copy of \code{sdac} in package
+\pkg{simplexreg} (Zhang, Qiu and Shi, 2016), which is distributed under
+GPL-2.
 }
 \usage{
 sdac
 }
 \description{
-Recovery rate of CD34+ cells for 239 patients, with age, gender and a
-chemotherapy indicator.
+Recovery rate of viable CD34+ cells after cryopreservation of peripheral
+blood stem cells, for 239 patients who received an autologous transplant
+after myeloablative chemotherapy, with age, gender and the chemotherapy
+protocol used to mobilize the cells.
+}
+\details{
+The patients were treated between 2003 and 2008 at the Edmonton
+Hematopoietic Stem Cell Lab, Cross Cancer Institute, Alberta Health
+Services, Canada (Zhang, Qiu and Shi, 2016, Section 7.1). The study
+enrolled 242 patients; 239 of them are in the data.
 }
 \examples{
 data(sdac)
@@ -34,6 +48,11 @@ fit <- gkwreg(rcd ~ ageadj + chemo, data = sdac, family = "kw")
 summary(fit)
 }
 \references{
+Yang, H., Acker, J.P., Cabuhat, M., Letcher, B., Larratt, L., and
+McGann, L.E. (2005). Association of Post-Thaw Viable CD34+ Cells and
+CFU-GM with Time to Hematopoietic Engraftment. \emph{Bone Marrow
+Transplantation}, \strong{35}(9), 881--887. \doi{10.1038/sj.bmt.1704926}
+
 Zhang, P., Qiu, Z., and Shi, C. (2016). simplexreg: An R Package for
 Regression Analysis of Proportional Data Using the Simplex Distribution.
 \emph{Journal of Statistical Software}, \strong{71}(11), 1--21.

@@ -466,24 +466,43 @@
 
 #' Recovery rate of CD34+ cells in stem cell transplants
 #'
-#' Recovery rate of CD34+ cells for 239 patients, with age, gender and a
-#' chemotherapy indicator.
+#' Recovery rate of viable CD34+ cells after cryopreservation of peripheral
+#' blood stem cells, for 239 patients who received an autologous transplant
+#' after myeloablative chemotherapy, with age, gender and the chemotherapy
+#' protocol used to mobilize the cells.
 #'
 #' @format A data frame with 239 observations on 5 variables:
 #' \describe{
 #'   \item{age}{integer. Age in years, from 18 to 71.}
 #'   \item{gender}{factor with levels `F` (71 patients) and `M` (168
 #'     patients).}
-#'   \item{rcd}{numeric. Recovery rate of CD34+ cells, from 0.40 to 0.99.}
+#'   \item{rcd}{numeric. Recovery rate: viable CD34+ cells after thawing
+#'     over viable CD34+ cells before freezing, from 0.40 to 0.99. Two rates
+#'     equal to 1 are recorded as 0.99.}
 #'   \item{ageadj}{numeric. Adjusted age, `pmax(age - 40, 0)`.}
-#'   \item{chemo}{numeric. Chemotherapy indicator, 0 (130 patients) or 1
-#'     (109 patients).}
+#'   \item{chemo}{numeric. Chemotherapy protocol: 0 for a 1-day protocol
+#'     (130 patients), 1 for a 3-day protocol (109 patients). Patients
+#'     mobilized with G-CSF only or other treatments are grouped by the
+#'     number of days of treatment.}
 #' }
 #'
+#' @details
+#' The patients were treated between 2003 and 2008 at the Edmonton
+#' Hematopoietic Stem Cell Lab, Cross Cancer Institute, Alberta Health
+#' Services, Canada (Zhang, Qiu and Shi, 2016, Section 7.1). The study
+#' enrolled 242 patients; 239 of them are in the data.
+#'
 #' @source
-#' Zhang, Qiu and Shi (2016).
+#' Zhang, Qiu and Shi (2016). The data frame is a copy of `sdac` in package
+#' \pkg{simplexreg} (Zhang, Qiu and Shi, 2016), which is distributed under
+#' GPL-2.
 #'
 #' @references
+#' Yang, H., Acker, J.P., Cabuhat, M., Letcher, B., Larratt, L., and
+#' McGann, L.E. (2005). Association of Post-Thaw Viable CD34+ Cells and
+#' CFU-GM with Time to Hematopoietic Engraftment. \emph{Bone Marrow
+#' Transplantation}, \strong{35}(9), 881--887. \doi{10.1038/sj.bmt.1704926}
+#'
 #' Zhang, P., Qiu, Z., and Shi, C. (2016). simplexreg: An R Package for
 #' Regression Analysis of Proportional Data Using the Simplex Distribution.
 #' \emph{Journal of Statistical Software}, \strong{71}(11), 1--21.
@@ -500,17 +519,20 @@
 
 #' Decay of intraocular gas after retinal surgery
 #'
-#' Repeated measurements of the proportion of intraocular gas remaining in
-#' the eyes of 31 patients.
+#' Repeated measurements of the proportion of intraocular gas
+#' (perfluoropropane, C3F8) remaining in the eyes of 31 patients after
+#' vitrectomy. The gas was injected at one of three concentrations, and the
+#' volume left was measured at follow-up visits over about three months.
 #'
 #' @format A data frame with 181 observations on 6 variables:
 #' \describe{
-#'   \item{Gas}{numeric. Proportion of gas remaining, from 0.001 to 0.999.}
-#'   \item{Time}{integer. Time of the measurement, from 1 to 78.}
+#'   \item{Gas}{numeric. Volume of gas left, as a proportion of the
+#'     injected volume, from 0.001 to 0.999.}
+#'   \item{Time}{integer. Days after the injection, from 1 to 78.}
 #'   \item{LogT}{numeric. `log(Time)`.}
 #'   \item{LogT2}{numeric. `log(Time)^2`.}
-#'   \item{Level}{numeric. Gas concentration level, coded -1, 0 or 1;
-#'     constant within patient.}
+#'   \item{Level}{numeric. Gas concentration: -1 for 15 percent, 0 for 20
+#'     percent and 1 for 25 percent; constant within patient.}
 #'   \item{ID}{factor with levels `1` to `31`. Patient, with 3 to 15
 #'     measurements each.}
 #' }
@@ -520,16 +542,23 @@
 #' treats all observations as independent.
 #'
 #' @source
-#' Meyers et al. (1992); Song and Tan (2000); Zhang, Qiu and Shi (2016).
+#' Meyers et al. (1992). The data frame is a copy of `retinal` in package
+#' \pkg{simplexreg} (Zhang, Qiu and Shi, 2016), which is distributed under
+#' GPL-2.
 #'
 #' @references
 #' Meyers, S.M., Ambler, J.S., Tan, M., Werner, J.C., and Huang, S.S. (1992).
 #' Variation of Perfluoropropane Disappearance After Vitrectomy. \emph{Retina},
-#' \strong{12}, 359--363.
+#' \strong{12}(4), 359--363. \doi{10.1097/00006982-199212040-00012}
 #'
 #' Song, P.X.-K., and Tan, M. (2000). Marginal Models for Longitudinal Continuous
-#' Proportional Data. \emph{Biometrics}, \strong{56}, 496--502.
+#' Proportional Data. \emph{Biometrics}, \strong{56}(2), 496--502.
 #' \doi{10.1111/j.0006-341x.2000.00496.x}
+#'
+#' Song, P.X.-K., Qiu, Z., and Tan, M. (2004). Modelling Heterogeneous
+#' Dispersion in Marginal Models for Longitudinal Proportional Data.
+#' \emph{Biometrical Journal}, \strong{46}(5), 540--553.
+#' \doi{10.1002/bimj.200110052}
 #'
 #' Zhang, P., Qiu, Z., and Shi, C. (2016). simplexreg: An R Package for
 #' Regression Analysis of Proportional Data Using the Simplex Distribution.
