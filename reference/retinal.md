@@ -1,7 +1,9 @@
 # Decay of intraocular gas after retinal surgery
 
-Repeated measurements of the proportion of intraocular gas remaining in
-the eyes of 31 patients.
+Repeated measurements of the proportion of intraocular gas
+(perfluoropropane, C3F8) remaining in the eyes of 31 patients after
+vitrectomy. The gas was injected at one of three concentrations, and the
+volume left was measured at follow-up visits over about three months.
 
 ## Usage
 
@@ -15,11 +17,12 @@ A data frame with 181 observations on 6 variables:
 
 - Gas:
 
-  numeric. Proportion of gas remaining, from 0.001 to 0.999.
+  numeric. Volume of gas left, as a proportion of the injected volume,
+  from 0.001 to 0.999.
 
 - Time:
 
-  integer. Time of the measurement, from 1 to 78.
+  integer. Days after the injection, from 1 to 78.
 
 - LogT:
 
@@ -31,8 +34,8 @@ A data frame with 181 observations on 6 variables:
 
 - Level:
 
-  numeric. Gas concentration level, coded -1, 0 or 1; constant within
-  patient.
+  numeric. Gas concentration: -1 for 15 percent, 0 for 20 percent and 1
+  for 25 percent; constant within patient.
 
 - ID:
 
@@ -41,7 +44,8 @@ A data frame with 181 observations on 6 variables:
 
 ## Source
 
-Meyers et al. (1992); Song and Tan (2000); Zhang, Qiu and Shi (2016).
+Meyers et al. (1992). The data frame is a copy of `retinal` in package
+simplexreg (Zhang, Qiu and Shi, 2016), which is distributed under GPL-2.
 
 ## Details
 
@@ -53,11 +57,17 @@ treats all observations as independent.
 
 Meyers, S.M., Ambler, J.S., Tan, M., Werner, J.C., and Huang, S.S.
 (1992). Variation of Perfluoropropane Disappearance After Vitrectomy.
-*Retina*, **12**, 359–363.
+*Retina*, **12**(4), 359–363.
+[doi:10.1097/00006982-199212040-00012](https://doi.org/10.1097/00006982-199212040-00012)
 
 Song, P.X.-K., and Tan, M. (2000). Marginal Models for Longitudinal
-Continuous Proportional Data. *Biometrics*, **56**, 496–502.
+Continuous Proportional Data. *Biometrics*, **56**(2), 496–502.
 [doi:10.1111/j.0006-341x.2000.00496.x](https://doi.org/10.1111/j.0006-341x.2000.00496.x)
+
+Song, P.X.-K., Qiu, Z., and Tan, M. (2004). Modelling Heterogeneous
+Dispersion in Marginal Models for Longitudinal Proportional Data.
+*Biometrical Journal*, **46**(5), 540–553.
+[doi:10.1002/bimj.200110052](https://doi.org/10.1002/bimj.200110052)
 
 Zhang, P., Qiu, Z., and Shi, C. (2016). simplexreg: An R Package for
 Regression Analysis of Proportional Data Using the Simplex Distribution.

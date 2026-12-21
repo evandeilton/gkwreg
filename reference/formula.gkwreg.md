@@ -38,5 +38,5 @@ data(GasolineYield)
 fit <- gkwreg(yield ~ batch + temp | temp, data = GasolineYield, family = "kw")
 formula(fit)
 #> yield ~ batch + temp | temp
-#> <environment: 0x56345d695fb0>
+#> <environment: 0x5574b1b464d8>
 ```
