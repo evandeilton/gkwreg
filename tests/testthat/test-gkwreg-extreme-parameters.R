@@ -222,3 +222,149 @@ test_that("a tiny survival probability keeps its digits", {
     tolerance = 1e-4
   )
 })
+
+test_that("log-scale quantiles are accurate for extreme gamma and delta", {
+  # References with 1700 digits. delta = exp(390.5), where qbeta() gives NaN
+  big_delta <- rbind(c(7.5, 3578, -8.625, 390.5, 3.5))[rep(1, 3), ]
+  u <- c(0.5, 0.995, 0.999)
+  y <- c(0.12874259450347765, 0.13725239254850017, 0.13730362670002487)
+  expect_no_warning(q <- .gkw_dist_log("q", u, big_delta))
+  expect_equal(q, y, tolerance = 1e-12)
+  expect_equal(.gkw_dist_log("p", y, big_delta), u, tolerance = 1e-9)
+  expect_equal(
+    .gkw_dist_log("q", log1p(-u), big_delta, lower.tail = FALSE, log.p = TRUE),
+    y,
+    tolerance = 1e-12
+  )
+  # gamma = exp(60): W is about 1e-26
+  big_gamma <- rbind(c(7, 900, 60, -Inf, -57))
+  expect_equal(.gkw_dist_log("q", 0.3, big_gamma), 0.44054591859391560,
+    tolerance = 1e-12
+  )
+  expect_equal(.gkw_dist_log("p", 0.44054591859391560, big_gamma), 0.3,
+    tolerance = 1e-9
+  )
+  # gamma = exp(-50): W is about 1e21
+  small_gamma <- rbind(c(7, 900, -50, 1, 49))
+  expect_equal(.gkw_dist_log("q", 0.5, small_gamma), 0.43940321950992680,
+    tolerance = 1e-12
+  )
+  expect_equal(.gkw_dist_log("p", 0.43940321950992680, small_gamma), 0.5,
+    tolerance = 1e-9
+  )
+})
+
+test_that("log-scale quantiles invert the distribution function", {
+  set.seed(11)
+  n <- 400
+  gamma <- runif(n, -60, 100)
+  delta <- ifelse(runif(n) < 0.2, -Inf, runif(n, -5, 600))
+  u <- runif(n, 0.001, 0.999)
+  # lambda near the scale of W keeps the quantile inside (0, 1)
+  lw <- .log_w_beta_quantile(
+    log(u), log1p(-u), exp(gamma), exp(delta) + 1,
+    lbeta(exp(gamma), exp(delta) + 1)
+  )
+  expect_true(all(is.finite(lw)))
+  tails <- .log_beta_tails(
+    lw, exp(gamma), exp(delta) + 1, lbeta(exp(gamma), exp(delta) + 1)
+  )
+  expect_equal(exp(tails$lower) + exp(tails$upper), rep(1, n),
+    tolerance = 1e-10
+  )
+  # The distribution function at neighbors of the quantile brackets u
+  eps <- 1e-12 * pmax(1, abs(lw))
+  at <- function(t) {
+    exp(.log_beta_tails(
+      t, exp(gamma), exp(delta) + 1, lbeta(exp(gamma), exp(delta) + 1)
+    )$lower)
+  }
+  expect_true(all(at(lw - eps) >= u - 1e-9 & at(lw + eps) <= u + 1e-9))
+})
+
+test_that("quantiles near 1 of a fit with an extreme delta are finite", {
+  skip_if_not_installed("betareg")
+  data("GasolineYield", package = "betareg", envir = environment())
+  fit <- suppressWarnings(
+    gkwreg(yield ~ batch + temp, GasolineYield, family = "gkw")
+  )
+  q <- predict(fit, type = "quantile", at = c(0.5, 0.99, 0.995, 0.9999))
+  expect_false(anyNA(q))
+  expect_true(all(apply(q, 1, diff) > 0))
+})
+
+test_that("beta and gamma tails keep their digits for tiny shapes", {
+  # log(1 + a) terms would round off a; first-order values are exact here
+  a <- c(1e-30, 1e-20, 1e-15)
+  euler <- -digamma(1)
+  g <- .log_gamma_tails(rep(-701, 3), a)
+  expect_equal(g$lower / a, rep(-701 + euler, 3), tolerance = 1e-12)
+  expect_equal(g$upper, log(a) + log(701 - euler), tolerance = 1e-12)
+  # b = 1: P(U <= exp(-W)) = exp(-a W)
+  b <- .log_beta_tails(rep(log(800), 3), a, rep(1, 3), lbeta(a, 1))
+  expect_equal(b$lower / a, rep(-800, 3), tolerance = 1e-12)
+  expect_equal(b$upper, log(a) + log(800), tolerance = 1e-12)
+})
+
+test_that("beta quantiles and far tails are right for unequal shapes", {
+  # References from quadrature with 45 to 700 digits; pbeta(log.p = TRUE)
+  # returns wrong values in these tails
+  tails <- function(lw, a, b) .log_beta_tails(lw, a, b, lbeta(a, b))
+  a <- c(39.542171727816914, 29.786398816176174)
+  b <- c(841685380045574.25, 1192330629474325.5)
+  expect_equal(
+    .log_w_beta_quantile(
+      c(-0.32551597905463386, -0.84348172671742261),
+      c(-1.2806905820246888, -0.56248747557052625), a, b, lbeta(a, b)
+    ),
+    c(3.4211609144868134, 3.4456738157809175),
+    tolerance = 1e-12
+  )
+  expect_equal(
+    tails(
+      c(2.1151168587603801, 3.2202575027416875, 3.427101121904641),
+      c(10.653076695395102, 39.071061572769359, 24.950575117529155),
+      c(2645460.6986008747, 53706994828754.438, 17776950559222144)
+    )$upper,
+    c(-615.31993230594055, -573.20423671044695, -652.85498258658037),
+    tolerance = 1e-11
+  )
+  expect_equal(
+    tails(
+      c(-22.89884510783909, -17.195100704266039),
+      c(6064953052611.9658, 27031048507.988571),
+      c(27.021678486445285, 33.686268119062248)
+    )$lower,
+    c(-579.8794589471076, -781.54509778533604),
+    tolerance = 1e-11
+  )
+  # Equal huge shapes: U is 1/2 in double precision
+  expect_equal(
+    .log_w_beta_quantile(
+      rep(log(0.3), 4), rep(log(0.7), 4), 10^c(20, 30, 110, 200),
+      10^c(20, 30, 110, 200), lbeta(10^c(20, 30, 110, 200), 10^c(20, 30, 110, 200))
+    ),
+    rep(log(log(2)), 4),
+    tolerance = 1e-9
+  )
+  # Invalid probabilities give NaN without a warning
+  lp <- rbind(c(0, 0, 0, 0, 0))[rep(1, 3), ]
+  expect_no_warning(q <- .gkw_dist_log("q", c(-0.1, 1.1, 0.5), lp))
+  expect_identical(is.nan(q), c(TRUE, TRUE, FALSE))
+  expect_no_warning(q <- .gkw_dist_log("q", c(0.1, 0, -1), lp, log.p = TRUE))
+  expect_identical(is.nan(q), c(TRUE, FALSE, FALSE))
+  # No warnings from pbeta() at ordinary shapes
+  expect_no_warning(
+    .gkw_dist_log("q", 0.23130895187146963,
+      rbind(c(0, 0, log(36.361798754590716), log(8495.6276226851714), 0))
+    )
+  )
+})
+
+test_that("alpha and lambda beyond exp(709) keep their product", {
+  # With beta = gamma = 1, delta = 0 and large alpha, F(y) = y^(alpha lambda)
+  lp <- rbind(c(1000, 0, 0, -Inf, -1000))
+  expect_equal(.gkw_dist_log("p", 0.5, lp), 0.5, tolerance = 1e-12)
+  expect_equal(.gkw_dist_log("q", 0.4, lp), 0.4, tolerance = 1e-12)
+  expect_equal(.gkw_dist_log("d", 0.5, lp), 1, tolerance = 1e-12)
+})

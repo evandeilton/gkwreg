@@ -781,28 +781,336 @@
 }
 
 
-#' Logarithm of a Small Beta Quantile
+#' Logarithm of phi(s phi(exp(lx))), where phi(x) = -log(1 - exp(-x))
 #'
-#' @param log_p Logarithm of the probability, below 1/2 in practice.
+#' @param lx Logarithm of the argument.
+#' @param ls Logarithm of the factor s, finite.
+#' @return \code{log(phi(s * phi(exp(lx))))}. The value is
+#'   x - log(s) for large x, which is x in double precision once x overflows.
+#' @noRd
+.log_phi_scaled <- function(lx, ls) {
+  ifelse(!is.na(lx) & lx > 700, lx, .log_phi_log(ls + .log_phi_log(lx)))
+}
+
+
+#' Logarithm of 1 - exp(a)
+#'
+#' @param a Numeric vector, at most 0.
+#' @return \code{log(1 - exp(a))} without cancellation.
+#' @noRd
+.log1mexp <- function(a) {
+  ifelse(a > -log(2), log(-expm1(a)), log1p(-exp(a)))
+}
+
+
+#' Logarithm of Gamma(1 + a)
+#'
+#' @param a Numeric vector, at least 0.
+#' @return \code{lgamma(1 + a)}; for a below 1e-6, where 1 + a rounds off the
+#'   digits of a, its expansion at a = 0 to second order.
+#' @noRd
+.lgamma1p <- function(a) {
+  ifelse(a < 1e-6, a * digamma(1) + a^2 / 2 * trigamma(1), lgamma(1 + a))
+}
+
+
+#' Log Tails of a Gamma Variable from the Log of the Argument
+#'
+#' @param lz Logarithm of the argument.
+#' @param shape Shape of the gamma distribution (unit rate).
+#' @return List with \code{lower} and \code{upper}, log P(G <= z) and
+#'   log P(G > z); below z = 1e-304 the leading term z^shape /
+#'   Gamma(shape + 1) is used, since z underflows.
+#' @noRd
+.log_gamma_tails <- function(lz, shape) {
+  z <- exp(lz)
+  lower <- stats::pgamma(z, shape, log.p = TRUE)
+  upper <- stats::pgamma(z, shape, lower.tail = FALSE, log.p = TRUE)
+  deep <- !is.na(lz) & lz < -700
+  lower[deep] <- shape[deep] * lz[deep] - .lgamma1p(shape[deep])
+  upper[deep] <- .log1mexp(lower[deep])
+  list(lower = lower, upper = upper)
+}
+
+
+#' Logarithm of a B(a, b)
+#'
 #' @param a,b Shapes of the beta distribution.
 #' @param lbeta_ab \code{lbeta(a, b)}.
-#' @return \code{log(qbeta(exp(log_p), a, b))}, finite where the quantile
-#'   underflows. Starts from the leading term of I(u; a, b) = u^a /
-#'   (a B(a, b)) and takes Newton steps on log I as a function of log u.
+#' @return \code{log(a) + lbeta(a, b)}; for a below 1e-6, where the two terms
+#'   cancel, its expansion at a = 0 to second order.
 #' @noRd
-.log_beta_quantile <- function(log_p, a, b, lbeta_ab) {
-  t <- (log_p + log(a) + lbeta_ab) / a
-  for (i in 1:8) {
-    u <- exp(t)
-    # Below 1e-300 the leading term is exact to double precision
-    step <- !is.na(u) & u > 1e-300
-    if (!any(step)) break
-    log_i <- stats::pbeta(u[step], a[step], b[step], log.p = TRUE)
-    slope <- exp(stats::dbeta(u[step], a[step], b[step], log = TRUE) +
-      t[step] - log_i)
-    t[step] <- t[step] - (log_i - log_p[step]) / slope
+.log_a_beta <- function(a, b, lbeta_ab) {
+  out <- log(a) + lbeta_ab
+  i <- which(a < 1e-6)
+  out[i] <- a[i] * (digamma(1) - digamma(b[i])) +
+    a[i]^2 / 2 * (trigamma(1) - trigamma(b[i]))
+  out
+}
+
+
+#' Log of the Continued Fraction of a Beta Tail
+#'
+#' @param a,b Shapes of the beta distribution, a at least 1.
+#' @param x,y The point and its complement 1 - x, with x below the mean.
+#' @return \code{log(r)} such that P(X <= x) = x^a y^b r / B(a, b), from the
+#'   continued fraction of Didonato and Morris (1992). It converges in few
+#'   steps far below the mean; \code{NA} where it did not converge.
+#' @noRd
+.log_beta_fraction <- function(a, b, x, y) {
+  n <- length(x)
+  out <- rep(NA_real_, n)
+  lambda <- ifelse(x < y, a - (a + b) * x, (a + b) * y - b)
+  cc <- 1 + lambda
+  c1 <- 1 + 1 / a
+  p <- rep(1, n)
+  s <- a + 1
+  an <- rep(0, n)
+  bn <- rep(1, n)
+  an1 <- rep(1, n)
+  bn1 <- cc / c1
+  r <- c1 / cc
+  act <- seq_len(n)
+  for (k in 1:2000) {
+    if (!length(act)) break
+    ai <- a[act]
+    tk <- k / ai
+    w <- k * (b[act] - k) * x[act]
+    e <- ai / s[act]
+    alpha <- p[act] * (p[act] + b[act] / ai) * e^2 * w * x[act]
+    e <- (tk + 1) / (c1[act] + 2 * tk)
+    beta <- k + w / s[act] + e * (cc[act] + k * (y[act] + 1))
+    p[act] <- tk + 1
+    s[act] <- s[act] + 2
+    u <- alpha * an[act] + beta * an1[act]
+    v <- alpha * bn[act] + beta * bn1[act]
+    r_new <- u / v
+    done <- is.na(r_new) | abs(r_new - r[act]) <= 1e-15 * abs(r_new)
+    # Rescaled so that the last denominator is 1
+    an[act] <- an1[act] / v
+    bn[act] <- bn1[act] / v
+    an1[act] <- r_new
+    bn1[act] <- 1
+    r[act] <- r_new
+    out[act[done]] <- r_new[done]
+    act <- act[!done]
   }
-  t
+  log(out)
+}
+
+
+#' Log of a Beta Tail Far below the Mean
+#'
+#' @param a,b Shapes of the beta distribution of X.
+#' @param lx,ly Logarithms of the point x and of 1 - x.
+#' @param lbeta_ab \code{lbeta(a, b)}.
+#' @return log P(X <= exp(lx)), also where exp(lx) underflows.
+#' @noRd
+.log_beta_far_tail <- function(a, b, lx, ly, lbeta_ab) {
+  x <- exp(lx)
+  y <- exp(ly)
+  # x^a / (a B(a, b)) where the remaining factors are 1 in double precision
+  out <- a * lx - .log_a_beta(a, b, lbeta_ab)
+  i <- which(x > 1e-300 & y > 1e-300 & a >= 1)
+  if (length(i)) {
+    # dbeta() at the smaller of x and y keeps the digits of both
+    log_density <- ifelse(x[i] <= y[i],
+      stats::dbeta(x[i], a[i], b[i], log = TRUE),
+      stats::dbeta(y[i], b[i], a[i], log = TRUE)
+    )
+    out[i] <- log_density + lx[i] + ly[i] +
+      .log_beta_fraction(a[i], b[i], x[i], y[i])
+  }
+  out
+}
+
+
+#' Chernoff Exponent of a Beta Tail
+#'
+#' With m = a / (a + b), the mean, returns a log(u / m) +
+#' b log((1 - u) / (1 - m)), which bounds the log tail on the side of the
+#' mean where u lies.
+#'
+#' @param w,lu,lv W = -log u, log u and log(1 - u).
+#' @param a,b Shapes of the beta distribution.
+#' @return Numeric vector, at most 0 up to rounding.
+#' @noRd
+.beta_exponent <- function(w, lu, lv, a, b) {
+  out <- a * (lu + log1p(b / a)) + b * (lv + log1p(a / b))
+  # Near the mean the two terms cancel to second order. With d = log(u / m)
+  # and h = (1 - u) / (1 - m) - 1, the sum is -a (exp(d) - 1 - d) +
+  # b (log(1 + h) - h), both by their series
+  d <- log1p(b / a) - w
+  h <- -(a / b) * expm1(d)
+  i <- which(abs(d) < 0.01 & abs(h) < 0.01)
+  if (length(i)) {
+    d <- d[i]
+    h <- h[i]
+    ex <- 0
+    lg <- 0
+    for (k in 10:2) {
+      ex <- (1 + ex) * d / k
+      lg <- (-1)^(k - 1) / k + h * lg
+    }
+    # ex = (exp(d) - 1 - d) / d, lg = (log(1 + h) - h) / h^2
+    out[i] <- -a[i] * d * ex + b[i] * h^2 * lg
+  }
+  out
+}
+
+
+#' Log Tails of a Beta Variable at exp(-W)
+#'
+#' For U with a beta distribution of shapes a and b, returns log P(U <= u)
+#' and log P(U > u) at u = exp(-W), given log W:
+#' \itemize{
+#'   \item one shape at least 1e9 times the other (and 1): the gamma limits
+#'     -(b + (a - 1)/2) log(1 - U) ~ Gamma(a) and
+#'     (a + (b - 1)/2) W ~ Gamma(b);
+#'   \item tails below exp(-300) and points that underflow:
+#'     \code{.log_beta_far_tail()}, since \code{pbeta(log.p = TRUE)} may
+#'     return wrong values there;
+#'   \item both shapes above 1e18: the normal limit of the signed root of the
+#'     deviance;
+#'   \item otherwise \code{pbeta()} at the smaller of u and 1 - u.
+#' }
+#'
+#' @param lw Logarithm of W; any value in [-Inf, Inf].
+#' @param a,b Shapes of the beta distribution, finite and positive.
+#' @param lbeta_ab \code{lbeta(a, b)}.
+#' @return List with \code{lower} and \code{upper}, the log tails.
+#' @noRd
+.log_beta_tails <- function(lw, a, b, lbeta_ab) {
+  n <- length(lw)
+  lower <- upper <- rep(NA_real_, n)
+  big_b <- b >= 1e9 * pmax(a, 1)
+  big_a <- !big_b & a >= 1e9 * pmax(b, 1)
+  i <- which(big_b)
+  if (length(i)) {
+    # -log(1 - u) = phi(W)
+    tl <- .log_gamma_tails(
+      log(b[i] + (a[i] - 1) / 2) + .log_phi_log(lw[i]), a[i]
+    )
+    lower[i] <- tl$lower
+    upper[i] <- tl$upper
+  }
+  i <- which(big_a)
+  if (length(i)) {
+    tl <- .log_gamma_tails(log(a[i] + (b[i] - 1) / 2) + lw[i], b[i])
+    upper[i] <- tl$lower
+    lower[i] <- tl$upper
+  }
+  i <- which(!big_b & !big_a & !is.na(lw))
+  if (!length(i)) {
+    return(list(lower = lower, upper = upper))
+  }
+
+  a <- a[i]
+  b <- b[i]
+  lbeta_ab <- lbeta_ab[i]
+  w <- exp(lw[i])
+  # log u and log(1 - u); 1 - u = W to double precision for a small W
+  lu <- -w
+  lv <- ifelse(w < 1e-300, lw[i], log(-expm1(-w)))
+  lv[w > log(2)] <- log1p(-exp(-w[w > log(2)]))
+  below <- w > log1p(b / a)
+  bound <- .beta_exponent(w, lu, lv, a, b)
+  normal <- pmin(a, b) > 1e18
+  far <- !normal &
+    (bound < -300 | (below & w > 700) | (!below & lv < log(1e-300)))
+  low <- up <- rep(NA_real_, length(i))
+  j <- which(far & below)
+  low[j] <- .log_beta_far_tail(a[j], b[j], lu[j], lv[j], lbeta_ab[j])
+  up[j] <- .log1mexp(low[j])
+  j <- which(far & !below)
+  up[j] <- .log_beta_far_tail(b[j], a[j], lv[j], lu[j], lbeta_ab[j])
+  low[j] <- .log1mexp(up[j])
+
+  j <- which(normal)
+  z <- ifelse(below[j], -1, 1) * sqrt(2 * pmax(-bound[j], 0))
+  low[j] <- stats::pnorm(z, log.p = TRUE)
+  up[j] <- stats::pnorm(z, lower.tail = FALSE, log.p = TRUE)
+
+  j <- which(!far & !normal & w >= log(2))
+  u <- exp(lu[j])
+  low[j] <- stats::pbeta(u, a[j], b[j], log.p = TRUE)
+  up[j] <- stats::pbeta(u, a[j], b[j], lower.tail = FALSE, log.p = TRUE)
+  j <- which(!far & !normal & w < log(2))
+  v <- exp(lv[j])
+  low[j] <- stats::pbeta(v, b[j], a[j], lower.tail = FALSE, log.p = TRUE)
+  up[j] <- stats::pbeta(v, b[j], a[j], log.p = TRUE)
+
+  lower[i] <- low
+  upper[i] <- up
+  list(lower = lower, upper = upper)
+}
+
+
+#' Logarithm of -log of a Beta Quantile
+#'
+#' Solves log P(U <= exp(-W)) = log p, or log P(U > exp(-W)) = log(1 - p)
+#' when p > 1/2, for log W on the tails of \code{.log_beta_tails()}, by
+#' regula falsi (Illinois variant) alternated with bisection, so that the
+#' bracket at least halves every two steps.
+#'
+#' @param lp_lower,lp_upper Logarithms of p and 1 - p.
+#' @param a,b Shapes of the beta distribution of U.
+#' @param lbeta_ab \code{lbeta(a, b)}.
+#' @return log W; -Inf or Inf where W is outside [e^-800, e^800].
+#' @noRd
+.log_w_beta_quantile <- function(lp_lower, lp_upper, a, b, lbeta_ab) {
+  n <- length(lp_lower)
+  use_lower <- lp_lower <= lp_upper
+  target <- ifelse(use_lower, lp_lower, lp_upper)
+  # f increases with log W in both cases
+  f <- function(t, i) {
+    tl <- .log_beta_tails(t, a[i], b[i], lbeta_ab[i])
+    ifelse(use_lower[i], target[i] - tl$lower, tl$upper - target[i])
+  }
+  lo <- rep(-800, n)
+  hi <- rep(800, n)
+  flo <- f(lo, seq_len(n))
+  fhi <- f(hi, seq_len(n))
+  out <- rep(NA_real_, n)
+  out[flo >= 0] <- -Inf
+  out[fhi <= 0] <- Inf
+  act <- which(is.na(out) & !is.na(flo) & !is.na(fhi))
+  side <- integer(n)
+  for (k in 1:300) {
+    if (!length(act)) break
+    l <- lo[act]
+    h <- hi[act]
+    fl <- flo[act]
+    fh <- fhi[act]
+    # False position on odd steps where both ends are finite, else bisection
+    c <- if (k %% 2L == 1L) {
+      ifelse(is.finite(fl) & is.finite(fh), h - fh * (h - l) / (fh - fl),
+        (l + h) / 2
+      )
+    } else {
+      (l + h) / 2
+    }
+    c <- ifelse(c > l & c < h, c, (l + h) / 2)
+    fc <- f(c, act)
+    done <- is.na(fc) | fc == 0 |
+      (h - l) <= 4 * .Machine$double.eps * pmax(1, abs(c))
+    out[act[done]] <- ifelse(is.na(fc[done]), NA_real_, c[done])
+    up <- !done & fc > 0
+    dn <- !done & fc < 0
+    # Illinois step: halve the value kept at the same end twice in a row
+    hi[act[up]] <- c[up]
+    fhi[act[up]] <- fc[up]
+    flo[act[up]] <- ifelse(side[act[up]] == 1L, flo[act[up]] / 2, flo[act[up]])
+    side[act[up]] <- 1L
+    lo[act[dn]] <- c[dn]
+    flo[act[dn]] <- fc[dn]
+    fhi[act[dn]] <- ifelse(side[act[dn]] == -1L, fhi[act[dn]] / 2, fhi[act[dn]])
+    side[act[dn]] <- -1L
+    act <- act[!done]
+  }
+  # Rows still open after 300 steps take the middle of the bracket
+  out[act] <- (lo[act] + hi[act]) / 2
+  out
 }
 
 
@@ -832,29 +1140,31 @@
   lbeta_gd <- lbeta(gamma, delta + 1)
 
   if (kind == "q") {
-    p <- if (log.p) exp(x) else x
-    if (!lower.tail) p <- 1 - p
-    p[!is.na(p) & (p < 0 | p > 1)] <- NA_real_
-    # exp(-W) is the beta quantile; W is taken from the nearer end
-    upper <- suppressWarnings(
-      stats::qbeta(p, delta + 1, gamma, lower.tail = FALSE)
-    )
-    lower <- suppressWarnings(stats::qbeta(p, gamma, delta + 1))
-    w <- ifelse(upper < 0.5, -log1p(-upper), -log(lower))
-    # qbeta() underflows or loses digits for small gamma: solve
-    # log I(u; gamma, delta + 1) = log p for log u instead
-    deep <- !is.na(w) & upper >= 0.5 & !(lower > 1e-280) & p > 0
-    if (any(deep)) {
-      w[deep] <- -.log_beta_quantile(
-        log(p[deep]), gamma[deep], delta[deep] + 1, lbeta_gd[deep]
+    # Log probabilities of both tails, kept exact for p near 0 or 1
+    bad <- !is.na(x) & (if (log.p) x > 0 else x < 0 | x > 1)
+    x_ok <- replace(x, bad, NA)
+    lp <- if (log.p) x_ok else log(x_ok)
+    lq <- if (log.p) .log1mexp(x_ok) else log1p(-x_ok)
+    if (!lower.tail) {
+      tmp <- lp
+      lp <- lq
+      lq <- tmp
+    }
+    # exp(-W) is the beta quantile with shapes gamma and delta + 1
+    lw <- rep(NA_real_, length(x))
+    solve <- !is.na(x) & !bad & is.finite(lp) & is.finite(lq)
+    if (any(solve)) {
+      lw[solve] <- .log_w_beta_quantile(
+        lp[solve], lq[solve], gamma[solve], delta[solve] + 1,
+        lbeta_gd[solve]
       )
     }
     # V = W / lambda, B = phi(V), A = B / beta, x = phi(A), T = x / alpha
-    lx <- .log_phi_log(.log_phi_log(log(w) - ll) - lb)
+    lx <- .log_phi_scaled(lw - ll, -lb)
     y <- exp(-exp(lx - la))
-    y[!is.na(p) & p == 0] <- 0
-    y[!is.na(p) & p == 1] <- 1
-    y[!is.na(x) & is.na(p)] <- NaN
+    y[!is.na(x) & !bad & lp == -Inf] <- 0
+    y[!is.na(x) & !bad & lq == -Inf] <- 1
+    y[bad] <- NaN
     return(y)
   }
 
@@ -864,36 +1174,14 @@
   lx <- la + log(t)
   lA <- .log_phi_log(lx)
   lB <- lb + lA
-  lW <- ll + .log_phi_log(lB)
+  lW <- ll + .log_phi_scaled(lx, lb)
   w <- exp(lW)
 
   if (kind == "p") {
-    # F = P(U <= u) with u = exp(-W). Both tails come from u when u < 1/2
-    # and from 1 - u = -expm1(-W) otherwise, so that neither loses digits;
-    # leading terms of the beta tails where u or 1 - u underflows
-    near_zero <- w > log(2)
-    u <- exp(-w)
-    v <- -expm1(-w)
-    log_lower <- ifelse(near_zero,
-      ifelse(w > 700,
-        -gamma * w - log(gamma) - lbeta_gd,
-        stats::pbeta(u, gamma, delta + 1, log.p = TRUE)
-      ),
-      stats::pbeta(v, delta + 1, gamma, lower.tail = FALSE, log.p = TRUE)
-    )
-    # Where u is subnormal or 0, log(1 - F) comes from log F
-    log_upper <- ifelse(near_zero,
-      ifelse(w > 700,
-        ifelse(log_lower > -log(2),
-          log(-expm1(log_lower)), log1p(-exp(log_lower))
-        ),
-        stats::pbeta(u, gamma, delta + 1, lower.tail = FALSE, log.p = TRUE)
-      ),
-      ifelse(lW < -700,
-        (delta + 1) * lW - log(delta + 1) - lbeta_gd,
-        stats::pbeta(v, delta + 1, gamma, log.p = TRUE)
-      )
-    )
+    # F = P(U <= u) with U beta with shapes gamma and delta + 1, u = exp(-W)
+    tails <- .log_beta_tails(lW, gamma, delta + 1, lbeta_gd)
+    log_lower <- tails$lower
+    log_upper <- tails$upper
     out <- if (lower.tail) log_lower else log_upper
     out[!is.na(x) & x <= 0] <- if (lower.tail) -Inf else 0
     out[!is.na(x) & x >= 1] <- if (lower.tail) 0 else -Inf
