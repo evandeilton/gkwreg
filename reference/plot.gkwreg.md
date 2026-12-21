@@ -131,13 +131,14 @@ instead, invisibly, a list with
 
 - `data`:
 
-  A data frame with one row per observation and the columns `index`, `y`
-  (observed response), `fitted` (fitted mean) and `resid` (residual);
-  `linpred` (linear predictor of the first modeled parameter) when the
-  fit stores its model frame or design matrices; and, when panel 3 is
-  requested, `hn_quantile` (half-normal quantile at the rank of the
-  absolute residual), `hn_lower`, `hn_median` and `hn_upper` (envelope
-  and median at that rank).
+  A data frame with one row per observation with positive weight and the
+  columns `index` (row number in the fit), `y` (observed response),
+  `fitted` (fitted mean) and `resid` (residual); `linpred` (linear
+  predictor of the first modeled parameter) when the fit stores its
+  model frame or design matrices; and, when panel 3 is requested,
+  `hn_quantile` (half-normal quantile at the rank of the absolute
+  residual), `hn_lower`, `hn_median` and `hn_upper` (envelope and median
+  at that rank).
 
 - `type`:
 
@@ -156,6 +157,8 @@ instead, invisibly, a list with
 The residuals are `residuals(x, type = type)` and the fitted means are
 `fitted(x)`. Observations without a finite residual are left out of the
 panels, with a warning; the call is an error when no residual is finite.
+Observations with zero weight are left out of every panel; the others
+count once each, whatever their weight.
 
 **Panel 1** shows the residuals against the observation index, with a
 horizontal line at zero and a

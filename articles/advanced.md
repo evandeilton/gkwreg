@@ -548,6 +548,5 @@ head(predict(gas, newdata = gasoline), 4)
 - The response must lie strictly between 0 and 1. Data with many exact
   zeros or ones need a model for them.
 - Observations are treated as independent. There are no random effects.
-- There is no argument for observation weights, and
-  [`offset()`](https://rdrr.io/r/stats/offset.html) terms in the formula
+- [`offset()`](https://rdrr.io/r/stats/offset.html) terms in the formula
   are an error.

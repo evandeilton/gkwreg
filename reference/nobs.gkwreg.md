@@ -1,7 +1,7 @@
 # Number of observations of a generalized Kumaraswamy regression model
 
 Returns the number of observations used in the fit of a `"gkwreg"`
-model.
+model: with case weights, those with positive weight.
 
 ## Usage
 

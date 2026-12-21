@@ -16,6 +16,7 @@ gkwreg(
   link_scale = NULL,
   subset,
   na.action,
+  weights,
   contrasts = NULL,
   control = gkw_control(),
   model = TRUE,
@@ -78,6 +79,14 @@ gkwreg(
   [`na.exclude`](https://rdrr.io/r/stats/na.fail.html) drops the same
   rows as [`na.omit`](https://rdrr.io/r/stats/na.fail.html); fitted
   values and residuals are not padded with `NA`.
+
+- weights:
+
+  An optional vector of non-negative case weights, evaluated in `data`
+  like the variables of `formula`. Observation \\i\\ contributes \\w_i
+  \log f(y_i)\\ to the log-likelihood. Observations with zero weight are
+  not used in the fit but have fitted values and residuals. Without
+  `weights`, every observation has weight 1. See ‘Details’.
 
 - contrasts:
 
@@ -142,7 +151,8 @@ An object of class `"gkwreg"`: a list with components
 - `fitted_parameters`:
 
   Named list with the mean over the observations of each of the five
-  distribution parameters.
+  distribution parameters, weighted and over the observations with
+  positive weight when `weights` is given.
 
 - `parameter_vectors`:
 
@@ -169,7 +179,7 @@ An object of class `"gkwreg"`: a list with components
 
 - `loglik`:
 
-  Maximized log-likelihood.
+  Maximized log-likelihood, weighted when `weights` is given.
 
 - `aic`, `bic`:
 
@@ -186,7 +196,7 @@ An object of class `"gkwreg"`: a list with components
 
 - `nobs`:
 
-  Number of observations used in the fit.
+  Number of observations used in the fit: those with positive weight.
 
 - `npar`:
 
@@ -238,7 +248,9 @@ An object of class `"gkwreg"`: a list with components
 - `rmse`:
 
   Root mean squared error of the response residuals. This, `efron_r2`
-  and `mean_absolute_error` are `NA` when a fitted mean is `NA`.
+  and `mean_absolute_error` are `NA` when a fitted mean is `NA`. With
+  `weights`, the three are weighted and use the observations with
+  positive weight.
 
 - `efron_r2`:
 
@@ -271,7 +283,14 @@ An object of class `"gkwreg"`: a list with components
 - `tmb_object`:
 
   The object returned by
-  [`MakeADFun`](https://rdrr.io/pkg/TMB/man/MakeADFun.html).
+  [`MakeADFun`](https://rdrr.io/pkg/TMB/man/MakeADFun.html). With
+  `weights`, its negative log-likelihood is that of the observations
+  with positive weight, with the weights divided by their mean.
+
+- `weights`:
+
+  The weights as a double vector, one per observation, if `weights` is
+  supplied.
 
 - `y`:
 
@@ -305,7 +324,8 @@ The class has methods for
 [`terms`](https://evandeilton.github.io/gkwreg/reference/terms.gkwreg.md),
 [`model.frame`](https://evandeilton.github.io/gkwreg/reference/model.frame.gkwreg.md),
 [`model.matrix`](https://evandeilton.github.io/gkwreg/reference/model.matrix.gkwreg.md),
-[`family`](https://evandeilton.github.io/gkwreg/reference/family.gkwreg.md)
+[`family`](https://evandeilton.github.io/gkwreg/reference/family.gkwreg.md),
+[`weights`](https://evandeilton.github.io/gkwreg/reference/weights.gkwreg.md)
 and
 [`getCall`](https://evandeilton.github.io/gkwreg/reference/getCall.gkwreg.md).
 
@@ -415,6 +435,30 @@ the values that the nested family fixes, and `control` has no `start`
 and a `maxit` of at least 150. The optimizer can still fail next to a
 limit of the parameter space, and a solution found this way need not be
 the global maximum.
+
+### Weights
+
+The weights are case (frequency) weights: the fit maximizes \\\sum_i w_i
+\log f(y_i)\\, so an integer weight \\m\\ gives the estimates,
+log-likelihood and standard errors of the data with that observation
+repeated \\m\\ times. Non-integer weights are accepted and read the same
+way. Multiplying all weights by a constant does not change the
+estimates; it multiplies the log-likelihood by the constant and divides
+`vcov` by it. Missing weights follow `na.action`; negative or infinite
+weights are errors.
+
+Observations with zero weight are left out of the fit, and the design
+matrices must have full column rank on the other observations. They keep
+fitted values, predictions and residuals, which are then out-of-sample
+values. [`nobs()`](https://rdrr.io/r/stats/nobs.html) counts the
+observations with positive weight, as in
+[`glm`](https://rdrr.io/r/stats/glm.html) and `betareg`; `df.residual`
+and [`BIC()`](https://rdrr.io/r/stats/AIC.html) use that count, so they
+differ from those of the data with repeated observations. Residuals are
+not multiplied by the weights.
+
+The standard errors are those of case weights. They are not valid for
+sampling (survey) weights, which need a sandwich estimator.
 
 ### Warnings
 

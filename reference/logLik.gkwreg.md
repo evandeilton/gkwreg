@@ -24,14 +24,15 @@ logLik(object, ...)
 
 An object of class `"logLik"`: the log-likelihood with the attributes
 `df`, the number of estimated coefficients, and `nobs`, the number of
-observations.
+observations with positive weight.
 
 ## Details
 
 The log-likelihood is \\\ell = \sum\_{i=1}^n \log f(y_i; \alpha_i,
 \beta_i, \gamma_i, \delta_i, \lambda_i)\\, with \\f\\ the density given
 in [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
-at the estimated coefficients.
+at the estimated coefficients. With case weights \\w_i\\, each term is
+multiplied by \\w_i\\.
 
 ## See also
 

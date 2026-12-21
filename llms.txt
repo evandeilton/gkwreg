@@ -229,7 +229,7 @@ Likelihood, information criteria and tests of nested models.
 
 ## Model components
 
-Formula, family, model frame and refitting.
+Formula, family, model frame, weights and refitting.
 
 - [`formula(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/formula.gkwreg.md)
   : Formula of a generalized Kumaraswamy regression model
@@ -243,6 +243,8 @@ Formula, family, model frame and refitting.
   : Family of a generalized Kumaraswamy regression model
 - [`getCall(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/getCall.gkwreg.md)
   : Call of a generalized Kumaraswamy regression model
+- [`weights(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/weights.gkwreg.md)
+  : Case weights of a generalized Kumaraswamy regression model
 - [`update(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/update.gkwreg.md)
   : Update and refit a generalized Kumaraswamy regression model
 

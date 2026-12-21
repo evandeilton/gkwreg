@@ -35,6 +35,11 @@ changes”.
   builds one model frame for all formula parts, so `subset`,
   `na.action`, transformed responses such as `I(a / b)` and `.` work as
   in other modeling functions.
+- [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
+  has a `weights` argument for case weights. Rows with zero weight are
+  left out of the fit but get fitted values and residuals.
+  [`weights()`](https://rdrr.io/r/stats/weights.html) returns the
+  weights.
 
 ### Fit status
 
@@ -97,8 +102,12 @@ changes”.
   estimates, [`logLik()`](https://rdrr.io/r/stats/logLik.html) and
   [`AIC()`](https://rdrr.io/r/stats/AIC.html) change for `gkw`.
 - [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
-  has no `weights`, `offset` or `...` arguments; an
+  has no `offset` or `...` arguments; an
   [`offset()`](https://rdrr.io/r/stats/offset.html) term is an error.
+- `weights` gives case weights; in 2.x it was accepted and ignored. It
+  now comes after `na.action` in the arguments of
+  [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md),
+  not after `subset`.
 - [`gkw_control()`](https://evandeilton.github.io/gkwreg/reference/gkw_control.md)
   has the arguments `method` (`"nlminb"` or `"BFGS"`), `start`,
   `hessian`, `maxit`, `reltol` (default `1e-10`), `trace` and `silent`.

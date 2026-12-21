@@ -59,6 +59,8 @@
 <li>Standard errors use the Hessian from automatic differentiation; <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> is exactly symmetric.</li>
 <li>
 <code><a href="../reference/gkwreg.html">gkwreg()</a></code> builds one model frame for all formula parts, so <code>subset</code>, <code>na.action</code>, transformed responses such as <code>I(a / b)</code> and <code>.</code> work as in other modeling functions.</li>
+<li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> has a <code>weights</code> argument for case weights. Rows with zero weight are left out of the fit but get fitted values and residuals. <code><a href="https://rdrr.io/r/stats/weights.html" class="external-link">weights()</a></code> returns the weights.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="fit-status-3-0-0">Fit status<a class="anchor" aria-label="anchor" href="#fit-status-3-0-0"></a></h3>
@@ -94,7 +96,9 @@
 <li>The links are <code>"log"</code>, <code>"logit"</code>, <code>"probit"</code>, <code>"cauchy"</code> and <code>"cloglog"</code>. <code>"identity"</code>, <code>"sqrt"</code>, <code>"inverse"</code> and <code>"inverse-square"</code> are removed. <code>link_scale</code> applies to bounded links only.</li>
 <li>Fitted means change for <code>ekw</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code> and <code>gkw</code>, and estimates, <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code> and <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code> change for <code>gkw</code>.</li>
 <li>
-<code><a href="../reference/gkwreg.html">gkwreg()</a></code> has no <code>weights</code>, <code>offset</code> or <code>...</code> arguments; an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> term is an error.</li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> has no <code>offset</code> or <code>...</code> arguments; an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> term is an error.</li>
+<li>
+<code>weights</code> gives case weights; in 2.x it was accepted and ignored. It now comes after <code>na.action</code> in the arguments of <code><a href="../reference/gkwreg.html">gkwreg()</a></code>, not after <code>subset</code>.</li>
 <li>
 <code><a href="../reference/gkw_control.html">gkw_control()</a></code> has the arguments <code>method</code> (<code>"nlminb"</code> or <code>"BFGS"</code>), <code>start</code>, <code>hessian</code>, <code>maxit</code>, <code>reltol</code> (default <code>1e-10</code>), <code>trace</code> and <code>silent</code>.</li>
 <li>Errors replace silent results for a response outside (0, 1), a rank-deficient design, more formula parts than the family models, and invalid starting values.</li>

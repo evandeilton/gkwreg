@@ -64,6 +64,7 @@ own linear predictor and link function.</p>
 <span>  link_scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">subset</span>,</span>
 <span>  <span class="va">na.action</span>,</span>
+<span>  <span class="va">weights</span>,</span>
 <span>  contrasts <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="gkw_control.html">gkw_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  model <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -131,6 +132,15 @@ any formula part. Default <code>getOption("na.action")</code>.
 with <code>NA</code>.</p></dd>
 
 
+<dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
+<dd><p>An optional vector of non-negative case weights, evaluated
+in <code>data</code> like the variables of <code>formula</code>. Observation
+\(i\) contributes \(w_i \log f(y_i)\) to the log-likelihood.
+Observations with zero weight are not used in the fit but have fitted
+values and residuals. Without <code>weights</code>, every observation has
+weight 1. See ‘Details’.</p></dd>
+
+
 <dt id="arg-contrasts">contrasts<a class="anchor" aria-label="anchor" href="#arg-contrasts"></a></dt>
 <dd><p>Optional named list of contrasts for the factors of the
 model, as the <code>contrasts.arg</code> argument of
@@ -184,7 +194,9 @@ warning, where the mean cannot be computed.</p></dd>
 
 <dt><code>fitted_parameters</code></dt>
 <dd><p>Named list with the mean over the
-observations of each of the five distribution parameters.</p></dd>
+observations of each of the five distribution parameters, weighted
+and over the observations with positive weight when <code>weights</code>
+is given.</p></dd>
 
 <dt><code>parameter_vectors</code></dt>
 <dd><p>Named list with the per-observation
@@ -208,7 +220,8 @@ the formula parts.</p></dd>
 the family fixes.</p></dd>
 
 <dt><code>loglik</code></dt>
-<dd><p>Maximized log-likelihood.</p></dd>
+<dd><p>Maximized log-likelihood, weighted when
+<code>weights</code> is given.</p></dd>
 
 <dt><code>aic</code>, <code>bic</code></dt>
 <dd><p>Information criteria,
@@ -221,7 +234,8 @@ the family fixes.</p></dd>
 <dd><p><code>nobs - npar</code>.</p></dd>
 
 <dt><code>nobs</code></dt>
-<dd><p>Number of observations used in the fit.</p></dd>
+<dd><p>Number of observations used in the fit: those with
+positive weight.</p></dd>
 
 <dt><code>npar</code></dt>
 <dd><p>Number of estimated coefficients.</p></dd>
@@ -270,7 +284,8 @@ objective function and gradient evaluations in that run
 <dt><code>rmse</code></dt>
 <dd><p>Root mean squared error of the response residuals.
 This, <code>efron_r2</code> and <code>mean_absolute_error</code> are <code>NA</code>
-when a fitted mean is <code>NA</code>.</p></dd>
+when a fitted mean is <code>NA</code>. With <code>weights</code>, the three are
+weighted and use the observations with positive weight.</p></dd>
 
 <dt><code>efron_r2</code></dt>
 <dd><p>Efron's pseudo R-squared, one minus the ratio of
@@ -296,7 +311,13 @@ contrasts of the factors in its formula part.</p></dd>
 
 <dt><code>tmb_object</code></dt>
 <dd><p>The object returned by
-<code><a href="https://rdrr.io/pkg/TMB/man/MakeADFun.html" class="external-link">MakeADFun</a></code>.</p></dd>
+<code><a href="https://rdrr.io/pkg/TMB/man/MakeADFun.html" class="external-link">MakeADFun</a></code>. With <code>weights</code>, its negative
+log-likelihood is that of the observations with positive weight, with
+the weights divided by their mean.</p></dd>
+
+<dt><code>weights</code></dt>
+<dd><p>The weights as a double vector, one per
+observation, if <code>weights</code> is supplied.</p></dd>
 
 <dt><code>y</code></dt>
 <dd><p>The response, if <code>y = TRUE</code>.</p></dd>
@@ -319,7 +340,8 @@ contrasts of the factors in its formula part.</p></dd>
 <code><a href="formula.gkwreg.html">formula</a></code>, <code><a href="terms.gkwreg.html">terms</a></code>,
 <code><a href="model.frame.gkwreg.html">model.frame</a></code>,
 <code><a href="model.matrix.gkwreg.html">model.matrix</a></code>,
-<code><a href="family.gkwreg.html">family</a></code> and
+<code><a href="family.gkwreg.html">family</a></code>,
+<code><a href="weights.gkwreg.html">weights</a></code> and
 <code><a href="getCall.gkwreg.html">getCall</a></code>.</p>
     </div>
     <div class="section level2">
@@ -404,6 +426,27 @@ the nested family fixes, and <code>control</code> has no <code>start</code> and 
 <code>maxit</code> of at least 150. The optimizer can still fail next to a limit
 of the parameter space, and a solution found this way need not be the global
 maximum.</p>
+</div>
+
+<div class="section">
+<h3 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a></h3>
+<p>The weights are case (frequency) weights: the fit maximizes
+\(\sum_i w_i \log f(y_i)\), so an integer weight \(m\) gives the
+estimates, log-likelihood and standard errors of the data with that
+observation repeated \(m\) times. Non-integer weights are accepted and
+read the same way. Multiplying all weights by a constant does not change
+the estimates; it multiplies the log-likelihood by the constant and divides
+<code>vcov</code> by it. Missing weights follow <code>na.action</code>; negative or
+infinite weights are errors.</p>
+<p>Observations with zero weight are left out of the fit, and the design
+matrices must have full column rank on the other observations. They keep
+fitted values, predictions and residuals, which are then out-of-sample
+values. <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code> counts the observations with positive weight, as in
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></code> and <code>betareg</code>; <code>df.residual</code> and
+<code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code> use that count, so they differ from those of the data with
+repeated observations. Residuals are not multiplied by the weights.</p>
+<p>The standard errors are those of case weights. They are not valid for
+sampling (survey) weights, which need a sandwich estimator.</p>
 </div>
 
 <div class="section">

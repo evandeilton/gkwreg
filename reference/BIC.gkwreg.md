@@ -2,7 +2,10 @@
 
 Computes \\-2\ell + p \log n\\ for one or more fitted models, with
 \\\ell\\ the maximized log-likelihood, \\p\\ the number of estimated
-coefficients and \\n\\ the number of observations.
+coefficients and \\n\\ the number of observations. With case weights,
+\\n\\ is the number of observations with positive weight, as in
+`betareg`, so the value differs from that of the data with repeated
+observations.
 
 ## Usage
 

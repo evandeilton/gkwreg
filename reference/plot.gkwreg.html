@@ -181,8 +181,9 @@ the list of <code>ggplot</code> objects of the requested panels, named
 <code>"observed"</code>.</p>
 <p>With <code>save_diagnostics = TRUE</code> the panels are drawn and the value is
 instead, invisibly, a list with</p><dl><dt><code>data</code></dt>
-<dd><p>A data frame with one row per observation and the
-columns <code>index</code>, <code>y</code> (observed response), <code>fitted</code>
+<dd><p>A data frame with one row per observation with
+positive weight and the columns <code>index</code> (row number in the fit),
+<code>y</code> (observed response), <code>fitted</code>
 (fitted mean) and <code>resid</code> (residual); <code>linpred</code> (linear
 predictor of the first modeled parameter) when the fit stores its
 model frame or design matrices; and, when panel 3 is requested,
@@ -207,7 +208,8 @@ residual), <code>hn_lower</code>, <code>hn_median</code> and <code>hn_upper</cod
     <p>The residuals are <code>residuals(x, type = type)</code> and the fitted means are
 <code>fitted(x)</code>. Observations without a finite residual are left out of
 the panels, with a warning; the call is an error when no residual is
-finite.</p>
+finite. Observations with zero weight are left out of every panel; the
+others count once each, whatever their weight.</p>
 <p><strong>Panel 1</strong> shows the residuals against the observation index, with a
 horizontal line at zero and a <code><a href="https://rdrr.io/r/stats/lowess.html" class="external-link">lowess</a></code> curve. Trends
 point to dependence on the order of the data.</p>

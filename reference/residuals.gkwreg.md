@@ -62,6 +62,10 @@ the residuals are
 
   \\(y_i - \mu_i) / \sqrt{v_i}\\.
 
+Residuals are not multiplied by the case weights of the fit, so quantile
+residuals stay standard normal; observations with zero weight get
+out-of-sample residuals.
+
 ## References
 
 Cox, D. R., & Snell, E. J. (1968). A General Definition of Residuals.
