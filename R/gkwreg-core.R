@@ -589,10 +589,11 @@ gkwreg <- function(formula,
 
   # Per-observation parameters at the estimates: inverse links of the linear
   # predictors, with the family-fixed parameters at their fixed values
-  param_matrix <- .gkw_param_matrix(
+  parameters <- .gkw_param_matrix(
     model_data$matrices, fit_result$coefficients, family,
     link_list, link_scale_list
-  )$params
+  )
+  param_matrix <- parameters$params
   parameter_vectors <- lapply(colnames(param_matrix), function(p) {
     as.vector(param_matrix[, p])
   })
@@ -633,7 +634,10 @@ gkwreg <- function(formula,
   names(fitted_parameters) <- colnames(param_matrix)
 
   # Fitted means of the response
-  fitted_values <- .gkw_moments(param_matrix, family, warn = "mean")$mean
+  fitted_values <- .gkw_moments(
+    param_matrix, family,
+    warn = "mean", log_params = parameters$log_params
+  )$mean
 
 
   # FIT STATISTICS

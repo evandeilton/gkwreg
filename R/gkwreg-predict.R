@@ -133,8 +133,14 @@ predict.gkwreg <- function(object, newdata = NULL,
   n <- nrow(params)
 
   out <- switch(type,
-    "response" = .gkw_moments(params, object$family, warn = "mean")$mean,
-    "variance" = .gkw_moments(params, object$family, warn = "variance")$variance,
+    "response" = .gkw_moments(
+      params, object$family,
+      warn = "mean", log_params = pars$log_params
+    )$mean,
+    "variance" = .gkw_moments(
+      params, object$family,
+      warn = "variance", log_params = pars$log_params
+    )$variance,
     "link" = pars$eta,
     "parameter" = params,
     "density" = ,
@@ -148,7 +154,7 @@ predict.gkwreg <- function(object, newdata = NULL,
       if (is.null(elementwise)) {
         elementwise <- length(at) == n_supplied
       }
-      .warn_outside(params, paste(type, "of the response"))
+      .warn_outside(params, paste(type, "of the response"), pars$log_params)
       fun <- switch(type,
         "density" = gkwdist::dgkw,
         "probability" = gkwdist::pgkw,
@@ -164,11 +170,14 @@ predict.gkwreg <- function(object, newdata = NULL,
         if (length(pars$na.action) > 0L) {
           at <- at[-pars$na.action]
         }
-        .gkw_dist(fun, at, params)
+        .gkw_dist(fun, at, params, log_params = pars$log_params)
       } else {
         # Every value of 'at' for every row: one column per value
         rows <- rep(seq_len(n), times = length(at))
-        matrix(.gkw_dist(fun, rep(at, each = n), params[rows, , drop = FALSE]),
+        matrix(
+          .gkw_dist(fun, rep(at, each = n), params[rows, , drop = FALSE],
+            log_params = pars$log_params[rows, , drop = FALSE]
+          ),
           nrow = n, ncol = length(at), dimnames = list(NULL, as.character(at))
         )
       }

@@ -112,12 +112,13 @@ residuals.gkwreg <- function(object,
     return(res)
   }
 
-  params <- .gkw_params(object)$params
+  pars <- .gkw_params(object)
+  params <- pars$params
   if (type != "pearson") {
     # Pearson residuals are reported by the moments they need
-    .warn_outside(params, "residual")
+    .warn_outside(params, "residual", pars$log_params)
   }
-  .gkw_residuals(y, params, object$family, type)
+  .gkw_residuals(y, params, object$family, type, log_params = pars$log_params)
 }
 
 
@@ -150,11 +151,14 @@ residuals.gkwreg <- function(object,
 #'   \code{"cox-snell"} and \code{"pearson"}.
 #' @param moments Optional result of \code{.gkw_moments()} for \code{params};
 #'   computed when \code{NULL} and needed.
+#' @param log_params Optional logarithms of \code{params}, passed to
+#'   \code{.gkw_moments()} and \code{.gkw_dist()}.
 #' @return Numeric vector of residuals.
 #' @noRd
-.gkw_residuals <- function(y, params, family, type, moments = NULL) {
+.gkw_residuals <- function(y, params, family, type, moments = NULL,
+                           log_params = NULL) {
   if (is.null(moments) && type %in% c("response", "pearson")) {
-    moments <- .gkw_moments(params, family)
+    moments <- .gkw_moments(params, family, log_params = log_params)
   }
 
   # An all-NA result of any type is numeric
@@ -165,9 +169,12 @@ residuals.gkwreg <- function(object,
     "quantile" = {
       # qnorm(F(y)), taken from the smaller of log F and log(1 - F) so that
       # neither tail loses precision
-      log_lower <- .gkw_dist(gkwdist::pgkw, y, params, log.p = TRUE)
+      log_lower <- .gkw_dist(gkwdist::pgkw, y, params,
+        log.p = TRUE,
+        log_params = log_params
+      )
       log_upper <- .gkw_dist(gkwdist::pgkw, y, params,
-        lower.tail = FALSE, log.p = TRUE
+        lower.tail = FALSE, log.p = TRUE, log_params = log_params
       )
       ifelse(log_lower <= log_upper,
         stats::qnorm(log_lower, log.p = TRUE),
@@ -176,7 +183,7 @@ residuals.gkwreg <- function(object,
     },
     # -log(1 - F(y)), from the upper tail on the log scale
     "cox-snell" = -.gkw_dist(gkwdist::pgkw, y, params,
-      lower.tail = FALSE, log.p = TRUE
+      lower.tail = FALSE, log.p = TRUE, log_params = log_params
     )
   ))
 }

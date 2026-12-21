@@ -56,6 +56,9 @@ Code written for 2.x may need the edits listed under "Breaking changes".
   the linear predictor, a half-normal plot with a simulated envelope, and
   observed against fitted values. A `seed` argument makes the envelope
   reproducible, and the state of the random number generator is unchanged.
+* A parameter that overflows or underflows in double precision, such as
+  `beta` = exp(800), still gives fitted values, predictions and residuals:
+  they are computed from the logarithms of the parameters.
 * Estimates outside the parameter space give `NA` fitted values, predictions
   and residuals with a warning.
 * `model.matrix()` has a `part` argument to select the design matrix of a
