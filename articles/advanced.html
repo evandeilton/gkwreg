@@ -315,17 +315,13 @@ age 16:</p>
 <div class="section level3">
 <h3 id="parametric-bootstrap">Parametric bootstrap<a class="anchor" aria-label="anchor" href="#parametric-bootstrap"></a>
 </h3>
-<p>Responses are simulated from the fitted model with
-<code>type = "quantile"</code> at uniform random numbers, one per row,
-and the model is fitted again to each simulated data set:</p>
+<p><code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> draws responses from the fitted model, one
+column per data set, and the model is fitted again to each of them:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
-<span><span class="va">used</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">LossAversion</span>, <span class="va">invest</span> <span class="op">&gt;</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">invest</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">used</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">LossAversion</span>, <span class="va">invest</span> <span class="op">&gt;</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">invest</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">boot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">200</span>, <span class="op">{</span></span>
-<span>  <span class="va">used</span><span class="op">$</span><span class="va">invest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">loss</span>,</span>
-<span>    type <span class="op">=</span> <span class="st">"quantile"</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">used</span><span class="op">)</span><span class="op">)</span>, elementwise <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span>  <span class="op">)</span></span>
+<span><span class="va">boot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate</a></span><span class="op">(</span><span class="va">loss</span>, nsim <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">used</span><span class="op">$</span><span class="va">invest</span> <span class="op">&lt;-</span> <span class="va">y</span></span>
 <span>  <span class="va">refit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula</a></span><span class="op">(</span><span class="va">loss</span><span class="op">)</span>,</span>
 <span>    data <span class="op">=</span> <span class="va">used</span>, family <span class="op">=</span> <span class="st">"kw"</span>, control <span class="op">=</span> <span class="fu"><a href="../reference/gkw_control.html">gkw_control</a></span><span class="op">(</span>hessian <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>

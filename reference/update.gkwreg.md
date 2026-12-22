@@ -68,7 +68,7 @@ fit2 <- update(fit, . ~ . + batch)
 fit3 <- update(fit2, . ~ . | . + temp)
 formula(fit3)
 #> yield ~ temp + batch | temp
-#> <environment: 0x55dd459b6c58>
+#> <environment: 0x55970c7b1ee8>
 
 # Another family, and the call without fitting
 update(fit2, family = "ekw", evaluate = FALSE)

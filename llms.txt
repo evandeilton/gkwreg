@@ -13,6 +13,7 @@ with the usual methods
 [`confint()`](https://rdrr.io/r/stats/confint.html),
 [`fitted()`](https://rdrr.io/r/stats/fitted.values.html),
 [`predict()`](https://rdrr.io/r/stats/predict.html),
+[`simulate()`](https://rdrr.io/r/stats/simulate.html),
 [`residuals()`](https://rdrr.io/r/stats/residuals.html),
 [`anova()`](https://rdrr.io/r/stats/anova.html),
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html)).
@@ -191,12 +192,14 @@ Coefficients, standard errors, confidence intervals and printing.
 
 ## Prediction
 
-Fitted values and predictions for new data.
+Fitted values, predictions for new data and simulated responses.
 
 - [`fitted(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/fitted.gkwreg.md)
   : Fitted means of a generalized Kumaraswamy regression model
 - [`predict(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/predict.gkwreg.md)
   : Predictions from a generalized Kumaraswamy regression model
+- [`simulate(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/simulate.gkwreg.md)
+  : Simulate responses from a generalized Kumaraswamy regression model
 
 ## Residuals and diagnostics
 

@@ -13,6 +13,7 @@ with the usual methods
 [`confint()`](https://rdrr.io/r/stats/confint.html),
 [`fitted()`](https://rdrr.io/r/stats/fitted.values.html),
 [`predict()`](https://rdrr.io/r/stats/predict.html),
+[`simulate()`](https://rdrr.io/r/stats/simulate.html),
 [`residuals()`](https://rdrr.io/r/stats/residuals.html),
 [`anova()`](https://rdrr.io/r/stats/anova.html),
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html)).

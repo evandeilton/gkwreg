@@ -316,6 +316,7 @@ The class has methods for
 [`nobs`](https://evandeilton.github.io/gkwreg/reference/nobs.gkwreg.md),
 [`fitted`](https://evandeilton.github.io/gkwreg/reference/fitted.gkwreg.md),
 [`predict`](https://evandeilton.github.io/gkwreg/reference/predict.gkwreg.md),
+[`simulate`](https://evandeilton.github.io/gkwreg/reference/simulate.gkwreg.md),
 [`residuals`](https://evandeilton.github.io/gkwreg/reference/residuals.gkwreg.md),
 [`plot`](https://evandeilton.github.io/gkwreg/reference/plot.gkwreg.md),
 [`anova`](https://evandeilton.github.io/gkwreg/reference/anova.gkwreg.md),

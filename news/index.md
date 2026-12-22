@@ -78,6 +78,9 @@ changes”.
   residuals: they are computed from the logarithms of the parameters.
 - Estimates outside the parameter space give `NA` fitted values,
   predictions and residuals with a warning.
+- [`simulate()`](https://rdrr.io/r/stats/simulate.html) draws responses
+  from a fitted model, for a parametric bootstrap or simulation-based
+  checks.
 - [`model.matrix()`](https://rdrr.io/r/stats/model.matrix.html) has a
   `part` argument to select the design matrix of a parameter.
 

@@ -288,19 +288,16 @@ estimate
 
 ### Parametric bootstrap
 
-Responses are simulated from the fitted model with `type = "quantile"`
-at uniform random numbers, one per row, and the model is fitted again to
-each simulated data set:
+[`simulate()`](https://rdrr.io/r/stats/simulate.html) draws responses
+from the fitted model, one column per data set, and the model is fitted
+again to each of them:
 
 ``` r
 
-set.seed(2026)
 used <- subset(LossAversion, invest > 0 & invest < 1)
 
-boot <- replicate(200, {
-  used$invest <- predict(loss,
-    type = "quantile", at = runif(nrow(used)), elementwise = TRUE
-  )
+boot <- sapply(simulate(loss, nsim = 200, seed = 2026), function(y) {
+  used$invest <- y
   refit <- gkwreg(formula(loss),
     data = used, family = "kw", control = gkw_control(hessian = FALSE)
   )
