@@ -123,7 +123,8 @@ Code written for 2.x may need the edits listed under "Breaking changes".
 * **Rcpp**, **RcppArmadillo**, **magrittr** and **ggpubr** are not used.
   **broom.helpers**, **generics**, **ggplot2**, **gridExtra**, **gtsummary**,
   **lmtest**, **numDeriv** and **sandwich** are optional (`Suggests`).
-* R 3.6.0 or later is required, as in **gkwdist**.
+* R 3.6.0 or later is required, as in **gkwdist**. **gkwdist** 1.1.10 or later is
+  required for accurate quantiles and probabilities in the tails.
 
 # gkwreg 2.1.18
 
