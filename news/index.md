@@ -48,6 +48,10 @@ changes”.
   See
   [`?estfun.gkwreg`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
   for their use with weights.
+- `tidy()`, `glance()` and `augment()` methods return results as data
+  frames, for use with **broom** and **modelsummary**.
+  [`gtsummary::tbl_regression()`](https://www.danieldsjoberg.com/gtsummary/reference/tbl_regression.html)
+  gives a table grouped by parameter.
 
 ### Fit status
 
@@ -154,8 +158,9 @@ changes”.
 - Dataset pages state the dimensions and variables of the data and name
   their sources.
 - **Rcpp**, **RcppArmadillo**, **magrittr** and **ggpubr** are not used.
-  **ggplot2**, **gridExtra**, **lmtest**, **numDeriv** and **sandwich**
-  are optional (`Suggests`).
+  **broom.helpers**, **generics**, **ggplot2**, **gridExtra**,
+  **gtsummary**, **lmtest**, **numDeriv** and **sandwich** are optional
+  (`Suggests`).
 - R 3.6.0 or later is required, as in **gkwdist**.
 
 ## gkwreg 2.1.18

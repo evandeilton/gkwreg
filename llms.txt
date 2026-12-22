@@ -192,6 +192,10 @@ Coefficients, standard errors, confidence intervals and printing.
 - [`estfun(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
   [`bread(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
   : Robust and clustered standard errors
+- [`tidy(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/tidy.gkwreg.md)
+  [`glance(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/tidy.gkwreg.md)
+  [`augment(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/tidy.gkwreg.md)
+  : Tidy data frames of a fitted model
 
 ## Prediction
 

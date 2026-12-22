@@ -337,7 +337,12 @@ and for the generics
 [`estfun`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
 and
 [`bread`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
-of package sandwich.
+of package sandwich and
+[`tidy`](https://evandeilton.github.io/gkwreg/reference/tidy.gkwreg.md),
+[`glance`](https://evandeilton.github.io/gkwreg/reference/tidy.gkwreg.md)
+and
+[`augment`](https://evandeilton.github.io/gkwreg/reference/tidy.gkwreg.md)
+of package generics.
 
 ## Details
 

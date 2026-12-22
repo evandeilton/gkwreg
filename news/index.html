@@ -63,6 +63,8 @@
 <code><a href="../reference/gkwreg.html">gkwreg()</a></code> has a <code>weights</code> argument for case weights. Rows with zero weight are left out of the fit but get fitted values and residuals. <code><a href="https://rdrr.io/r/stats/weights.html" class="external-link">weights()</a></code> returns the weights.</li>
 <li>
 <code>estfun()</code> and <code>bread()</code> methods for package <strong>sandwich</strong> (optional) give robust and clustered standard errors with <code><a href="https://zeileis.codeberg.page/sandwich/reference/sandwich.html" class="external-link">sandwich::sandwich()</a></code> and <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>. See <code><a href="../reference/estfun.gkwreg.html">?estfun.gkwreg</a></code> for their use with weights.</li>
+<li>
+<code>tidy()</code>, <code>glance()</code> and <code>augment()</code> methods return results as data frames, for use with <strong>broom</strong> and <strong>modelsummary</strong>. <code><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_regression.html" class="external-link">gtsummary::tbl_regression()</a></code> gives a table grouped by parameter.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="fit-status-3-0-0">Fit status<a class="anchor" aria-label="anchor" href="#fit-status-3-0-0"></a></h3>
@@ -120,7 +122,7 @@
 <li>New vignettes <code><a href="../articles/gkwreg.html">vignette("gkwreg")</a></code> and <code><a href="../articles/advanced.html">vignette("advanced")</a></code>. The comparison of <strong>gkwreg</strong> and <strong>betareg</strong> is an article on the package website.</li>
 <li>Dataset pages state the dimensions and variables of the data and name their sources.</li>
 <li>
-<strong>Rcpp</strong>, <strong>RcppArmadillo</strong>, <strong>magrittr</strong> and <strong>ggpubr</strong> are not used. <strong>ggplot2</strong>, <strong>gridExtra</strong>, <strong>lmtest</strong>, <strong>numDeriv</strong> and <strong>sandwich</strong> are optional (<code>Suggests</code>).</li>
+<strong>Rcpp</strong>, <strong>RcppArmadillo</strong>, <strong>magrittr</strong> and <strong>ggpubr</strong> are not used. <strong>broom.helpers</strong>, <strong>generics</strong>, <strong>ggplot2</strong>, <strong>gridExtra</strong>, <strong>gtsummary</strong>, <strong>lmtest</strong>, <strong>numDeriv</strong> and <strong>sandwich</strong> are optional (<code>Suggests</code>).</li>
 <li>R 3.6.0 or later is required, as in <strong>gkwdist</strong>.</li>
 </ul></div>
 </div>
