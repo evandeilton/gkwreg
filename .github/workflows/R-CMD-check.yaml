@@ -33,7 +33,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         if: runner.os == 'Windows'
         with:
-          extra-packages: any::rcmdcheck, github::evandeilton/gkwdist
+          extra-packages: any::rcmdcheck
           needs: check
           windows-path-include-mingw: true
 
@@ -41,7 +41,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         if: runner.os == 'macOS'
         with:
-          extra-packages: any::rcmdcheck, github::evandeilton/gkwdist
+          extra-packages: any::rcmdcheck
           needs: check
         env:
           PKG_SYSREQS: false
@@ -50,7 +50,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         if: runner.os == 'Linux'
         with:
-          extra-packages: any::rcmdcheck, github::evandeilton/gkwdist
+          extra-packages: any::rcmdcheck
           needs: check
           
       - uses: r-lib/actions/check-r-package@v2
