@@ -40,8 +40,7 @@
 #' # Another family, and the call without fitting
 #' update(fit2, family = "ekw", evaluate = FALSE)
 #'
-#' @importFrom stats getCall update.formula as.formula
-#' @importFrom Formula as.Formula
+#' @importFrom stats getCall
 #' @method update gkwreg
 #' @export
 update.gkwreg <- function(object, formula., ..., data. = NULL, evaluate = TRUE) {
@@ -59,26 +58,7 @@ update.gkwreg <- function(object, formula., ..., data. = NULL, evaluate = TRUE) 
 
   # Update formula if provided
   if (!missing(formula.)) {
-    # Get the old formula
-    old_formula <- formula(object)
-
-    # Check if update formula contains | (multi-part)
-    update_str <- paste(deparse(formula.), collapse = " ")
-    is_multipart_update <- grepl("\\|", update_str)
-
-    # Check if old formula is multi-part
-    old_str <- paste(deparse(old_formula), collapse = " ")
-    is_multipart_old <- grepl("\\|", old_str) || inherits(old_formula, "Formula")
-
-    if (is_multipart_update || is_multipart_old) {
-      # Handle multi-part formula update
-      new_formula <- .update_multipart_formula(old_formula, formula.)
-    } else {
-      # Simple formula - use standard update
-      new_formula <- update.formula(old_formula, formula.)
-    }
-
-    call$formula <- new_formula
+    call$formula <- .update_formula(object, formula.)
   }
 
   # Update data if provided
@@ -113,131 +93,56 @@ update.gkwreg <- function(object, formula., ..., data. = NULL, evaluate = TRUE) 
 }
 
 
-#' Update a Multi-Part Formula
+#' Update the Formula of a Fit Part by Part
 #'
-#' @param old Formula of the fit.
-#' @param new Update specification, with up to five right-hand side parts.
-#' @return The updated formula: a \code{Formula} object when it has more than
-#'   one part, otherwise a formula.
+#' @param object Fit of class \code{"gkwreg"}.
+#' @param new Update specification, with parts separated by \code{|}.
+#' @return The updated formula in the environment of the formula of the fit: a
+#'   \code{Formula} object when it has more than one part.
 #' @noRd
-.update_multipart_formula <- function(old, new) {
-  # Maximum number of RHS parts (alpha, beta, gamma, delta, lambda)
-  MAX_PARTS <- 5L
+.update_formula <- function(object, new) {
+  old <- stats::formula(object)
+  new <- stats::as.formula(new)
+  old_rhs <- attr(Formula::as.Formula(old), "rhs")
+  new_rhs <- attr(Formula::as.Formula(new), "rhs")
 
-  # Parse old formula into parts
-  old_parts <- .parse_formula_parts(old, max_parts = MAX_PARTS)
-
-  # Parse new formula into parts
-  new_parts <- .parse_formula_parts(new, max_parts = MAX_PARTS)
-
-  # Update LHS
-  if (new_parts$lhs == "." || new_parts$lhs == "") {
-    updated_lhs <- old_parts$lhs
-  } else {
-    updated_lhs <- new_parts$lhs
-  }
-
-  # Update each RHS part
-  updated_rhs <- character(MAX_PARTS)
-
-  for (i in seq_len(MAX_PARTS)) {
-    old_rhs_i <- old_parts$rhs[i]
-    new_rhs_i <- new_parts$rhs[i]
-
-    if (new_rhs_i == "." || new_rhs_i == "") {
-      # Keep old
-      updated_rhs[i] <- old_rhs_i
-    } else {
-      # Apply update
-      if (old_rhs_i == "" || old_rhs_i == "1") {
-        # No old formula, just use new (but still apply update rules)
-        old_f <- as.formula(paste("~", "1"))
-      } else {
-        old_f <- as.formula(paste("~", old_rhs_i))
-      }
-
-      new_f <- as.formula(paste("~", new_rhs_i))
-      updated_f <- update.formula(old_f, new_f)
-      updated_rhs[i] <- deparse(updated_f[[2]])
+  # A "." in the formula of the fit stands for columns of its data, but in an
+  # update for the old part: use the variables that the fit has in its place
+  params <- .get_family_param_info(object$family)$names
+  for (i in seq_along(old_rhs)) {
+    if ("." %in% all.vars(old_rhs[[i]])) {
+      old_rhs[[i]] <- stats::formula(object$terms[[params[i]]])[[2L]]
     }
   }
 
-  # Remove trailing empty/intercept-only parts to simplify
-  # But keep at least first part
-  last_meaningful <- 1L
-  for (i in seq_len(MAX_PARTS)) {
-    if (updated_rhs[i] != "" && updated_rhs[i] != "1") {
-      last_meaningful <- i
+  # Parts given as "." or not given are kept; a part that the fit does not
+  # have is an intercept
+  rhs <- lapply(seq_len(max(length(old_rhs), length(new_rhs))), function(i) {
+    from <- if (i <= length(old_rhs)) old_rhs[[i]] else 1
+    if (i > length(new_rhs) || identical(new_rhs[[i]], quote(.))) {
+      return(from)
     }
+    stats::update.formula(
+      eval(call("~", from)), eval(call("~", new_rhs[[i]]))
+    )[[2L]]
+  })
+
+  # The response is updated on the left side, where a / b is a division
+  lhs <- old[[2L]]
+  # length() of a Formula object counts its parts
+  if (length(unclass(new)) == 3L && !identical(new[[2L]], quote(.))) {
+    lhs <- stats::update.formula(
+      eval(call("~", lhs, 1)), eval(call("~", new[[2L]], 1))
+    )[[2L]]
   }
 
-  # Construct formula string
-  if (last_meaningful == 1L && updated_rhs[1] != "" &&
-    !any(updated_rhs[2:MAX_PARTS] != "" & updated_rhs[2:MAX_PARTS] != "1")) {
-    # Simple single-part formula
-    formula_str <- paste(updated_lhs, "~", updated_rhs[1])
-    result <- as.formula(formula_str)
-  } else {
-    # Multi-part formula
-    rhs_parts <- updated_rhs[1:max(last_meaningful, 2)] # At least 2 parts for Formula
-    formula_str <- paste(updated_lhs, "~", paste(rhs_parts, collapse = " | "))
-    result <- Formula::as.Formula(formula_str)
+  # Intercepts at the end are the default of gkwreg()
+  while (length(rhs) > 1L && identical(as.character(rhs[[length(rhs)]]), "1")) {
+    rhs[[length(rhs)]] <- NULL
   }
-
-  return(result)
-}
-
-
-#' Split a Formula into Its Parts
-#'
-#' @param f Formula.
-#' @param max_parts Number of right-hand side parts to return.
-#' @return A list with \code{lhs} (character) and \code{rhs} (character vector
-#'   of length \code{max_parts}, empty for parts not given).
-#' @noRd
-.parse_formula_parts <- function(f, max_parts = 5L) {
-  # Convert to character
-  f_str <- paste(deparse(f), collapse = " ")
-
-  # Remove extra whitespace
-  f_str <- gsub("\\s+", " ", f_str)
-  f_str <- trimws(f_str)
-
-  # Split by ~
-  parts <- strsplit(f_str, "~", fixed = TRUE)[[1]]
-
-  if (length(parts) == 1) {
-    # No LHS (one-sided formula)
-    lhs <- ""
-    rhs_full <- trimws(parts[1])
-  } else if (length(parts) == 2) {
-    lhs <- trimws(parts[1])
-    rhs_full <- trimws(parts[2])
-  } else {
-    stop("invalid formula structure", call. = FALSE)
-  }
-
-  # Split RHS by |
-  rhs_parts <- strsplit(rhs_full, "\\|")[[1]]
-  rhs_parts <- trimws(rhs_parts)
-
-  # Pad with empty strings if needed
-  if (length(rhs_parts) < max_parts) {
-    rhs_parts <- c(rhs_parts, rep("", max_parts - length(rhs_parts)))
-  }
-
-  # Trim to max_parts
-  rhs_parts <- rhs_parts[1:max_parts]
-
-  # Replace empty with "1" (intercept only) where appropriate
-  # but keep track of truly empty (not specified)
-  for (i in seq_along(rhs_parts)) {
-    if (rhs_parts[i] == "") {
-      rhs_parts[i] <- "" # Keep empty to distinguish from explicit "1"
-    }
-  }
-
-  return(list(lhs = lhs, rhs = rhs_parts))
+  out <- eval(call("~", lhs, Reduce(function(a, b) call("|", a, b), rhs)))
+  environment(out) <- environment(old)
+  if (length(rhs) > 1L) Formula::as.Formula(out) else out
 }
 
 

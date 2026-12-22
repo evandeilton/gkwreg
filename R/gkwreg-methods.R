@@ -259,6 +259,11 @@ coef.gkwreg <- function(object, ...) {
 #'
 #' @export
 summary.gkwreg <- function(object, conf.level = 0.95, ...) {
+  if (!is.numeric(conf.level) || length(conf.level) != 1L ||
+    !isTRUE(conf.level > 0 && conf.level < 1)) {
+    stop("'conf.level' must be a single number between 0 and 1", call. = FALSE)
+  }
+
   # Calculate z-values and p-values
   coef_est <- object$coefficients
   se <- object$se

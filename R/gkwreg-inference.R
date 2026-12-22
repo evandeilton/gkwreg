@@ -62,6 +62,22 @@ logLik.gkwreg <- function(object, ...) {
 }
 
 
+#' Row Names of a Table of Models
+#'
+#' @param args List with the expressions of the models in the call.
+#' @return Character vector with one name per model.
+#' @noRd
+.model_labels <- function(args) {
+  vapply(seq_along(args), function(i) {
+    # do.call() puts the model itself in the call, which has no short name
+    if (!is.language(args[[i]])) {
+      return(paste0("Model", i))
+    }
+    paste(deparse(args[[i]], width.cutoff = 500L), collapse = " ")
+  }, "")
+}
+
+
 #' @title Akaike information criterion of generalized Kumaraswamy regression models
 #'
 #' @description
@@ -104,23 +120,11 @@ AIC.gkwreg <- function(object, ..., k = 2) {
   # Handle multiple objects
   dots <- list(...)
   if (length(dots) > 0L) {
-    # Get the names of the objects from the call
-    object_names <- as.character(match.call(expand.dots = FALSE)$...)
-
-    # If names are not informative (e.g., from do.call), try deparse
-    if (length(object_names) == 0L || all(object_names == "")) {
-      object_names <- paste0("Model", seq_along(dots))
-    }
-
-    # Get the name of the first object
-    first_name <- as.character(substitute(object))
-    if (length(first_name) > 1L) {
-      first_name <- deparse(substitute(object))
-    }
-
     # Combine all objects
     all_objects <- c(list(object), dots)
-    all_names <- c(first_name, object_names)
+    all_names <- .model_labels(c(
+      list(substitute(object)), match.call(expand.dots = FALSE)$...
+    ))
 
     # Calculate AIC for each object
     aic_vals <- vapply(all_objects, function(obj) {
@@ -222,23 +226,11 @@ BIC.gkwreg <- function(object, ...) {
   # Handle multiple objects
   dots <- list(...)
   if (length(dots) > 0L) {
-    # Get the names of the objects from the call
-    object_names <- as.character(match.call(expand.dots = FALSE)$...)
-
-    # If names are not informative (e.g., from do.call), try deparse
-    if (length(object_names) == 0L || all(object_names == "")) {
-      object_names <- paste0("Model", seq_along(dots))
-    }
-
-    # Get the name of the first object
-    first_name <- as.character(substitute(object))
-    if (length(first_name) > 1L) {
-      first_name <- deparse(substitute(object))
-    }
-
     # Combine all objects
     all_objects <- c(list(object), dots)
-    all_names <- c(first_name, object_names)
+    all_names <- .model_labels(c(
+      list(substitute(object)), match.call(expand.dots = FALSE)$...
+    ))
 
     # Calculate BIC for each object
     bic_vals <- vapply(all_objects, function(obj) {
