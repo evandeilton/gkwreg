@@ -1056,7 +1056,7 @@
 #' @param lp_lower,lp_upper Logarithms of p and 1 - p.
 #' @param a,b Shapes of the beta distribution of U.
 #' @param lbeta_ab \code{lbeta(a, b)}.
-#' @return log W; -Inf or Inf where W is outside [e^-800, e^800].
+#' @return log W; -Inf where W is below exp(-800), Inf where above exp(800).
 #' @noRd
 .log_w_beta_quantile <- function(lp_lower, lp_upper, a, b, lbeta_ab) {
   n <- length(lp_lower)

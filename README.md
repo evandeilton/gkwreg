@@ -21,7 +21,8 @@ parameter can have its own linear predictor and link function. Models
 are estimated by maximum likelihood with
 [TMB](https://CRAN.R-project.org/package=TMB), and fitted objects work
 with the usual methods (`summary()`, `coef()`, `vcov()`, `confint()`,
-`fitted()`, `predict()`, `residuals()`, `anova()`, `plot()`).
+`fitted()`, `predict()`, `simulate()`, `residuals()`, `anova()`,
+`plot()`).
 
 ## Families
 

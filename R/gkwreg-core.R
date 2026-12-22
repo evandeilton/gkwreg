@@ -295,6 +295,7 @@
 #' \code{\link[=logLik.gkwreg]{logLik}}, \code{\link[=AIC.gkwreg]{AIC}},
 #' \code{\link[=BIC.gkwreg]{BIC}}, \code{\link[=nobs.gkwreg]{nobs}},
 #' \code{\link[=fitted.gkwreg]{fitted}}, \code{\link[=predict.gkwreg]{predict}},
+#' \code{\link[=simulate.gkwreg]{simulate}},
 #' \code{\link[=residuals.gkwreg]{residuals}}, \code{\link[=plot.gkwreg]{plot}},
 #' \code{\link[=anova.gkwreg]{anova}}, \code{\link[=update.gkwreg]{update}},
 #' \code{\link[=formula.gkwreg]{formula}}, \code{\link[=terms.gkwreg]{terms}},

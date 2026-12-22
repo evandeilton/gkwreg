@@ -49,10 +49,11 @@ reference:
       - vcov.gkwreg
       - confint.gkwreg
   - title: Prediction
-    desc: Fitted values and predictions for new data.
+    desc: Fitted values, predictions for new data and simulated responses.
     contents:
       - fitted.gkwreg
       - predict.gkwreg
+      - simulate.gkwreg
   - title: Residuals and diagnostics
     contents:
       - residuals.gkwreg
