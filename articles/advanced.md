@@ -5,9 +5,9 @@ This vignette shows the arguments of
 and its methods beyond the basic workflow of
 [`vignette("gkwreg")`](https://evandeilton.github.io/gkwreg/articles/gkwreg.md):
 a linear predictor for each parameter, link functions and their bounds,
-tests across families, intervals for predicted means, predictions of the
-whole distribution, optimizer settings, custom diagnostics and missing
-values.
+tests across families, intervals for predicted means, robust standard
+errors, predictions of the whole distribution, optimizer settings,
+custom diagnostics and missing values.
 
 ``` r
 
@@ -349,6 +349,41 @@ data.frame(
 The delta-method and bootstrap standard errors should be similar. A
 clear disagreement indicates that the normal approximation is poor for
 the sample at hand.
+
+## Robust and clustered standard errors
+
+[`vcov()`](https://rdrr.io/r/stats/vcov.html) relies on independent
+observations and on the fitted distribution being the true one. Package
+**sandwich** gives covariance matrices without these assumptions:
+`sandwich()` allows for a wrong distribution, and `vcovCL()` for
+dependence within groups as well. The `retinal` data have several
+measurements of each patient:
+
+``` r
+
+gas <- gkwreg(Gas ~ LogT + LogT2 + Level, data = retinal, family = "kw")
+se <- function(V) sqrt(diag(V))
+cbind(
+  model = se(vcov(gas)),
+  robust = se(sandwich::sandwich(gas)),
+  by_patient = se(sandwich::vcovCL(gas, cluster = retinal$ID))
+)
+#>                        model     robust by_patient
+#> alpha:(Intercept) 0.22231634 0.22754171 0.26600937
+#> alpha:LogT        0.25035191 0.24594835 0.20406533
+#> alpha:LogT2       0.06077045 0.05531632 0.05793702
+#> alpha:Level       0.12423888 0.11727757 0.21768761
+#> beta:(Intercept)  0.09102833 0.10290523 0.17866638
+```
+
+`Level`, the gas concentration, is constant within a patient, and its
+standard error is much larger when the measurements are grouped by
+patient. The estimates do not change.
+
+Use `sandwich()` for sampling weights too, for which
+[`vcov()`](https://rdrr.io/r/stats/vcov.html) is not valid;
+[`?estfun.gkwreg`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
+has the details and the limits of the method.
 
 ## Beyond the mean
 

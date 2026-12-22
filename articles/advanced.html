@@ -75,9 +75,9 @@
 <p>This vignette shows the arguments of <code><a href="../reference/gkwreg.html">gkwreg()</a></code> and its
 methods beyond the basic workflow of <code><a href="../articles/gkwreg.html">vignette("gkwreg")</a></code>: a
 linear predictor for each parameter, link functions and their bounds,
-tests across families, intervals for predicted means, predictions of the
-whole distribution, optimizer settings, custom diagnostics and missing
-values.</p>
+tests across families, intervals for predicted means, robust standard
+errors, predictions of the whole distribution, optimizer settings,
+custom diagnostics and missing values.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/evandeilton/gkwreg" class="external-link">gkwreg</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
@@ -370,13 +370,43 @@ the sample at hand.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="robust-and-clustered-standard-errors">Robust and clustered standard errors<a class="anchor" aria-label="anchor" href="#robust-and-clustered-standard-errors"></a>
+</h2>
+<p><code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> relies on independent observations and on the
+fitted distribution being the true one. Package
+<strong>sandwich</strong> gives covariance matrices without these
+assumptions: <code>sandwich()</code> allows for a wrong distribution,
+and <code>vcovCL()</code> for dependence within groups as well. The
+<code>retinal</code> data have several measurements of each patient:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gas</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">Gas</span> <span class="op">~</span> <span class="va">LogT</span> <span class="op">+</span> <span class="va">LogT2</span> <span class="op">+</span> <span class="va">Level</span>, data <span class="op">=</span> <span class="va">retinal</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
+<span><span class="va">se</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">V</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">V</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span></span>
+<span>  model <span class="op">=</span> <span class="fu">se</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">gas</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  robust <span class="op">=</span> <span class="fu">se</span><span class="op">(</span><span class="fu">sandwich</span><span class="fu">::</span><span class="fu"><a href="https://zeileis.codeberg.page/sandwich/reference/sandwich.html" class="external-link">sandwich</a></span><span class="op">(</span><span class="va">gas</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  by_patient <span class="op">=</span> <span class="fu">se</span><span class="op">(</span><span class="fu">sandwich</span><span class="fu">::</span><span class="fu"><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">vcovCL</a></span><span class="op">(</span><span class="va">gas</span>, cluster <span class="op">=</span> <span class="va">retinal</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;                        model     robust by_patient</span></span>
+<span><span class="co">#&gt; alpha:(Intercept) 0.22231634 0.22754171 0.26600937</span></span>
+<span><span class="co">#&gt; alpha:LogT        0.25035191 0.24594835 0.20406533</span></span>
+<span><span class="co">#&gt; alpha:LogT2       0.06077045 0.05531632 0.05793702</span></span>
+<span><span class="co">#&gt; alpha:Level       0.12423888 0.11727757 0.21768761</span></span>
+<span><span class="co">#&gt; beta:(Intercept)  0.09102833 0.10290523 0.17866638</span></span></code></pre></div>
+<p><code>Level</code>, the gas concentration, is constant within a
+patient, and its standard error is much larger when the measurements are
+grouped by patient. The estimates do not change.</p>
+<p>Use <code>sandwich()</code> for sampling weights too, for which
+<code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> is not valid; <code><a href="../reference/estfun.gkwreg.html">?estfun.gkwreg</a></code> has the
+details and the limits of the method.</p>
+</div>
+<div class="section level2">
 <h2 id="beyond-the-mean">Beyond the mean<a class="anchor" aria-label="anchor" href="#beyond-the-mean"></a>
 </h2>
 <p>A fitted model describes the whole distribution of the response.
 <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> evaluates it at the points in <code>at</code>:
 with <code>elementwise = FALSE</code> every point is used for every row,
 and the result is a matrix.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Central 80% prediction interval and median</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">loss</span>,</span>
 <span>  newdata <span class="op">=</span> <span class="va">players</span>, type <span class="op">=</span> <span class="st">"quantile"</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span><span class="op">)</span>,</span>
@@ -399,7 +429,7 @@ estimated parameters; they do not include the uncertainty of the
 estimates. They also refer only to shares strictly between 0 and 1: 6.7%
 of all the responses are equal to 0 or 1 and are not described by the
 model.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.005</span>, <span class="fl">0.995</span>, by <span class="op">=</span> <span class="fl">0.005</span><span class="op">)</span></span>
 <span><span class="va">dens</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">loss</span>,</span>
 <span>  newdata <span class="op">=</span> <span class="va">players</span>, type <span class="op">=</span> <span class="st">"density"</span>, at <span class="op">=</span> <span class="va">y</span>, elementwise <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -419,7 +449,7 @@ above.</p>
 starting values. Two optimizers that reach the same log-likelihood are a
 simple check of convergence. Both start from the same points, so
 agreement does not exclude a local maximum:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bfgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">loss</span>, control <span class="op">=</span> <span class="fu"><a href="../reference/gkw_control.html">gkw_control</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"BFGS"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>nlminb <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">loss</span><span class="op">)</span>, BFGS <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">bfgs</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  nlminb    BFGS </span></span>
@@ -427,7 +457,7 @@ agreement does not exclude a local maximum:</p>
 <p><code>start</code> takes a named list with one vector per parameter.
 This is useful to continue from a similar model, here from constant
 <span class="math inline">\beta</span> to <span class="math inline">\beta</span> changing with the arrangement:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gkwreg.html">gkwreg</a></span><span class="op">(</span><span class="va">invest</span> <span class="op">~</span> <span class="va">grade</span> <span class="op">+</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">used</span>, family <span class="op">=</span> <span class="st">"kw"</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">small</span><span class="op">)</span></span>
 <span><span class="va">start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -449,7 +479,7 @@ because the optimizer can stop at a local maximum. With
 with the default fit.</p>
 <p>A fit that reaches <code>maxit</code> is returned with a warning and
 <code>convergence = FALSE</code>:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">short</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">loss</span>, control <span class="op">=</span> <span class="fu"><a href="../reference/gkw_control.html">gkw_control</a></span><span class="op">(</span>maxit <span class="op">=</span> <span class="fl">2</span>, hessian <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: Optimizer did not converge: iteration limit reached without convergence (10).</span></span>
 <span><span class="co">#&gt;   Estimates and inference may be unreliable.</span></span>
@@ -462,10 +492,10 @@ with the default fit.</p>
 <p><code>save_diagnostics = TRUE</code> returns the data behind the
 plots, including the simulated envelope of the half-normal plot. They
 can be used in any other graph or summarized:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">diag_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">loss</span>, which <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">2026</span>, save_diagnostics <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="advanced_files/figure-html/diagnostics-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co"># Share of the points of the half-normal plot outside the envelope</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">diag_data</span><span class="op">$</span><span class="va">data</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">resid</span><span class="op">)</span> <span class="op">&lt;</span> <span class="va">hn_lower</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">resid</span><span class="op">)</span> <span class="op">&gt;</span> <span class="va">hn_upper</span><span class="op">)</span><span class="op">)</span></span>
@@ -476,7 +506,7 @@ with probability of about 0.1. The points are ordered and therefore
 dependent, so the share outside varies much between samples.</p>
 <p><code>use_ggplot = TRUE</code> draws the same panels with ggplot2,
 and <code>theme_fn</code> sets the theme:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">loss</span>,</span>
 <span>  which <span class="op">=</span> <span class="fl">2</span>, type <span class="op">=</span> <span class="st">"pearson"</span>, use_ggplot <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  theme_fn <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="va"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span></span>
@@ -489,7 +519,7 @@ and <code>theme_fn</code> sets the theme:</p>
 <p>Rows with a missing value in any part of the formula are dropped.
 Fitted values and residuals have one element for each row used, also
 with <code>na.action = na.exclude</code>:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">GasolineYield</span><span class="op">)</span></span>
 <span><span class="va">gasoline</span> <span class="op">&lt;-</span> <span class="va">GasolineYield</span></span>
 <span><span class="va">gasoline</span><span class="op">$</span><span class="va">temp</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
@@ -500,7 +530,7 @@ with <code>na.action = na.exclude</code>:</p>
 <span><span class="co">#&gt;        32        31        31</span></span></code></pre></div>
 <p>The row names of the model frame say which rows were used, and align
 the results with the data:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gasoline</span><span class="op">$</span><span class="va">residual</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span><span class="va">gasoline</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/model.frame.html" class="external-link">model.frame</a></span><span class="op">(</span><span class="va">gas</span><span class="op">)</span><span class="op">)</span>, <span class="st">"residual"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">gas</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">gasoline</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"yield"</span>, <span class="st">"temp"</span>, <span class="st">"residual"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span></span>
@@ -512,7 +542,7 @@ the results with the data:</p>
 <p>In <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> a row of <code>newdata</code> with a
 missing value gives <code>NA</code>, so the result keeps the length of
 the data:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">gas</span>, newdata <span class="op">=</span> <span class="va">gasoline</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.07016006 0.12634221         NA 0.27774523</span></span></code></pre></div>
 </div>

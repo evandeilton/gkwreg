@@ -51,7 +51,9 @@ simplexreg (Zhang, Qiu and Shi, 2016), which is distributed under GPL-2.
 
 The measurements of one patient are not independent;
 [`gkwreg`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
-treats all observations as independent.
+treats all observations as independent. See
+[`estfun.gkwreg`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
+for standard errors clustered by patient.
 
 ## References
 

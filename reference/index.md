@@ -26,6 +26,9 @@ Coefficients, standard errors, confidence intervals and printing.
 - [`confint(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/confint.gkwreg.md)
   : Confidence intervals for the coefficients of a generalized
   Kumaraswamy regression model
+- [`estfun(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
+  [`bread(`*`<gkwreg>`*`)`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
+  : Robust and clustered standard errors
 
 ## Prediction
 

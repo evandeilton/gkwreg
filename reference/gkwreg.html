@@ -319,6 +319,10 @@ the weights divided by their mean.</p></dd>
 <dd><p>The weights as a double vector, one per
 observation, if <code>weights</code> is supplied.</p></dd>
 
+<dt><code>na.action</code></dt>
+<dd><p>The rows removed because of missing values, if
+any.</p></dd>
+
 <dt><code>y</code></dt>
 <dd><p>The response, if <code>y = TRUE</code>.</p></dd>
 
@@ -343,7 +347,9 @@ observation, if <code>weights</code> is supplied.</p></dd>
 <code><a href="model.matrix.gkwreg.html">model.matrix</a></code>,
 <code><a href="family.gkwreg.html">family</a></code>,
 <code><a href="weights.gkwreg.html">weights</a></code> and
-<code><a href="getCall.gkwreg.html">getCall</a></code>.</p>
+<code><a href="getCall.gkwreg.html">getCall</a></code>, and for the generics
+<code><a href="estfun.gkwreg.html">estfun</a></code> and
+<code><a href="estfun.gkwreg.html">bread</a></code> of package <span class="pkg">sandwich</span>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -447,7 +453,8 @@ values. <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">
 <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code> use that count, so they differ from those of the data with
 repeated observations. Residuals are not multiplied by the weights.</p>
 <p>The standard errors are those of case weights. They are not valid for
-sampling (survey) weights, which need a sandwich estimator.</p>
+sampling (survey) weights, which need a sandwich estimator; see
+<code><a href="estfun.gkwreg.html">estfun.gkwreg</a></code>.</p>
 </div>
 
 <div class="section">

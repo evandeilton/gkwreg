@@ -292,6 +292,10 @@ An object of class `"gkwreg"`: a list with components
   The weights as a double vector, one per observation, if `weights` is
   supplied.
 
+- `na.action`:
+
+  The rows removed because of missing values, if any.
+
 - `y`:
 
   The response, if `y = TRUE`.
@@ -328,7 +332,12 @@ The class has methods for
 [`family`](https://evandeilton.github.io/gkwreg/reference/family.gkwreg.md),
 [`weights`](https://evandeilton.github.io/gkwreg/reference/weights.gkwreg.md)
 and
-[`getCall`](https://evandeilton.github.io/gkwreg/reference/getCall.gkwreg.md).
+[`getCall`](https://evandeilton.github.io/gkwreg/reference/getCall.gkwreg.md),
+and for the generics
+[`estfun`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
+and
+[`bread`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
+of package sandwich.
 
 ## Details
 
@@ -459,7 +468,8 @@ differ from those of the data with repeated observations. Residuals are
 not multiplied by the weights.
 
 The standard errors are those of case weights. They are not valid for
-sampling (survey) weights, which need a sandwich estimator.
+sampling (survey) weights, which need a sandwich estimator; see
+[`estfun.gkwreg`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md).
 
 ### Warnings
 

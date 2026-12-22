@@ -40,6 +40,14 @@ changes”.
   left out of the fit but get fitted values and residuals.
   [`weights()`](https://rdrr.io/r/stats/weights.html) returns the
   weights.
+- `estfun()` and `bread()` methods for package **sandwich** (optional)
+  give robust and clustered standard errors with
+  [`sandwich::sandwich()`](https://zeileis.codeberg.page/sandwich/reference/sandwich.html)
+  and
+  [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html).
+  See
+  [`?estfun.gkwreg`](https://evandeilton.github.io/gkwreg/reference/estfun.gkwreg.md)
+  for their use with weights.
 
 ### Fit status
 
@@ -146,7 +154,9 @@ changes”.
 - Dataset pages state the dimensions and variables of the data and name
   their sources.
 - **Rcpp**, **RcppArmadillo**, **magrittr** and **ggpubr** are not used.
-  **ggplot2**, **gridExtra** and **numDeriv** are optional (`Suggests`).
+  **ggplot2**, **gridExtra**, **lmtest**, **numDeriv** and **sandwich**
+  are optional (`Suggests`).
+- R 3.6.0 or later is required, as in **gkwdist**.
 
 ## gkwreg 2.1.18
 
