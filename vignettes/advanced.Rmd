@@ -357,7 +357,7 @@ legend("topleft", players$arrangement, lty = 1:2, lwd = 2, bty = "n")
 
 With `elementwise = TRUE`, value $i$ of `at` is used for row $i$. This is how to
 evaluate each observation under its own distribution, as in the cross-validation
-and the bootstrap above.
+above.
 
 ## Optimizer settings
 

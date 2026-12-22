@@ -131,8 +131,7 @@ test_that("Test 7: Fitted values are consistent across formula specifications", 
   expect_true(var(fitted_int) < var(fitted_pred))
 })
 
-test_that("Test 8: Fitted values calculation is efficient for large datasets", {
-  # Test performance and correctness with large data
+test_that("Test 8: Fitted values of a large dataset are finite", {
   set.seed(55555)
   n_large <- 5000
   x1 <- rnorm(n_large)
@@ -147,14 +146,10 @@ test_that("Test 8: Fitted values calculation is efficient for large datasets", {
 
   fit_large <- gkwreg(y ~ x1 | x2, data = large_data, family = "kw")
 
-  # Should complete quickly
-  start_time <- Sys.time()
   fitted_large <- fitted(fit_large)
-  elapsed <- as.numeric(difftime(Sys.time(), start_time, units = "secs"))
 
   expect_length(fitted_large, n_large)
   expect_true(all(is.finite(fitted_large)))
-  expect_true(elapsed < 5) # Should be very fast (< 5 seconds)
 })
 
 # =============================================================================

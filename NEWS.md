@@ -26,7 +26,8 @@ Code written for 2.x may need the edits listed under "Breaking changes".
   less likely to stop far from the solution, above all when `link_scale` is
   large.
 * Standard errors use the Hessian from automatic differentiation; `vcov()` is
-  exactly symmetric.
+  exactly symmetric. Standard errors, confidence intervals and p-values change
+  even when the estimates do not; some were wrong or `NaN` in 2.x.
 * `gkwreg()` builds one model frame for all formula parts, so `subset`,
   `na.action`, transformed responses such as `I(a / b)` and `.` work as in
   other modeling functions.
@@ -75,7 +76,16 @@ Code written for 2.x may need the edits listed under "Breaking changes".
 * `model.matrix()` has a `part` argument to select the design matrix of a
   parameter.
 
+## Update
+
+* `gkwreg()` and `update()` look for objects in the environment of the formula.
+  Before, they could use another object of the same name, or not find a local
+  one. In `update()`, long formulas, `|` inside a term such as
+  `I(a > 0 | b > 0)`, `y ~ .` and updates that skip a part also work.
+
 ## Model comparison
+
+* `AIC()` and `BIC()` work through `do.call()` with a list of models.
 
 * `anova()` and `lrtest()` stop when models differ in the response. They warn
   and give no p-value for models that are not nested or have the same number
@@ -84,13 +94,18 @@ Code written for 2.x may need the edits listed under "Breaking changes".
 ## Breaking changes
 
 * The default link of `delta` is `"log"`. Results change for `beta`, `mc`,
-  `kkw`, `bkw` and `gkw` when `delta` has covariates;
-  `link = list(delta = "logit")` gives the earlier model.
+  `kkw`, `bkw` and `gkw` when `delta` has covariates or when its estimate was
+  limited by the earlier upper bound of 10; `link = list(delta = "logit")`
+  gives the earlier model.
 * The links are `"log"`, `"logit"`, `"probit"`, `"cauchy"` and `"cloglog"`.
   `"identity"`, `"sqrt"`, `"inverse"` and `"inverse-square"` are removed.
   `link_scale` applies to bounded links only.
-* Fitted means change for `ekw`, `mc`, `kkw`, `bkw` and `gkw`, and estimates,
-  `logLik()` and `AIC()` change for `gkw`.
+* Fitted means and residuals change for `kw`, `ekw`, `mc`, `kkw`, `bkw` and
+  `gkw`, and estimates, `logLik()` and `AIC()` change for `gkw`. In 2.x the
+  means of `kw` models could be wrong, most of all with covariates in `beta`.
+  Pearson residuals also change for `beta`.
+* `predict(type = "link")` without `newdata` returns the linear predictors, not
+  the parameters.
 * `gkwreg()` has no `offset` or `...` arguments; an `offset()` term is an
   error.
 * `weights` gives case weights; in 2.x it was accepted and ignored. It now
