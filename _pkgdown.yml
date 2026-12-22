@@ -49,6 +49,7 @@ reference:
       - vcov.gkwreg
       - confint.gkwreg
       - estfun.gkwreg
+      - tidy.gkwreg
   - title: Prediction
     desc: Fitted values, predictions for new data and simulated responses.
     contents:

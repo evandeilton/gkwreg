@@ -36,6 +36,9 @@ Code written for 2.x may need the edits listed under "Breaking changes".
 * `estfun()` and `bread()` methods for package **sandwich** (optional) give
   robust and clustered standard errors with `sandwich::sandwich()` and
   `sandwich::vcovCL()`. See `?estfun.gkwreg` for their use with weights.
+* `tidy()`, `glance()` and `augment()` methods return results as data frames,
+  for use with **broom** and **modelsummary**. `gtsummary::tbl_regression()`
+  gives a table grouped by parameter.
 
 ## Fit status
 
@@ -118,8 +121,8 @@ Code written for 2.x may need the edits listed under "Breaking changes".
 * Dataset pages state the dimensions and variables of the data and name
   their sources.
 * **Rcpp**, **RcppArmadillo**, **magrittr** and **ggpubr** are not used.
-  **ggplot2**, **gridExtra**, **lmtest**, **numDeriv** and **sandwich** are
-  optional (`Suggests`).
+  **broom.helpers**, **generics**, **ggplot2**, **gridExtra**, **gtsummary**,
+  **lmtest**, **numDeriv** and **sandwich** are optional (`Suggests`).
 * R 3.6.0 or later is required, as in **gkwdist**.
 
 # gkwreg 2.1.18
