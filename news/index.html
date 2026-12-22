@@ -56,7 +56,7 @@
 <li>A fit is compared with the fits of its nested families. If one of them has a higher log-likelihood, the fit starts again from its estimates, so <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> rarely gives <code>NA</code> for nested families.</li>
 <li>A fit whose optimizer stops with the error “NA/NaN gradient evaluation”, for example when a parameter underflows, is started again without the points that cause it.</li>
 <li>Fits with a bounded link also start from several points, so the optimizer is less likely to stop far from the solution, above all when <code>link_scale</code> is large.</li>
-<li>Standard errors use the Hessian from automatic differentiation; <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> is exactly symmetric.</li>
+<li>Standard errors use the Hessian from automatic differentiation; <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> is exactly symmetric. Standard errors, confidence intervals and p-values change even when the estimates do not; some were wrong or <code>NaN</code> in 2.x.</li>
 <li>
 <code><a href="../reference/gkwreg.html">gkwreg()</a></code> builds one model frame for all formula parts, so <code>subset</code>, <code>na.action</code>, transformed responses such as <code>I(a / b)</code> and <code>.</code> work as in other modeling functions.</li>
 <li>
@@ -92,15 +92,22 @@
 <code><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix()</a></code> has a <code>part</code> argument to select the design matrix of a parameter.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="model-comparison-3-0-0">Model comparison<a class="anchor" aria-label="anchor" href="#model-comparison-3-0-0"></a></h3>
+<h3 id="update-3-0-0">Update<a class="anchor" aria-label="anchor" href="#update-3-0-0"></a></h3>
 <ul><li>
-<code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> and <code><a href="../reference/lrtest.html">lrtest()</a></code> stop when models differ in the response. They warn and give no p-value for models that are not nested or have the same number of coefficients.</li>
+<code><a href="../reference/gkwreg.html">gkwreg()</a></code> and <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code> look for objects in the environment of the formula. Before, they could use another object of the same name, or not find a local one. In <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code>, long formulas, <code>|</code> inside a term such as <code>I(a &gt; 0 | b &gt; 0)</code>, <code>y ~ .</code> and updates that skip a part also work.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="model-comparison-3-0-0">Model comparison<a class="anchor" aria-label="anchor" href="#model-comparison-3-0-0"></a></h3>
+<ul><li><p><code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code> and <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code> work through <code><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call()</a></code> with a list of models.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> and <code><a href="../reference/lrtest.html">lrtest()</a></code> stop when models differ in the response. They warn and give no p-value for models that are not nested or have the same number of coefficients.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="breaking-changes-3-0-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-3-0-0"></a></h3>
-<ul><li>The default link of <code>delta</code> is <code>"log"</code>. Results change for <code>beta</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code> and <code>gkw</code> when <code>delta</code> has covariates; <code>link = list(delta = "logit")</code> gives the earlier model.</li>
+<ul><li>The default link of <code>delta</code> is <code>"log"</code>. Results change for <code>beta</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code> and <code>gkw</code> when <code>delta</code> has covariates or when its estimate was limited by the earlier upper bound of 10; <code>link = list(delta = "logit")</code> gives the earlier model.</li>
 <li>The links are <code>"log"</code>, <code>"logit"</code>, <code>"probit"</code>, <code>"cauchy"</code> and <code>"cloglog"</code>. <code>"identity"</code>, <code>"sqrt"</code>, <code>"inverse"</code> and <code>"inverse-square"</code> are removed. <code>link_scale</code> applies to bounded links only.</li>
-<li>Fitted means change for <code>ekw</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code> and <code>gkw</code>, and estimates, <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code> and <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code> change for <code>gkw</code>.</li>
+<li>Fitted means and residuals change for <code>kw</code>, <code>ekw</code>, <code>mc</code>, <code>kkw</code>, <code>bkw</code> and <code>gkw</code>, and estimates, <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code> and <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code> change for <code>gkw</code>. In 2.x the means of <code>kw</code> models could be wrong, most of all with covariates in <code>beta</code>. Pearson residuals also change for <code>beta</code>.</li>
+<li>
+<code>predict(type = "link")</code> without <code>newdata</code> returns the linear predictors, not the parameters.</li>
 <li>
 <code><a href="../reference/gkwreg.html">gkwreg()</a></code> has no <code>offset</code> or <code>...</code> arguments; an <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code> term is an error.</li>
 <li>

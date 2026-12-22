@@ -90,9 +90,9 @@ mean(sapply(sims, min) <= min(GasolineYield$yield))
 boot_data <- transform(GasolineYield, yield = sims$sim_1)
 coef(update(fit, data = boot_data))
 #> alpha:(Intercept)      alpha:batch1      alpha:batch2      alpha:batch3 
-#>       0.945371855       0.854619687       0.627811895       0.714181945 
+#>       0.945371248       0.854619918       0.627812143       0.714182405 
 #>      alpha:batch4      alpha:batch5      alpha:batch6      alpha:batch7 
-#>       0.459902908       0.538928378       0.495548598       0.243709689 
+#>       0.459902884       0.538928604       0.495548862       0.243710239 
 #>      alpha:batch8      alpha:batch9        alpha:temp  beta:(Intercept) 
-#>       0.174446793       0.165308235       0.005281829      38.554754662 
+#>       0.174446930       0.165308440       0.005281831      38.554768665 
 ```

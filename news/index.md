@@ -31,6 +31,8 @@ changes”.
   `link_scale` is large.
 - Standard errors use the Hessian from automatic differentiation;
   [`vcov()`](https://rdrr.io/r/stats/vcov.html) is exactly symmetric.
+  Standard errors, confidence intervals and p-values change even when
+  the estimates do not; some were wrong or `NaN` in 2.x.
 - [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
   builds one model frame for all formula parts, so `subset`,
   `na.action`, transformed responses such as `I(a / b)` and `.` work as
@@ -96,7 +98,22 @@ changes”.
 - [`model.matrix()`](https://rdrr.io/r/stats/model.matrix.html) has a
   `part` argument to select the design matrix of a parameter.
 
+### Update
+
+- [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
+  and [`update()`](https://rdrr.io/r/stats/update.html) look for objects
+  in the environment of the formula. Before, they could use another
+  object of the same name, or not find a local one. In
+  [`update()`](https://rdrr.io/r/stats/update.html), long formulas, `|`
+  inside a term such as `I(a > 0 | b > 0)`, `y ~ .` and updates that
+  skip a part also work.
+
 ### Model comparison
+
+- [`AIC()`](https://rdrr.io/r/stats/AIC.html) and
+  [`BIC()`](https://rdrr.io/r/stats/AIC.html) work through
+  [`do.call()`](https://rdrr.io/r/base/do.call.html) with a list of
+  models.
 
 - [`anova()`](https://rdrr.io/r/stats/anova.html) and
   [`lrtest()`](https://evandeilton.github.io/gkwreg/reference/lrtest.md)
@@ -107,15 +124,21 @@ changes”.
 ### Breaking changes
 
 - The default link of `delta` is `"log"`. Results change for `beta`,
-  `mc`, `kkw`, `bkw` and `gkw` when `delta` has covariates;
+  `mc`, `kkw`, `bkw` and `gkw` when `delta` has covariates or when its
+  estimate was limited by the earlier upper bound of 10;
   `link = list(delta = "logit")` gives the earlier model.
 - The links are `"log"`, `"logit"`, `"probit"`, `"cauchy"` and
   `"cloglog"`. `"identity"`, `"sqrt"`, `"inverse"` and
   `"inverse-square"` are removed. `link_scale` applies to bounded links
   only.
-- Fitted means change for `ekw`, `mc`, `kkw`, `bkw` and `gkw`, and
-  estimates, [`logLik()`](https://rdrr.io/r/stats/logLik.html) and
-  [`AIC()`](https://rdrr.io/r/stats/AIC.html) change for `gkw`.
+- Fitted means and residuals change for `kw`, `ekw`, `mc`, `kkw`, `bkw`
+  and `gkw`, and estimates,
+  [`logLik()`](https://rdrr.io/r/stats/logLik.html) and
+  [`AIC()`](https://rdrr.io/r/stats/AIC.html) change for `gkw`. In 2.x
+  the means of `kw` models could be wrong, most of all with covariates
+  in `beta`. Pearson residuals also change for `beta`.
+- `predict(type = "link")` without `newdata` returns the linear
+  predictors, not the parameters.
 - [`gkwreg()`](https://evandeilton.github.io/gkwreg/reference/gkwreg.md)
   has no `offset` or `...` arguments; an
   [`offset()`](https://rdrr.io/r/stats/offset.html) term is an error.
