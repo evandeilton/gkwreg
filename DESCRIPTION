@@ -24,7 +24,7 @@ URL: https://github.com/evandeilton/gkwreg,
     https://evandeilton.github.io/gkwreg/
 BugReports: https://github.com/evandeilton/gkwreg/issues
 Depends: 
-    R (>= 3.5)
+    R (>= 3.6.0)
 Imports: 
     Formula,
     gkwdist,
@@ -41,8 +41,10 @@ Suggests:
     ggplot2,
     gridExtra,
     knitr,
+    lmtest,
     numDeriv,
     rmarkdown,
+    sandwich,
     testthat (>= 3.2.0)
 VignetteBuilder: 
     knitr

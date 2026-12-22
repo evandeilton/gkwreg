@@ -283,8 +283,7 @@ test_that("log-scale quantiles invert the distribution function", {
 })
 
 test_that("quantiles near 1 of a fit with an extreme delta are finite", {
-  skip_if_not_installed("betareg")
-  data("GasolineYield", package = "betareg", envir = environment())
+  data("GasolineYield", package = "gkwreg", envir = environment())
   fit <- suppressWarnings(
     gkwreg(yield ~ batch + temp, GasolineYield, family = "gkw")
   )

@@ -168,6 +168,8 @@ log-likelihood is that of the observations with positive weight, with
 the weights divided by their mean.}
 \item{\code{weights}}{The weights as a double vector, one per
 observation, if \code{weights} is supplied.}
+\item{\code{na.action}}{The rows removed because of missing values, if
+any.}
 \item{\code{y}}{The response, if \code{y = TRUE}.}
 \item{\code{model}}{The model frame, if \code{model = TRUE}.}
 \item{\code{x}}{Named list of design matrices, if \code{x = TRUE}.}
@@ -187,7 +189,9 @@ The class has methods for \code{\link[=print.gkwreg]{print}},
 \code{\link[=model.matrix.gkwreg]{model.matrix}},
 \code{\link[=family.gkwreg]{family}},
 \code{\link[=weights.gkwreg]{weights}} and
-\code{\link[=getCall.gkwreg]{getCall}}.
+\code{\link[=getCall.gkwreg]{getCall}}, and for the generics
+\code{\link[=estfun.gkwreg]{estfun}} and
+\code{\link[=bread.gkwreg]{bread}} of package \pkg{sandwich}.
 }
 \description{
 Fits a regression model for a response in the open interval (0, 1) with the
@@ -325,7 +329,8 @@ values. \code{nobs()} counts the observations with positive weight, as in
 repeated observations. Residuals are not multiplied by the weights.
 
 The standard errors are those of case weights. They are not valid for
-sampling (survey) weights, which need a sandwich estimator.
+sampling (survey) weights, which need a sandwich estimator; see
+\code{\link{estfun.gkwreg}}.
 }
 
 \subsection{Warnings}{
