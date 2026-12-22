@@ -308,7 +308,9 @@
 #' \code{\link[=weights.gkwreg]{weights}} and
 #' \code{\link[=getCall.gkwreg]{getCall}}, and for the generics
 #' \code{\link[=estfun.gkwreg]{estfun}} and
-#' \code{\link[=bread.gkwreg]{bread}} of package \pkg{sandwich}.
+#' \code{\link[=bread.gkwreg]{bread}} of package \pkg{sandwich} and
+#' \code{\link[=tidy.gkwreg]{tidy}}, \code{\link[=glance.gkwreg]{glance}} and
+#' \code{\link[=augment.gkwreg]{augment}} of package \pkg{generics}.
 #'
 #' @references
 #' Carrasco, J. M. F., Ferrari, S. L. P., & Cordeiro, G. M. (2010). A new

@@ -38,8 +38,11 @@ LinkingTo:
     TMB
 Suggests: 
     betareg,
+    broom.helpers,
+    generics,
     ggplot2,
     gridExtra,
+    gtsummary,
     knitr,
     lmtest,
     numDeriv,

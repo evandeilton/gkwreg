@@ -191,7 +191,9 @@ The class has methods for \code{\link[=print.gkwreg]{print}},
 \code{\link[=weights.gkwreg]{weights}} and
 \code{\link[=getCall.gkwreg]{getCall}}, and for the generics
 \code{\link[=estfun.gkwreg]{estfun}} and
-\code{\link[=bread.gkwreg]{bread}} of package \pkg{sandwich}.
+\code{\link[=bread.gkwreg]{bread}} of package \pkg{sandwich} and
+\code{\link[=tidy.gkwreg]{tidy}}, \code{\link[=glance.gkwreg]{glance}} and
+\code{\link[=augment.gkwreg]{augment}} of package \pkg{generics}.
 }
 \description{
 Fits a regression model for a response in the open interval (0, 1) with the
