@@ -346,7 +346,8 @@ double weighted_sum(const double *w, const double *x, int n) {
 
 double negative_loglik(const Model &model, const double *b, int order,
                        std::vector<double> &gradient,
-                       std::vector<double> &hessian) {
+                       std::vector<double> &hessian,
+                       std::vector<double> *scores) {
   const std::size_t n = model.n, p = model.ncoef();
 
   // Log-parameters and link derivatives; equal neighbors are computed once
@@ -498,6 +499,7 @@ double negative_loglik(const Model &model, const double *b, int order,
       }
     }
   }
+  if (order > 0 && scores) scores->swap(G);
   return R_FINITE(nll) ? nll : R_PosInf;
 }
 
@@ -508,10 +510,12 @@ double negative_loglik(const Model &model, const double *b, int order,
 // parameter fixed by the family; link and log_scale, the link codes and log
 // link scales; fixed, the log values of the fixed parameters; b, the
 // coefficients; order, 0 for the value, 1 for the gradient as well and 2 for
-// the Hessian as well. Returns a list with the value, gradient and Hessian.
+// the Hessian as well; want_scores, whether to return, with order 1 or 2, the
+// n x 5 matrix of derivatives of each row in the linear predictors. Returns a
+// list with the value, gradient, Hessian and scores.
 extern "C" SEXP gkw_likelihood(SEXP y, SEXP w, SEXP X, SEXP link,
                                SEXP log_scale, SEXP fixed, SEXP b,
-                               SEXP order) {
+                               SEXP order, SEXP want_scores) {
   if (!Rf_isReal(y) || !Rf_isNewList(X) || Rf_length(X) != 5 ||
       !Rf_isInteger(link) || Rf_length(link) != 5 ||
       !Rf_isReal(log_scale) || Rf_length(log_scale) != 5 ||
@@ -520,6 +524,7 @@ extern "C" SEXP gkw_likelihood(SEXP y, SEXP w, SEXP X, SEXP link,
   }
   // All checks that can stop are done before any C++ object is created
   int n = Rf_length(y), p = 0, want = Rf_asInteger(order);
+  bool rows = Rf_asLogical(want_scores) == TRUE && want > 0;
   for (int k = 0; k < 5; k++) {
     SEXP x = VECTOR_ELT(X, k);
     if (Rf_isNull(x)) continue;
@@ -536,11 +541,12 @@ extern "C" SEXP gkw_likelihood(SEXP y, SEXP w, SEXP X, SEXP link,
     Rf_error("'w' must be NULL or a double vector of length %d", n);
   }
 
-  SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 4));
   SEXP value = Rf_allocVector(REALSXP, 1);
   SET_VECTOR_ELT(out, 0, value);
   if (want > 0) SET_VECTOR_ELT(out, 1, Rf_allocVector(REALSXP, p));
   if (want > 1) SET_VECTOR_ELT(out, 2, Rf_allocMatrix(REALSXP, p, p));
+  if (rows) SET_VECTOR_ELT(out, 3, Rf_allocMatrix(REALSXP, n, 5));
   bool failed = false;
   try {
     gkwreg::Model model;
@@ -560,14 +566,17 @@ extern "C" SEXP gkw_likelihood(SEXP y, SEXP w, SEXP X, SEXP link,
       model.log_scale[k] = REAL(log_scale)[k];
       model.fixed[k] = REAL(fixed)[k];
     }
-    std::vector<double> gradient, hessian;
+    std::vector<double> gradient, hessian, scores;
     REAL(value)[0] = gkwreg::negative_loglik(model, REAL(b), want, gradient,
-                                             hessian);
+                                             hessian, rows ? &scores : NULL);
     if (want > 0) {
       std::copy(gradient.begin(), gradient.end(), REAL(VECTOR_ELT(out, 1)));
     }
     if (want > 1) {
       std::copy(hessian.begin(), hessian.end(), REAL(VECTOR_ELT(out, 2)));
+    }
+    if (rows) {
+      std::copy(scores.begin(), scores.end(), REAL(VECTOR_ELT(out, 3)));
     }
   } catch (...) {
     failed = true;

@@ -539,7 +539,8 @@
 #'
 #' @details
 #' The measurements of one patient are not independent; \code{\link{gkwreg}}
-#' treats all observations as independent.
+#' treats all observations as independent. See \code{\link{estfun.gkwreg}} for
+#' standard errors clustered by patient.
 #'
 #' @source
 #' Meyers et al. (1992). The data frame is a copy of `retinal` in package

@@ -19,8 +19,8 @@ num <- function(x, digits = 2) formatC(x, digits = digits, format = "f")
 This vignette shows the arguments of `gkwreg()` and its methods beyond the
 basic workflow of `vignette("gkwreg")`: a linear predictor for each parameter,
 link functions and their bounds, tests across families, intervals for
-predicted means, predictions of the whole distribution, optimizer settings,
-custom diagnostics and missing values.
+predicted means, robust standard errors, predictions of the whole
+distribution, optimizer settings, custom diagnostics and missing values.
 
 ```{r library}
 library(gkwreg)
@@ -293,6 +293,31 @@ data.frame(
 
 The delta-method and bootstrap standard errors should be similar. A clear disagreement indicates that
 the normal approximation is poor for the sample at hand.
+
+## Robust and clustered standard errors
+
+`vcov()` relies on independent observations and on the fitted distribution being
+the true one. Package **sandwich** gives covariance matrices without these
+assumptions: `sandwich()` allows for a wrong distribution, and `vcovCL()` for
+dependence within groups as well. The `retinal` data have several measurements of
+each patient:
+
+```{r robust, eval = requireNamespace("sandwich", quietly = TRUE)}
+gas <- gkwreg(Gas ~ LogT + LogT2 + Level, data = retinal, family = "kw")
+se <- function(V) sqrt(diag(V))
+cbind(
+  model = se(vcov(gas)),
+  robust = se(sandwich::sandwich(gas)),
+  by_patient = se(sandwich::vcovCL(gas, cluster = retinal$ID))
+)
+```
+
+`Level`, the gas concentration, is constant within a patient, and its standard
+error is much larger when the measurements are grouped by patient. The estimates
+do not change.
+
+Use `sandwich()` for sampling weights too, for which `vcov()` is not valid;
+`?estfun.gkwreg` has the details and the limits of the method.
 
 ## Beyond the mean
 

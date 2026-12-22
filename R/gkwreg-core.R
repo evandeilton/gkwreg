@@ -189,7 +189,8 @@
 #' repeated observations. Residuals are not multiplied by the weights.
 #'
 #' The standard errors are those of case weights. They are not valid for
-#' sampling (survey) weights, which need a sandwich estimator.
+#' sampling (survey) weights, which need a sandwich estimator; see
+#' \code{\link{estfun.gkwreg}}.
 #' }
 #'
 #' \subsection{Warnings}{
@@ -284,6 +285,8 @@
 #'     the weights divided by their mean.}
 #'   \item{\code{weights}}{The weights as a double vector, one per
 #'     observation, if \code{weights} is supplied.}
+#'   \item{\code{na.action}}{The rows removed because of missing values, if
+#'     any.}
 #'   \item{\code{y}}{The response, if \code{y = TRUE}.}
 #'   \item{\code{model}}{The model frame, if \code{model = TRUE}.}
 #'   \item{\code{x}}{Named list of design matrices, if \code{x = TRUE}.}
@@ -303,7 +306,9 @@
 #' \code{\link[=model.matrix.gkwreg]{model.matrix}},
 #' \code{\link[=family.gkwreg]{family}},
 #' \code{\link[=weights.gkwreg]{weights}} and
-#' \code{\link[=getCall.gkwreg]{getCall}}.
+#' \code{\link[=getCall.gkwreg]{getCall}}, and for the generics
+#' \code{\link[=estfun.gkwreg]{estfun}} and
+#' \code{\link[=bread.gkwreg]{bread}} of package \pkg{sandwich}.
 #'
 #' @references
 #' Carrasco, J. M. F., Ferrari, S. L. P., & Cordeiro, G. M. (2010). A new
@@ -791,6 +796,9 @@ gkwreg <- function(formula,
     tmb_object = obj
   )
 
+  # Rows removed by na.action, which sandwich also removes from the clusters
+  result$na.action <- attr(mf, "na.action")
+
   # Weights as given, zeros included
   if (!is.null(weights)) result$weights <- weights
 
@@ -966,8 +974,10 @@ gkwreg <- function(formula,
 #' @return A function of the coefficients \code{b}, in the order of
 #'   \code{.gkw_tmb_object()}, and of \code{order}: 0 for the value, 1 for
 #'   the gradient as well and 2 for the Hessian as well. It returns a list with
-#'   \code{value} (\code{Inf} when not finite), \code{gradient} and
-#'   \code{hessian}, computed in \code{src/likelihood.cpp}.
+#'   \code{value} (\code{Inf} when not finite), \code{gradient},
+#'   \code{hessian} and, with \code{scores = TRUE} and a gradient,
+#'   \code{scores}: the derivatives of the log-density of each row in the five
+#'   linear predictors. They are computed in \code{src/likelihood.cpp}.
 #' @noRd
 .gkw_closed_form <- function(family, X, y, link, link_scale, weights = NULL) {
   info <- .get_family_param_info(family)
@@ -994,12 +1004,12 @@ gkwreg <- function(formula,
   # NULL keeps the unweighted loop of the compiled code
   if (!is.null(weights)) weights <- as.double(weights)
 
-  function(b, order = 2L) {
+  function(b, order = 2L, scores = FALSE) {
     out <- .Call(
       C_gkw_likelihood, y, weights, designs, codes, log_scale, fixed,
-      as.double(b), as.integer(order)
+      as.double(b), as.integer(order), scores
     )
-    names(out) <- c("value", "gradient", "hessian")
+    names(out) <- c("value", "gradient", "hessian", "scores")
     out
   }
 }

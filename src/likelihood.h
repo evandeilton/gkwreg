@@ -2,6 +2,7 @@
 #ifndef GKWREG_LIKELIHOOD_H
 #define GKWREG_LIKELIHOOD_H
 
+#include <cstddef>
 #include <vector>
 
 namespace gkwreg {
@@ -23,10 +24,12 @@ struct Model {
 
 // Value at the coefficients b; Inf when it is not finite. With order >= 1
 // also the gradient, with order 2 also the Hessian (both by column, sized by
-// the function).
+// the function). With order >= 1, a non-null 'scores' gets the derivatives of
+// the log-density of each row in the five linear predictors (n x 5, by column).
 double negative_loglik(const Model &model, const double *b, int order,
                        std::vector<double> &gradient,
-                       std::vector<double> &hessian);
+                       std::vector<double> &hessian,
+                       std::vector<double> *scores = NULL);
 
 }  // namespace gkwreg
 

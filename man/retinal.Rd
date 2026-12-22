@@ -34,7 +34,8 @@ volume left was measured at follow-up visits over about three months.
 }
 \details{
 The measurements of one patient are not independent; \code{\link{gkwreg}}
-treats all observations as independent.
+treats all observations as independent. See \code{\link{estfun.gkwreg}} for
+standard errors clustered by patient.
 }
 \examples{
 data(retinal)
